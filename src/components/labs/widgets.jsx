@@ -1,0 +1,96 @@
+import { useState } from 'react';
+import { Cog, X } from 'lucide-react';
+import { evalFormula } from '../../lib/labs';
+
+function ImageMatch({ cfg, val, set }) {
+  return (<div className="lab-grid">{cfg.items.map((it, i) => (
+    <div key={it.id} className="lab-item">
+      {it.image_url && <img src={it.image_url} alt={it.alt || ''} />}
+      <label>الصورة {i + 1}: اختر الإجابة
+        <select value={val[it.id] || ''} onChange={(e) => set({ ...val, [it.id]: e.target.value })}>
+          <option value="">—</option>{cfg.options.map((o) => <option key={o.id} value={o.id}>{o.text}</option>)}
+        </select></label>
+    </div>))}</div>);
+}
+
+function DragDrop({ cfg, val, set }) {
+  const [sel, setSel] = useState(null);
+  const used = new Set(Object.values(val)); const pool = cfg.items.filter((i) => !used.has(i.id));
+  const without = (id) => { const n = { ...val }; for (const k in n) if (n[k] === id) delete n[k]; return n; };
+  const place = (slot, item) => { if (!item) return; const n = without(item); n[slot] = item; set(n); setSel(null); };
+  const text = (id) => cfg.items.find((i) => i.id === id)?.text;
+  return (<div>
+    <p className="muted">اسحب العنصر إلى مكانه، أو اضغط العنصر ثم اضغط «ضع هنا».</p>
+    <div className="pool" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); set(without(e.dataTransfer.getData('text'))); }}>
+      {pool.length === 0 && <span className="muted">وُضعت كل العناصر</span>}
+      {pool.map((i) => <button type="button" key={i.id} draggable onDragStart={(e) => e.dataTransfer.setData('text', i.id)}
+        className={`drag ${sel === i.id ? 'sel' : ''}`} aria-pressed={sel === i.id} onClick={() => setSel(sel === i.id ? null : i.id)}>{i.text}</button>)}
+    </div>
+    <ol className="slots">{cfg.slots.map((s) => (
+      <li key={s.id} className="slot" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); place(s.id, e.dataTransfer.getData('text')); }}>
+        <span>{s.label}</span>
+        {val[s.id]
+          ? <button type="button" className="drag" onClick={() => { const n = { ...val }; delete n[s.id]; set(n); }}>{text(val[s.id])} <X size={14} aria-label="إعادة العنصر" /></button>
+          : <button type="button" className="btn ghost" disabled={!sel} onClick={() => place(s.id, sel)}>ضع هنا</button>}
+      </li>))}</ol></div>);
+}
+
+function MultipleChoice({ cfg, val, set }) {
+  const sel = val.selected;
+  const toggle = (id) => set({ selected: cfg.multiple ? (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]) : [id] });
+  return (<fieldset className="opts"><legend className="muted">{cfg.multiple ? 'اختر كل الإجابات الصحيحة' : 'اختر إجابة واحدة'}</legend>
+    {cfg.options.map((o) => <label key={o.id} className="inline"><input type={cfg.multiple ? 'checkbox' : 'radio'} name="mc" checked={sel.includes(o.id)} onChange={() => toggle(o.id)} />{o.text}</label>)}</fieldset>);
+}
+
+function Calc({ cfg, val, set }) {
+  return (<label>الناتج {cfg.decimals != null && cfg.decimals !== '' && <small className="muted">(قرّب إلى {cfg.decimals} منازل عشرية)</small>}
+    <span className="row calc"><input dir="ltr" inputMode="decimal" value={val.value} onChange={(e) => set({ value: e.target.value })} />
+      {cfg.unit && <bdi className="chip">{cfg.unit}</bdi>}</span></label>);
+}
+
+function Diagnosis({ cfg, val, set }) {
+  const pick = (k, list, title) => list?.length > 0 && (<fieldset className="opts"><legend>{title}</legend>
+    {list.map((o) => <label key={o.id} className="inline"><input type="radio" name={k} checked={val[k] === o.id} onChange={() => set({ ...val, [k]: o.id })} />{o.text}</label>)}</fieldset>);
+  return (<div>
+    {cfg.image_url && <img className="cover" src={cfg.image_url} alt="" />}
+    {cfg.symptoms?.length > 0 && <><h4>الأعراض</h4><ul>{cfg.symptoms.map((s) => <li key={s.id}>{s.text}</li>)}</ul></>}
+    {cfg.measurements?.length > 0 && <><h4>القياسات</h4><table className="tbl"><tbody>{cfg.measurements.map((m) => <tr key={m.id}><td>{m.label}</td><td><bdi>{m.value}</bdi></td></tr>)}</tbody></table></>}
+    {pick('diagnosis', cfg.diagnoses, 'ما التشخيص الأرجح؟')}{pick('fix', cfg.fixes, 'ما الإجراء المناسب؟')}</div>);
+}
+
+function Simulation({ cfg, val, set }) {
+  const c0 = cfg.controls[0]; const ratio = c0 ? (val[c0.id] - c0.min) / ((c0.max - c0.min) || 1) : 0;
+  return (<div>
+    {cfg.instruction && <p>{cfg.instruction}</p>}
+    <Cog className="spin" size={40} aria-hidden style={{ animationDuration: `${(3 - 2.5 * ratio).toFixed(2)}s` }} />
+    {cfg.controls.map((c) => (<label key={c.id} className="sim-ctl"><span>{c.label}: <bdi>{val[c.id]} {c.unit}</bdi></span>
+      <input type="range" min={c.min} max={c.max} step={c.step || 1} value={val[c.id]} onChange={(e) => set({ ...val, [c.id]: Number(e.target.value) })} /></label>))}
+    <div className="sim-out" role="status">{cfg.outputs.map((o) => { const v = evalFormula(o.formula, val);
+      return <div key={o.id} className="sim-card"><small>{o.label}</small><strong><bdi>{Number.isNaN(v) ? '—' : v.toFixed(o.decimals ?? 2)} {o.unit}</bdi></strong></div>; })}</div></div>);
+}
+
+function Hotspots({ cfg, val, set }) {
+  const [act, setAct] = useState(cfg.prompts[0]?.id);
+  const put = (x, y) => set({ ...val, [act]: { x: +Math.min(100, Math.max(0, x)).toFixed(2), y: +Math.min(100, Math.max(0, y)).toFixed(2) } });
+  const click = (e) => { const r = e.currentTarget.getBoundingClientRect(); put(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100); };
+  const key = (e) => { const p = val[act] || { x: 50, y: 50 }; const d = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
+    if (d) { e.preventDefault(); put(p.x + d[0], p.y + d[1]); } };
+  return (<div>
+    <fieldset className="opts"><legend>اختر المطلوب ثم اضغط على مكانه في الصورة (أو استخدم الأسهم)</legend>
+      {cfg.prompts.map((p) => <label key={p.id} className="inline"><input type="radio" name="hs" checked={act === p.id} onChange={() => setAct(p.id)} />{p.text}{val[p.id] && ' ✓'}</label>)}</fieldset>
+    <div className="hs-wrap" tabIndex={0} onClick={click} onKeyDown={key} role="application" aria-label="الصورة التفاعلية">
+      <img src={cfg.image_url} alt="" draggable={false} />
+      {cfg.prompts.map((p, i) => val[p.id] && <span key={p.id} className={`pin ${act === p.id ? 'on' : ''}`} style={{ left: `${val[p.id].x}%`, top: `${val[p.id].y}%` }}>{i + 1}</span>)}
+    </div></div>);
+}
+
+// init: starting state; out: state -> response sent to submit_lab
+export const WIDGETS = {
+  image_match: { C: ImageMatch, init: () => ({}), out: (v) => v },
+  drag_drop: { C: DragDrop, init: () => ({}), out: (v) => v },
+  multiple_choice: { C: MultipleChoice, init: () => ({ selected: [] }), out: (v) => v },
+  calc: { C: Calc, init: () => ({ value: '' }), out: (v) => v },
+  diagnosis: { C: Diagnosis, init: () => ({}), out: (v) => v },
+  simulation: { C: Simulation, init: (c) => Object.fromEntries(c.controls.map((x) => [x.id, x.def ?? x.min])), out: (v) => ({ values: v }) },
+  hotspots: { C: Hotspots, init: () => ({}), out: (v) => v },
+};
