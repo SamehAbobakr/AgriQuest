@@ -372,3 +372,83 @@ button.rm-card{width:100%;font:inherit;text-align:start;cursor:pointer;padding:0
   .pd-head{align-items:flex-start;gap:16px}.thumb.pd-cover{width:80px;height:80px}.pd-title h1{font-size:1.5rem}
   .rmeta .pill{display:none}.mod-head{padding:14px 14px}.rooms{padding-inline:12px}
 }
+
+/* ============ Mobile polish (phase 12 — phone UI/UX) ============ */
+/* Root cause of the clipped dashboard: a `1fr` grid track grows to the heatmap's max-content width. minmax(0,1fr) lets it shrink. */
+.p-grid{grid-template-columns:340px minmax(0,1fr)}
+.p-grid>*{min-width:0}
+@media (max-width:980px){.p-grid{grid-template-columns:minmax(0,1fr)}}
+.hm-box{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.rm-branches{overscroll-behavior-x:contain}
+
+@media (max-width:900px){
+  html{-webkit-text-size-adjust:100%}
+  body{-webkit-tap-highlight-color:transparent}
+  .wrap{padding-inline:14px}main.wrap{padding-block:18px 56px}
+  .bleed,.p-banner{max-width:100vw}
+
+  /* header: one tidy row, nothing wraps or overflows */
+  :root{--hdr:60px}
+  .bar{gap:10px}
+  .brand{font-size:.95rem;gap:6px;flex:none}.brand .logo{width:36px;height:36px;border-radius:10px}
+  .hstat{padding:6px;min-height:40px;min-width:40px;gap:5px;max-width:42vw}
+  .hstat svg{width:20px;height:20px}
+  .hstat span{overflow:hidden;text-overflow:ellipsis;font-size:.88rem}
+  .avatar{width:40px;height:40px;font-size:1rem}
+  .usermenu .pop{position:fixed;inset-inline:12px;top:calc(var(--hdr) + 8px);inset-inline-end:12px;min-width:0;width:auto;z-index:60}
+  .pop a,.pop button{min-height:44px;font-size:1rem}
+
+  /* bottom tab bar: smaller icons, bigger touch targets, clear active state */
+  .main-nav{gap:0;padding:2px 2px calc(2px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+  .main-nav a{min-height:56px;justify-content:center;gap:2px;font-size:.7rem;line-height:1.2;white-space:nowrap;position:relative;border-radius:10px}
+  .main-nav a svg{width:22px;height:22px}
+  .main-nav a.active::before{content:'';position:absolute;top:0;inset-inline:26%;height:3px;border-radius:0 0 3px 3px;background:var(--lime)}
+  .main-nav a:active{background:rgba(255,255,255,.06)}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+
+  /* stats / level pop-ups as a bottom-aware sheet that never leaves the screen */
+  .stats-pop{max-height:calc(100dvh - var(--hdr) - 90px);overflow:auto}
+
+  /* paths map: stack specializations vertically instead of a half-hidden side scroller */
+  .rm2-domains{grid-template-columns:minmax(0,1fr);gap:28px}
+  .rm-head{padding:14px 16px}
+  .rm-branches,.rm-branches.multi{grid-auto-flow:row;grid-auto-columns:unset;grid-template-columns:minmax(0,1fr);gap:26px;overflow:visible;justify-content:stretch;padding-bottom:0}
+  .rm-branches:not(.multi){grid-auto-columns:unset;grid-template-columns:minmax(0,1fr)}
+  .rm-branches.multi .rm-col{padding-top:0}
+  .rm-branches.multi .rm-col::before,.rm-branches.multi .rm-col::after{display:none}
+  .rm-branches.multi .rm-col+.rm-col{border-block-start:1px dashed var(--line);padding-top:22px}
+  .rm-col>h4{text-align:start;margin-bottom:12px}.rm-col>h4::after{display:none}.rm-col>p{text-align:start}
+  .rm-card{min-height:84px}
+  .rm-card>.thumb,.rm-card.cert .thumb-shield{width:72px}
+  .rm-card .info{padding:12px 12px}.rm-card .info b{font-size:.98rem}
+  .rm-card .info div{flex-wrap:wrap;gap:6px 8px}
+  .section-title{font-size:1.5rem;margin:26px 0 8px}.section-sub{margin-bottom:22px;font-size:.95rem}
+
+  /* dashboard */
+  .p-banner{height:120px}.p-grid{margin-top:-56px;gap:20px}
+  .p-side{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .p-side .ava-big{width:112px;height:112px;font-size:2.6rem}.ava-big .crown{width:46px;height:46px;top:-32px}
+  .p-side h1{font-size:1.5rem;margin-top:.4em;justify-content:center}
+  .p-side .sub{flex-wrap:wrap;justify-content:center;gap:6px 14px}
+  .p-side .bar-wrap,.p-side .p-actions,.p-side .ready{width:100%;text-align:start}
+  .p-actions .btn{padding:12px 8px;min-height:46px}
+  .stat-strip{padding:14px 4px}.stat-strip strong{font-size:1.2rem}.stat-strip span{font-size:.82rem}
+  .panel{padding:16px 14px;margin-top:14px}.panel>h2{font-size:1.15rem}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats div{padding:8px 8px}.stats strong{font-size:1.3rem}
+  .badges{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}.badge{padding:12px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+  .list .card.row{gap:8px}.list .card.row .btn{width:100%}
+
+  /* forms and tables */
+  .btn{min-height:44px}.btn.sm{min-height:38px}
+  input,select,textarea{font-size:16px}
+  .scroll{-webkit-overflow-scrolling:touch}
+  .auth{margin:16px auto;padding:20px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.tabs a,.tabs .btn{white-space:nowrap;flex:none}
+  .sheet{max-height:86dvh;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+}
+@media (max-width:380px){
+  .brand small{display:none}
+  .hstat span{display:none}
+  .main-nav a{font-size:.66rem}
+}
