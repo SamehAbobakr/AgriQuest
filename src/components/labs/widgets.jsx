@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Cog, X } from 'lucide-react';
 import { evalFormula } from '../../lib/labs';
+import SolarPump from './SolarPump';
 
 function ImageMatch({ cfg, val, set }) {
   return (<div className="lab-grid">{cfg.items.map((it, i) => (
@@ -49,9 +50,11 @@ function Scene({ cfg, val, set }) {
 function MultipleChoice({ cfg, val, set }) {
   const sel = val.selected;
   const toggle = (id) => set({ ...val, selected: cfg.multiple ? (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]) : [id] });
-  const locked = cfg.spots && (val.found?.length || 0) < cfg.spots.length;
-  const question = (<fieldset className="opts" disabled={locked}><legend className="muted">{cfg.spots ? 'التحدي: ما الجزء المسؤول عن حماية النباتات وتوفير بيئة نمو مناسبة؟' : cfg.multiple ? 'اختر كل الإجابات الصحيحة' : 'اختر إجابة واحدة'}</legend>
+  const solar = cfg.scene === 'solar_pump';
+  const locked = solar ? !val.pump : cfg.spots && (val.found?.length || 0) < cfg.spots.length;
+  const question = (<fieldset className="opts" disabled={locked}><legend className="muted">{solar ? 'ما مصدر الكهرباء التي شغلت الطلمبة؟' : cfg.spots ? 'التحدي: ما الجزء المسؤول عن حماية النباتات وتوفير بيئة نمو مناسبة؟' : cfg.multiple ? 'اختر كل الإجابات الصحيحة' : 'اختر إجابة واحدة'}</legend>
     {cfg.options.map((o) => <label key={o.id} className="inline"><input type={cfg.multiple ? 'checkbox' : 'radio'} name="mc" checked={sel.includes(o.id)} onChange={() => toggle(o.id)} />{o.text}</label>)}</fieldset>);
+  if (solar) return <><SolarPump on={!!val.pump} onStart={() => set({ ...val, pump: true })} />{question}</>;
   return cfg.spots ? <><Scene cfg={cfg} val={val} set={set} />{question}</> : question;
 }
 
@@ -102,7 +105,7 @@ export const WIDGETS = {
   image_match: { C: ImageMatch, init: () => ({}), out: (v) => v },
   drag_drop: { C: DragDrop, init: () => ({}), out: (v) => v },
   multiple_choice: { C: MultipleChoice, init: () => ({ selected: [] }), out: (v) => v,
-    done: (c, v) => (c.spots ? { ...v, found: c.spots.map((x) => x.id) } : v) },
+    done: (c, v) => (c.scene === 'solar_pump' ? { ...v, pump: true } : c.spots ? { ...v, found: c.spots.map((x) => x.id) } : v) },
   calc: { C: Calc, init: () => ({ value: '' }), out: (v) => v },
   diagnosis: { C: Diagnosis, init: () => ({}), out: (v) => v },
   simulation: { C: Simulation, init: (c) => Object.fromEntries(c.controls.map((x) => [x.id, x.def ?? x.min])), out: (v) => ({ values: v }) },

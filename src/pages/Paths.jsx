@@ -28,7 +28,7 @@ function PathCard({ p, st, user, latest }) {
       <span className="side">{done ? <span className="donecheck" role="img" aria-label="مكتمل"><Check size={16} aria-hidden /></span> : user && pct > 0 ? <Ring pct={pct} /> : null}</span>
     </button>
     <button type="button" disabled={busy} onClick={cert} className={`rm-card cert ${done ? 'got' : ''}`} aria-label={`شهادة ${levelName(p.name_ar)}`}>
-      <span className="thumb-shield"><Shield size={44} /></span>
+      <span className="thumb-shield">{p.certificate_url ? <img className="cert-thumb" src={p.certificate_url} alt="" loading="lazy" /> : <Shield size={44} />}</span>
       <span className="info"><b>شهادة: {levelName(p.name_ar)}</b><div><span className="pill">شهادة إتمام</span></div></span>
       <span className="side">{done && <span className="donecheck" aria-hidden><Check size={16} /></span>}</span>
     </button>
@@ -104,7 +104,7 @@ export function useRoadmapData() {
   const [paths, setPaths] = useState(null); const [stats, setStats] = useState({}); const [catalog, setCatalog] = useState({ domains: [], specs: [] }); const [err, setErr] = useState('');
   useEffect(() => {
     Promise.all([
-      supabase.from('paths').select('id,slug,name_ar,description,cover_url,difficulty,access_status,position,specializations(id,name_ar,is_foundation,domains(id,name_ar,position))').order('position'),
+      supabase.from('paths').select('id,slug,name_ar,description,cover_url,certificate_url,difficulty,access_status,position,specializations(id,name_ar,is_foundation,domains(id,name_ar,position))').order('position'),
       supabase.rpc('paths_overview'),
       supabase.from('domains').select('id,name_ar,position'),
       supabase.from('specializations').select('id,name_ar,is_foundation,domains(id,name_ar,position)'),
