@@ -640,15 +640,25 @@ img.avatar{object-fit:cover}
 .gs-risks li{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--elev)}
 .gs-risks b{color:var(--tx)}
 
-/* لاب منشآت الإنتاج الحيواني */
+/* لاب منشآت الإنتاج الحيواني: صور حقيقية + وصّل بالمناسب */
 .lb{display:grid;gap:10px}
-.lb-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.lb-tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:1px solid var(--line);border-radius:8px;background:var(--elev);color:var(--tx2);font:inherit;font-size:.85rem;line-height:1.4;cursor:pointer}
-.lb-tabs button b{font-size:1.25rem;line-height:1}
-.lb-tabs button.on{border-color:var(--lime);color:var(--tx);background:var(--card)}
-.lb-tabs button small{font-size:.72rem;color:var(--lime2);font-weight:700}
-.lb-scene svg{display:block;width:100%;height:auto;border-radius:var(--r)}
-@media (max-width:520px){.lb-tabs{grid-template-columns:repeat(2,1fr)}}
+.lb-pool{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lb-pill{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;font-size:.95rem;min-height:40px}
+.lb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lb-card{position:relative;display:block;width:100%;padding:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--elev);cursor:pointer;font:inherit;color:var(--tx);line-height:0;text-align:start;transition:border-color .15s,transform .15s}
+.lb-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;pointer-events:none}
+.lb-card.armed{border-color:var(--warn)}
+.lb-card.ok{border-color:var(--lime)}
+.lb-card.bad{border-color:#e5484d}
+.lb-card:focus-visible{outline:2px solid var(--lime2);outline-offset:2px}
+.lb-tag{display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 8px;font-size:.85rem;font-weight:700;line-height:1.3;background:var(--card);color:var(--tx2);text-align:center}
+.lb-card.ok .lb-tag{color:#0b1220;background:var(--lime)}
+.lb-card.bad .lb-tag{color:#fff;background:#b3363b}
+.lb-fb{margin-top:0}
+.lb-info{margin-top:0}
+.lb-parts{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:5px;font-size:.86rem;line-height:1.55}
+.lb-parts b{color:var(--tx)}
+@media (max-width:440px){.lb-grid{grid-template-columns:1fr}}
 
 /* ---------- module cards on phones: long titles/descriptions get the full width instead of a narrow column ---------- */
 @media (max-width:900px){
@@ -670,4 +680,14 @@ img.avatar{object-fit:cover}
   .split.lab-on>.pane-content{grid-column:3;grid-row:1;min-width:0;overflow:visible;padding-bottom:90px}
   .room-layout.lab-pinned>.room-hero{margin-left:calc(var(--s,46%) + 10px);border-left:1px solid var(--bd)}
   .split.lab-on>.pane-lab:fullscreen{width:100vw;left:0;height:100dvh;max-height:100dvh}
+}
+
+/* ---------- task headers on phones: number+status+XP in one row, title full width below ---------- */
+@media (max-width:640px){
+  .task-h{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"tn dot tr" "tt tt tt";align-items:center;column-gap:8px;row-gap:6px;padding:10px 12px}
+  .task-h .tn{grid-area:tn;font-size:.9rem}
+  .task-h .dot{grid-area:dot}
+  .task-h .tr{grid-area:tr;justify-self:end;gap:8px;min-width:0}
+  .task-h .tr .chip{white-space:nowrap}
+  .task-h .tt{grid-area:tt;font-size:1rem;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
 }

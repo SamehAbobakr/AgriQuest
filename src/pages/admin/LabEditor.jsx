@@ -16,7 +16,12 @@ const SPEC = {
   drag_drop: { top: [], arrays: [
     { k: 'slots', title: 'الأماكن أو الخطوات بالترتيب', fields: [TXT('label', 'الاسم'), T('k_item', 'العنصر الصحيح', { t: 'select', from: 'items' })] },
     { k: 'items', title: 'العناصر القابلة للسحب (يمكن إضافة مشتتات)', fields: [TXT()] }] },
-  multiple_choice: { top: [T('multiple', 'السماح بأكثر من إجابة صحيحة', { t: 'checkbox' }), EXPL], arrays: [
+  multiple_choice: { top: [T('scene', 'المشهد التفاعلي', { t: 'select', options: [
+      { value: '', label: 'بدون مشهد (سؤال اختيار من متعدد عادي)' },
+      { value: 'solar_pump', label: 'لعبة طلمبة الطاقة الشمسية' },
+      { value: 'grain_silo', label: 'صومعة الحبوب — أنقذ شحنة القمح' },
+      { value: 'livestock', label: 'منشآت الإنتاج الحيواني — وصّل الصور الحقيقية' }] }),
+    T('flag', 'إظهار العلم بعد الحل الصحيح', { t: 'checkbox' }), T('multiple', 'السماح بأكثر من إجابة صحيحة', { t: 'checkbox' }), EXPL], arrays: [
     { k: 'options', title: 'الخيارات', fields: [TXT(), CORRECT] }] },
   calc: { top: [T('unit', 'الوحدة (مثل kW)', { ltr: true }), T('decimals', 'المنازل العشرية المطلوبة', { t: 'number' }),
     T('k_answer', 'الإجابة الصحيحة', { t: 'number' }), T('k_tolerance', 'النطاق المقبول ±', { t: 'number' }), EXPL], arrays: [] },
@@ -82,8 +87,10 @@ function Cell({ f, r, draft, onChange }) {
   if (f.t === 'checkbox') return <label className="inline"><input type="checkbox" checked={!!v} onChange={(e) => onChange(e.target.checked)} />{f.l}</label>;
   if (f.t === 'rect') return <span className={r.k_x != null ? 'ok' : 'note'}>{r.k_x != null ? 'حددت المنطقة' : 'لم تحدد المنطقة'}</span>;
   if (f.t === 'image') return <div><label>{f.l}</label><ImageField value={v} onChange={onChange} /></div>;
-  if (f.t === 'select') return <label>{f.l}<select value={v} onChange={(e) => onChange(e.target.value)}><option value="">—</option>
-    {(draft[f.from] || []).map((o) => <option key={o.id} value={o.id}>{o.text || o.label || o.id}</option>)}</select></label>;
+  if (f.t === 'select') { const opts = f.options || (draft[f.from] || []).map((o) => ({ value: o.id, label: o.text || o.label || o.id }));
+    return <label>{f.l}<select value={v} onChange={(e) => onChange(e.target.value)}>
+      {!f.options && <option value="">—</option>}
+      {opts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>; }
   if (f.t === 'textarea') return <label>{f.l}<textarea rows={3} value={v} onChange={(e) => onChange(e.target.value)} /></label>;
   return <label>{f.l}<input type={f.t === 'number' ? 'number' : 'text'} step={f.t === 'number' ? 'any' : undefined} dir={f.ltr ? 'ltr' : undefined} value={v}
     onChange={(e) => onChange(f.t === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value)} /></label>;

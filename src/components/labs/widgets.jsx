@@ -55,7 +55,7 @@ function MultipleChoice({ cfg, val, set }) {
   const solar = cfg.scene === 'solar_pump';
   const grain = cfg.scene === 'grain_silo';
   const livestock = cfg.scene === 'livestock';
-  const locked = solar ? !val.pump : livestock ? (val.found?.length || 0) < 5 : cfg.spots && (val.found?.length || 0) < cfg.spots.length;
+  const locked = solar ? !val.pump : livestock ? (val.matched?.length || 0) < 4 : cfg.spots && (val.found?.length || 0) < cfg.spots.length;
   const question = (<fieldset className="opts" disabled={locked}><legend className="muted">{solar ? 'ما مصدر الكهرباء التي شغلت الطلمبة؟' : grain ? 'وصلت شحنة القمح إلى المخزن، لكن حساس الرطوبة يشير إلى ارتفاع الرطوبة داخل الحبوب. ما التصرف الأنسب؟' : livestock ? 'لاحظت ارتفاع درجة الحرارة داخل المنشأة، وأصبحت الحيوانات تعاني من الإجهاد الحراري. ما العنصر الذي يجب الانتباه إليه أولًا؟' : cfg.spots ? 'التحدي: ما الجزء المسؤول عن حماية النباتات وتوفير بيئة نمو مناسبة؟' : cfg.multiple ? 'اختر كل الإجابات الصحيحة' : 'اختر إجابة واحدة'}</legend>
     {cfg.options.map((o) => <label key={o.id} className="inline"><input type={cfg.multiple ? 'checkbox' : 'radio'} name="mc" checked={sel.includes(o.id)} onChange={() => toggle(o.id)} />{o.text}</label>)}</fieldset>);
   if (solar) return <><SolarPump val={val} set={set} />{question}</>;
@@ -112,7 +112,7 @@ export const WIDGETS = {
   drag_drop: { C: DragDrop, init: () => ({}), out: (v) => v },
   multiple_choice: { C: MultipleChoice, init: () => ({ selected: [] }), out: (v) => v,
     done: (c, v) => (c.scene === 'solar_pump' ? { ...v, hour: 12, pump: true }
-      : c.scene === 'livestock' ? { ...v, type: v.type || 'cows', found: ['cover', 'vent', 'feed', 'floor', 'light'].map((id) => `${v.type || 'cows'}:${id}`) }
+      : c.scene === 'livestock' ? { ...v, matched: ['cows', 'sheep', 'poultry', 'goats'] }
       : c.spots ? { ...v, found: c.spots.map((x) => x.id) } : v) },
   calc: { C: Calc, init: () => ({ value: '' }), out: (v) => v },
   diagnosis: { C: Diagnosis, init: () => ({}), out: (v) => v },
