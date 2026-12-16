@@ -94,7 +94,7 @@ function RoomView() {
 
   const embed = youtubeEmbed(room.video_url);
   const hero = (<header className="room-hero">
-    <div className="rh-bg" aria-hidden style={room.cover_url ? { backgroundImage: `url(${room.cover_url})` } : undefined} />
+    <div className={`rh-bg${room.cover_url ? '' : ' art'}`} aria-hidden style={room.cover_url ? { backgroundImage: `url(${room.cover_url})` } : undefined} />
     <div className="wrap rh-in">
       <Link className="rh-back" to={room.paths ? `/paths/${room.paths.slug}` : '/paths'}><ArrowRight size={16} aria-hidden /> {room.paths ? `العودة إلى مسار ${room.paths.name_ar}` : 'العودة إلى المسارات'}</Link>
       <div className="rh-main">

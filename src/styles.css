@@ -542,3 +542,35 @@ img.avatar{object-fit:cover}
   .lbody>.row .btn{width:100%}
   .lbody .note-ok{overflow-wrap:anywhere}
 }
+
+/* ---------- room page: wide task list + field banner ---------- */
+.room-hero .rh-in,.split.solo>.pane-content{max-width:1440px}
+.room-hero .rh-in{min-height:270px}
+.rh-bg.art{right:auto;left:0;width:min(60%,900px);background:url(/room-banner.svg) left center/cover no-repeat;opacity:1;filter:none;transform:none;-webkit-mask-image:linear-gradient(to right,#000 60%,transparent);mask-image:linear-gradient(to right,#000 60%,transparent)}
+@media (max-width:900px){.room-hero .rh-in{min-height:0}.rh-bg.art{width:100%;opacity:.2}}
+
+/* ---------- leaderboard cards ---------- */
+.lb-bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:20px}.lb-mine{color:#6ea8ff}
+.lb-seg{display:flex;border:1px solid var(--lime);border-radius:6px;overflow:hidden}
+.lb-seg button{background:none;border:0;color:var(--tx);font:inherit;padding:8px 22px;min-height:40px;cursor:pointer}
+.lb-seg button[aria-pressed=true]{background:var(--lime);color:#141c2b;font-weight:700}
+.lb-card{position:relative;overflow:hidden;display:flex;gap:16px;background:var(--elev);border:1px solid var(--bd);border-radius:8px;color:var(--tx);text-decoration:none}
+.lb-card:hover,.lb-card.me{border-color:var(--lime)}
+.lb-ava{width:70px;height:70px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--bg2);font-size:1.6rem}
+.lb-who{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}.lb-who b{font-size:1.1rem}
+.lb-stats{display:flex;justify-content:space-between;gap:24px;font-size:.9rem}.lb-stats>span{display:flex;flex-direction:column;align-items:center}.lb-stats b{font-size:1.05rem}
+.lb-rank{font-size:1.5rem;min-width:28px;text-align:center}
+.lb-card.first{align-items:center;padding:28px 24px;margin-bottom:26px;gap:32px}
+.first .lb-ava{width:100px;height:100px;border:4px solid var(--lime)}
+.first .lb-who{flex:1}.first .lb-stats{margin-inline-end:170px}
+.lb-crown{position:absolute;left:0;bottom:0;width:200px;height:110px;background:var(--lime);color:#141c2b;clip-path:polygon(0 0,0 100%,100% 100%);display:flex;align-items:flex-end;padding:14px 24px;direction:ltr}
+.lb-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin-bottom:26px}
+.lb-card.top{flex-direction:column;padding:24px}.top .lb-rank{position:absolute;inset-inline-end:24px;top:22px}
+.lb-card.line{align-items:center;padding:12px 18px;margin-bottom:10px}.line .lb-ava{width:44px;height:44px;font-size:1.1rem}.line .lb-who{flex:1}
+@media (max-width:900px){
+  .lb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .lb-card.top{padding:14px}.top .lb-rank{inset-inline-end:14px;top:12px}.top .lb-stats{gap:6px;font-size:.8rem}
+  .lb-card.first,.lb-card.line{flex-wrap:wrap;gap:12px;padding:16px}.first .lb-ava{width:70px;height:70px}
+  .first .lb-stats{margin:0;width:100%;justify-content:space-around;padding-bottom:36px}.line .lb-stats{width:100%}
+  .lb-crown{width:110px;height:60px;padding:6px 10px}.lb-crown svg{width:22px;height:22px}
+}
