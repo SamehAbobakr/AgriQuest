@@ -8,6 +8,11 @@ import { Bars, Ring, Thumb } from '../components/ui';
 import { youtubeEmbed, parseLinks } from '../lib/youtube';
 
 export default function Room() {
+  const { slug } = useParams(); const { user } = useAuth();
+  return <RoomView key={`${slug}:${user?.id || 'guest'}`} />;
+}
+
+function RoomView() {
   const { slug } = useParams(); const { user, refreshProfile } = useAuth();
   const [room, setRoom] = useState(null); const [st, setSt] = useState(null); const [joined, setJoined] = useState(null); const [tasks, setTasks] = useState([]);
   const [done, setDone] = useState(new Set()); const [ans, setAns] = useState({}); const [fb, setFb] = useState({}); const [err, setErr] = useState('');
@@ -169,9 +174,9 @@ export default function Room() {
               <span className="tt">{t.title}</span>
               <span className="tr"><span className="chip"><bdi>{t.points} XP</bdi></span>{t.kind === 'lab' && <FlaskConical size={18} aria-hidden />}{isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}</span>
             </button>
-            {isOpen && <div className="task-b">
+            <div className={`task-wrap${isOpen ? ' open' : ''}`}><div><div className="task-b">
               {t.kind === 'lab' && <div className="task-top"><button className="btn" disabled={!joined} onClick={() => toLab(t)}>{joined ? <FlaskConical size={16} aria-hidden /> : <Lock size={16} aria-hidden />} {joined ? 'افتح المختبر' : 'انضم لفتح المختبر'}</button></div>}
-              {t.body && <p>{t.body}</p>}
+              {t.body && <p style={{ whiteSpace: 'pre-line' }}>{t.body}</p>}
               {t.image_url && <img className="task-img" src={t.image_url} alt="" loading="lazy" />}
               {parseLinks(t.links).length > 0 && <ul className="task-links">{parseLinks(t.links).map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} aria-hidden /> <bdi>{l.title}</bdi></a></li>)}</ul>}
               {(t.kind !== 'lab' || t.lab_config?.flag) && (<>
@@ -182,7 +187,7 @@ export default function Room() {
                 {t.kind !== 'lab' && t.hint && <details><summary><Lightbulb size={14} aria-hidden /> تلميح للإجابة</summary><p className="muted">{t.hint}</p></details>}
                 {fb[t.id] && <p role="status" className={`fb ${fb[t.id].ok ? 'good' : 'bad'}`}>{fb[t.id].text}</p>}</>)}
               {t.kind === 'lab' && labRes[t.id]?.ok && labRes[t.id].explanation && <div className="note-ok"><strong>الشرح:</strong> {labRes[t.id].explanation}</div>}
-            </div>}
+            </div></div></div>
           </article>);
         })}
         {joined && tasks.length === 0 && <p className="muted">لا توجد مهام في هذه الغرفة بعد.</p>}
