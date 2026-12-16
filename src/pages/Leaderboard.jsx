@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 const PERIODS = { weekly: 'الأسبوع', monthly: 'الشهر', overall: 'الإجمالي' };
@@ -8,7 +9,7 @@ function Change({ v }) {
 }
 function Row({ r, names, me }) {
   return (<tr className={me ? 'me' : ''}><td><span className={`rk ${r.rnk <= 3 ? `r${r.rnk}` : ''}`}>{r.rnk}</span></td>
-    <td><span className="user">{r.avatar_url ? <img src={r.avatar_url} alt="" /> : <span className="ava" aria-hidden>{r.username[0]}</span>}<bdi>{r.username}</bdi></span></td>
+    <td><Link className="user" to={`/u/${r.username}`}>{r.avatar_url ? <img src={r.avatar_url} alt="" /> : <span className="ava" aria-hidden>{r.username[0]}</span>}<bdi>{r.username}</bdi></Link></td>
     <td>{names[r.level]}</td><td><bdi>{r.pts}</bdi></td><td><Change v={r.chg} /></td></tr>);
 }
 export default function Leaderboard() {

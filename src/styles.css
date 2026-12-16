@@ -506,3 +506,14 @@ button.rm-card{width:100%;font:inherit;text-align:start;cursor:pointer;padding:0
 .pc-body .li-box{margin-top:0;flex-direction:column}.pc-body .li-box .btn{width:100%}
 @media (max-width:900px){.pd-title h1{font-size:1.6rem}.pd-h2{font-size:1.5rem}.pd-desc{font-size:1.05rem}}
 .facts dd[dir=ltr]{justify-self:start}
+
+/* الملف العام والمتابعة */
+img.avatar{object-fit:cover}
+.ava-prev{width:120px;height:120px;border-radius:50%;object-fit:cover;display:grid;place-items:center;font-size:3rem;font-weight:700;background:var(--lime);color:#10200a;text-transform:uppercase}
+.ava-edit{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.ava-edit label:focus-within{outline:2px solid var(--lime)}
+.pubprof{max-width:560px;margin:32px auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}.pubprof h1,.pubprof p{margin:0}
+.plinks{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.plinks a{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--elev);color:var(--tx)}.plinks a:hover{color:var(--lime)}
+.follow{display:flex;flex-direction:column;gap:10px;margin:12px 0;align-self:stretch}.fcounts{display:flex;gap:18px;justify-content:center}
+.fcounts button{background:none;border:0;color:var(--tx2);font:inherit;cursor:pointer}.fcounts b{color:var(--tx)}
+.flist{list-style:none;padding:0;margin:0;max-height:260px;overflow:auto}.flist a{display:flex;align-items:center;gap:10px;padding:6px}.flist .avatar{width:36px;height:36px;font-size:1rem;background:var(--lime)}
+.tbl a.user{color:inherit;text-decoration:none}

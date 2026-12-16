@@ -6,6 +6,7 @@ import { linkedInAddUrl } from '../lib/linkedin';
 import { useAuth } from '../context/AuthContext';
 import Heatmap from '../components/Heatmap';
 import BadgeGrid from '../components/BadgeGrid';
+import { FollowBox, ProfileEditor, ProfileLinks } from '../components/Social';
 import { Thumb } from '../components/ui';
 
 function Grid() {
@@ -16,7 +17,7 @@ function Grid() {
 }
 
 export default function Dashboard() {
-  const { user, profile, profileError, refreshProfile, signOut } = useAuth(); const [levels, setLevels] = useState([]); const [joins, setJoins] = useState(null); const [cal, setCal] = useState(null); const [badges, setBadges] = useState(null); const [certs, setCerts] = useState([]); const [saved, setSaved] = useState(null);
+  const { user, profile, profileError, refreshProfile, signOut } = useAuth(); const [levels, setLevels] = useState([]); const [joins, setJoins] = useState(null); const [cal, setCal] = useState(null); const [badges, setBadges] = useState(null); const [certs, setCerts] = useState([]); const [saved, setSaved] = useState(null); const [editing, setEditing] = useState(false);
   useEffect(() => {
     supabase.from('levels').select('*').order('level').then(({ data }) => setLevels(data || []));
     supabase.from('room_joins').select('completed_at, rooms(slug,title,cover_url)').order('joined_at', { ascending: false }).then(({ data }) => setJoins(Array.isArray(data) ? data : []));
@@ -55,6 +56,9 @@ export default function Dashboard() {
         <div className="ava-big">{profile.avatar_url ? <img src={profile.avatar_url} alt="" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} /> : name[0]?.toUpperCase()}<Crown className="crown" size={70} strokeWidth={1.6} aria-hidden /></div>
         <h1><bdi>{name}</bdi></h1>
         <div className="sub"><span><Sprout size={15} aria-hidden /> المستوى {profile.level}: {cur?.name_ar}</span>{profile.created_at && <span><CalendarDays size={15} aria-hidden /> انضممت في {new Date(profile.created_at).toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' })}</span>}</div>
+        <ProfileLinks links={profile.links} />
+        <FollowBox id={profile.id} />
+        <button type="button" className="btn ghost" aria-expanded={editing} onClick={() => setEditing((v) => !v)}>{editing ? 'إغلاق التعديل' : 'تعديل الملف والصورة'}</button>
         <div className="bar-wrap" role="img" aria-label={`التقدم للمستوى التالي ${pct}%`}><div className="fill" style={{ width: `${pct}%` }} /><span>{next ? `${next.min_xp - profile.xp} XP للمستوى «${next.name_ar}»` : 'أعلى مستوى'}</span></div>
         <div className="p-actions"><Link className="btn blue" to="/paths">تابع التعلم</Link><Link className="btn ghost" to="/leaderboard">ترتيبي</Link></div>
         <div className="ready"><div className="rb"><i style={{ width: `${ready}%` }} /></div><div className="in">
@@ -68,6 +72,7 @@ export default function Dashboard() {
           <div><strong><bdi>{streak.best}</bdi></strong><span>أطول سلسلة أيام</span></div>
           <div><strong><bdi>{earned}</bdi></strong><span>الشارات المكتسبة</span></div>
         </div>
+        {editing && <ProfileEditor profile={profile} onSaved={refreshProfile} />}
         {hmData && <section className="panel"><h2>النشاط خلال السنة <span title="اليوم النشط = يوم أنجزت فيه مهمة جديدة لأول مرة" style={{ color: 'var(--tx2)', display: 'inline-flex' }}><Info size={16} aria-label="اليوم النشط = يوم أنجزت فيه مهمة جديدة لأول مرة. تصفح الصفحات أو إعادة مهمة منجزة لا يحتسب." /></span></h2>
           <span className="count"><bdi>{total}</bdi> مهمة منجزة في آخر سنة</span>
           <div className="stats"><div><strong><bdi>{streak.cur}</bdi></strong><small className="muted"><Flame size={13} aria-hidden /> السلسلة الحالية</small></div>
