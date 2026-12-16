@@ -38,9 +38,13 @@ const SPEC = {
       T('formula', 'المعادلة (مثال: 2*PI*rpm*torque/60000)', { ltr: true }), T('decimals', 'المنازل العشرية', { t: 'number' })] }] },
   hotspots: { top: [T('image_url', 'الصورة', { t: 'image' })], visual: true, arrays: [
     { k: 'prompts', title: 'ما يطلب تحديده', fields: [TXT('text', 'المطلوب'), T('k_x', '', { t: 'rect' })] }] },
+  tractor: { top: [T('flag', 'إظهار العلم بعد الحل الصحيح', { t: 'checkbox' }),
+    T('word_prompt', 'السؤال النظري (إجابة بكلمة واحدة)'), T('word_length', 'عدد حروف الإجابة', { t: 'number' }),
+    T('word_hint', 'تلميح قصير (اختياري)'), T('k_word', 'كلمة الإجابة الصحيحة'), EXPL], arrays: [
+    { k: 'options', title: 'خيارات سؤال التحدي', fields: [TXT(), CORRECT] }] },
 };
 
-const init = (type) => ({ ...Object.fromEntries(SPEC[type].top.filter((f) => !f.k.startsWith('k_')).map((f) => [f.k, f.t === 'checkbox' ? false : ''])), ...Object.fromEntries(SPEC[type].arrays.map((a) => [a.k, []])) });
+const init = (type) => ({ ...Object.fromEntries(SPEC[type].top.filter((f) => !f.k.startsWith('k_')).map((f) => [f.k, f.t === 'checkbox' ? false : ''])), ...Object.fromEntries(SPEC[type].arrays.map((a) => [a.k, []])), ...(type === 'tractor' ? { word_length: 6, word_hint: 'يبدأ بحرف الألف' } : {}) });
 function split(d) {
   const cfg = {}; const key = {};
   for (const [k, v] of Object.entries(d)) {
@@ -78,6 +82,12 @@ function validate(type, d) {
       const vars = Object.fromEntries(A('controls').map((c) => [c.id, Number(c.def ?? c.min)]));
       return A('outputs').some((o) => Number.isNaN(evalFormula(o.formula, vars))) ? 'معادلة مخرج غير صالحة (استخدم أسماء المتغيرات فقط)' : ''; }
     case 'hotspots': return !d.image_url ? 'ارفع الصورة' : !A('prompts').length ? 'أضف مطلوبا واحدا على الأقل' : A('prompts').some((p) => !num(p.k_x)) ? 'ارسم منطقة لكل مطلوب' : '';
+    case 'tractor': { const c = A('options').filter((o) => o.k_correct).length;
+      if (A('options').length < 2 || c !== 1) return 'أضف خيارين على الأقل مع تحديد إجابة صحيحة واحدة لسؤال التحدي';
+      if (!String(d.word_prompt || '').trim()) return 'اكتب نص السؤال النظري';
+      const w = Array.from(String(d.k_word || '').replace(/\s/g, ''));
+      if (!w.length) return 'اكتب كلمة الإجابة الصحيحة للسؤال النظري';
+      return Number(d.word_length) === w.length ? '' : `عدد الحروف لازم يساوي طول كلمة الإجابة (${w.length})`; }
     default: return 'نوع غير معروف';
   }
 }

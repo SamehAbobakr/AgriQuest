@@ -4,6 +4,7 @@ import { evalFormula } from '../../lib/labs';
 import SolarPump from './SolarPump';
 import GrainSilo from './GrainSilo';
 import LivestockBarn from './LivestockBarn';
+import TractorLab from './TractorLab';
 
 function ImageMatch({ cfg, val, set }) {
   return (<div className="lab-grid">{cfg.items.map((it, i) => (
@@ -118,4 +119,8 @@ export const WIDGETS = {
   diagnosis: { C: Diagnosis, init: () => ({}), out: (v) => v },
   simulation: { C: Simulation, init: (c) => Object.fromEntries(c.controls.map((x) => [x.id, x.def ?? x.min])), out: (v) => ({ values: v }) },
   hotspots: { C: Hotspots, init: () => ({}), out: (v) => v },
+  tractor: { C: TractorLab, init: () => ({ tractor: null, parts: [], order: [], word: [], selected: [] }),
+    out: (v) => ({ ...v, word: (v.word || []).join(''), parts: v.parts || [], order: v.order || [], selected: v.selected || [] }),
+    done: (c, v) => ({ ...v, tractor: v.tractor || 'medium', parts: ['engine', 'clutch', 'gearbox', 'wheels'],
+      order: ['engine', 'clutch', 'gearbox', 'differential', 'wheels'], word: v.word || [], selected: v.selected || [] }) },
 };
