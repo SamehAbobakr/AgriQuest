@@ -632,3 +632,10 @@ img.avatar{object-fit:cover}
 @keyframes solar-flow{to{stroke-dashoffset:-11}}
 @keyframes solar-hum{50%{transform:translateY(.8px)}}
 @media (prefers-reduced-motion:reduce){.solar *{animation:none!important;transition:none!important}}
+
+/* ---------- lab open on desktop: fixed workspace under the header, the page itself does not scroll ---------- */
+@media (min-width:901px){
+  html:has(.split.lab-on){overflow:hidden}
+  .split.lab-on{position:fixed;inset:var(--hdr) 0 0 0;height:auto;min-height:0;grid-template-rows:minmax(0,1fr);z-index:20}
+  .split.lab-on>.pane-lab,.split.lab-on>.pane-content{min-height:0;overscroll-behavior:contain}
+}
