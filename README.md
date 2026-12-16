@@ -79,3 +79,4 @@
 نفذ `supabase/migrations/013_social.sql` بعد 012، ثم أعد النشر. رفع الصور يحتاج R2 (أو `npm run cf:dev` محليا).
 
 29. نفذ `supabase/migrations/020_paths_prerequisites_null_safe.sql` ثم `021_certificate_settings.sql`. الأول يمنع خطأ «المتطلبات» الفارغة، والثاني ينشئ جدول إعدادات الشهادة. من `/admin/certdesign` ارفع الشعار والختم والتوقيعين واكتب أسماء الموقعين.
+30. نفذ `supabase/migrations/022_path_certificate_image.sql`. من `/admin/paths` تظهر خانة «صورة الشهادة في صفحة المسار» لكل مسار.
