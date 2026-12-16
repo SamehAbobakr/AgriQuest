@@ -23,16 +23,16 @@ create policy admin_badges on badges for all to authenticated using (is_admin())
 create index on score_ledger(created_at, user_id);
 
 insert into badges(slug,name_ar,description,icon,category,rarity,condition_type,threshold,position) values
- ('first-join','أول خطوة','انضممت إلى أول غرفة','Footprints','تعلّم','common','rooms_joined',1,1),
- ('first-room','أول غرفة','أكملت أول غرفة','Trophy','تعلّم','common','rooms_completed',1,2),
- ('rooms-5','مثابر','أكملت 5 غرف','Medal','تعلّم','rare','rooms_completed',5,3),
- ('first-flag','صائد الأعلام','حللت أول Flag','Flag','تحدٍّ','common','flags_completed',1,4),
- ('hard-room','تحدي الصعب','أكملت غرفة صعبة أو مجنونة','Mountain','تحدٍّ','epic','hard_rooms_completed',1,5),
- ('first-path','خريج مسار','أكملت مسارًا تعليميًا كاملًا','Map','تعلّم','epic','paths_completed',1,6),
- ('streak-3','ثلاثة أيام','تعلّمت 3 أيام متتالية','Flame','التزام','common','streak_days',3,7),
- ('streak-7','أسبوع كامل','تعلّمت 7 أيام متتالية','Flame','التزام','rare','streak_days',7,8),
- ('streak-30','شهر من الالتزام','تعلّمت 30 يومًا متتاليًا','Flame','التزام','legendary','streak_days',30,9),
- ('days-30','ثلاثون يوم نشاط','30 يوم تعلّم نشط','CalendarCheck','التزام','epic','active_days',30,10),
+ ('first-join','أول خطوة','انضممت إلى أول غرفة','Footprints','تعلم','common','rooms_joined',1,1),
+ ('first-room','أول غرفة','أكملت أول غرفة','Trophy','تعلم','common','rooms_completed',1,2),
+ ('rooms-5','مثابر','أكملت 5 غرف','Medal','تعلم','rare','rooms_completed',5,3),
+ ('first-flag','صائد الأعلام','حللت أول Flag','Flag','تحد','common','flags_completed',1,4),
+ ('hard-room','تحدي الصعب','أكملت غرفة صعبة أو مجنونة','Mountain','تحد','epic','hard_rooms_completed',1,5),
+ ('first-path','خريج مسار','أكملت مسارا تعليميا كاملا','Map','تعلم','epic','paths_completed',1,6),
+ ('streak-3','ثلاثة أيام','تعلمت 3 أيام متتالية','Flame','التزام','common','streak_days',3,7),
+ ('streak-7','أسبوع كامل','تعلمت 7 أيام متتالية','Flame','التزام','rare','streak_days',7,8),
+ ('streak-30','شهر من الالتزام','تعلمت 30 يوما متتاليا','Flame','التزام','legendary','streak_days',30,9),
+ ('days-30','ثلاثون يوم نشاط','30 يوم تعلم نشط','CalendarCheck','التزام','epic','active_days',30,10),
  ('level-5','متقدم','وصلت إلى المستوى 5','Star','مستوى','rare','level_reached',5,11);
 
 -- internal helpers (not callable from the client)

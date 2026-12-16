@@ -1,12 +1,17 @@
-// One generator for the certificate artwork: used by the app (inline SVG) and by scripts/preview-cert.mjs.
+// One generator for the certificate artwork. Used by: the verify page (full certificate), the path page (preview card),
+// scripts/preview-cert.mjs and the Open Graph image. Light paper + dark diagonal band (same look as the reference path page).
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const clip = (s, n) => { const t = String(s ?? '').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 export function fmtHoursAr(min) {
   const h = Math.round((min / 60) * 10) / 10;
   if (!Number.isInteger(h)) return `${h.toLocaleString('ar-EG')} ساعة`;
   const n = h.toLocaleString('ar-EG');
   return h === 1 ? 'ساعة واحدة' : h === 2 ? 'ساعتان' : h <= 10 ? `${n} ساعات` : `${n} ساعة`;
 }
-const AR = "'Amiri','Noto Naskh Arabic',serif"; const SANS = "'IBM Plex Sans Arabic','Inter',sans-serif"; const LAT = "'Inter','IBM Plex Sans Arabic',sans-serif";
+const AR = "'Amiri','Noto Naskh Arabic',serif"; const SANS = "'IBM Plex Sans Arabic','Ubuntu',sans-serif"; const LAT = "'Ubuntu','Inter','IBM Plex Sans Arabic',sans-serif";
+const AR_ = 'direction="rtl" text-anchor="start"'; // right-aligned Arabic: in rtl, "start" is the right edge (explicit so it never depends on the page direction)
+const INK = '#10200a'; const MUTED = '#5b6573'; const GREEN = '#14532d';
+
 function qrRects(qr, x, y, size) {
   const c = size / qr.size; let d = '';
   for (let r = 0; r < qr.size; r++) { let run = 0;
@@ -16,54 +21,76 @@ function qrRects(qr, x, y, size) {
     } }
   return `<path d="${d}" fill="#0b1f18"/>`;
 }
-export function certificateSvg({ name, path, issuedAt, minutes, code, url, qr }) {
-  const date = new Date(issuedAt).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
-  const nameSize = name.length <= 14 ? 112 : name.length <= 22 ? 92 : name.length <= 30 ? 72 : 56;
-  const pathSize = path.length <= 24 ? 64 : path.length <= 36 ? 52 : 42;
-  let guil = ''; for (let i = 0; i < 36; i++) guil += `<ellipse rx="520" ry="170" transform="rotate(${i * 5})"/>`;
+// grey stand-in for the QR code in the preview card
+function qrPlaceholder(x, y, size) {
+  const u = size / 9; const f = (cx, cy) => `<rect x="${x + cx * u}" y="${y + cy * u}" width="${3 * u}" height="${3 * u}" fill="none" stroke="#9aa39a" stroke-width="${u * 0.5}"/><rect x="${x + (cx + 1) * u}" y="${y + (cy + 1) * u}" width="${u}" height="${u}" fill="#9aa39a"/>`;
+  let dots = ''; [[4, 1], [5, 3], [4, 4], [6, 5], [3, 6], [5, 7], [7, 7], [4, 8], [8, 4]].forEach(([a, b]) => { dots += `<rect x="${x + a * u}" y="${y + b * u}" width="${u * 0.8}" height="${u * 0.8}" fill="#9aa39a"/>`; });
+  return f(0, 0) + f(6, 0) + f(0, 6) + dots;
+}
+const SIG1 = 'M0 34c12-30 22-36 28-18s10 14 20-8c4 16 18 16 30-6m-6 18c24-2 44-6 70-14';
+const SIG2 = 'M0 30c8-24 14-30 20-14 6-20 14-20 20 0s14 6 22-8c6 14 18 10 28-10m-8 24c22 2 40-2 62-10';
+// kind: 'full' = the real certificate; 'preview' = card on the path page (placeholders instead of data)
+export function certificateSvg({ name = '', path = '', issuedAt, minutes = 0, code = '', url = '', qr, preview = false, done = true, ids = preview ? 'p' : 'f' } = {}) {
+  const who = clip(name, 56); const pth = clip(path, 64); const hasName = !!who; const id = (s) => `${ids}-${s}`;
+  const date = issuedAt ? new Date(issuedAt).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+  const nameSize = who.length <= 14 ? 104 : who.length <= 22 ? 88 : who.length <= 32 ? 70 : 54;
+  const pathSize = pth.length <= 22 ? 70 : pth.length <= 34 ? 56 : pth.length <= 46 ? 46 : 38;
+  let guil = ''; for (let i = 0; i < 30; i++) guil += `<ellipse rx="470" ry="150" transform="rotate(${i * 6})"/>`;
   let star = ''; for (let i = 0; i < 48; i++) { const r = i % 2 ? 60 : 74; const a = (i * Math.PI) / 24; star += `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)} `; }
-  const col = (x, label, value, ltr) => `<text x="${x}" y="866" font-size="21" fill="#a1aab8" font-family="${SANS}">${label}</text>
-    <text x="${x}" y="910" font-size="30" font-weight="700" fill="#f8fafc" font-family="${ltr ? LAT : SANS}" ${ltr ? 'direction="ltr" letter-spacing="2"' : ''}>${esc(value)}</text>`;
+  const col = (x, label, value, ltr) => `<text x="${x}" y="792" font-size="22" fill="${MUTED}" font-family="${SANS}" ${AR_}>${label}</text>
+    <text x="${x}" y="842" font-size="${ltr ? 28 : 33}" font-weight="700" fill="${INK}" font-family="${ltr ? LAT : SANS}" ${ltr ? 'direction="ltr" text-anchor="end" letter-spacing="1.5"' : AR_}>${esc(value)}</text>`;
+  const bars = (x, y, w1, w2) => `<g fill="#cfd6c8"><rect x="${x - w1}" y="${y}" width="${w1}" height="16" rx="8"/><rect x="${x - w2}" y="${y + 30}" width="${w2}" height="16" rx="8"/></g>`;
+
+  const light = [];
+  // title tag + english subtitle
+  light.push(`<rect x="1170" y="92" width="330" height="68" rx="10" fill="#a3ea2a"/><text x="1335" y="140" font-size="38" font-weight="700" fill="${INK}" font-family="${SANS}" text-anchor="middle">شهادة إتمام</text>`);
+  light.push(`<text x="1500" y="208" font-size="21" fill="${MUTED}" letter-spacing="6" font-family="${LAT}" direction="ltr" text-anchor="end">CERTIFICATE OF COMPLETION</text>`);
+  if (!preview) light.push(`<text x="1500" y="318" font-size="34" fill="${MUTED}" font-family="${SANS}" ${AR_}>تشهد منصة <tspan font-family="${LAT}" font-weight="700" fill="${GREEN}">AgriQuest</tspan> بأن</text>`);
+  // learner
+  light.push(`<text x="1500" y="${preview ? 400 : 452}" font-size="${preview ? Math.min(nameSize, 96) : nameSize}" font-weight="700" fill="${hasName ? INK : '#2b3340'}" font-family="${AR}" ${AR_}>${hasName ? esc(who) : 'اسمك هنا'}</text>`);
+  light.push(`<line x1="${preview ? 640 : 700}" y1="${preview ? 436 : 520}" x2="1500" y2="${preview ? 436 : 520}" stroke="#b6bfae" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>`);
+  if (!preview) light.push(`<text x="1500" y="590" font-size="32" fill="${MUTED}" font-family="${SANS}" ${AR_}>قد أتم بنجاح جميع غرف المسار التعليمي</text>`);
+  // path
+  if (preview) light.push(hasName && pth ? `<text x="1500" y="500" font-size="${Math.min(pathSize, 48)}" font-weight="700" fill="${GREEN}" font-family="${AR}" ${AR_}>${esc(pth)}</text>` : bars(1500, 470, 640, 380));
+  else light.push(`<text x="1500" y="690" font-size="${pathSize}" font-weight="700" fill="${GREEN}" font-family="${AR}" ${AR_}>${esc(pth)}</text><rect x="1380" y="718" width="120" height="6" rx="3" fill="#a3ea2a"/>`);
+  // facts
+  if (!preview) {
+    light.push(col(1500, 'تاريخ الإتمام', date), col(1215, 'مدة التعلم المقدرة', fmtHoursAr(minutes)), col(960, 'رقم الشهادة', code, true));
+    light.push(`<path d="M1240 770v90M985 770v90" stroke="#c7cfbe" stroke-width="2"/>`);
+    light.push(`<text x="1500" y="890" font-size="18" fill="#7b8491" font-family="${SANS}" ${AR_}>* مدة التعلم تقدير وضعه المشرفون وليس وقتا مقاسا.</text>`);
+  }
+  // signatures
+  const sy = preview ? 884 : 960; const sg = (cx, d, label) => `<g transform="translate(${cx - 78} ${sy - 62})" fill="none" stroke="#374151" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="${done ? 1 : 0.55}"><path d="${d}"/></g>
+    <line x1="${cx - 150}" y1="${sy}" x2="${cx + 150}" y2="${sy}" stroke="#9aa391" stroke-width="2"/><text x="${cx}" y="${sy + 36}" font-size="23" fill="${MUTED}" font-family="${SANS}" text-anchor="middle">${label}</text>`;
+  light.push(sg(1350, SIG1, 'مؤسس المنصة'), sg(1010, SIG2, 'الإدارة الأكاديمية'));
+  if (!preview) {
+    light.push(`<text x="1500" y="1046" font-size="19" fill="${MUTED}" font-family="${SANS}" ${AR_}>للتحقق من صحة الشهادة امسح الرمز أو افتح الرابط:</text>`);
+    light.push(`<text x="1500" y="1076" font-size="20" font-weight="700" fill="${GREEN}" font-family="${LAT}" direction="ltr" text-anchor="end">${esc(url)}</text>`);
+  }
+
+  const qrBox = `<rect x="150" y="${preview ? 836 : 826}" width="200" height="200" rx="16" fill="#f8fafc"/>${qr && !preview ? qrRects(qr, 168, 844, 164) : qrPlaceholder(172, preview ? 858 : 848, 156)}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1130" width="1600" height="1130" text-anchor="middle">
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1c16"/><stop offset=".5" stop-color="#0f1117"/><stop offset="1" stop-color="#0a1c16"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a1"/><stop offset=".35" stop-color="#d4a84a"/><stop offset=".65" stop-color="#8a6a24"/><stop offset="1" stop-color="#f0d27a"/></linearGradient>
- <linearGradient id="em" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#10b981"/></linearGradient>
- <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4a84a" stop-opacity="0"/><stop offset=".5" stop-color="#f0d27a"/><stop offset="1" stop-color="#d4a84a" stop-opacity="0"/></linearGradient>
- <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#10b981" stop-opacity=".22"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></radialGradient>
- <g id="corner"><path d="M72 170V72H170" fill="none" stroke="url(#gold)" stroke-width="5"/><path d="M96 170V96H170" fill="none" stroke="#10b981" stroke-opacity=".7" stroke-width="2"/>
-  <circle cx="72" cy="72" r="9" fill="url(#gold)"/><circle cx="72" cy="72" r="4" fill="#0a1c16"/><path d="M118 118c18 0 30-12 30-30" fill="none" stroke="url(#gold)" stroke-width="2"/></g>
- <g id="leaf"><path d="M0 24V-2" stroke="#34d399" stroke-width="4" stroke-linecap="round"/><path d="M0 0C-20-2-30-14-30-28C-14-28-2-18 0 0Z" fill="url(#em)"/><path d="M0 8C18 6 28-6 28-20C12-20 2-10 0 8Z" fill="#34d399"/></g>
+ <linearGradient id="${id('dk')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14532d"/><stop offset="1" stop-color="#0a1f13"/></linearGradient>
+ <linearGradient id="${id('gold')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a1"/><stop offset=".4" stop-color="#d4a84a"/><stop offset=".7" stop-color="#8a6a24"/><stop offset="1" stop-color="#f0d27a"/></linearGradient>
+ <linearGradient id="${id('em')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a3ea2a"/><stop offset="1" stop-color="#34d399"/></linearGradient>
+ <clipPath id="${id('clip')}"><polygon points="0,0 640,0 420,1130 0,1130"/></clipPath>
+ <g id="${id('leaf')}"><path d="M0 24V-2" stroke="#a3ea2a" stroke-width="4" stroke-linecap="round"/><path d="M0 0C-20-2-30-14-30-28C-14-28-2-18 0 0Z" fill="#34d399"/><path d="M0 8C18 6 28-6 28-20C12-20 2-10 0 8Z" fill="#a3ea2a"/></g>
 </defs>
-<rect width="1600" height="1130" fill="url(#bg)"/>
-<ellipse cx="800" cy="565" rx="760" ry="520" fill="url(#glow)"/>
-<g transform="translate(800 565)" fill="none" stroke="#34d399" stroke-opacity=".07" stroke-width="1.2">${guil}<circle r="400"/><circle r="440"/></g>
-<rect x="28" y="28" width="1544" height="1074" rx="18" fill="none" stroke="url(#gold)" stroke-width="6"/>
-<rect x="46" y="46" width="1508" height="1038" rx="12" fill="none" stroke="#10b981" stroke-opacity=".55" stroke-width="1.6"/>
-<rect x="58" y="58" width="1484" height="1014" rx="8" fill="none" stroke="url(#gold)" stroke-opacity=".6" stroke-width="1"/>
-<use xlink:href="#corner"/><use xlink:href="#corner" transform="translate(1600 0) scale(-1 1)"/><use xlink:href="#corner" transform="translate(0 1130) scale(1 -1)"/><use xlink:href="#corner" transform="translate(1600 1130) scale(-1 -1)"/>
-<circle cx="800" cy="138" r="46" fill="#0a1c16" stroke="url(#gold)" stroke-width="3"/><use xlink:href="#leaf" transform="translate(800 140) scale(1.15)"/>
-<text x="800" y="228" font-size="36" font-weight="700" fill="url(#em)" letter-spacing="7" font-family="${LAT}" direction="ltr">AgriQuest</text>
-<text x="800" y="262" font-size="20" fill="#a1aab8" font-family="${SANS}" direction="rtl">منصة التعلّم التفاعلي للزراعة والهندسة الزراعية</text>
-<g direction="rtl">
-<text x="800" y="352" font-size="84" font-weight="700" fill="url(#gold)" font-family="${AR}">شهادة إتمام مسار تعليمي</text>
-<text x="800" y="414" font-size="20" fill="#a1aab8" letter-spacing="10" font-family="${LAT}" direction="ltr">CERTIFICATE OF COMPLETION</text>
-<rect x="520" y="440" width="220" height="2" fill="url(#fade)"/><rect x="860" y="440" width="220" height="2" fill="url(#fade)"/><path d="M800 430l10 11-10 11-10-11z" fill="url(#gold)"/>
-<text x="800" y="500" font-size="30" fill="#a1aab8" font-family="${SANS}">تشهد منصة <tspan font-family="${LAT}" font-weight="600" fill="#34d399">AgriQuest</tspan> بأن</text>
-<text x="800" y="602" font-size="${nameSize}" font-weight="700" fill="#f8fafc" font-family="${AR}">${esc(name)}</text>
-<rect x="380" y="650" width="840" height="2.5" fill="url(#fade)"/>
-<text x="800" y="706" font-size="30" fill="#a1aab8" font-family="${SANS}">قد أتمّ بنجاح جميع غرف المسار التعليمي</text>
-<rect x="290" y="730" width="1020" height="84" rx="42" fill="#10b981" fill-opacity=".09" stroke="#34d399" stroke-opacity=".45" stroke-width="1.5"/>
-<text x="800" y="${pathSize > 50 ? 788 : 782}" font-size="${pathSize}" font-weight="700" fill="url(#em)" font-family="${AR}">${esc(path)}</text>
-<path d="M590 836v104M1010 836v104" stroke="#d4a84a" stroke-opacity=".35"/>
-${col(1210, 'تاريخ الإتمام', date)}${col(800, 'مدة التعلّم المقدّرة', fmtHoursAr(minutes))}${col(400, 'رقم الشهادة', code, true)}
-<text x="800" y="938" font-size="16" fill="#7f8896" font-family="${SANS}">تقدير وضعه المشرفون وليس وقتًا مقاسًا</text>
-</g>
-<rect x="104" y="934" width="132" height="132" rx="14" fill="#f8fafc"/>${qrRects(qr, 115, 945, 110)}
-<g direction="rtl"><text x="800" y="1022" font-size="20" fill="#a1aab8" font-family="${SANS}">للتحقق من صحة الشهادة امسح الرمز أو افتح الرابط</text></g>
-<text x="800" y="1056" font-size="20" fill="#34d399" font-family="${LAT}" direction="ltr">${esc(url)}</text>
-<g transform="translate(1388 985)"><polygon points="${star}" fill="url(#gold)"/><circle r="52" fill="#0a1c16" stroke="#0a1c16" stroke-opacity=".4" stroke-width="2"/><circle r="47" fill="none" stroke="url(#gold)" stroke-width="2"/>
- <use xlink:href="#leaf" transform="translate(0 -8) scale(.62)"/><text y="28" font-size="22" font-weight="700" fill="#f0d27a" font-family="${AR}" direction="rtl">موثّقة</text></g>
-<g direction="rtl"><rect x="1060" y="1022" width="180" height="1.5" fill="#d4a84a" fill-opacity=".7"/><text x="1150" y="1050" font-size="19" fill="#a1aab8" font-family="${SANS}">إدارة المنصة</text></g>
+<rect width="1600" height="1130" fill="#f4f7ee"/>
+<g clip-path="url(#${id('clip')})"><rect width="1600" height="1130" fill="url(#${id('dk')})"/>
+ <g transform="translate(250 600)" fill="none" stroke="#a3ea2a" stroke-opacity=".09" stroke-width="1.4">${guil}<circle r="330"/><circle r="380"/></g></g>
+<polygon points="640,0 660,0 440,1130 420,1130" fill="#a3ea2a"/>
+<polygon points="684,0 688,0 468,1130 464,1130" fill="url(#${id('gold')})" opacity=".75"/>
+<rect x="22" y="22" width="1556" height="1086" rx="16" fill="none" stroke="url(#${id('gold')})" stroke-width="5"/>
+<rect x="38" y="38" width="1524" height="1054" rx="10" fill="none" stroke="#14532d" stroke-opacity=".35" stroke-width="1.5"/>
+<circle cx="250" cy="222" r="78" fill="#0a1f13" stroke="url(#${id('gold')})" stroke-width="4"/><use xlink:href="#${id('leaf')}" transform="translate(250 228) scale(1.9)"/>
+<text x="250" y="378" font-size="46" font-weight="700" fill="url(#${id('em')})" letter-spacing="6" font-family="${LAT}" direction="ltr">AgriQuest</text>
+<text x="250" y="428" font-size="23" fill="#d6e2cd" font-family="${SANS}">منصة التعلم التفاعلي</text><text x="250" y="462" font-size="23" fill="#d6e2cd" font-family="${SANS}">للزراعة والهندسة الزراعية</text>
+<g transform="translate(250 640)" opacity="${preview && !done ? 0.5 : 1}"><polygon points="${star}" fill="url(#${id('gold')})" transform="scale(1.35)"/><circle r="86" fill="#0a1f13"/><circle r="78" fill="none" stroke="url(#${id('gold')})" stroke-width="3"/>
+ <use xlink:href="#${id('leaf')}" transform="translate(0 -12) scale(1)"/><text y="48" font-size="34" font-weight="700" fill="#f0d27a" font-family="${AR}" direction="rtl">موثقة</text></g>
+${qrBox}
+${preview ? '' : `<text x="250" y="1074" font-size="20" fill="#d6e2cd" font-family="${SANS}">امسح للتحقق</text>`}
+${light.join('\n')}
 </svg>`;
 }

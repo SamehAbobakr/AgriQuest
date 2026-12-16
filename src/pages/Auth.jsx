@@ -14,12 +14,12 @@ export default function Auth() {
     e.preventDefault(); setMsg(''); setBusy(true);
     try {
       if (mode === 'register') {
-        if (!/^[A-Za-z0-9_]{3,20}$/.test(f.username)) throw new Error('اسم المستخدم: 3–20 حرفًا إنجليزيًا أو أرقامًا أو _');
+        if (!/^[A-Za-z0-9_]{3,20}$/.test(f.username)) throw new Error('اسم المستخدم: 3–20 حرفا إنجليزيا أو أرقاما أو _');
         if (f.password.length < 8) throw new Error('كلمة المرور 8 أحرف على الأقل');
         const { count } = await supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('username', f.username);
         if (count) throw new Error('اسم المستخدم مستخدم بالفعل');
         const { error } = await supabase.auth.signUp({ email: f.email, password: f.password, options: { data: { username: f.username, full_name: f.full_name }, emailRedirectTo: window.location.origin } });
-        if (error) throw error; setMsg('تم إنشاء الحساب. افحص بريدك لتأكيد الإيميل ثم سجّل الدخول.');
+        if (error) throw error; setMsg('تم إنشاء الحساب. افحص بريدك لتأكيد الإيميل ثم سجل الدخول.');
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.password });
         if (error) throw new Error('بيانات الدخول غير صحيحة أو الإيميل غير مؤكد'); nav(to, { replace: true });
@@ -27,7 +27,7 @@ export default function Auth() {
     } catch (er) { setMsg(er.message); } finally { setBusy(false); }
   }
   async function reset() {
-    if (!f.email) return setMsg('اكتب بريدك أولًا');
+    if (!f.email) return setMsg('اكتب بريدك أولا');
     const { error } = await supabase.auth.resetPasswordForEmail(f.email, { redirectTo: window.location.origin });
     setMsg(error ? 'تعذر إرسال الرابط' : 'أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك');
   }
@@ -44,7 +44,7 @@ export default function Auth() {
       <button className="btn" disabled={busy}>{mode === 'login' ? 'دخول' : 'إنشاء الحساب'}</button>
       <button type="button" className="btn ghost" onClick={google}>المتابعة عبر Google</button>
       <div className="row">
-        <button type="button" className="link" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'ليس لديك حساب؟ سجّل' : 'لديك حساب؟ ادخل'}</button>
+        <button type="button" className="link" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'ليس لديك حساب؟ سجل' : 'لديك حساب؟ ادخل'}</button>
         {mode === 'login' && <button type="button" className="link" onClick={reset}>نسيت كلمة المرور</button>}
       </div>
     </form>);

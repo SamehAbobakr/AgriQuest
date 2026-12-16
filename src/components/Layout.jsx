@@ -45,8 +45,8 @@ function StatsMenu({ profile, cal, levels }) {
       <h2>سلسلة الأيام</h2>
       <div className="sp-hero"><Flame size={64} aria-hidden /><strong><bdi>{st.cur}</bdi></strong><span>{st.cur === 1 ? 'يوم متتالي' : 'أيام متتالية'}</span></div>
       <ol className="sp-week">{week.map((d) => (<li key={d.key} className={`${d.on ? 'on' : ''} ${d.today ? 'today' : ''} ${d.future ? 'future' : ''}`}>
-        <span className="c" aria-label={d.on ? 'يوم نشط' : d.future ? 'لم يأتِ بعد' : 'يوم غير نشط'}>{d.on && <Check size={16} aria-hidden />}</span><small>{d.label}</small></li>))}</ol>
-      <div className="sp-stats"><div><strong><bdi>{st.best}</bdi></strong><span>أطول سلسلة</span></div><div><strong><bdi>{st.total}</bdi></strong><span>إجمالي أيام التعلّم</span></div></div>
+        <span className="c" aria-label={d.on ? 'يوم نشط' : d.future ? 'لم يأت بعد' : 'يوم غير نشط'}>{d.on && <Check size={16} aria-hidden />}</span><small>{d.label}</small></li>))}</ol>
+      <div className="sp-stats"><div><strong><bdi>{st.best}</bdi></strong><span>أطول سلسلة</span></div><div><strong><bdi>{st.total}</bdi></strong><span>إجمالي أيام التعلم</span></div></div>
       <p className="sp-note">أنجز مهمة جديدة كل يوم للحفاظ على سلسلتك.</p>
       <Link className="btn ghost" to="/dashboard" onClick={() => setOpen(null)}>عرض لوحتي</Link>
     </div>}
@@ -71,7 +71,7 @@ export function Layout() {
       </Link>
       <nav className="main-nav" aria-label="التنقل الرئيسي">
         {user && <NavLink to="/dashboard"><LayoutDashboard size={26} aria-hidden />لوحتي</NavLink>}
-        <NavLink to="/" end><BookOpen size={26} aria-hidden />تعلّم</NavLink>
+        <NavLink to="/" end><BookOpen size={26} aria-hidden />تعلم</NavLink>
         <NavLink to="/paths"><MapIcon size={26} aria-hidden />المسارات</NavLink>
         <NavLink to="/leaderboard"><Trophy size={26} aria-hidden />المتصدرون</NavLink>
         <NavLink to="/verify"><ShieldCheck size={26} aria-hidden />تحقق</NavLink>
@@ -96,6 +96,6 @@ export function Layout() {
 }
 export function Protected({ children }) {
   const { user, ready } = useAuth(); const loc = useLocation();
-  if (!ready) return <p className="muted wrap">جارٍ التحميل…</p>;
+  if (!ready) return <p className="muted wrap">جار التحميل…</p>;
   return user ? children : <Navigate to="/login" state={{ from: loc.pathname }} replace />;
 }

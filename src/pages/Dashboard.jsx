@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Circle, CheckCircle2, Crown, Flame, Gem, Info, Sprout } from 'lucide-react';
+import { Bookmark, CalendarDays, Circle, CheckCircle2, Crown, Flame, Gem, Info, Linkedin, Sprout } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { linkedInAddUrl } from '../lib/linkedin';
 import { useAuth } from '../context/AuthContext';
 import Heatmap from '../components/Heatmap';
 import BadgeGrid from '../components/BadgeGrid';
@@ -15,21 +16,23 @@ function Grid() {
 }
 
 export default function Dashboard() {
-  const { user, profile, profileError, refreshProfile, signOut } = useAuth(); const [levels, setLevels] = useState([]); const [joins, setJoins] = useState(null); const [cal, setCal] = useState(null); const [badges, setBadges] = useState(null); const [certs, setCerts] = useState([]);
+  const { user, profile, profileError, refreshProfile, signOut } = useAuth(); const [levels, setLevels] = useState([]); const [joins, setJoins] = useState(null); const [cal, setCal] = useState(null); const [badges, setBadges] = useState(null); const [certs, setCerts] = useState([]); const [saved, setSaved] = useState(null);
   useEffect(() => {
     supabase.from('levels').select('*').order('level').then(({ data }) => setLevels(data || []));
     supabase.from('room_joins').select('completed_at, rooms(slug,title,cover_url)').order('joined_at', { ascending: false }).then(({ data }) => setJoins(Array.isArray(data) ? data : []));
+    supabase.from('saved_rooms').select('room_id, rooms(slug,title,cover_url)').order('created_at', { ascending: false }).then(({ data }) => setSaved(Array.isArray(data) ? data.filter((x) => x.rooms) : []));
     supabase.rpc('activity_calendar').then(({ data }) => setCal(data));
     supabase.rpc('my_certificates').then(({ data }) => setCerts(Array.isArray(data) ? data : []));
     supabase.rpc('badge_status').then(({ data }) => setBadges(data || []));
   }, []);
+  async function unsave(id) { setSaved((l) => l.filter((x) => x.room_id !== id)); await supabase.from('saved_rooms').delete().eq('room_id', id); }
   if (!profile && profileError) return (<div className="card" role="alert" style={{ maxWidth: 640, margin: '40px auto' }}>
     <h2 className="err">تعذر تحميل ملفك الشخصي</h2><p className="muted">السبب:</p>
     <pre dir="ltr" style={{ whiteSpace: 'pre-wrap' }}>{profileError}</pre>
-    <p className="muted">إن كان السبب «لا يوجد صف»، نفّذ في SQL Editor:</p>
+    <p className="muted">إن كان السبب «لا يوجد صف»، نفذ في SQL Editor:</p>
     <pre dir="ltr" style={{ whiteSpace: 'pre-wrap', fontSize: '.8rem' }}>{`insert into profiles(id, username) values ('${user?.id}', 'user_${String(user?.id).slice(0, 8)}') on conflict do nothing;`}</pre>
     <div className="row" style={{ justifyContent: 'flex-start' }}><button className="btn" onClick={refreshProfile}>إعادة المحاولة</button><button className="btn ghost" onClick={signOut}>تسجيل الخروج</button></div></div>);
-  if (!profile) return <p className="muted">جارٍ التحميل…</p>;
+  if (!profile) return <p className="muted">جار التحميل…</p>;
   const streak = { cur: 0, best: 0, total: 0, ...(cal?.streak || {}) }; const days = Array.isArray(cal?.days) ? cal.days : [];
   const hmData = cal ? { ...cal, days, streak } : null; const myJoins = (joins || []).filter((j) => j.rooms);
   const cur = levels.find((l) => l.level === profile.level); const next = levels.find((l) => l.level === profile.level + 1);
@@ -53,7 +56,7 @@ export default function Dashboard() {
         <h1><bdi>{name}</bdi></h1>
         <div className="sub"><span><Sprout size={15} aria-hidden /> المستوى {profile.level}: {cur?.name_ar}</span>{profile.created_at && <span><CalendarDays size={15} aria-hidden /> انضممت في {new Date(profile.created_at).toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' })}</span>}</div>
         <div className="bar-wrap" role="img" aria-label={`التقدم للمستوى التالي ${pct}%`}><div className="fill" style={{ width: `${pct}%` }} /><span>{next ? `${next.min_xp - profile.xp} XP للمستوى «${next.name_ar}»` : 'أعلى مستوى'}</span></div>
-        <div className="p-actions"><Link className="btn blue" to="/paths">تابع التعلّم</Link><Link className="btn ghost" to="/leaderboard">ترتيبي</Link></div>
+        <div className="p-actions"><Link className="btn blue" to="/paths">تابع التعلم</Link><Link className="btn ghost" to="/leaderboard">ترتيبي</Link></div>
         <div className="ready"><div className="rb"><i style={{ width: `${ready}%` }} /></div><div className="in">
           <h3>رحلتك {ready}% مكتملة</h3>
           <ul>{steps.map(([t, d]) => <li key={t} className={d ? 'd' : ''}>{d ? <CheckCircle2 size={18} aria-hidden /> : <Circle size={18} aria-hidden />}{t}</li>)}</ul></div></div>
@@ -65,16 +68,22 @@ export default function Dashboard() {
           <div><strong><bdi>{streak.best}</bdi></strong><span>أطول سلسلة أيام</span></div>
           <div><strong><bdi>{earned}</bdi></strong><span>الشارات المكتسبة</span></div>
         </div>
-        {hmData && <section className="panel"><h2>النشاط خلال السنة <span title="اليوم النشط = يوم أنجزت فيه مهمة جديدة لأول مرة" style={{ color: 'var(--tx2)', display: 'inline-flex' }}><Info size={16} aria-label="اليوم النشط = يوم أنجزت فيه مهمة جديدة لأول مرة. تصفّح الصفحات أو إعادة مهمة منجزة لا يُحتسب." /></span></h2>
+        {hmData && <section className="panel"><h2>النشاط خلال السنة <span title="اليوم النشط = يوم أنجزت فيه مهمة جديدة لأول مرة" style={{ color: 'var(--tx2)', display: 'inline-flex' }}><Info size={16} aria-label="اليوم النشط = يوم أنجزت فيه مهمة جديدة لأول مرة. تصفح الصفحات أو إعادة مهمة منجزة لا يحتسب." /></span></h2>
           <span className="count"><bdi>{total}</bdi> مهمة منجزة في آخر سنة</span>
           <div className="stats"><div><strong><bdi>{streak.cur}</bdi></strong><small className="muted"><Flame size={13} aria-hidden /> السلسلة الحالية</small></div>
             <div><strong><bdi>{streak.best}</bdi></strong><small className="muted">أطول سلسلة</small></div>
-            <div><strong><bdi>{streak.total}</bdi></strong><small className="muted">إجمالي أيام التعلّم</small></div></div>
+            <div><strong><bdi>{streak.total}</bdi></strong><small className="muted">إجمالي أيام التعلم</small></div></div>
           <Heatmap data={hmData} /></section>}
         <section className="panel"><h2>الشارات</h2>{Array.isArray(badges) && <BadgeGrid badges={badges} />}</section>
         {Array.isArray(certs) && certs.length > 0 && <section className="panel"><h2>شهاداتي</h2><ul className="list">{certs.map((c) => (
           <li key={c.code} className="card row"><span>{c.path_name} — <bdi>{c.code}</bdi>{c.revoked && <span className="err"> (ملغاة)</span>}</span>
-            <Link className="btn ghost sm" to={`/verify/${c.code}`}>عرض الشهادة</Link></li>))}</ul></section>}
+            <span className="row" style={{ gap: 8, flexWrap: 'wrap' }}><Link className="btn ghost sm" to={`/verify/${c.code}`}>عرض الشهادة</Link>
+              {!c.revoked && <a className="btn li sm" href={linkedInAddUrl(c)} target="_blank" rel="noopener noreferrer"><Linkedin size={15} aria-hidden /> أضف إلى LinkedIn</a>}</span></li>))}</ul></section>}
+        <section className="panel"><h2><Bookmark size={20} aria-hidden /> الغرف المحفوظة</h2>
+          {saved && saved.length === 0 && <p className="muted">لم تحفظ أي غرفة بعد. اضغط «حفظ الغرفة» داخل أي غرفة لتجدها هنا.</p>}
+          <div className="grid">{(saved || []).map((x) => (<div key={x.room_id} className="saved-card">
+            <Link to={`/rooms/${x.rooms.slug}`} className="card room"><Thumb src={x.rooms.cover_url} seed={x.rooms.slug} /><div className="body"><h3>{x.rooms.title}</h3></div></Link>
+            <button type="button" className="unsave" onClick={() => unsave(x.room_id)} aria-label={`إزالة ${x.rooms.title} من المحفوظات`} title="إزالة من المحفوظات"><Bookmark size={16} fill="currentColor" aria-hidden /></button></div>))}</div></section>
         <section className="panel"><h2>غرفي</h2>
           {myJoins.length === 0 && <p className="muted">لم تنضم إلى أي غرفة بعد. <Link to="/">استعرض الغرف</Link></p>}
           <div className="grid">{myJoins.map((j) => (

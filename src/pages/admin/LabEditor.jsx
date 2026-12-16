@@ -29,10 +29,10 @@ const SPEC = {
     { k: 'controls', title: 'عناصر التحكم (القيم الصحيحة نطاق لكل عنصر)', named: 'v', fields: [T('id', 'اسم المتغير (إنجليزي)', { ltr: true }), TXT('label', 'الاسم'), T('unit', 'الوحدة', { ltr: true }),
       T('min', 'الأدنى', { t: 'number' }), T('max', 'الأعلى', { t: 'number' }), T('step', 'الخطوة', { t: 'number' }), T('def', 'القيمة الابتدائية', { t: 'number' }),
       T('k_min', 'أدنى قيمة صحيحة', { t: 'number' }), T('k_max', 'أعلى قيمة صحيحة', { t: 'number' })] },
-    { k: 'outputs', title: 'المخرجات المحسوبة', named: 'o', fields: [T('id', 'المعرّف', { ltr: true }), TXT('label', 'الاسم'), T('unit', 'الوحدة', { ltr: true }),
+    { k: 'outputs', title: 'المخرجات المحسوبة', named: 'o', fields: [T('id', 'المعرف', { ltr: true }), TXT('label', 'الاسم'), T('unit', 'الوحدة', { ltr: true }),
       T('formula', 'المعادلة (مثال: 2*PI*rpm*torque/60000)', { ltr: true }), T('decimals', 'المنازل العشرية', { t: 'number' })] }] },
   hotspots: { top: [T('image_url', 'الصورة', { t: 'image' })], visual: true, arrays: [
-    { k: 'prompts', title: 'ما يُطلب تحديده', fields: [TXT('text', 'المطلوب'), T('k_x', '', { t: 'rect' })] }] },
+    { k: 'prompts', title: 'ما يطلب تحديده', fields: [TXT('text', 'المطلوب'), T('k_x', '', { t: 'rect' })] }] },
 };
 
 const init = (type) => ({ ...Object.fromEntries(SPEC[type].top.filter((f) => !f.k.startsWith('k_')).map((f) => [f.k, f.t === 'checkbox' ? false : ''])), ...Object.fromEntries(SPEC[type].arrays.map((a) => [a.k, []])) });
@@ -63,16 +63,16 @@ function validate(type, d) {
   switch (type) {
     case 'image_match': return A('items').length < 1 ? 'أضف صورة واحدة على الأقل' : A('options').length < 2 ? 'أضف خيارين على الأقل' : A('items').some((i) => !i.image_url || !i.k_option) ? 'لكل صورة رابط وإجابة صحيحة' : '';
     case 'drag_drop': return A('slots').length < 2 || A('items').length < A('slots').length ? 'أضف مكانين على الأقل وعناصر بعددهم أو أكثر' : A('slots').some((s) => !s.k_item) ? 'حدد العنصر الصحيح لكل مكان' : new Set(A('slots').map((s) => s.k_item)).size < A('slots').length ? 'لا يصح تكرار العنصر نفسه في مكانين' : '';
-    case 'multiple_choice': { const c = A('options').filter((o) => o.k_correct).length; return A('options').length < 2 ? 'أضف خيارين على الأقل' : c < 1 ? 'حدد إجابة صحيحة واحدة على الأقل' : !d.multiple && c > 1 ? 'فعّل «أكثر من إجابة» أو اترك إجابة واحدة' : ''; }
-    case 'calc': return num(d.k_answer) ? '' : 'أدخل الإجابة الصحيحة رقمًا';
-    case 'diagnosis': return A('diagnoses').length < 2 || !one(A('diagnoses')) ? 'أضف تشخيصين على الأقل مع تحديد واحد صحيح' : A('fixes').length && !one(A('fixes')) ? 'حدد إجراءً صحيحًا واحدًا' : '';
+    case 'multiple_choice': { const c = A('options').filter((o) => o.k_correct).length; return A('options').length < 2 ? 'أضف خيارين على الأقل' : c < 1 ? 'حدد إجابة صحيحة واحدة على الأقل' : !d.multiple && c > 1 ? 'فعل «أكثر من إجابة» أو اترك إجابة واحدة' : ''; }
+    case 'calc': return num(d.k_answer) ? '' : 'أدخل الإجابة الصحيحة رقما';
+    case 'diagnosis': return A('diagnoses').length < 2 || !one(A('diagnoses')) ? 'أضف تشخيصين على الأقل مع تحديد واحد صحيح' : A('fixes').length && !one(A('fixes')) ? 'حدد إجراء صحيحا واحدا' : '';
     case 'simulation': { const ids = A('controls').map((c) => c.id);
       if (!ids.length || ids.some((i) => !/^[a-z_][a-z0-9_]*$/.test(i)) || new Set(ids).size < ids.length) return 'أسماء المتغيرات فريدة وبحروف إنجليزية صغيرة';
       if (A('controls').some((c) => !num(c.min) || !num(c.max) || c.min >= c.max)) return 'حدد أدنى وأعلى صحيحين لكل عنصر تحكم';
-      if (!A('controls').some((c) => num(c.k_min) || num(c.k_max))) return 'حدد نطاق قيم صحيحًا لعنصر تحكم واحد على الأقل';
+      if (!A('controls').some((c) => num(c.k_min) || num(c.k_max))) return 'حدد نطاق قيم صحيحا لعنصر تحكم واحد على الأقل';
       const vars = Object.fromEntries(A('controls').map((c) => [c.id, Number(c.def ?? c.min)]));
       return A('outputs').some((o) => Number.isNaN(evalFormula(o.formula, vars))) ? 'معادلة مخرج غير صالحة (استخدم أسماء المتغيرات فقط)' : ''; }
-    case 'hotspots': return !d.image_url ? 'ارفع الصورة' : !A('prompts').length ? 'أضف مطلوبًا واحدًا على الأقل' : A('prompts').some((p) => !num(p.k_x)) ? 'ارسم منطقة لكل مطلوب' : '';
+    case 'hotspots': return !d.image_url ? 'ارفع الصورة' : !A('prompts').length ? 'أضف مطلوبا واحدا على الأقل' : A('prompts').some((p) => !num(p.k_x)) ? 'ارسم منطقة لكل مطلوب' : '';
     default: return 'نوع غير معروف';
   }
 }
@@ -80,7 +80,7 @@ function validate(type, d) {
 function Cell({ f, r, draft, onChange }) {
   const v = r[f.k] ?? '';
   if (f.t === 'checkbox') return <label className="inline"><input type="checkbox" checked={!!v} onChange={(e) => onChange(e.target.checked)} />{f.l}</label>;
-  if (f.t === 'rect') return <span className={r.k_x != null ? 'ok' : 'note'}>{r.k_x != null ? 'حُددت المنطقة' : 'لم تُحدد المنطقة'}</span>;
+  if (f.t === 'rect') return <span className={r.k_x != null ? 'ok' : 'note'}>{r.k_x != null ? 'حددت المنطقة' : 'لم تحدد المنطقة'}</span>;
   if (f.t === 'image') return <div><label>{f.l}</label><ImageField value={v} onChange={onChange} /></div>;
   if (f.t === 'select') return <label>{f.l}<select value={v} onChange={(e) => onChange(e.target.value)}><option value="">—</option>
     {(draft[f.from] || []).map((o) => <option key={o.id} value={o.id}>{o.text || o.label || o.id}</option>)}</select></label>;
@@ -139,14 +139,14 @@ export default function LabEditor() {
       setF(null); await load();
     } catch (er) { setMsg(er.message); } finally { setBusy(false); }
   }
-  async function remove(t) { if (!window.confirm('حذف اللاب نهائيًا؟')) return; const { error } = await supabase.from('tasks').delete().eq('id', t.id); if (error) setMsg('تعذر الحذف'); else load(); }
+  async function remove(t) { if (!window.confirm('حذف اللاب نهائيا؟')) return; const { error } = await supabase.from('tasks').delete().eq('id', t.id); if (error) setMsg('تعذر الحذف'); else load(); }
   const setD = (p) => setF((x) => ({ ...x, draft: { ...x.draft, ...p } }));
   const spec = f && SPEC[f.lab_type];
   return (<section>
     <div className="row"><label className="inline">الغرفة<select value={room} onChange={(e) => setRoom(e.target.value)}>{rooms.map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}</select></label>
       <button className="btn" onClick={() => open(null)} disabled={!room}>إضافة لاب</button></div>
     {msg && !f && <p className="err" role="alert">{msg}</p>}
-    {rows === null && <p className="muted">جارٍ التحميل…</p>}
+    {rows === null && <p className="muted">جار التحميل…</p>}
     {rows?.length === 0 && <p className="muted">لا توجد لابات في هذه الغرفة بعد.</p>}
     <ul className="list">{rows?.map((r) => <li key={r.id} className="card row"><span>{r.position}. {r.title} — {LAB_TYPES[r.lab_type]} ({r.points} XP)</span>
       <span className="acts"><button className="btn ghost" onClick={() => open(r)}>تعديل</button><button className="btn ghost danger" onClick={() => remove(r)}>حذف</button></span></li>)}</ul>
@@ -164,7 +164,7 @@ export default function LabEditor() {
       {spec.top.map((t) => <Cell key={t.k} f={t} r={f.draft} draft={f.draft} onChange={(v) => setD({ [t.k]: v })} />)}
       {spec.arrays.map((a) => <Rows key={a.k} a={a} draft={f.draft} setD={setD} />)}
       {spec.visual && <HotspotDraw draft={f.draft} setD={setD} />}
-      <small className="muted">الحقول الخاصة بالإجابة الصحيحة تُحفظ في جدول سري ولا تصل للمتعلمين.</small>
+      <small className="muted">الحقول الخاصة بالإجابة الصحيحة تحفظ في جدول سري ولا تصل للمتعلمين.</small>
       {msg && <p className="err" role="alert">{msg}</p>}
       <div className="row"><button className="btn" disabled={busy}>حفظ</button><button type="button" className="btn ghost" onClick={() => setF(null)}>إلغاء</button></div>
     </form>)}

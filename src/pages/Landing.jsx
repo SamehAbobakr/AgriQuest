@@ -12,11 +12,11 @@ export default function Landing() {
   const TABS = [['roadmap', 'خريطة الطريق', MapIcon], ['rooms', 'الغرف', Layers]];
   return (<>
     <div className="hero-band bleed"><div className="wrap hero-in">
-      <div className="hero"><h1>تعلّم الزراعة</h1>
-        <p>تعلّم الزراعة والهندسة الزراعية بطريقة ممتعة — مجانًا وتفاعليًا. شخّص الأعطال، احسب الريّ، وابنِ مهارات حقلية حقيقية عبر مهام ومختبرات للمبتدئ والمحترف.</p>
+      <div className="hero"><h1>تعلم الزراعة</h1>
+        <p>تعلم الزراعة والهندسة الزراعية بطريقة ممتعة — مجانا وتفاعليا. شخص الأعطال، احسب الري، وابن مهارات حقلية حقيقية عبر مهام ومختبرات للمبتدئ والمحترف.</p>
         <div className="hero-stats">
           <div><strong><bdi>{rooms ? rooms.length : '—'}</bdi></strong><span>غرفة تدريب تفاعلية</span></div>
-          <div><strong><bdi>{rm.paths ? rm.paths.length : '—'}</bdi></strong><span>مسار تعلّم بشهادة</span></div>
+          <div><strong><bdi>{rm.paths ? rm.paths.length : '—'}</bdi></strong><span>مسار تعلم بشهادة</span></div>
           <div><strong><bdi>7</bdi></strong><span>أنواع مختبرات</span></div></div></div>
       <HeroArt />
     </div></div>
@@ -25,15 +25,14 @@ export default function Landing() {
       <Link to="/leaderboard"><Trophy size={18} aria-hidden />المتصدرون</Link>
     </div></div>
     {tab === 'roadmap' && <>
-      <h2 className="section-title">خريطة تعلّم الزراعة</h2>
+      <h2 className="section-title">خريطة تعلم الزراعة</h2>
       <p className="section-sub">من المبادئ الأساسية إلى التقنيات المتقدمة — خطوات واضحة تبني لك مهارة متكاملة.</p>
       {rm.err && <p className="err" role="alert">{rm.err}</p>}
-      {!rm.paths && !rm.err && <p className="muted" style={{ textAlign: 'center' }}>جارٍ التحميل…</p>}
-      {rm.paths?.length === 0 && <p className="muted" style={{ textAlign: 'center' }}>لا توجد مسارات منشورة بعد. جرّب تبويب «الغرف».</p>}
-      {rm.paths?.length > 0 && <Roadmap paths={rm.paths} stats={rm.stats} user={rm.user} />}</>}
+      {!rm.paths && !rm.err && <p className="muted" style={{ textAlign: 'center' }}>جار التحميل…</p>}
+      {rm.paths && <Roadmap paths={rm.paths} stats={rm.stats} user={rm.user} catalog={rm.catalog} />}</>}
     {tab === 'rooms' && <div style={{ marginTop: 28 }}>
       {err && <p className="err">{err}</p>}
-      {!rooms && !err && <p className="muted">جارٍ التحميل…</p>}
+      {!rooms && !err && <p className="muted">جار التحميل…</p>}
       {rooms?.length === 0 && <p className="muted">لا توجد غرف منشورة بعد.</p>}
       <div className="grid">{rooms?.map((r) => (
         <Link key={r.id} to={`/rooms/${r.slug}`} className="card room">

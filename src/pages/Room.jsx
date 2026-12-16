@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Check, ChevronDown, ChevronUp, Clock, ExternalLink, FlaskConical, Info, Lightbulb, Lock, Maximize2, Minimize2, Minus, Sprout, Trophy, Video, X } from 'lucide-react';
+import { ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, FlaskConical, Info, Lightbulb, Lock, Maximize2, Minimize2, Minus, Sprout, Trophy, Video, X } from 'lucide-react';
 import { supabase, DIFFICULTY, fmtMinutes } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import LabConsole, { labInit } from '../components/labs/Lab';
@@ -14,17 +14,19 @@ export default function Room() {
   const [open, setOpen] = useState(null); const [active, setActive] = useState(null); const [labVals, setLabVals] = useState({}); const [labRes, setLabRes] = useState({}); const [busy, setBusy] = useState(null);
   const [split, setSplit] = useState(46); const [sib, setSib] = useState(null); const [labOpen, setLabOpen] = useState(false); const [full, setFull] = useState(false);
   const box = useRef(null); const consoleEl = useRef(null);
+  const [saved, setSaved] = useState(false); const [saveBusy, setSaveBusy] = useState(false);
 
   const load = useCallback(async () => {
     const { data: r } = await supabase.from('rooms').select('*, paths(slug,name_ar)').eq('slug', slug).maybeSingle();
     setRoom(r || false); if (!r) return;
     const { data: s } = await supabase.rpc('room_status', { p_room: r.id }); setSt(s); if (!user) return;
-    const [{ data: j }, { data: t }, { data: c }] = await Promise.all([
+    const [{ data: j }, { data: t }, { data: c }, { data: sv }] = await Promise.all([
       supabase.from('room_joins').select('*').eq('room_id', r.id).maybeSingle(),
       supabase.from('tasks').select('id,position,title,body,kind,points,hint,image_url,links,lab_type,lab_config').eq('room_id', r.id).order('position'),
-      supabase.from('task_completions').select('task_id')]);
+      supabase.from('task_completions').select('task_id'),
+      supabase.from('saved_rooms').select('room_id').eq('room_id', r.id).maybeSingle()]);
     const list = t || []; const d = new Set((c || []).map((x) => x.task_id));
-    setJoined(j); setTasks(list); setDone(d);
+    setJoined(j); setSaved(!!sv); setTasks(list); setDone(d);
     setLabVals((v) => { const n = { ...v }; list.forEach((x) => { if (x.kind === 'lab' && n[x.id] === undefined) n[x.id] = labInit(x); }); return n; });
     setOpen((o) => o ?? (list.find((x) => !d.has(x.id)) || list[0])?.id ?? null);
     setActive((a) => a ?? (list.find((x) => x.kind === 'lab' && !d.has(x.id)) || list.find((x) => x.kind === 'lab'))?.id ?? null);
@@ -38,10 +40,10 @@ export default function Room() {
 
   async function join() {
     setErr(''); const { error } = await supabase.rpc('join_room', { p_room: room.id });
-    if (error) setErr(error.message.includes('prerequisites') ? 'أكمل الغرف المطلوبة أولًا' : error.message.includes('temporarily') ? 'الغرفة غير متاحة مؤقتًا' : 'تعذر الانضمام'); else load();
+    if (error) setErr(error.message.includes('prerequisites') ? 'أكمل الغرف المطلوبة أولا' : error.message.includes('temporarily') ? 'الغرفة غير متاحة مؤقتا' : 'تعذر الانضمام'); else load();
   }
   const verdict = (data) => {
-    const text = data.correct ? (data.points ? `إجابة صحيحة (+${data.points} XP)` : 'إجابة صحيحة (أُنجزت سابقًا)') : 'إجابة غير صحيحة، حاول مرة أخرى';
+    const text = data.correct ? (data.points ? `إجابة صحيحة (+${data.points} XP)` : 'إجابة صحيحة (أنجزت سابقا)') : 'إجابة غير صحيحة، حاول مرة أخرى';
     const bn = data.new_badges?.length ? ` — شارة جديدة: ${data.new_badges.map((b) => b.name).join('، ')}` : '';
     return (data.room_completed ? `${text} — أكملت الغرفة!` : text) + bn;
   };
@@ -58,7 +60,15 @@ export default function Room() {
     if (!error) { await load(); refreshProfile(); }
   }
   function openTask(t) { setOpen(open === t.id ? null : t.id); if (t.kind === 'lab') { setActive(t.id); } }
-  function toLab(t) { setActive(t.id); setLabOpen(true); consoleEl.current?.scrollTo({ top: 0, behavior: 'smooth' }); }
+  const showSplit = () => setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  function toLab(t) { setActive(t.id); setLabOpen(true); showSplit(); consoleEl.current?.scrollTo({ top: 0, behavior: 'smooth' }); }
+  async function toggleSave() {
+    setErr(''); const was = saved; setSaved(!was); setSaveBusy(true);
+    const { error } = was ? await supabase.from('saved_rooms').delete().eq('room_id', room.id) : await supabase.from('saved_rooms').insert({ room_id: room.id });
+    setSaveBusy(false);
+    if (error && error.code !== '23505') { setSaved(was); setErr('تعذر حفظ الغرفة'); }
+  }
+  function toggleLab() { if (labOpen) closeLab(); else { setLabOpen(true); showSplit(); } }
   function closeLab() { if (document.fullscreenElement) document.exitFullscreen(); setLabOpen(false); }
   function drag(e) {
     e.preventDefault(); const r = box.current.getBoundingClientRect();
@@ -69,7 +79,7 @@ export default function Room() {
   const gkey = (e) => { if (e.key === 'ArrowLeft') setSplit((s) => Math.max(28, s - 3)); if (e.key === 'ArrowRight') setSplit((s) => Math.min(65, s + 3)); };
   const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : consoleEl.current?.requestFullscreen?.());
 
-  if (room === null) return <p className="muted wrap" style={{ paddingTop: 24 }}>جارٍ التحميل…</p>;
+  if (room === null) return <p className="muted wrap" style={{ paddingTop: 24 }}>جار التحميل…</p>;
   if (room === false) return <p className="err wrap" style={{ paddingTop: 24 }}>الغرفة غير موجودة.</p>;
   const pct = tasks.length ? Math.round((done.size / tasks.length) * 100) : 0;
   const lab = tasks.find((t) => t.id === active);
@@ -77,19 +87,31 @@ export default function Room() {
   const allDone = tasks.length > 0 && done.size === tasks.length;
 
   const embed = youtubeEmbed(room.video_url);
-  const banner = (<div className="room-banner">
-    <Thumb src={room.cover_url} seed={room.slug} />
-    <div className="in">
-      <span className="meta"><Bars level={room.difficulty} /><span className={`tag ${room.difficulty}`}>{DIFFICULTY[room.difficulty]}</span><Clock size={14} aria-hidden /> {fmtMinutes(room.est_minutes)} (مدة مقدّرة)</span>
-      <h1>{room.title}</h1><p className="muted" style={{ margin: 0 }}>{room.description}</p>
-      {room.paths && <Link to="/paths">المسار: {room.paths.name_ar} (عرض الخريطة)</Link>}
-      {!joined && st?.unavailable && <p className="note" role="note">هذه الغرفة غير متاحة مؤقتًا.</p>}
-      {!joined && st?.missing?.length > 0 && <p className="note" role="note">أكمل أولًا: {st.missing.map((m, i) => <span key={m.id}>{i > 0 && '، '}<Link to={`/rooms/${m.slug}`}>{m.title}</Link></span>)}</p>}
-      {!user && <Link className="btn" to="/login" state={{ from: `/rooms/${slug}` }}>سجّل الدخول للانضمام</Link>}
-      {user && !joined && <button className="btn" onClick={join} disabled={!!st?.unavailable || st?.missing?.length > 0}>انضم إلى الغرفة</button>}
-      {err && <p className="err" role="alert">{err}</p>}
-      {joined && <div className="bar-wrap" role="img" aria-label={`التقدم ${pct}%`}><div className="fill" style={{ width: `${pct}%` }} /><span>{done.size}/{tasks.length} — {pct}%</span></div>}
-    </div></div>);
+  const hero = (<header className="room-hero">
+    <div className="rh-bg" aria-hidden style={room.cover_url ? { backgroundImage: `url(${room.cover_url})` } : undefined} />
+    <div className="wrap rh-in">
+      <Link className="rh-back" to={room.paths ? `/paths/${room.paths.slug}` : '/paths'}><ArrowRight size={16} aria-hidden /> {room.paths ? `العودة إلى مسار ${room.paths.name_ar}` : 'العودة إلى المسارات'}</Link>
+      <div className="rh-main">
+        <Thumb className="rh-cover" src={room.cover_url} seed={room.slug} />
+        <div className="rh-text">
+          <h1>{room.title}</h1>
+          {room.description && <p>{room.description}</p>}
+          <span className="meta"><Bars level={room.difficulty} /><span className={`tag ${room.difficulty}`}>{DIFFICULTY[room.difficulty]}</span><span><Clock size={14} aria-hidden /> {fmtMinutes(room.est_minutes)}</span>{tasks.length > 0 && <span><FlaskConical size={14} aria-hidden /> <bdi>{tasks.length}</bdi> مهمة</span>}</span>
+          <div className="rh-actions">
+            {!user && <Link className="btn" to="/login" state={{ from: `/rooms/${slug}` }}>سجل الدخول للانضمام</Link>}
+            {user && !joined && <button className="btn" onClick={join} disabled={!!st?.unavailable || st?.missing?.length > 0}>انضم إلى الغرفة</button>}
+            {!user && <Link className="btn ghost" to="/login" state={{ from: `/rooms/${slug}` }}><Bookmark size={16} aria-hidden /> حفظ الغرفة</Link>}
+            {user && <button type="button" className={`btn ghost ${saved ? 'saved' : ''}`} aria-pressed={saved} disabled={saveBusy} onClick={toggleSave}><Bookmark size={16} aria-hidden fill={saved ? 'currentColor' : 'none'} /> {saved ? 'تم الحفظ' : 'حفظ الغرفة'}</button>}
+            {joined && <button type="button" className={`btn ${labOpen ? 'ghost' : 'blue'}`} aria-pressed={labOpen} onClick={toggleLab}>{labOpen ? <X size={16} aria-hidden /> : <FlaskConical size={16} aria-hidden />} {labOpen ? 'إغلاق المختبر' : 'عرض المختبر'}</button>}
+          </div>
+          {!joined && st?.unavailable && <p className="note" role="note">هذه الغرفة غير متاحة مؤقتا.</p>}
+          {!joined && st?.missing?.length > 0 && <p className="note" role="note">أكمل أولا: {st.missing.map((m, i) => <span key={m.id}>{i > 0 && '، '}<Link to={`/rooms/${m.slug}`}>{m.title}</Link></span>)}</p>}
+          {err && <p className="err" role="alert">{err}</p>}
+        </div>
+      </div>
+    </div>
+    {joined && <div className="rh-progress" role="progressbar" aria-label="تقدم الغرفة" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: `${pct}%` }} /><span>تقدم الغرفة: <bdi>{pct}%</bdi> — <bdi>{done.size}/{tasks.length}</bdi></span></div>}
+  </header>);
 
   const videoCard = embed && (<section className="video-card" aria-label="فيديو الغرفة">
     <div className="vc-tabs" role="tablist"><span className="vc-tab" role="tab" aria-selected="true"><Video size={18} aria-hidden /> فيديو</span></div>
@@ -103,12 +125,13 @@ export default function Room() {
       : <Link to={`/rooms/${r.slug}`} aria-current={r.slug === room.slug ? 'page' : undefined}>{r.state === 'completed' && <Check size={14} aria-hidden />} {r.title}</Link>}</li>))}</ol></details>);
 
   return (<>
+    {hero}
     <div className={`split ${labOpen ? 'lab-on' : 'solo'}`} ref={box} style={{ '--s': `${split}%` }}>
       {labOpen && <aside className="pane-lab" ref={consoleEl} aria-label="المختبر">
         <div className="console-h">
           <span className="eye"><Sprout size={22} aria-hidden /></span>
           <div style={{ flex: 1, minWidth: 0 }}><h2>{lab ? lab.title : room.title}</h2><small>FIELD · OPERATIONS · CENTRE</small></div>
-          {joined && <span className={`status ${allDone ? 'done' : ''}`}><i />{allDone ? 'اكتملت الغرفة' : 'تحدٍّ نشط'}</span>}
+          {joined && <span className={`status ${allDone ? 'done' : ''}`}><i />{allDone ? 'اكتملت الغرفة' : 'تحد نشط'}</span>}
           <button className="btn ghost sm" onClick={closeLab} aria-label="إغلاق المختبر"><X size={16} aria-hidden /> <span>إغلاق</span></button>
           <button className="btn ghost sm" onClick={toggleFull} aria-label={full ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}>{full ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />} <span>{full ? 'إنهاء' : 'ملء الشاشة'}</span></button>
         </div>
@@ -116,8 +139,8 @@ export default function Room() {
           {!joined && <div className="banner"><Info size={18} aria-hidden /> انضم إلى الغرفة لتفتح مهامها ومختبراتها.</div>}
           {joined && lab && (<>
             <div className="cbox"><span className="eyebrow">المهمة {idx + 1} · مختبر تفاعلي</span><h3>{lab.title}</h3>
-              <p className="ok" style={{ margin: '4px 0 0', fontFamily: 'var(--mono)', fontSize: '.8rem' }}>● {done.has(lab.id) ? 'أُنجزت' : 'قيد التنفيذ'}</p></div>
-            <div className="banner"><Info size={18} aria-hidden /> أنجز نقاط التحقق بالترتيب، وتُحفظ إجاباتك أثناء تنقّلك بين المهام.</div>
+              <p className="ok" style={{ margin: '4px 0 0', fontFamily: 'var(--mono)', fontSize: '.8rem' }}>● {done.has(lab.id) ? 'أنجزت' : 'قيد التنفيذ'}</p></div>
+            <div className="banner"><Info size={18} aria-hidden /> أنجز نقاط التحقق بالترتيب، وتحفظ إجاباتك أثناء تنقلك بين المهام.</div>
             <LabConsole task={lab} val={labVals[lab.id]} set={(v) => setLabVals((s) => ({ ...s, [lab.id]: v }))} res={labRes[lab.id]} busy={busy === lab.id} onSend={submitLab} />
           </>)}
           {joined && !lab && (<>
@@ -133,7 +156,6 @@ export default function Room() {
       </aside>}
       {labOpen && <div className="gutter" role="separator" aria-orientation="vertical" aria-label="تغيير عرض اللوحتين" aria-valuenow={split} tabIndex={0} onPointerDown={drag} onKeyDown={gkey} />}
       <section className="pane-content" aria-label="التعليمات والمهام">
-        {banner}
         {videoCard}
         {siblings}
         {joined && tasks.map((t, i) => {

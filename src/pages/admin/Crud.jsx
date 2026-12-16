@@ -5,7 +5,7 @@ import { uploadImage } from '../../lib/upload';
 export function ImageField({ value, onChange }) {
   const [state, setState] = useState('');
   async function pick(e) {
-    const file = e.target.files[0]; if (!file) return; setState('جارٍ الرفع…');
+    const file = e.target.files[0]; if (!file) return; setState('جار الرفع…');
     try { onChange(await uploadImage(file)); setState(''); } catch (er) { setState(er.message); }
   }
   return (<div className="img-field">{value && <img src={value} alt="" />}
@@ -60,11 +60,11 @@ export default function Crud({ table, fields, pk = 'id', order = 'position', lab
       if (extraSave) await extraSave(data, form);
       setForm(null); await load();
     } catch (er) {
-      setMsg(er.code === '23505' ? 'القيمة مكررة (غالبًا الـ slug أو الرقم)' : er.message?.includes('cycle') ? 'هذا المتطلب يسبب حلقة مغلقة بين الغرف' : er.message);
+      setMsg(er.code === '23505' ? 'القيمة مكررة (غالبا الـ slug أو الرقم)' : er.message?.includes('cycle') ? 'هذا المتطلب يسبب حلقة مغلقة بين الغرف' : er.message);
     } finally { setBusy(false); }
   }
   async function remove(row) {
-    if (!window.confirm('حذف نهائي؟ سيُحذف كل ما يرتبط به.')) return;
+    if (!window.confirm('حذف نهائي؟ سيحذف كل ما يرتبط به.')) return;
     const { error } = await supabase.from(table).delete().eq(pk, row[pk]); if (error) setMsg('تعذر الحذف'); else load();
   }
   function control(f) {
@@ -87,7 +87,7 @@ export default function Crud({ table, fields, pk = 'id', order = 'position', lab
       <button className="btn" onClick={() => open(null)} disabled={scope && !scopeVal}>إضافة</button>
     </div>
     {msg && !form && <p className="err" role="alert">{msg}</p>}
-    {rows === null && <p className="muted">جارٍ التحميل…</p>}
+    {rows === null && <p className="muted">جار التحميل…</p>}
     {rows?.length === 0 && <p className="muted">لا توجد عناصر بعد. اضغط «إضافة» للبدء.</p>}
     <ul className="list">{rows?.map((r) => (<li key={r[pk]} className="card row">
       <span>{label(r)}</span>

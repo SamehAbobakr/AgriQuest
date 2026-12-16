@@ -12,7 +12,7 @@ export default function LabConsole({ task, val, set, res, busy, onSend }) {
     <div className="lbody">
       <W.C cfg={task.lab_config} val={val} set={set} />
       <div className="row" style={{ marginTop: 16 }}>
-        <button className="btn" onClick={() => onSend(task, W.out(val))} disabled={busy}>{busy ? 'جارٍ التحقق…' : 'تحقق من الإجابة'}</button>
+        <button className="btn" onClick={() => onSend(task, W.out(val))} disabled={busy}>{busy ? 'جار التحقق…' : 'تحقق من الإجابة'}</button>
       </div>
       {res && <p role="status" className={`fb ${res.ok ? 'good' : 'bad'}`}>{res.text}</p>}
       {res?.ok && res.explanation && <div className="note-ok" role="status"><strong>الشرح:</strong> {res.explanation}</div>}

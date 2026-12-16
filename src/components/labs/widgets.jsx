@@ -22,7 +22,7 @@ function DragDrop({ cfg, val, set }) {
   return (<div>
     <p className="muted">اسحب العنصر إلى مكانه، أو اضغط العنصر ثم اضغط «ضع هنا».</p>
     <div className="pool" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); set(without(e.dataTransfer.getData('text'))); }}>
-      {pool.length === 0 && <span className="muted">وُضعت كل العناصر</span>}
+      {pool.length === 0 && <span className="muted">وضعت كل العناصر</span>}
       {pool.map((i) => <button type="button" key={i.id} draggable onDragStart={(e) => e.dataTransfer.setData('text', i.id)}
         className={`drag ${sel === i.id ? 'sel' : ''}`} aria-pressed={sel === i.id} onClick={() => setSel(sel === i.id ? null : i.id)}>{i.text}</button>)}
     </div>
@@ -43,7 +43,7 @@ function MultipleChoice({ cfg, val, set }) {
 }
 
 function Calc({ cfg, val, set }) {
-  return (<label>الناتج {cfg.decimals != null && cfg.decimals !== '' && <small className="muted">(قرّب إلى {cfg.decimals} منازل عشرية)</small>}
+  return (<label>الناتج {cfg.decimals != null && cfg.decimals !== '' && <small className="muted">(قرب إلى {cfg.decimals} منازل عشرية)</small>}
     <span className="row calc"><input dir="ltr" inputMode="decimal" value={val.value} onChange={(e) => set({ value: e.target.value })} />
       {cfg.unit && <bdi className="chip">{cfg.unit}</bdi>}</span></label>);
 }

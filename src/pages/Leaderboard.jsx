@@ -23,11 +23,11 @@ export default function Leaderboard() {
     <h1 className="section-title" style={{ marginTop: 8 }}>المتصدرون</h1>
     <nav className="tabs" aria-label="فترة الترتيب">{Object.entries(PERIODS).map(([k, v]) => (
       <button key={k} className={`btn ghost ${period === k ? 'on' : ''}`} aria-pressed={period === k} onClick={() => setPeriod(k)}>{v}</button>))}</nav>
-    <p className="muted">{period === 'overall' ? 'مجموع كل النقاط المكتسبة.' : 'النقاط المكتسبة في هذه الفترة فقط (بتوقيت UTC، والأسبوع يبدأ الاثنين).'} التغيّر مقارنةً بالترتيب قبل 24 ساعة.</p>
+    <p className="muted">{period === 'overall' ? 'مجموع كل النقاط المكتسبة.' : 'النقاط المكتسبة في هذه الفترة فقط (بتوقيت UTC، والأسبوع يبدأ الاثنين).'} التغير مقارنة بالترتيب قبل 24 ساعة.</p>
     {err && <p className="err" role="alert">{err}</p>}
-    {!data && !err && <p className="muted">جارٍ التحميل…</p>}
+    {!data && !err && <p className="muted">جار التحميل…</p>}
     {data?.rows.length === 0 && <p className="muted">لا توجد نقاط في هذه الفترة بعد. كن أول المتصدرين!</p>}
-    {data?.rows.length > 0 && <div className="scroll"><table className="tbl"><thead><tr><th>الترتيب</th><th>المتعلم</th><th>المستوى</th><th>XP</th><th>التغيّر</th></tr></thead>
+    {data?.rows.length > 0 && <div className="scroll"><table className="tbl"><thead><tr><th>الترتيب</th><th>المتعلم</th><th>المستوى</th><th>XP</th><th>التغير</th></tr></thead>
       <tbody>{data.rows.map((r) => <Row key={r.user_id} r={r} names={names} me={r.user_id === data.me?.user_id} />)}
         {data.me && !inList && <><tr><td colSpan={5} className="muted">ترتيبك</td></tr><Row r={data.me} names={names} me /></>}</tbody></table></div>}
   </>);

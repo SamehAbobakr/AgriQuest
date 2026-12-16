@@ -26,7 +26,7 @@ begin
 
   -- ===== path: أساسيات النبات =====
   select id into sp from specializations where slug=$j$agri-basics$j$;
-  insert into paths(specialization_id,slug,name_ar,description,difficulty,position,published) values (sp,$j$plant-basics$j$,$j$أساسيات النبات$j$,$j$تعرّف على أجزاء النبات ووظائفها واحتياجاته الأساسية للنمو.$j$,$j$easy$j$,1,true)
+  insert into paths(specialization_id,slug,name_ar,description,difficulty,position,published) values (sp,$j$plant-basics$j$,$j$أساسيات النبات$j$,$j$تعرف على أجزاء النبات ووظائفها واحتياجاته الأساسية للنمو.$j$,$j$easy$j$,1,true)
     on conflict (slug) do update set specialization_id=excluded.specialization_id, name_ar=excluded.name_ar, description=excluded.description, difficulty=excluded.difficulty, position=excluded.position, published=true;
   select id into p from paths where slug=$j$plant-basics$j$;
 
@@ -39,7 +39,7 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$plant-roots-stems$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$الجذر الوتدي$j$,$j$للنبات ذي الجذر الوتدي جذر رئيسي واحد يتعمق في التربة. كم عدد الجذور الرئيسية الوتدية للنبات الواحد؟ (اكتب رقمًا)$j$,$j$question$j$,10,$j$جذر وتدي واحد وتتفرع منه جذور جانبية$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$الجذر الوتدي$j$,$j$للنبات ذي الجذر الوتدي جذر رئيسي واحد يتعمق في التربة. كم عدد الجذور الرئيسية الوتدية للنبات الواحد؟ (اكتب رقما)$j$,$j$question$j$,10,$j$جذر وتدي واحد وتتفرع منه جذور جانبية$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$1$j$,0);
     insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$نقل الماء$j$,$j$ما اسم النسيج الذي ينقل الماء والأملاح من الجذر إلى الأوراق؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$يبدأ بالحرف X$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$xylem$j$,null);
@@ -55,11 +55,11 @@ begin
     insert into task_answers(task_id,answer,tolerance) values (t,$j$co2$j$,null);
   end if;
   insert into rooms(path_id,module_id,slug,title,description,difficulty,est_minutes,completion_points,position,published,access_status)
-    values (p,m,$j$plant-flower-fruit$j$,$j$الزهرة والثمرة$j$,$j$أجزاء الزهرة ورحلة التلقيح حتى تتكوّن الثمرة.$j$,$j$easy$j$,30,20,3,true,$j$open$j$)
+    values (p,m,$j$plant-flower-fruit$j$,$j$الزهرة والثمرة$j$,$j$أجزاء الزهرة ورحلة التلقيح حتى تتكون الثمرة.$j$,$j$easy$j$,30,20,3,true,$j$open$j$)
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$plant-flower-fruit$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$أجزاء الزهرة$j$,$j$كم عدد الأجزاء الرئيسية للزهرة الكاملة: الكأس والتويج والأسدية والمدقة؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$أجزاء الزهرة$j$,$j$كم عدد الأجزاء الرئيسية للزهرة الكاملة: الكأس والتويج والأسدية والمدقة؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$4$j$,0);
     insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$التلقيح$j$,$j$انتقال حبوب اللقاح من المتك إلى ميسم الزهرة يسمى؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$Pollination$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$pollination$j$,null);
@@ -74,7 +74,7 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$plant-germination$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$عوامل الإنبات$j$,$j$كم عدد العوامل الأساسية لإنبات البذور: الماء والأكسجين ودرجة الحرارة المناسبة؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$عوامل الإنبات$j$,$j$كم عدد العوامل الأساسية لإنبات البذور: الماء والأكسجين ودرجة الحرارة المناسبة؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$3$j$,0);
     insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$الجذير$j$,$j$ما اسم الجذر الأول الذي يخرج من البذرة عند الإنبات؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$يبدأ بالحرف R$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$radicle$j$,null);
@@ -88,7 +88,7 @@ begin
     insert into task_answers(task_id,answer,tolerance) values (t,$j$nitrogen$j$,null);
     insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$العنصر P$j$,$j$ما العنصر الذي يرمز له بالحرف P في سماد NPK؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$يدعم الجذور والإزهار$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$phosphorus$j$,null);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,3,$j$حساب السماد$j$,$j$كيس سماد وزنه 50 كجم ويحتوي 20٪ نيتروجين. كم كجم نيتروجين في الكيس؟ (اكتب رقمًا)$j$,$j$question$j$,20,$j$الوزن × النسبة$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,3,$j$حساب السماد$j$,$j$كيس سماد وزنه 50 كجم ويحتوي 20٪ نيتروجين. كم كجم نيتروجين في الكيس؟ (اكتب رقما)$j$,$j$question$j$,20,$j$الوزن × النسبة$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$10$j$,0.01);
   end if;
   insert into rooms(path_id,module_id,slug,title,description,difficulty,est_minutes,completion_points,position,published,access_status)
@@ -96,9 +96,9 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$plant-soil-water$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$أفضل تربة$j$,$j$ما اسم التربة المتوازنة من الرمل والطمي والطين وتُعد الأفضل للزراعة؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$تبدأ بالحرف L$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$أفضل تربة$j$,$j$ما اسم التربة المتوازنة من الرمل والطمي والطين وتعد الأفضل للزراعة؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$تبدأ بالحرف L$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$loam$j$,null);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$الرقم الهيدروجيني$j$,$j$ما قيمة pH للمحلول المتعادل؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$الرقم الهيدروجيني$j$,$j$ما قيمة pH للمحلول المتعادل؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$7$j$,0);
   end if;
 
@@ -117,9 +117,9 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$wheat-production$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$موعد زراعة القمح$j$,$j$في أي شهر ميلادي تبدأ زراعة القمح عادةً في مصر؟ (اكتب رقم الشهر)$j$,$j$question$j$,10,$j$نوفمبر$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$موعد زراعة القمح$j$,$j$في أي شهر ميلادي تبدأ زراعة القمح عادة في مصر؟ (اكتب رقم الشهر)$j$,$j$question$j$,10,$j$نوفمبر$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$11$j$,0);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$أكبر جزء في الحبة$j$,$j$ما اسم الجزء الأكبر من حبة القمح الذي يُطحن إلى دقيق؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$مخزن النشا$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$أكبر جزء في الحبة$j$,$j$ما اسم الجزء الأكبر من حبة القمح الذي يطحن إلى دقيق؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$مخزن النشا$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$endosperm$j$,null);
   end if;
   insert into rooms(path_id,module_id,slug,title,description,difficulty,est_minutes,completion_points,position,published,access_status)
@@ -127,9 +127,9 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$broad-bean-clover$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$العقد البكتيرية$j$,$j$تحتوي جذور البقوليات على عقد بكتيرية تثبّت أي عنصر من الهواء؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$العنصر N$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$العقد البكتيرية$j$,$j$تحتوي جذور البقوليات على عقد بكتيرية تثبت أي عنصر من الهواء؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$العنصر N$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$nitrogen$j$,null);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$نسبة الإنبات$j$,$j$زُرعت 500 بذرة ونسبة الإنبات 80٪. كم بذرة تنبت؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$نسبة الإنبات$j$,$j$زرعت 500 بذرة ونسبة الإنبات 80٪. كم بذرة تنبت؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$400$j$,0);
   end if;
 
@@ -144,7 +144,7 @@ begin
   if not exists(select 1 from tasks where room_id = r) then
     insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$عائلة الذرة$j$,$j$تتبع الذرة الشامية العائلة النجيلية. ما اسمها العلمي؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$تبدأ بـ Poa$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$poaceae$j$,null);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$الذهب الأبيض$j$,$j$ما المحصول الذي يُلقّب في مصر بالذهب الأبيض؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$محصول الألياف$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$الذهب الأبيض$j$,$j$ما المحصول الذي يلقب في مصر بالذهب الأبيض؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$محصول الألياف$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$cotton$j$,null);
   end if;
   insert into rooms(path_id,module_id,slug,title,description,difficulty,est_minutes,completion_points,position,published,access_status)
@@ -162,9 +162,9 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$sugar-crops$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$قصب السكر$j$,$j$ما اسم المحصول السكري الذي يُزرع في صعيد مصر؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$كلمة واحدة$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$قصب السكر$j$,$j$ما اسم المحصول السكري الذي يزرع في صعيد مصر؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$كلمة واحدة$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$sugarcane$j$,null);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$عدد المحاصيل السكرية$j$,$j$كم عدد المحاصيل السكرية الرئيسية في مصر (القصب والبنجر)؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$عدد المحاصيل السكرية$j$,$j$كم عدد المحاصيل السكرية الرئيسية في مصر (القصب والبنجر)؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$2$j$,0);
   end if;
 
@@ -185,7 +185,7 @@ begin
   if not exists(select 1 from tasks where room_id = r) then
     insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$عائلة الطماطم$j$,$j$تتبع الطماطم العائلة الباذنجانية. ما اسمها العلمي؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$تبدأ بـ Solan$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$solanaceae$j$,null);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$الحرارة المثلى$j$,$j$المدى المثالي لعقد ثمار الطماطم من 18 إلى 24 درجة مئوية. ما متوسطه؟ (اكتب رقمًا)$j$,$j$question$j$,10,$j$(18 + 24) ÷ 2$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$الحرارة المثلى$j$,$j$المدى المثالي لعقد ثمار الطماطم من 18 إلى 24 درجة مئوية. ما متوسطه؟ (اكتب رقما)$j$,$j$question$j$,10,$j$(18 + 24) ÷ 2$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$21$j$,0);
   end if;
   insert into rooms(path_id,module_id,slug,title,description,difficulty,est_minutes,completion_points,position,published,access_status)
@@ -210,7 +210,7 @@ begin
   if not exists(select 1 from tasks where room_id = r) then
     insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$الجزء المأكول$j$,$j$ما اسم الجزء المأكول من البطاطس (ساق تحت أرضية منتفخة)؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$تبدأ بالحرف T$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$tuber$j$,null);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$محصول الأفدنة$j$,$j$إذا كان محصول الفدان 12 طنًا، فكم طنًا يعطي 5 أفدنة؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$محصول الأفدنة$j$,$j$إذا كان محصول الفدان 12 طنا، فكم طنا يعطي 5 أفدنة؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$60$j$,0);
   end if;
   insert into rooms(path_id,module_id,slug,title,description,difficulty,est_minutes,completion_points,position,published,access_status)
@@ -220,7 +220,7 @@ begin
   if not exists(select 1 from tasks where room_id = r) then
     insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$عائلة الكرنب$j$,$j$يتبع الكرنب العائلة الصليبية. ما اسمها العلمي؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$تبدأ بـ Brassic$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$brassicaceae$j$,null);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$الإزهار المبكر$j$,$j$ما اسم ظاهرة اندفاع الخس للإزهار مبكرًا فيصير طعمه مرًّا؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$تبدأ بالحرف B$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$الإزهار المبكر$j$,$j$ما اسم ظاهرة اندفاع الخس للإزهار مبكرا فيصير طعمه مرا؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$تبدأ بالحرف B$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$bolting$j$,null);
   end if;
   insert into rooms(path_id,module_id,slug,title,description,difficulty,est_minutes,completion_points,position,published,access_status)
@@ -249,9 +249,9 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$insect-basics$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$أرجل الحشرة$j$,$j$كم عدد أرجل الحشرة البالغة؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$أرجل الحشرة$j$,$j$كم عدد أرجل الحشرة البالغة؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$6$j$,0);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$أجزاء الجسم$j$,$j$ينقسم جسم الحشرة إلى رأس وصدر وبطن. كم عدد الأجزاء الرئيسية؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$أجزاء الجسم$j$,$j$ينقسم جسم الحشرة إلى رأس وصدر وبطن. كم عدد الأجزاء الرئيسية؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$3$j$,0);
   end if;
   insert into rooms(path_id,module_id,slug,title,description,difficulty,est_minutes,completion_points,position,published,access_status)
@@ -259,7 +259,7 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$plant-diseases$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$مثلث المرض$j$,$j$يتكوّن مثلث المرض من العائل والممرض والبيئة. كم عدد عناصره؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$مثلث المرض$j$,$j$يتكون مثلث المرض من العائل والممرض والبيئة. كم عدد عناصره؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$3$j$,0);
     insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$علم الأمراض$j$,$j$ما اسم العلم الذي يدرس أمراض النبات؟ (بالإنجليزية: كلمة واحدة)$j$,$j$question$j$,10,$j$يبدأ بـ Phyto$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$phytopathology$j$,null);
@@ -284,9 +284,9 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$biocontrol$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$أبو العيد$j$,$j$تتغذى خنفساء أبو العيد على أي حشرة صغيرة تمتص عصارة النبات؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$المنّ$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$أبو العيد$j$,$j$تتغذى خنفساء أبو العيد على أي حشرة صغيرة تمتص عصارة النبات؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$المن$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$aphids$j$,null);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$أنواع الأعداء الحيوية$j$,$j$كم نوعًا من الأعداء الحيوية: مفترسات، طفيليات، مسببات أمراض؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$أنواع الأعداء الحيوية$j$,$j$كم نوعا من الأعداء الحيوية: مفترسات، طفيليات، مسببات أمراض؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$3$j$,0);
   end if;
   insert into rooms(path_id,module_id,slug,title,description,difficulty,est_minutes,completion_points,position,published,access_status)
@@ -315,7 +315,7 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$drawing-tools$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$مساحة A4$j$,$j$أبعاد ورقة A4 هي 210 × 297 مم. ما مساحتها بالمليمتر المربع؟ (اكتب رقمًا)$j$,$j$question$j$,10,$j$210 × 297$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$مساحة A4$j$,$j$أبعاد ورقة A4 هي 210 × 297 مم. ما مساحتها بالمليمتر المربع؟ (اكتب رقما)$j$,$j$question$j$,10,$j$210 × 297$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$62370$j$,0);
     insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$نصف A3$j$,$j$ما حجم الورقة القياسي الذي مساحته نصف مساحة A3؟ (اكتب الرمز بالإنجليزية)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$a4$j$,null);
@@ -325,9 +325,9 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$drawing-scales$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$من الواقع للورق$j$,$j$بمقياس 1:50، كم سنتيمترًا على الورق يمثّل طول 5 أمتار في الواقع؟ (اكتب رقمًا)$j$,$j$question$j$,10,$j$5 م = 500 سم$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$من الواقع للورق$j$,$j$بمقياس 1:50، كم سنتيمترا على الورق يمثل طول 5 أمتار في الواقع؟ (اكتب رقما)$j$,$j$question$j$,10,$j$5 م = 500 سم$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$10$j$,0);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$من الورق للواقع$j$,$j$بمقياس 1:200، كم مترًا في الواقع يمثّل طول 3 سم على الرسم؟ (اكتب رقمًا)$j$,$j$question$j$,10,$j$3 × 200 = 600 سم$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$من الورق للواقع$j$,$j$بمقياس 1:200، كم مترا في الواقع يمثل طول 3 سم على الرسم؟ (اكتب رقما)$j$,$j$question$j$,10,$j$3 × 200 = 600 سم$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$6$j$,0);
   end if;
 
@@ -340,7 +340,7 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$orthographic$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$عدد المساقط$j$,$j$كم عدد المساقط الرئيسية في الإسقاط المتعامد: الأمامي والعلوي والجانبي؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$عدد المساقط$j$,$j$كم عدد المساقط الرئيسية في الإسقاط المتعامد: الأمامي والعلوي والجانبي؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$3$j$,0);
     insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$المسقط العلوي$j$,$j$ما اسم المسقط الذي يوضح الجسم من أعلى؟ (بالإنجليزية: كلمتان)$j$,$j$question$j$,10,$j$top ...$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$top view$j$,null);
@@ -350,7 +350,7 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$drawing-dimensions$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$مساحة الحظيرة$j$,$j$حظيرة طولها 12 م وعرضها 8 م. ما مساحتها بالمتر المربع؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$مساحة الحظيرة$j$,$j$حظيرة طولها 12 م وعرضها 8 م. ما مساحتها بالمتر المربع؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$96$j$,0);
     insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$علم الرسم$j$,$j$أدخل العلم: AGRI{good_drawing}$j$,$j$flag$j$,15,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$AGRI{good_drawing}$j$,null);
@@ -360,9 +360,9 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$farm-layout$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$مساحة الفدانين$j$,$j$الفدان = 4200 م². كم مترًا مربعًا في فدانين؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$مساحة الفدانين$j$,$j$الفدان = 4200 م². كم مترا مربعا في فدانين؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$8400$j$,0);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$نصف فدان$j$,$j$كم مترًا مربعًا في نصف فدان؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$نصف فدان$j$,$j$كم مترا مربعا في نصف فدان؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$2100$j$,0);
   end if;
 
@@ -372,8 +372,8 @@ begin
     on conflict (slug) do update set specialization_id=excluded.specialization_id, name_ar=excluded.name_ar, description=excluded.description, difficulty=excluded.difficulty, position=excluded.position, published=true;
   select id into p from paths where slug=$j$tractor-basics$j$;
 
-  -- module: تعرّف على الجرار
-  insert into modules(path_id,slug,title,description,position,published) values (p,$j$tractor-intro$j$,$j$تعرّف على الجرار$j$,$j$أجزاء الجرار ومحركه.$j$,1,true)
+  -- module: تعرف على الجرار
+  insert into modules(path_id,slug,title,description,position,published) values (p,$j$tractor-intro$j$,$j$تعرف على الجرار$j$,$j$أجزاء الجرار ومحركه.$j$,1,true)
     on conflict (slug) do update set path_id=excluded.path_id, title=excluded.title, description=excluded.description, position=excluded.position, published=true;
   select id into m from modules where slug=$j$tractor-intro$j$;
   insert into rooms(path_id,module_id,slug,title,description,difficulty,est_minutes,completion_points,position,published,access_status)
@@ -383,7 +383,7 @@ begin
   if not exists(select 1 from tasks where room_id = r) then
     insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$نقل الحركة$j$,$j$ما اسم المجموعة التي تنقل قدرة المحرك إلى العجلات؟ (Transmission)$j$,$j$question$j$,10,$j$تتكون من القابض وعلبة التروس$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$ناقل الحركة$j$,null);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$حساب القدرة$j$,$j$عزم الدوران 400 N·m عند 2000 rpm. احسب القدرة بوحدة kW (قرّب لرقمين عشريين).$j$,$j$question$j$,20,$j$P = 2π·n·T / 60000$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$حساب القدرة$j$,$j$عزم الدوران 400 N·m عند 2000 rpm. احسب القدرة بوحدة kW (قرب لرقمين عشريين).$j$,$j$question$j$,20,$j$P = 2π·n·T / 60000$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$83.78$j$,0.05);
     insert into tasks(room_id,position,title,body,kind,points,hint) values (r,3,$j$العلم$j$,$j$أدخل العلم: AGRI{first_flag}$j$,$j$flag$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$AGRI{first_flag}$j$,null);
@@ -393,7 +393,7 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$tractor-engine$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$أشواط المحرك$j$,$j$كم شوطًا في دورة محرك الديزل الرباعي الأشواط؟ (اكتب رقمًا)$j$,$j$question$j$,10,$j$سحب، ضغط، قدرة، عادم$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$أشواط المحرك$j$,$j$كم شوطا في دورة محرك الديزل الرباعي الأشواط؟ (اكتب رقما)$j$,$j$question$j$,10,$j$سحب، ضغط، قدرة، عادم$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$4$j$,null);
   end if;
 
@@ -406,7 +406,7 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$tractor-hydraulics$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$قلب النظام$j$,$j$ما اسم المكوّن الذي يحوّل القدرة الميكانيكية إلى ضغط هيدروليكي؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$يبدأ بالحرف P$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$قلب النظام$j$,$j$ما اسم المكون الذي يحول القدرة الميكانيكية إلى ضغط هيدروليكي؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$يبدأ بالحرف P$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$pump$j$,null);
   end if;
   insert into rooms(path_id,module_id,slug,title,description,difficulty,est_minutes,completion_points,position,published,access_status)
@@ -414,7 +414,7 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$tractor-maintenance$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$حماية المحرك$j$,$j$ما اسم الفلتر الذي ينقّي الهواء الداخل إلى المحرك؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$كلمتان$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$حماية المحرك$j$,$j$ما اسم الفلتر الذي ينقي الهواء الداخل إلى المحرك؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$كلمتان$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$air filter$j$,null);
   end if;
 
@@ -423,7 +423,7 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, title=excluded.title, description=excluded.description, position=excluded.position, published=true;
   select id into m from modules where slug=$j$tractor-advanced$j$;
   insert into rooms(path_id,module_id,slug,title,description,difficulty,est_minutes,completion_points,position,published,access_status)
-    values (p,m,$j$tractor-precision$j$,$j$الزراعة الدقيقة بالجرار$j$,$j$غرفة قيد التجهيز (مثال على «غير متاحة مؤقتًا»)$j$,$j$hard$j$,60,80,5,true,$j$unavailable$j$)
+    values (p,m,$j$tractor-precision$j$,$j$الزراعة الدقيقة بالجرار$j$,$j$غرفة قيد التجهيز (مثال على «غير متاحة مؤقتا»)$j$,$j$hard$j$,60,80,5,true,$j$unavailable$j$)
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$tractor-precision$j$;
   if not exists(select 1 from tasks where room_id = r) then
@@ -438,7 +438,7 @@ begin
   select id into p from paths where slug=$j$irrigation-basics$j$;
 
   -- module: مفاهيم الري
-  insert into modules(path_id,slug,title,description,position,published) values (p,$j$irrigation-concepts$j$,$j$مفاهيم الري$j$,$j$كم يحتاج النبات من الماء وكيف نوصّله؟$j$,1,true)
+  insert into modules(path_id,slug,title,description,position,published) values (p,$j$irrigation-concepts$j$,$j$مفاهيم الري$j$,$j$كم يحتاج النبات من الماء وكيف نوصله؟$j$,1,true)
     on conflict (slug) do update set path_id=excluded.path_id, title=excluded.title, description=excluded.description, position=excluded.position, published=true;
   select id into m from modules where slug=$j$irrigation-concepts$j$;
   insert into rooms(path_id,module_id,slug,title,description,difficulty,est_minutes,completion_points,position,published,access_status)
@@ -446,9 +446,9 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$water-needs$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$لترات المتر المكعب$j$,$j$كم لترًا في المتر المكعب الواحد؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$لترات المتر المكعب$j$,$j$كم لترا في المتر المكعب الواحد؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$1000$j$,0);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$ماء الحقل$j$,$j$حقل يحتاج 30 م³ من الماء. كم لترًا يحتاج؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$ماء الحقل$j$,$j$حقل يحتاج 30 م³ من الماء. كم لترا يحتاج؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$30000$j$,0);
   end if;
   insert into rooms(path_id,module_id,slug,title,description,difficulty,est_minutes,completion_points,position,published,access_status)
@@ -458,7 +458,7 @@ begin
   if not exists(select 1 from tasks where room_id = r) then
     insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$الري بالتنقيط$j$,$j$ما اسم طريقة الري التي تضع الماء قطرة قطرة عند الجذور؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$Drip$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$drip$j$,null);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$الري بالرش$j$,$j$ما اسم طريقة الري التي تُشبه المطر الصناعي؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$Sprinkler$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$الري بالرش$j$,$j$ما اسم طريقة الري التي تشبه المطر الصناعي؟ (بالإنجليزية)$j$,$j$question$j$,10,$j$Sprinkler$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$sprinkler$j$,null);
   end if;
 
@@ -471,9 +471,9 @@ begin
     on conflict (slug) do update set path_id=excluded.path_id, module_id=excluded.module_id, position=excluded.position;
   select id into r from rooms where slug=$j$irrigation-efficiency$j$;
   if not exists(select 1 from tasks where room_id = r) then
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$حساب الكفاءة$j$,$j$كفاءة الري = (الماء المستفاد ÷ الماء المضاف) × 100. استفاد النبات من 60 م³ من أصل 80 م³ مضافة. كم الكفاءة بالنسبة المئوية؟ (اكتب رقمًا)$j$,$j$question$j$,10,null) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,1,$j$حساب الكفاءة$j$,$j$كفاءة الري = (الماء المستفاد ÷ الماء المضاف) × 100. استفاد النبات من 60 م³ من أصل 80 م³ مضافة. كم الكفاءة بالنسبة المئوية؟ (اكتب رقما)$j$,$j$question$j$,10,null) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$75$j$,0);
-    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$الماء المضاف$j$,$j$كفاءة الري 90٪ والمطلوب أن يستفيد النبات من 45 م³. كم م³ يجب إضافتها؟ (اكتب رقمًا)$j$,$j$question$j$,10,$j$45 ÷ 0.9$j$) returning id into t;
+    insert into tasks(room_id,position,title,body,kind,points,hint) values (r,2,$j$الماء المضاف$j$,$j$كفاءة الري 90٪ والمطلوب أن يستفيد النبات من 45 م³. كم م³ يجب إضافتها؟ (اكتب رقما)$j$,$j$question$j$,10,$j$45 ÷ 0.9$j$) returning id into t;
     insert into task_answers(task_id,answer,tolerance) values (t,$j$50$j$,0);
   end if;
   insert into rooms(path_id,module_id,slug,title,description,difficulty,est_minutes,completion_points,position,published,access_status)

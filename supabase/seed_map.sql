@@ -14,13 +14,13 @@ begin
   insert into rooms(path_id,slug,title,description,difficulty,est_minutes,completion_points,position,published)
     values (p,'tractor-maintenance','صيانة الجرار','الصيانة الوقائية وتشخيص الأعطال','hard',90,80,4,true) returning id into mnt;
   insert into rooms(path_id,slug,title,description,difficulty,est_minutes,completion_points,position,published,access_status)
-    values (p,'tractor-precision','الزراعة الدقيقة بالجرار','غرفة قيد التجهيز (مثال على «غير متاحة مؤقتًا»)','hard',60,80,5,true,'unavailable') returning id into prc;
+    values (p,'tractor-precision','الزراعة الدقيقة بالجرار','غرفة قيد التجهيز (مثال على «غير متاحة مؤقتا»)','hard',60,80,5,true,'unavailable') returning id into prc;
 
-  insert into tasks(room_id,position,title,body,kind,points,hint) values (eng,1,'أشواط المحرك','كم شوطًا في دورة محرك الديزل الرباعي الأشواط؟ (اكتب رقمًا)','question',10,'سحب، ضغط، قدرة، عادم') returning id into t;
+  insert into tasks(room_id,position,title,body,kind,points,hint) values (eng,1,'أشواط المحرك','كم شوطا في دورة محرك الديزل الرباعي الأشواط؟ (اكتب رقما)','question',10,'سحب، ضغط، قدرة، عادم') returning id into t;
   insert into task_answers(task_id,answer) values (t,'4');
-  insert into tasks(room_id,position,title,body,kind,points,hint) values (hyd,1,'قلب النظام','ما اسم المكوّن الذي يحوّل القدرة الميكانيكية إلى ضغط هيدروليكي؟ (بالإنجليزية)','question',10,'يبدأ بالحرف P') returning id into t;
+  insert into tasks(room_id,position,title,body,kind,points,hint) values (hyd,1,'قلب النظام','ما اسم المكون الذي يحول القدرة الميكانيكية إلى ضغط هيدروليكي؟ (بالإنجليزية)','question',10,'يبدأ بالحرف P') returning id into t;
   insert into task_answers(task_id,answer) values (t,'pump');
-  insert into tasks(room_id,position,title,body,kind,points,hint) values (mnt,1,'حماية المحرك','ما اسم الفلتر الذي ينقّي الهواء الداخل إلى المحرك؟ (بالإنجليزية)','question',10,'كلمتان') returning id into t;
+  insert into tasks(room_id,position,title,body,kind,points,hint) values (mnt,1,'حماية المحرك','ما اسم الفلتر الذي ينقي الهواء الداخل إلى المحرك؟ (بالإنجليزية)','question',10,'كلمتان') returning id into t;
   insert into task_answers(task_id,answer) values (t,'air filter');
   insert into tasks(room_id,position,title,body,kind,points,hint) values (prc,1,'تحديد المواقع','ما اختصار نظام التحديد العالمي للمواقع؟','question',10,null) returning id into t;
   insert into task_answers(task_id,answer) values (t,'gps');

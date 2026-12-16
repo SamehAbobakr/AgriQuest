@@ -38,19 +38,65 @@ export function Shield({ size = 52 }) {
     <path d="M30 44V27m0 0c0-8 6-11 12-11 0 8-4 11-12 11zm0 6c0-7-5-9-10-9 0 7 3 9 10 9z" stroke="#d9f99d" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>);
 }
 
+// One wheat sprig: stem plus paired grains, drawn upright from (0,0) and then rotated/placed by the caller.
+function Ear({ x, y, angle, len = 100 }) {
+  const rows = [0, 1, 2, 3, 4, 5];
+  return (<g transform={`translate(${x} ${y}) rotate(${angle})`}>
+    <path d={`M0 0V${-len}`} stroke="#c9a640" strokeWidth="3" strokeLinecap="round" fill="none" />
+    <g fill="#ecca5c">
+      {rows.map((k) => (<g key={k}>
+        <ellipse cx="-5.5" cy={-len + 8 + k * 9} rx="3.2" ry="7" transform={`rotate(-28 -5.5 ${-len + 8 + k * 9})`} />
+        <ellipse cx="5.5" cy={-len + 8 + k * 9} rx="3.2" ry="7" transform={`rotate(28 5.5 ${-len + 8 + k * 9})`} />
+      </g>))}
+      <ellipse cx="0" cy={-len - 3} rx="3" ry="7.5" />
+    </g>
+  </g>);
+}
+
+// Front-facing laptop: metal lid and base, a screen showing the shield-and-sprout emblem, a small XP bar, wheat on both sides.
 export function HeroArt() {
-  return (<svg className="hero-art" viewBox="0 0 420 300" aria-hidden>
+  return (<svg className="hero-art" viewBox="0 0 420 270" aria-hidden>
     <defs>
-      <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#10243a" /><stop offset=".6" stopColor="#14532d" /><stop offset="1" stopColor="#5b21b6" /></linearGradient>
-      <linearGradient id="shd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4ade80" /><stop offset="1" stopColor="#15803d" /></linearGradient>
+      <linearGradient id="hr-lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6b7686" /><stop offset="1" stopColor="#434c5b" /></linearGradient>
+      <linearGradient id="hr-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8a94a4" /><stop offset=".55" stopColor="#5d6676" /><stop offset="1" stopColor="#3f4756" /></linearGradient>
+      <linearGradient id="hr-scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#0d2236" /><stop offset=".62" stopColor="#10452a" /><stop offset="1" stopColor="#14532d" /></linearGradient>
+      <linearGradient id="hr-shd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#5eea8a" /><stop offset="1" stopColor="#15803d" /></linearGradient>
+      <radialGradient id="hr-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#a3ea2a" stopOpacity=".38" /><stop offset="1" stopColor="#a3ea2a" stopOpacity="0" /></radialGradient>
+      <pattern id="hr-grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#a3ea2a" strokeOpacity=".07" /></pattern>
+      <clipPath id="hr-clip"><rect x="72" y="30" width="276" height="166" rx="5" /></clipPath>
+      <filter id="hr-blur" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="7" /></filter>
     </defs>
-    <ellipse cx="215" cy="268" rx="190" ry="20" fill="#000" opacity=".25" />
-    <g transform="skewY(-4)"><path d="M70 222 330 236 400 205 130 192z" fill="#4b5563" /><path d="M130 192 400 205 392 214 126 200z" fill="#6b7280" /></g>
-    <g transform="translate(78 28) skewY(-4)"><rect x="0" y="0" width="270" height="170" rx="8" fill="#6b7280" /><rect x="8" y="8" width="254" height="154" rx="4" fill="url(#scr)" /></g>
-    <g stroke="#e2c15a" strokeWidth="3" strokeLinecap="round" fill="none"><path d="M120 40 300 130" /><path d="M310 38 126 132" /></g>
-    <g fill="#e2c15a">{[0, 1, 2, 3].map((i) => <ellipse key={i} cx={128 + i * 9} cy={44 + i * 5} rx="3" ry="6" transform={`rotate(-60 ${128 + i * 9} ${44 + i * 5})`} />)}
-      {[0, 1, 2, 3].map((i) => <ellipse key={i} cx={302 - i * 9} cy={42 + i * 5} rx="3" ry="6" transform={`rotate(60 ${302 - i * 9} ${42 + i * 5})`} />)}</g>
-    <path d="M205 52 262 72v48c0 32-24 52-57 62-33-10-57-30-57-62V72z" fill="url(#shd)" stroke="#d9f99d" strokeWidth="4" />
-    <path d="M205 158v-52m0 0c0-20 14-28 32-28 0 20-12 28-32 28zm0 20c0-17-13-22-27-22 0 17 8 22 27 22z" stroke="#f7fee7" strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+
+    <ellipse cx="210" cy="246" rx="172" ry="10" fill="#000" opacity=".4" filter="url(#hr-blur)" />
+
+    {/* base (keyboard deck seen from the front) */}
+    <path d="M26 208H394a4 4 0 0 1 4 4v3c0 8-6 14-14 14H36c-8 0-14-6-14-14v-3a4 4 0 0 1 4-4z" fill="url(#hr-base)" />
+    <path d="M30 208H390" stroke="#aab3c2" strokeOpacity=".55" strokeWidth="1.5" />
+    <path d="M172 208H248v3a6 6 0 0 1-6 6h-64a6 6 0 0 1-6-6z" fill="#2f3643" />
+    <rect x="30" y="226" width="360" height="3" rx="1.5" fill="#2a303c" opacity=".7" />
+
+    {/* lid */}
+    <rect x="60" y="18" width="300" height="192" rx="12" fill="url(#hr-lid)" />
+    <rect x="60.75" y="18.75" width="298.5" height="190.5" rx="11.5" fill="none" stroke="#98a2b3" strokeOpacity=".45" strokeWidth="1.5" />
+    <rect x="72" y="30" width="276" height="166" rx="5" fill="#070d16" />
+    <circle cx="210" cy="24" r="2" fill="#1b2230" />
+
+    {/* screen */}
+    <g clipPath="url(#hr-clip)">
+      <rect x="72" y="30" width="276" height="166" fill="url(#hr-scr)" />
+      <rect x="72" y="30" width="276" height="166" fill="url(#hr-grid)" />
+      <ellipse cx="210" cy="112" rx="104" ry="86" fill="url(#hr-glow)" />
+      <g fill="#fff" opacity=".07"><path d="M72 30H190L120 196H72z" /></g>
+      <circle cx="86" cy="42" r="2.6" fill="#fb7185" opacity=".8" /><circle cx="96" cy="42" r="2.6" fill="#fbbf24" opacity=".8" /><circle cx="106" cy="42" r="2.6" fill="#4ade80" opacity=".8" />
+      <rect x="278" y="38" width="58" height="8" rx="4" fill="#fff" opacity=".12" /><rect x="278" y="38" width="36" height="8" rx="4" fill="#a3ea2a" opacity=".85" />
+      <rect x="96" y="181" width="228" height="6" rx="3" fill="#fff" opacity=".12" /><rect x="96" y="181" width="150" height="6" rx="3" fill="#a3ea2a" opacity=".9" />
+    </g>
+
+    <Ear x={158} y={172} angle={-13} len={98} />
+    <Ear x={262} y={172} angle={13} len={98} />
+    <path d="M210 62 250 76v34c0 28-18 46-40 54-22-8-40-26-40-54V76z" fill="url(#hr-shd)" stroke="#d9f99d" strokeWidth="3.5" strokeLinejoin="round" />
+    <path d="M210 146V116" stroke="#f7fee7" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+    <path d="M210 116c0-14 10-21 23-21 0 14-9 21-23 21z" fill="#f7fee7" />
+    <path d="M210 130c0-12-9-17-20-17 0 12 7 17 20 17z" fill="#d9f99d" />
   </svg>);
 }
