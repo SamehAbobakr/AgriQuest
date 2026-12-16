@@ -4,7 +4,7 @@ import { Check } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { Bars, Ring, Shield, Thumb } from '../components/ui';
-import { modulesLabel } from '../lib/plural';
+import { modulesLabel, levelName } from '../lib/plural';
 
 // A path card + its certificate card. The path card opens the path page (/paths/:slug) where its modules and rooms live;
 // the certificate card claims/opens the certificate once every room is completed.
@@ -24,12 +24,12 @@ function PathCard({ p, st, user, latest }) {
     <button type="button" onClick={openPath} className={`rm-card ${latest ? 'latest' : ''} ${p.access_status === 'unavailable' ? 'off' : ''}`}>
       {latest && <span className="latest-tag">آخر مسار انضممت إليه</span>}
       <Thumb src={p.cover_url} seed={p.slug} />
-      <span className="info"><b>{p.name_ar}</b><div><Bars level={p.difficulty} /><span className="pill">{p.access_status === 'unavailable' ? 'غير متاح مؤقتا' : 'مسار'}</span>{st.modules_total > 0 && <span className="pill">{modulesLabel(st.modules_total)}</span>}</div></span>
+      <span className="info"><b>{levelName(p.name_ar)}</b><div><Bars level={p.difficulty} /><span className="pill">{p.access_status === 'unavailable' ? 'غير متاح مؤقتا' : 'مسار'}</span>{st.modules_total > 0 && <span className="pill">{modulesLabel(st.modules_total)}</span>}</div></span>
       <span className="side">{done ? <span className="donecheck" role="img" aria-label="مكتمل"><Check size={16} aria-hidden /></span> : user && pct > 0 ? <Ring pct={pct} /> : null}</span>
     </button>
-    <button type="button" disabled={busy} onClick={cert} className={`rm-card cert ${done ? 'got' : ''}`} aria-label={`شهادة ${p.name_ar}`}>
+    <button type="button" disabled={busy} onClick={cert} className={`rm-card cert ${done ? 'got' : ''}`} aria-label={`شهادة ${levelName(p.name_ar)}`}>
       <span className="thumb-shield"><Shield size={44} /></span>
-      <span className="info"><b>شهادة: {p.name_ar}</b><div><span className="pill">شهادة إتمام</span></div></span>
+      <span className="info"><b>شهادة: {levelName(p.name_ar)}</b><div><span className="pill">شهادة إتمام</span></div></span>
       <span className="side">{done && <span className="donecheck" aria-hidden><Check size={16} /></span>}</span>
     </button>
     {msg && <p className="note rm-msg" role="status">{msg}</p>}
@@ -51,11 +51,11 @@ export function Roadmap({ paths, stats, user, catalog }) {
     (catalog?.domains || []).forEach((dm) => ensure(dm));
     (catalog?.specs || []).forEach((sp) => {
       const g = ensure(sp.domains); const bucket = sp.is_foundation ? g.found : g.specs;
-      if (!bucket.has(sp.id)) bucket.set(sp.id, { name: sp.name_ar || '', paths: [] });
+      if (!bucket.has(sp.id)) bucket.set(sp.id, { name: levelName(sp.name_ar), paths: [] });
     });
     (paths || []).forEach((p) => {
       const sp = p.specializations; const g = ensure(sp?.domains); const bucket = sp?.is_foundation ? g.found : g.specs; const sk = sp?.id || 'none';
-      if (!bucket.has(sk)) bucket.set(sk, { name: sp?.name_ar || '', paths: [] });
+      if (!bucket.has(sk)) bucket.set(sk, { name: levelName(sp?.name_ar), paths: [] });
       bucket.get(sk).paths.push(p);
     });
     return [...m.values()].sort((a, b) => a.pos - b.pos).map((g) => ({ ...g, found: [...g.found.values()].sort((a, b) => a.name.localeCompare(b.name, 'ar', { numeric: true })), specs: [...g.specs.values()] }));

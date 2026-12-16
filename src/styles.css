@@ -602,3 +602,9 @@ img.avatar{object-fit:cover}
 .sp-time button{width:40px;height:40px;border-radius:6px;border:1px solid var(--line);background:none;color:#6ea8ff;cursor:pointer;display:grid;place-items:center}
 .pd-planner>.btn{align-self:center;text-decoration:none}
 @media (max-width:900px){.pd-side{display:contents}.pd-planner{order:1}.pd-planner.card{padding:16px}.sp-days button{width:32px;height:32px}}
+
+/* solved answers (TryHackMe-style) */
+.ans-row{flex-wrap:nowrap}
+.task-b input.solved{background:var(--elev);color:var(--lime2);border-color:var(--ok);opacity:1;-webkit-text-fill-color:var(--lime2)}
+.solved-btn{background:var(--lime);color:#0b1220;cursor:default;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;pointer-events:none}
+.lab-fs{border:0;padding:0;margin:0;min-width:0}.lab-fs:disabled{opacity:.9}

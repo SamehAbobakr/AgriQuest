@@ -7,7 +7,7 @@ import { Bars, Thumb } from '../components/ui';
 import { certificateSvg, fmtHoursAr } from '../lib/certSvg';
 import SessionPlanner from '../components/SessionPlanner';
 import LinkedInButtons from '../components/LinkedInButtons';
-import { modulesLabel, roomsLabel } from '../lib/plural';
+import { modulesLabel, roomsLabel, levelName } from '../lib/plural';
 
 const STATE_LABEL = { completed: 'مكتملة', in_progress: 'قيد التنفيذ', available: 'متاحة', locked: 'مقفلة', unavailable: 'غير متاحة مؤقتا' };
 const OTHER = 'other';
@@ -91,7 +91,7 @@ export default function PathDetail() {
   if (data === undefined) return <p className="muted">جار التحميل…</p>;
   if (!data) return (<><p className="err" role="alert">لم نجد هذا المسار أو أنه غير منشور.</p><Link to="/paths" className="btn ghost">العودة إلى المسارات</Link></>);
 
-  const { path, rooms } = data; const total = rooms.length; const done = rooms.filter((r) => r.state === 'completed').length;
+  const { rooms } = data; const path = { ...data.path, name: levelName(data.path.name) }; const total = rooms.length; const done = rooms.filter((r) => r.state === 'completed').length;
   const mins = rooms.reduce((s, r) => s + (r.est_minutes || 0), 0); const set = open;
   const toggle = (id) => setOpen((o) => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const allOpen = groups.length > 0 && groups.every((g) => set.has(g.id));

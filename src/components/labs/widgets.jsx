@@ -101,7 +101,8 @@ function Hotspots({ cfg, val, set }) {
 export const WIDGETS = {
   image_match: { C: ImageMatch, init: () => ({}), out: (v) => v },
   drag_drop: { C: DragDrop, init: () => ({}), out: (v) => v },
-  multiple_choice: { C: MultipleChoice, init: () => ({ selected: [] }), out: (v) => v },
+  multiple_choice: { C: MultipleChoice, init: () => ({ selected: [] }), out: (v) => v,
+    done: (c, v) => (c.spots ? { ...v, found: c.spots.map((x) => x.id) } : v) },
   calc: { C: Calc, init: () => ({ value: '' }), out: (v) => v },
   diagnosis: { C: Diagnosis, init: () => ({}), out: (v) => v },
   simulation: { C: Simulation, init: (c) => Object.fromEntries(c.controls.map((x) => [x.id, x.def ?? x.min])), out: (v) => ({ values: v }) },

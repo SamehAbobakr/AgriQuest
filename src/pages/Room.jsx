@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import LabConsole, { labInit } from '../components/labs/Lab';
 import { Bars, Ring, Thumb } from '../components/ui';
 import { youtubeEmbed, parseLinks } from '../lib/youtube';
+import { levelName } from '../lib/plural';
 
 export default function Room() {
   const { slug } = useParams(); const { user } = useAuth();
@@ -19,7 +20,7 @@ function RoomView() {
   const [open, setOpen] = useState(null); const [active, setActive] = useState(null); const [labVals, setLabVals] = useState({}); const [labRes, setLabRes] = useState({}); const [busy, setBusy] = useState(null);
   const [split, setSplit] = useState(46); const [sib, setSib] = useState(null); const [labOpen, setLabOpen] = useState(false); const [full, setFull] = useState(false);
   const box = useRef(null); const consoleEl = useRef(null);
-  const [saved, setSaved] = useState(false); const [saveBusy, setSaveBusy] = useState(false);
+  const [mine, setMine] = useState({}); const [saved, setSaved] = useState(false); const [saveBusy, setSaveBusy] = useState(false);
 
   const load = useCallback(async () => {
     const { data: r } = await supabase.from('rooms').select('*, paths(slug,name_ar)').eq('slug', slug).maybeSingle();
@@ -32,6 +33,7 @@ function RoomView() {
       supabase.from('saved_rooms').select('room_id').eq('room_id', r.id).maybeSingle()]);
     const list = t || []; const d = new Set((c || []).map((x) => x.task_id));
     setJoined(j); setSaved(!!sv); setTasks(list); setDone(d);
+    if (d.size) { const { data: m } = await supabase.rpc('my_answers', { p_room: r.id }); setMine((o) => ({ ...o, ...(m || {}) })); }
     setLabVals((v) => { const n = { ...v }; list.forEach((x) => { if (x.kind === 'lab' && n[x.id] === undefined) n[x.id] = labInit(x); }); return n; });
     setOpen((o) => o ?? (list.find((x) => !d.has(x.id)) || list[0])?.id ?? null);
     setActive((a) => a ?? (list.find((x) => x.kind === 'lab' && !d.has(x.id)) || list.find((x) => x.kind === 'lab'))?.id ?? null);
@@ -56,7 +58,9 @@ function RoomView() {
   async function submit(t) {
     const { data, error } = await supabase.rpc('submit_answer', { p_task: t.id, p_answer: ans[t.id] || '' });
     if (error) return setFb((s) => ({ ...s, [t.id]: { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } }));
-    setFb((s) => ({ ...s, [t.id]: { ok: data.correct, text: verdict(data) } })); await load(); refreshProfile();
+    setFb((s) => ({ ...s, [t.id]: { ok: data.correct, text: verdict(data) } }));
+    if (data.correct) setMine((o) => ({ ...o, [t.id]: (ans[t.id] || '').trim() }));
+    await load(); refreshProfile();
   }
   async function submitLab(t, response) {
     setBusy(t.id);
@@ -96,7 +100,7 @@ function RoomView() {
   const hero = (<header className="room-hero">
     <div className={`rh-bg${room.cover_url ? '' : ' art'}`} aria-hidden style={room.cover_url ? { backgroundImage: `url(${room.cover_url})` } : undefined} />
     <div className="wrap rh-in">
-      <Link className="rh-back" to={room.paths ? `/paths/${room.paths.slug}` : '/paths'}><ArrowRight size={16} aria-hidden /> {room.paths ? `العودة إلى مسار ${room.paths.name_ar}` : 'العودة إلى المسارات'}</Link>
+      <Link className="rh-back" to={room.paths ? `/paths/${room.paths.slug}` : '/paths'}><ArrowRight size={16} aria-hidden /> {room.paths ? `العودة إلى مسار ${levelName(room.paths.name_ar)}` : 'العودة إلى المسارات'}</Link>
       <div className="rh-main">
         <Thumb className="rh-cover" src={room.cover_url} seed={room.slug} />
         <div className="rh-text">
@@ -116,7 +120,7 @@ function RoomView() {
         </div>
       </div>
     </div>
-    {joined && <div className="rh-progress" role="progressbar" aria-label="تقدم الغرفة" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: `${pct}%` }} /><span>تقدم الغرفة: <bdi>{pct}%</bdi> — <bdi>{done.size}/{tasks.length}</bdi></span></div>}
+    {joined && <div className="rh-progress" role="progressbar" aria-label="تقدم الغرفة" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: `${pct}%` }} /><span><bdi>{pct}%</bdi></span></div>}
   </header>);
 
   const videoCard = embed && (<section className="video-card" aria-label="فيديو الغرفة">
@@ -125,7 +129,7 @@ function RoomView() {
       <span className="vc-src">المصدر: <bdi>YouTube</bdi></span></div>
     <div className="video"><iframe src={embed} title={`فيديو: ${room.video_title || room.title}`} loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>
   </section>);
-  const siblings = room.paths && sib && sib.length > 1 && (<details className="path-rooms"><summary>غرف المسار: {room.paths.name_ar} <span className="chip"><bdi>{sib.filter((r) => r.state === 'completed').length}/{sib.length}</bdi></span></summary>
+  const siblings = room.paths && sib && sib.length > 1 && (<details className="path-rooms"><summary>غرف المسار: {levelName(room.paths.name_ar)} <span className="chip"><bdi>{sib.filter((r) => r.state === 'completed').length}/{sib.length}</bdi></span></summary>
     <ol>{sib.map((r) => (<li key={r.id} className={r.slug === room.slug ? 'cur' : ''}>{r.state === 'locked' || r.state === 'unavailable'
       ? <span className="muted"><Lock size={14} aria-hidden /> {r.title}</span>
       : <Link to={`/rooms/${r.slug}`} aria-current={r.slug === room.slug ? 'page' : undefined}>{r.state === 'completed' && <Check size={14} aria-hidden />} {r.title}</Link>}</li>))}</ol></details>);
@@ -147,12 +151,12 @@ function RoomView() {
             <div className="cbox"><span className="eyebrow">المهمة {idx + 1} · مختبر تفاعلي</span><h3>{lab.title}</h3>
               <p className="ok" style={{ margin: '4px 0 0', fontFamily: 'var(--mono)', fontSize: '.8rem' }}>● {done.has(lab.id) ? 'أنجزت' : 'قيد التنفيذ'}</p></div>
             <div className="banner"><Info size={18} aria-hidden /> أنجز نقاط التحقق بالترتيب، وتحفظ إجاباتك أثناء تنقلك بين المهام.</div>
-            <LabConsole task={lab} val={labVals[lab.id]} set={(v) => setLabVals((s) => ({ ...s, [lab.id]: v }))} res={labRes[lab.id]} busy={busy === lab.id} onSend={submitLab} />
+            <LabConsole task={lab} solved={done.has(lab.id)} val={labVals[lab.id]} set={(v) => setLabVals((s) => ({ ...s, [lab.id]: v }))} res={labRes[lab.id]} busy={busy === lab.id} onSend={submitLab} />
           </>)}
           {joined && !lab && (<>
             <div className="cbox"><span className="eyebrow">لوحة الغرفة</span><h3>{room.title}</h3>
               <dl className="kv" style={{ marginTop: 14 }}>
-                <div><dt>المسار</dt><dd>{room.paths?.name_ar || '—'}</dd></div>
+                <div><dt>المسار</dt><dd>{levelName(room.paths?.name_ar) || '—'}</dd></div>
                 <div><dt>الصعوبة</dt><dd>{DIFFICULTY[room.difficulty]}</dd></div>
                 <div><dt>النقاط المتاحة</dt><dd><Trophy size={14} aria-hidden /> <bdi>{tasks.reduce((n, t) => n + t.points, 0) + (room.completion_points || 0)} XP</bdi></dd></div>
                 <div><dt>التقدم</dt><dd style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Ring pct={pct} size={38} /> {done.size}/{tasks.length} مهمة</dd></div></dl></div>
@@ -181,9 +185,9 @@ function RoomView() {
               {parseLinks(t.links).length > 0 && <ul className="task-links">{parseLinks(t.links).map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} aria-hidden /> <bdi>{l.title}</bdi></a></li>)}</ul>}
               {(t.kind !== 'lab' || t.lab_config?.flag) && (<>
                 {t.kind === 'lab' && <p className="muted">جاوب على السؤال العملي في المختبر ليظهر لك العلم، ثم اكتبه هنا.</p>}
-                <form className="row" onSubmit={(e) => { e.preventDefault(); submit(t); }}>
-                  <input dir="auto" disabled={!joined} placeholder={!joined ? 'انضم إلى الغرفة أولا' : t.kind !== 'question' ? 'AGRI{...}' : 'إجابتك'} value={ans[t.id] || ''} onChange={(e) => setAns({ ...ans, [t.id]: e.target.value })} required />
-                  <button className="btn" disabled={!joined}>إرسال</button></form>
+                <form className="row ans-row" onSubmit={(e) => { e.preventDefault(); if (!ok) submit(t); }}>
+                  <input className={ok ? 'solved' : ''} dir={t.kind === 'question' ? 'auto' : 'ltr'} style={t.kind === 'question' ? undefined : { textAlign: 'right' }} disabled={!joined || ok} placeholder={!joined ? 'انضم إلى الغرفة أولا' : t.kind !== 'question' ? 'AGRI{...}' : 'إجابتك'} value={ok ? (mine[t.id] ?? ans[t.id] ?? '') : (ans[t.id] || '')} onChange={(e) => setAns({ ...ans, [t.id]: e.target.value })} required={!ok} />
+                  {ok ? <span className="btn solved-btn" role="status"><Check size={16} aria-hidden /> إجابة صحيحة</span> : <button className="btn" disabled={!joined}>إرسال</button>}</form>
                 {t.kind !== 'lab' && t.hint && <details><summary><Lightbulb size={14} aria-hidden /> تلميح للإجابة</summary><p className="muted">{t.hint}</p></details>}
                 {fb[t.id] && <p role="status" className={`fb ${fb[t.id].ok ? 'good' : 'bad'}`}>{fb[t.id].text}</p>}</>)}
               {t.kind === 'lab' && labRes[t.id]?.ok && labRes[t.id].explanation && <div className="note-ok"><strong>الشرح:</strong> {labRes[t.id].explanation}</div>}
