@@ -30,7 +30,9 @@ function qrPlaceholder(x, y, size) {
 const SIG1 = 'M0 34c12-30 22-36 28-18s10 14 20-8c4 16 18 16 30-6m-6 18c24-2 44-6 70-14';
 const SIG2 = 'M0 30c8-24 14-30 20-14 6-20 14-20 20 0s14 6 22-8c6 14 18 10 28-10m-8 24c22 2 40-2 62-10';
 // kind: 'full' = the real certificate; 'preview' = card on the path page (placeholders instead of data)
-export function certificateSvg({ name = '', path = '', issuedAt, minutes = 0, code = '', url = '', qr, preview = false, done = true, ids = preview ? 'p' : 'f' } = {}) {
+const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '').trim()) ? esc(String(u).trim()) : '');
+export function certificateSvg({ name = '', path = '', issuedAt, minutes = 0, code = '', url = '', qr, preview = false, done = true, ids = preview ? 'p' : 'f', settings = {} } = {}) {
+  const st = settings || {}; const logo = safeUrl(st.logo_url); const seal = safeUrl(st.seal_url); const sig1 = safeUrl(st.sig1_url); const sig2 = safeUrl(st.sig2_url);
   const who = clip(name, 56); const pth = clip(path, 64); const hasName = !!who; const id = (s) => `${ids}-${s}`;
   const date = issuedAt ? new Date(issuedAt).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
   // Amiri has no Latin glyphs, so Latin-only text uses the UI font; size is picked from the text width (~800px available)
@@ -62,9 +64,9 @@ export function certificateSvg({ name = '', path = '', issuedAt, minutes = 0, co
     light.push(`<text x="1500" y="880" font-size="18" fill="#7b8491" font-family="${SANS}" ${AR_}>* مدة التعلم تقدير وضعه المشرفون وليس وقتا مقاسا.</text>`);
   }
   // signatures
-  const sy = preview ? 884 : 972; const sg = (cx, d, label) => `<g transform="translate(${cx - 78} ${sy - 62})" fill="none" stroke="#374151" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="${done ? 1 : 0.55}"><path d="${d}"/></g>
+  const sy = preview ? 884 : 972; const sg = (cx, d, label, img) => `${img ? `<image href="${img}" xlink:href="${img}" x="${cx - 110}" y="${sy - 96}" width="220" height="90" preserveAspectRatio="xMidYMid meet" opacity="${done ? 1 : 0.55}"/>` : `<g transform="translate(${cx - 78} ${sy - 62})" fill="none" stroke="#374151" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="${done ? 1 : 0.55}"><path d="${d}"/></g>`}
     <line x1="${cx - 150}" y1="${sy}" x2="${cx + 150}" y2="${sy}" stroke="#9aa391" stroke-width="2"/><text x="${cx}" y="${sy + 36}" font-size="23" fill="${MUTED}" font-family="${SANS}" text-anchor="middle">${label}</text>`;
-  light.push(sg(1350, SIG1, 'مؤسس المنصة'), sg(1010, SIG2, 'الإدارة الأكاديمية'));
+  light.push(sg(1350, SIG1, esc(clip(st.sig1_label, 40) || 'مؤسس المنصة'), sig1), sg(1010, SIG2, esc(clip(st.sig2_label, 40) || 'الإدارة الأكاديمية'), sig2));
   if (!preview) {
     light.push(`<text x="1500" y="1046" font-size="19" fill="${MUTED}" font-family="${SANS}" ${AR_}>للتحقق من صحة الشهادة امسح الرمز أو افتح الرابط:</text>`);
     light.push(`<text x="1500" y="1076" font-size="20" font-weight="700" fill="${GREEN}" font-family="${LAT}" direction="ltr" text-anchor="end">${esc(url)}</text>`);
@@ -86,11 +88,11 @@ export function certificateSvg({ name = '', path = '', issuedAt, minutes = 0, co
 <polygon points="684,0 688,0 468,1130 464,1130" fill="url(#${id('gold')})" opacity=".75"/>
 <rect x="22" y="22" width="1556" height="1086" rx="16" fill="none" stroke="url(#${id('gold')})" stroke-width="5"/>
 <rect x="38" y="38" width="1524" height="1054" rx="10" fill="none" stroke="#14532d" stroke-opacity=".35" stroke-width="1.5"/>
-<circle cx="250" cy="222" r="78" fill="#0a1f13" stroke="url(#${id('gold')})" stroke-width="4"/><use xlink:href="#${id('leaf')}" transform="translate(250 228) scale(1.9)"/>
+<circle cx="250" cy="222" r="78" fill="#0a1f13" stroke="url(#${id('gold')})" stroke-width="4"/>${logo ? `<clipPath id="${id('lg')}"><circle cx="250" cy="222" r="72"/></clipPath><image href="${logo}" xlink:href="${logo}" x="178" y="150" width="144" height="144" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id('lg')})"/>` : `<use xlink:href="#${id('leaf')}" transform="translate(250 228) scale(1.9)"/>`}
 <text x="250" y="378" font-size="46" font-weight="700" fill="url(#${id('em')})" letter-spacing="6" font-family="${LAT}" direction="ltr">AgriQuest</text>
 <text x="250" y="428" font-size="23" fill="#d6e2cd" font-family="${SANS}">منصة التعلم التفاعلي</text><text x="250" y="462" font-size="23" fill="#d6e2cd" font-family="${SANS}">للزراعة والهندسة الزراعية</text>
-<g transform="translate(250 640)" opacity="${preview && !done ? 0.5 : 1}"><polygon points="${star}" fill="url(#${id('gold')})" transform="scale(1.35)"/><circle r="86" fill="#0a1f13"/><circle r="78" fill="none" stroke="url(#${id('gold')})" stroke-width="3"/>
- <use xlink:href="#${id('leaf')}" transform="translate(0 -12) scale(1)"/><text y="48" font-size="34" font-weight="700" fill="#f0d27a" font-family="${AR}" direction="rtl">موثقة</text></g>
+${seal ? `<image href="${seal}" xlink:href="${seal}" x="130" y="520" width="240" height="240" preserveAspectRatio="xMidYMid meet" opacity="${preview && !done ? 0.5 : 1}"/>` : `<g transform="translate(250 640)" opacity="${preview && !done ? 0.5 : 1}"><polygon points="${star}" fill="url(#${id('gold')})" transform="scale(1.35)"/><circle r="86" fill="#0a1f13"/><circle r="78" fill="none" stroke="url(#${id('gold')})" stroke-width="3"/>
+ <use xlink:href="#${id('leaf')}" transform="translate(0 -12) scale(1)"/><text y="48" font-size="34" font-weight="700" fill="#f0d27a" font-family="${AR}" direction="rtl">موثقة</text></g>`}
 ${qrBox}
 ${preview ? '' : `<text x="250" y="1074" font-size="20" fill="#d6e2cd" font-family="${SANS}">امسح للتحقق</text>`}
 ${light.join('\n')}

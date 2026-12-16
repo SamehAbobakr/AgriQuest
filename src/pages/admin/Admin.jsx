@@ -5,12 +5,22 @@ import { useAuth } from '../../context/AuthContext';
 import Crud from './Crud';
 import LabEditor from './LabEditor';
 import { ICON_NAMES } from '../../components/BadgeGrid';
+import { ImageField } from './Crud';
+import { loadCertSettings, resetCertSettingsCache } from '../../lib/certSettings';
+import { certificateSvg } from '../../lib/certSvg';
 
 const slug = { key: 'slug', label: 'Slug (إنجليزي صغير وشرطات)', required: true, pattern: '[a-z0-9\\-]+', ltr: true };
 const pos = { key: 'position', label: 'ترتيب العرض', type: 'number' };
 const DIFF = [{ value: 'easy', label: 'سهل' }, { value: 'medium', label: 'متوسط' }, { value: 'hard', label: 'صعب' }, { value: 'insane', label: 'مجنون' }];
 const ACCESS = [{ value: 'open', label: 'متاح' }, { value: 'unavailable', label: 'غير متاح مؤقتا' }];
 const REC = { easy: 20, medium: 40, hard: 80, insane: 150 };
+
+// same-named items (e.g. two «الأساسيات») are told apart by their parent
+const specLabel = (r) => `${r.domains?.name_ar ? `${r.domains.name_ar} › ` : ''}${r.name_ar}${r.is_foundation ? ' (أساسيات)' : ''}`;
+const pathFull = (r) => `${r.specializations?.domains?.name_ar ? `${r.specializations.domains.name_ar} › ` : ''}${r.specializations?.name_ar ? `${r.specializations.name_ar} › ` : ''}${r.name_ar}`;
+const SPEC_SEL = 'id,name_ar,is_foundation,domains(name_ar)';
+const PATH_SEL = 'id,name_ar,specializations(name_ar,domains(name_ar))';
+
 
 function RecalcButton() {
   const [s, setS] = useState('');
@@ -26,19 +36,19 @@ function RecheckButton() {
 const COND = [['rooms_joined', 'عدد الغرف المنضم إليها'], ['rooms_completed', 'عدد الغرف المكتملة'], ['flags_completed', 'عدد الـ Flags'], ['tasks_completed', 'عدد المهام المكتملة'],
   ['hard_rooms_completed', 'غرف صعبة/مجنونة مكتملة'], ['paths_completed', 'مسارات مكتملة'], ['streak_days', 'أطول سلسلة أيام متتالية'], ['active_days', 'إجمالي أيام النشاط'], ['level_reached', 'الوصول إلى مستوى'], ['xp_reached', 'الوصول إلى XP']].map(([value, label]) => ({ value, label }));
 const SECTIONS = {
-  domains: { title: 'المجالات', table: 'domains', label: (r) => r.name_ar, defaults: { position: 0 }, fields: [slug, { key: 'name_ar', label: 'الاسم', required: true }, pos] },
-  specializations: { title: 'التخصصات', table: 'specializations', order: 'name_ar', label: (r) => `${r.name_ar}${r.is_foundation ? ' (أساسيات)' : ''}`, defaults: { is_foundation: false },
-    fields: [{ key: 'domain_id', label: 'المجال', type: 'select', required: true, optionsFrom: { table: 'domains', label: 'name_ar' } }, slug, { key: 'name_ar', label: 'الاسم', required: true },
+  domains: { title: 'المجالات', table: 'domains', label: (r) => `${r.name_ar} (${r.slug})`, defaults: { position: 0 }, fields: [slug, { key: 'name_ar', label: 'الاسم', required: true }, pos] },
+  specializations: { title: 'التخصصات', table: 'specializations', order: 'name_ar', select: '*,domains(name_ar)', label: specLabel, defaults: { is_foundation: false },
+    fields: [{ key: 'domain_id', label: 'المجال', type: 'select', required: true, optionsFrom: { table: 'domains', label: (r) => `${r.name_ar} (${r.slug})`, order: 'position' } }, slug, { key: 'name_ar', label: 'الاسم', required: true },
       { key: 'is_foundation', label: 'مجموعة أساسيات', type: 'checkbox', help: 'فعلها ليظهر هذا التخصص تحت المجال مباشرة كـ«الأساسيات». التخصصات العادية تظهر بعدها في قائمة الاختيار.' }] },
-  paths: { title: 'المسارات', table: 'paths', label: (r) => `${r.name_ar}${r.published ? '' : ' (مسودة)'}`, defaults: { position: 0, published: false, difficulty: 'easy', access_status: 'open' },
-    fields: [{ key: 'specialization_id', label: 'التخصص', type: 'select', required: true, optionsFrom: { table: 'specializations', label: 'name_ar' } }, slug,
+  paths: { title: 'المسارات', table: 'paths', select: '*,specializations(name_ar,domains(name_ar))', label: (r) => `${pathFull(r)}${r.published ? '' : ' (مسودة)'}`, defaults: { position: 0, published: false, difficulty: 'easy', access_status: 'open' },
+    fields: [{ key: 'specialization_id', label: 'التخصص', type: 'select', required: true, optionsFrom: { table: 'specializations', select: SPEC_SEL, label: specLabel, order: 'name_ar' } }, slug,
       { key: 'name_ar', label: 'الاسم', required: true }, { key: 'description', label: 'الوصف', type: 'textarea' }, { key: 'cover_url', label: 'الغلاف', type: 'image' },
-      { key: 'prerequisites', label: 'المتطلبات', type: 'textarea', help: 'نقطة في كل سطر. اتركه فارغا لتظهر عبارة «لا تحتاج معرفة سابقة».' },
+      { key: 'prerequisites', label: 'المتطلبات', type: 'textarea', keepEmpty: true, help: 'نقطة في كل سطر. اتركه فارغا لتظهر عبارة «لا تحتاج معرفة سابقة».' },
       { key: 'difficulty', label: 'الصعوبة', type: 'select', options: DIFF, required: true },
       { key: 'access_status', label: 'حالة الإتاحة', type: 'select', options: ACCESS, required: true, help: 'غير متاح مؤقتا يوقف الانضمام لكل غرف المسار دون حذف التقدم' },
       pos, { key: 'published', label: 'منشور', type: 'checkbox' }] },
   modules: { title: 'الموديولات', table: 'modules', label: (r) => `${r.position ?? 0}. ${r.title}${r.published ? '' : ' (مسودة)'}`, defaults: { position: 0, published: false },
-    fields: [{ key: 'path_id', label: 'المسار', type: 'select', required: true, optionsFrom: { table: 'paths', label: 'name_ar' } }, slug,
+    fields: [{ key: 'path_id', label: 'المسار', type: 'select', required: true, optionsFrom: { table: 'paths', select: PATH_SEL, label: pathFull, order: 'name_ar' } }, slug,
       { key: 'title', label: 'عنوان الموديول', required: true }, { key: 'description', label: 'الوصف', type: 'textarea', help: 'سطر أو سطران يظهران تحت العنوان في صفحة المسار' },
       { key: 'cover_url', label: 'الغلاف (اختياري)', type: 'image' }, pos, { key: 'published', label: 'منشور', type: 'checkbox' }] },
   rooms: { title: 'الغرف', table: 'rooms', label: (r) => `${r.title}${r.published ? '' : ' (مسودة)'}`,
@@ -50,7 +60,7 @@ const SECTIONS = {
       if (v.prereqs.length) { const { error } = await supabase.from('room_prereqs').insert(v.prereqs.map((id) => ({ room_id: r.id, requires_room_id: id }))); if (error) throw error; }
     },
     fields: [{ key: 'module_id', label: 'الموديول', type: 'select', optionsFrom: { table: 'modules', label: 'title' }, help: 'اختر الموديول فيضبط المسار تلقائيا. الغرفة بدون موديول تظهر تحت «غرف أخرى».' },
-      { key: 'path_id', label: 'المسار', type: 'select', optionsFrom: { table: 'paths', label: 'name_ar' } }, slug, { key: 'title', label: 'العنوان', required: true },
+      { key: 'path_id', label: 'المسار', type: 'select', optionsFrom: { table: 'paths', select: PATH_SEL, label: pathFull, order: 'name_ar' } }, slug, { key: 'title', label: 'العنوان', required: true },
       { key: 'description', label: 'الوصف', type: 'textarea' }, { key: 'cover_url', label: 'الغلاف', type: 'image' },
       { key: 'video_url', label: 'فيديو يوتيوب (اختياري)', ltr: true, help: 'الصق رابط الفيديو (watch / youtu.be / shorts). يظهر في بطاقة «فيديو» أعلى المهام.' },
       { key: 'video_title', label: 'عنوان الفيديو (اختياري)', help: 'إن ترك فارغا يستخدم عنوان الغرفة' },
@@ -85,6 +95,39 @@ const SECTIONS = {
     fields: [{ key: 'level', label: 'رقم المستوى', type: 'number', required: true, lockOnEdit: true }, { key: 'name_ar', label: 'الاسم', required: true }, { key: 'min_xp', label: 'الحد الأدنى من XP', type: 'number', required: true }] },
 };
 
+const CERT_FIELDS = [
+  ['logo_url', 'الشعار (دائرة أعلى اليسار)', 'مربع بخلفية شفافة أو داكنة أفضل. يقص داخل دائرة.'],
+  ['seal_url', 'ختم «موثقة»', 'يستبدل الختم الذهبي الافتراضي. PNG شفاف مقاس مربع مناسب.'],
+  ['sig1_url', 'توقيع 1 (يمين)', 'صورة التوقيع بخلفية شفافة. اتركها فارغة للتوقيع الافتراضي.'],
+  ['sig2_url', 'توقيع 2 (يسار)', 'اتركها فارغة للتوقيع الافتراضي.'],
+];
+function CertDesign() {
+  const [f, setF] = useState(null); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
+  useEffect(() => { loadCertSettings(true).then((d) => setF({ logo_url: '', seal_url: '', sig1_url: '', sig1_label: '', sig2_url: '', sig2_label: '', ...Object.fromEntries(Object.entries(d || {}).map(([k, v]) => [k, v ?? ''])) })); }, []);
+  if (!f) return <p className="muted">جار التحميل…</p>;
+  const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
+  async function save(e) {
+    e.preventDefault(); setBusy(true); setMsg('');
+    const row = { id: 1, updated_at: new Date().toISOString() };
+    for (const k of ['logo_url', 'seal_url', 'sig1_url', 'sig1_label', 'sig2_url', 'sig2_label']) row[k] = String(f[k] ?? '').trim() || null;
+    const { error } = await supabase.from('certificate_settings').upsert(row);
+    setBusy(false);
+    if (error) setMsg(error.message.includes('certificate_settings') ? 'نفذ ملف 021_certificate_settings.sql في Supabase أولا' : error.message);
+    else { resetCertSettingsCache(); setMsg('تم الحفظ. ستظهر الصور على كل الشهادات.'); }
+  }
+  const preview = certificateSvg({ preview: true, name: 'اسم المتعلم', path: 'اسم المسار', settings: f });
+  return (<form className="card form" onSubmit={save}>
+    <h3>تصميم الشهادة</h3>
+    {CERT_FIELDS.map(([k, label, help]) => (<div key={k} className="field"><label>{label}</label><ImageField value={f[k]} onChange={set(k)} /><small className="muted">{help}</small>
+      {k === 'sig1_url' && <><label htmlFor="sig1_label">اسم صاحب التوقيع 1</label><input id="sig1_label" value={f.sig1_label} onChange={(e) => set('sig1_label')(e.target.value)} placeholder="مؤسس المنصة" /></>}
+      {k === 'sig2_url' && <><label htmlFor="sig2_label">اسم صاحب التوقيع 2</label><input id="sig2_label" value={f.sig2_label} onChange={(e) => set('sig2_label')(e.target.value)} placeholder="الإدارة الأكاديمية" /></>}
+    </div>))}
+    <div className="field"><label>المعاينة</label><div className="cert-art" dangerouslySetInnerHTML={{ __html: preview }} /></div>
+    {msg && <p className="note" role="status">{msg}</p>}
+    <div className="row"><button className="btn" disabled={busy}>حفظ</button></div>
+  </form>);
+}
+
 function Certs() {
   const [rows, setRows] = useState(null);
   const load = () => supabase.from('certificates').select('id,code,learner_name,path_name,issued_at,revoked').order('issued_at', { ascending: false }).limit(200).then(({ data }) => setRows(data || []));
@@ -112,7 +155,7 @@ export default function Admin() {
   const cfg = SECTIONS[section];
   return (<>
     <h1>لوحة الإدارة</h1>
-    <nav className="tabs" aria-label="أقسام الإدارة">{Object.entries(SECTIONS).map(([k, s]) => <NavLink key={k} to={`/admin/${k}`}>{s.title}</NavLink>)}<NavLink to="/admin/labs">المعامل</NavLink><NavLink to="/admin/certs">الشهادات</NavLink><NavLink to="/admin/ledger">سجل النقاط</NavLink></nav>
-    {section === 'ledger' ? <Ledger /> : section === 'labs' ? <LabEditor /> : section === 'certs' ? <Certs /> : cfg ? <Crud key={section} {...cfg} /> : <p className="err">القسم غير موجود.</p>}
+    <nav className="tabs" aria-label="أقسام الإدارة">{Object.entries(SECTIONS).map(([k, s]) => <NavLink key={k} to={`/admin/${k}`}>{s.title}</NavLink>)}<NavLink to="/admin/labs">المعامل</NavLink><NavLink to="/admin/certs">الشهادات</NavLink><NavLink to="/admin/certdesign">تصميم الشهادة</NavLink><NavLink to="/admin/ledger">سجل النقاط</NavLink></nav>
+    {section === 'ledger' ? <Ledger /> : section === 'labs' ? <LabEditor /> : section === 'certs' ? <Certs /> : section === 'certdesign' ? <CertDesign /> : cfg ? <Crud key={section} {...cfg} /> : <p className="err">القسم غير موجود.</p>}
   </>);
 }

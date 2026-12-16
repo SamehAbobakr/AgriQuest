@@ -15,22 +15,22 @@ export function ImageField({ value, onChange }) {
 }
 const blank = (fields, d) => Object.fromEntries(fields.map((f) => [f.key, d?.[f.key] ?? (f.type === 'checkbox' ? false : f.type === 'multi' ? [] : '')]));
 
-export default function Crud({ table, fields, pk = 'id', order = 'position', label, defaults, scope, extraLoad, extraSave, onFieldChange, noDelete, toolbar, filter }) {
+export default function Crud({ table, fields, pk = 'id', order = 'position', label, defaults, scope, extraLoad, extraSave, onFieldChange, noDelete, toolbar, filter, select = '*' }) {
   const [rows, setRows] = useState(null); const [opts, setOpts] = useState({}); const [scopeVal, setScopeVal] = useState('');
   const [form, setForm] = useState(null); const [editing, setEditing] = useState(null); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const srcs = [...fields.filter((f) => f.optionsFrom), ...(scope ? [scope] : [])];
     Promise.all(srcs.map(async (f) => {
-      const { table: t, label: l, value = 'id' } = f.optionsFrom;
-      const { data } = await supabase.from(t).select('*').order(l);
-      return [f.key, (data || []).map((r) => ({ value: r[value], label: r[l] }))];
+      const { table: t, label: l, value = 'id', select = '*', order: ord } = f.optionsFrom;
+      const { data } = await supabase.from(t).select(select).order(ord || (typeof l === 'string' ? l : 'name_ar'));
+      return [f.key, (data || []).map((r) => ({ value: r[value], label: typeof l === 'function' ? l(r) : r[l] }))];
     })).then((e) => { const o = Object.fromEntries(e); setOpts(o); if (scope && o[scope.key]?.length) setScopeVal((v) => v || o[scope.key][0].value); });
   }, [table]); // eslint-disable-line
 
   const load = useCallback(async () => {
     if (scope && !scopeVal) return setRows([]);
-    let q = supabase.from(table).select('*').order(order);
+    let q = supabase.from(table).select(select).order(order);
     if (scope) q = q.eq(scope.key, scopeVal);
     if (filter) q = filter(q);
     const { data, error } = await q; if (error) setMsg('تعذر التحميل'); else setRows(data);
@@ -51,7 +51,7 @@ export default function Crud({ table, fields, pk = 'id', order = 'position', lab
       const payload = {};
       for (const f of fields.filter((x) => !x.virtual)) {
         let v = form[f.key];
-        if (f.type === 'number') v = v === '' || v == null ? null : Number(v); else if (v === '') v = null;
+        if (f.type === 'number') v = v === '' || v == null ? null : Number(v); else if (v === '' && !f.keepEmpty) v = null;
         payload[f.key] = v;
       }
       if (scope && !editing) payload[scope.key] = scopeVal;

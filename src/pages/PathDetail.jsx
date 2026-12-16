@@ -5,6 +5,7 @@ import { supabase, fmtMinutes } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { Bars, Thumb } from '../components/ui';
 import { certificateSvg, fmtHoursAr } from '../lib/certSvg';
+import { useCertSettings } from '../lib/certSettings';
 import SessionPlanner from '../components/SessionPlanner';
 import LinkedInButtons from '../components/LinkedInButtons';
 import { modulesLabel, roomsLabel, levelName } from '../lib/plural';
@@ -14,7 +15,8 @@ const OTHER = 'other';
 
 // Same generator as the real certificate, with placeholders: what the learner sees here is what they will get.
 function CertPreview({ name, pathName, done }) {
-  const svg = useMemo(() => certificateSvg({ preview: true, name, path: pathName, done }), [name, pathName, done]);
+  const settings = useCertSettings();
+  const svg = useMemo(() => certificateSvg({ preview: true, name, path: pathName, done, settings }), [name, pathName, done, settings]);
   return <div className="cert-art" role="img" aria-label={`معاينة شهادة إتمام ${pathName}`} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
