@@ -640,6 +640,16 @@ img.avatar{object-fit:cover}
 .gs-risks li{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--elev)}
 .gs-risks b{color:var(--tx)}
 
+/* لاب منشآت الإنتاج الحيواني */
+.lb{display:grid;gap:10px}
+.lb-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lb-tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:1px solid var(--line);border-radius:8px;background:var(--elev);color:var(--tx2);font:inherit;font-size:.85rem;line-height:1.4;cursor:pointer}
+.lb-tabs button b{font-size:1.25rem;line-height:1}
+.lb-tabs button.on{border-color:var(--lime);color:var(--tx);background:var(--card)}
+.lb-tabs button small{font-size:.72rem;color:var(--lime2);font-weight:700}
+.lb-scene svg{display:block;width:100%;height:auto;border-radius:var(--r)}
+@media (max-width:520px){.lb-tabs{grid-template-columns:repeat(2,1fr)}}
+
 /* ---------- module cards on phones: long titles/descriptions get the full width instead of a narrow column ---------- */
 @media (max-width:900px){
   .mod-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"thumb title side" "desc desc desc";align-items:center;gap:10px 12px;padding:14px 14px 16px;text-align:start}
