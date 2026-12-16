@@ -633,9 +633,14 @@ img.avatar{object-fit:cover}
 @keyframes solar-hum{50%{transform:translateY(.8px)}}
 @media (prefers-reduced-motion:reduce){.solar *{animation:none!important;transition:none!important}}
 
-/* ---------- lab open on desktop: fixed workspace under the header, the page itself does not scroll ---------- */
-@media (min-width:901px){
-  html:has(.split.lab-on){overflow:hidden}
-  .split.lab-on{position:fixed;inset:var(--hdr) 0 0 0;height:auto;min-height:0;grid-template-rows:minmax(0,1fr);z-index:20}
-  .split.lab-on>.pane-lab,.split.lab-on>.pane-content{min-height:0;overscroll-behavior:contain}
+/* ---------- module cards on phones: long titles/descriptions get the full width instead of a narrow column ---------- */
+@media (max-width:900px){
+  .mod-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"thumb title side" "desc desc desc";align-items:center;gap:10px 12px;padding:14px 14px 16px;text-align:start}
+  .thumb.mod-thumb,.mod-done.donecheck{grid-area:thumb;width:54px;height:54px}
+  .mod-info{display:contents}
+  .mod-info b{grid-area:title;font-size:1.08rem;line-height:1.5;overflow-wrap:anywhere}
+  .mod-info small{grid-area:desc;font-size:.88rem;line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .mod-side{grid-area:side;gap:6px}
+  .mod-side .chip{font-size:.78rem;padding:2px 10px;margin-inline-start:0;white-space:nowrap}
+  .mod-side .chev{flex:none;width:18px;height:18px}
 }
