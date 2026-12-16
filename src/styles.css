@@ -645,11 +645,12 @@ img.avatar{object-fit:cover}
   .mod-side .chev{flex:none;width:18px;height:18px}
 }
 
-/* ---------- open lab: pinned second pane, only the task list scrolls (desktop) ---------- */
+/* ---------- open lab (desktop): lab is a pinned pane on the left; room hero + tasks scroll normally on the right ---------- */
 @media (min-width:901px){
-  .split.lab-on{position:fixed;inset-block-start:var(--hdr);inset-inline:0;height:calc(100dvh - var(--hdr));min-height:0;z-index:20;background:var(--bg);box-shadow:0 -1px 0 var(--bd)}
-  .split.lab-on>.pane-lab{height:100%;max-height:100%;overflow:auto;overscroll-behavior:contain}
-  .split.lab-on>.pane-content{height:100%;overflow:auto;overscroll-behavior:contain;padding-bottom:90px}
-  .split.lab-on>.gutter{height:100%}
-  .split.lab-on>.pane-lab:fullscreen{height:100dvh;max-height:100dvh}
+  .split.lab-on{height:auto;min-height:0;grid-template-columns:var(--s,46%) 10px minmax(0,1fr)}
+  .split.lab-on>.pane-lab{position:fixed;inset-block-start:var(--hdr);left:0;width:var(--s,46%);height:calc(100dvh - var(--hdr));z-index:20;overflow:auto;overscroll-behavior:contain;box-shadow:1px 0 0 var(--bd)}
+  .split.lab-on>.gutter{position:fixed;inset-block-start:var(--hdr);left:var(--s,46%);width:10px;height:calc(100dvh - var(--hdr));z-index:21}
+  .split.lab-on>.pane-content{grid-column:3;grid-row:1;min-width:0;overflow:visible;padding-bottom:90px}
+  .room-layout.lab-pinned>.room-hero{margin-left:calc(var(--s,46%) + 10px);border-left:1px solid var(--bd)}
+  .split.lab-on>.pane-lab:fullscreen{width:100vw;left:0;height:100dvh;max-height:100dvh}
 }

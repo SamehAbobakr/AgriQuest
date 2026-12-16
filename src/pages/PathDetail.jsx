@@ -13,11 +13,11 @@ import { modulesLabel, roomsLabel, levelName } from '../lib/plural';
 const STATE_LABEL = { completed: 'مكتملة', in_progress: 'قيد التنفيذ', available: 'متاحة', locked: 'مقفلة', unavailable: 'غير متاحة مؤقتا' };
 const OTHER = 'other';
 
-// Same generator as the real certificate, with placeholders: what the learner sees here is what they will get.
-function CertPreview({ name, pathName, done, image }) {
+// Same generator as the real certificate (admin design settings), with placeholders: what the learner sees here is what they will get.
+// The path's certificate_url image is only the thumbnail on the paths map and never replaces this preview.
+function CertPreview({ name, pathName, done }) {
   const settings = useCertSettings();
   const svg = useMemo(() => certificateSvg({ preview: true, name, path: pathName, done, settings }), [name, pathName, done, settings]);
-  if (image) return <div className="cert-art"><img src={image} alt={`شهادة إتمام ${pathName}`} style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 8 }} /></div>;
   return <div className="cert-art" role="img" aria-label={`معاينة شهادة إتمام ${pathName}`} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
@@ -25,7 +25,7 @@ function CertCard({ path, user, profile, total, done, cert, onIssue, busy, msg }
   const nav = useNavigate();
   const pct = total ? Math.round((done / total) * 100) : 0; const complete = user && total > 0 && done === total;
   return (<aside className="pd-cert card" aria-label="شهادة المسار">
-    <CertPreview name={user ? (profile?.full_name || profile?.username) : ''} pathName={path.name} done={complete} image={path.certificate_url} />
+    <CertPreview name={user ? (profile?.full_name || profile?.username) : ''} pathName={path.name} done={complete} />
     <div className="pc-body">
       {!user && <><p>سجل الدخول لتتبع تقدمك في المسار والحصول على شهادة إتمام تحمل اسمك.</p>
         <button className="btn" onClick={() => nav('/login', { state: { from: `/paths/${path.slug}` } })}>تسجيل الدخول</button></>}

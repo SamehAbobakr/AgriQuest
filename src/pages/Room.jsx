@@ -135,8 +135,9 @@ function RoomView() {
       : <Link to={`/rooms/${r.slug}`} aria-current={r.slug === room.slug ? 'page' : undefined}>{r.state === 'completed' && <Check size={14} aria-hidden />} {r.title}</Link>}</li>))}</ol></details>);
 
   return (<>
+    <div className={`room-layout${labOpen ? ' lab-pinned' : ''}`} style={{ '--s': `${split}%` }}>
     {hero}
-    <div className={`split ${labOpen ? 'lab-on' : 'solo'}`} ref={box} style={{ '--s': `${split}%` }}>
+    <div className={`split ${labOpen ? 'lab-on' : 'solo'}`} ref={box}>
       {labOpen && <aside className="pane-lab" ref={consoleEl} aria-label="المختبر">
         <div className="console-h">
           <span className="eye"><Sprout size={22} aria-hidden /></span>
@@ -196,6 +197,7 @@ function RoomView() {
         })}
         {joined && tasks.length === 0 && <p className="muted">لا توجد مهام في هذه الغرفة بعد.</p>}
       </section>
+    </div>
     </div>
   </>);
 }

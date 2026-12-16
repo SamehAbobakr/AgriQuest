@@ -43,7 +43,7 @@ const SECTIONS = {
   paths: { title: 'المسارات', table: 'paths', select: '*,specializations(name_ar,domains(name_ar))', label: (r) => `${pathFull(r)}${r.published ? '' : ' (مسودة)'}`, defaults: { position: 0, published: false, difficulty: 'easy', access_status: 'open' },
     fields: [{ key: 'specialization_id', label: 'التخصص', type: 'select', required: true, optionsFrom: { table: 'specializations', select: SPEC_SEL, label: specLabel, order: 'name_ar' } }, slug,
       { key: 'name_ar', label: 'الاسم', required: true }, { key: 'description', label: 'الوصف', type: 'textarea' }, { key: 'cover_url', label: 'الغلاف', type: 'image' },
-      { key: 'certificate_url', label: 'صورة الشهادة في صفحة المسار', type: 'image', help: 'تظهر بدل بطاقة الشهادة الافتراضية في صفحة هذا المسار. اتركها فارغة لاستخدام التصميم الافتراضي.' },
+      { key: 'certificate_url', label: 'صورة بطاقة الشهادة في خريطة المسارات', type: 'image', help: 'تظهر كصورة مصغرة في بطاقة «شهادة: ...» بخريطة المسارات فقط. لا تغيّر شكل الشهادة نفسها ولا معاينتها في صفحة المسار — تصميم الشهادة يتحكم فيه قسم «تصميم الشهادة». اتركها فارغة لأيقونة الدرع.' },
       { key: 'prerequisites', label: 'المتطلبات', type: 'textarea', keepEmpty: true, help: 'نقطة في كل سطر. اتركه فارغا لتظهر عبارة «لا تحتاج معرفة سابقة».' },
       { key: 'difficulty', label: 'الصعوبة', type: 'select', options: DIFF, required: true },
       { key: 'access_status', label: 'حالة الإتاحة', type: 'select', options: ACCESS, required: true, help: 'غير متاح مؤقتا يوقف الانضمام لكل غرف المسار دون حذف التقدم' },
@@ -119,6 +119,7 @@ function CertDesign() {
   const preview = certificateSvg({ preview: true, name: 'اسم المتعلم', path: 'اسم المسار', settings: f });
   return (<form className="card form" onSubmit={save}>
     <h3>تصميم الشهادة</h3>
+    <p className="muted">هذه الإعدادات تتحكم في شكل الشهادة نفسها: المعاينة في صفحة المسار، والشهادة عند عرضها والتحقق منها والطباعة. أما صورة بطاقة «شهادة: ...» في خريطة المسارات فتُضبط لكل مسار على حدة من حقل «صورة بطاقة الشهادة في خريطة المسارات» في قسم المسارات.</p>
     {CERT_FIELDS.map(([k, label, help]) => (<div key={k} className="field"><label>{label}</label><ImageField value={f[k]} onChange={set(k)} /><small className="muted">{help}</small>
       {k === 'sig1_url' && <><label htmlFor="sig1_label">اسم صاحب التوقيع 1</label><input id="sig1_label" value={f.sig1_label} onChange={(e) => set('sig1_label')(e.target.value)} placeholder="مؤسس المنصة" /></>}
       {k === 'sig2_url' && <><label htmlFor="sig2_label">اسم صاحب التوقيع 2</label><input id="sig2_label" value={f.sig2_label} onChange={(e) => set('sig2_label')(e.target.value)} placeholder="الإدارة الأكاديمية" /></>}
