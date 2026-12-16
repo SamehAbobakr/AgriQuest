@@ -1,0 +1,103 @@
+import { useCallback, useEffect, useState } from 'react';
+import { supabase } from '../../lib/supabase';
+import { uploadImage } from '../../lib/upload';
+
+export function ImageField({ value, onChange }) {
+  const [state, setState] = useState('');
+  async function pick(e) {
+    const file = e.target.files[0]; if (!file) return; setState('جار الرفع…');
+    try { onChange(await uploadImage(file)); setState(''); } catch (er) { setState(er.message); }
+  }
+  return (<div className="img-field">{value && <img src={value} alt="" />}
+    <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
+    <input dir="ltr" placeholder="أو الصق رابط الصورة" value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
+    {state && <span className="note" role="status">{state}</span>}</div>);
+}
+const blank = (fields, d) => Object.fromEntries(fields.map((f) => [f.key, d?.[f.key] ?? (f.type === 'checkbox' ? false : f.type === 'multi' ? [] : '')]));
+
+export default function Crud({ table, fields, pk = 'id', order = 'position', label, defaults, scope, extraLoad, extraSave, onFieldChange, noDelete, toolbar, filter }) {
+  const [rows, setRows] = useState(null); const [opts, setOpts] = useState({}); const [scopeVal, setScopeVal] = useState('');
+  const [form, setForm] = useState(null); const [editing, setEditing] = useState(null); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const srcs = [...fields.filter((f) => f.optionsFrom), ...(scope ? [scope] : [])];
+    Promise.all(srcs.map(async (f) => {
+      const { table: t, label: l, value = 'id' } = f.optionsFrom;
+      const { data } = await supabase.from(t).select('*').order(l);
+      return [f.key, (data || []).map((r) => ({ value: r[value], label: r[l] }))];
+    })).then((e) => { const o = Object.fromEntries(e); setOpts(o); if (scope && o[scope.key]?.length) setScopeVal((v) => v || o[scope.key][0].value); });
+  }, [table]); // eslint-disable-line
+
+  const load = useCallback(async () => {
+    if (scope && !scopeVal) return setRows([]);
+    let q = supabase.from(table).select('*').order(order);
+    if (scope) q = q.eq(scope.key, scopeVal);
+    if (filter) q = filter(q);
+    const { data, error } = await q; if (error) setMsg('تعذر التحميل'); else setRows(data);
+  }, [table, order, scope, scopeVal]);
+  useEffect(() => { load(); }, [load]);
+
+  async function open(row) {
+    setMsg(''); setEditing(row || null);
+    const base = { ...blank(fields, defaults), ...(row || {}) };
+    setForm(base);
+    if (row && extraLoad) setForm({ ...base, ...(await extraLoad(row)) });
+  }
+  const setF = (k, v) => setForm((f) => ({ ...f, [k]: v, ...(onFieldChange?.(k, v, f) || {}) }));
+
+  async function save(e) {
+    e.preventDefault(); setBusy(true); setMsg('');
+    try {
+      const payload = {};
+      for (const f of fields.filter((x) => !x.virtual)) {
+        let v = form[f.key];
+        if (f.type === 'number') v = v === '' || v == null ? null : Number(v); else if (v === '') v = null;
+        payload[f.key] = v;
+      }
+      if (scope && !editing) payload[scope.key] = scopeVal;
+      const q = editing ? supabase.from(table).update(payload).eq(pk, editing[pk]) : supabase.from(table).insert(payload);
+      const { data, error } = await q.select().single(); if (error) throw error;
+      if (extraSave) await extraSave(data, form);
+      setForm(null); await load();
+    } catch (er) {
+      setMsg(er.code === '23505' ? 'القيمة مكررة (غالبا الـ slug أو الرقم)' : er.message?.includes('cycle') ? 'هذا المتطلب يسبب حلقة مغلقة بين الغرف' : er.message);
+    } finally { setBusy(false); }
+  }
+  async function remove(row) {
+    if (!window.confirm('حذف نهائي؟ سيحذف كل ما يرتبط به.')) return;
+    const { error } = await supabase.from(table).delete().eq(pk, row[pk]); if (error) setMsg('تعذر الحذف'); else load();
+  }
+  function control(f) {
+    const v = form[f.key]; const c = { id: `f-${f.key}`, required: f.required, disabled: f.lockOnEdit && !!editing };
+    const on = (e) => setF(f.key, e.target.value);
+    switch (f.type) {
+      case 'textarea': return <textarea {...c} rows={4} value={v ?? ''} onChange={on} />;
+      case 'select': return <select {...c} value={v ?? ''} onChange={on}><option value="">—</option>{(f.options || opts[f.key] || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>;
+      case 'checkbox': return <input type="checkbox" checked={!!v} onChange={(e) => setF(f.key, e.target.checked)} />;
+      case 'multi': return <div className="checks">{(opts[f.key] || []).filter((o) => o.value !== editing?.id).map((o) => (
+        <label key={o.value} className="inline"><input type="checkbox" checked={v.includes(o.value)} onChange={(e) => setF(f.key, e.target.checked ? [...v, o.value] : v.filter((x) => x !== o.value))} />{o.label}</label>))}</div>;
+      case 'image': return <ImageField value={v} onChange={(x) => setF(f.key, x)} />;
+      default: return <input {...c} type={f.type === 'number' ? 'number' : 'text'} step={f.type === 'number' ? 'any' : undefined} pattern={f.pattern} dir={f.ltr ? 'ltr' : undefined} value={v ?? ''} onChange={on} />;
+    }
+  }
+  return (<section>
+    <div className="row">
+      {scope && <label className="inline">{scope.label}<select value={scopeVal} onChange={(e) => setScopeVal(e.target.value)}>{(opts[scope.key] || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>}
+      <span className="grow" />{toolbar}
+      <button className="btn" onClick={() => open(null)} disabled={scope && !scopeVal}>إضافة</button>
+    </div>
+    {msg && !form && <p className="err" role="alert">{msg}</p>}
+    {rows === null && <p className="muted">جار التحميل…</p>}
+    {rows?.length === 0 && <p className="muted">لا توجد عناصر بعد. اضغط «إضافة» للبدء.</p>}
+    <ul className="list">{rows?.map((r) => (<li key={r[pk]} className="card row">
+      <span>{label(r)}</span>
+      <span className="acts"><button className="btn ghost" onClick={() => open(r)}>تعديل</button>
+        {!noDelete && <button className="btn ghost danger" onClick={() => remove(r)}>حذف</button>}</span></li>))}</ul>
+    {form && (<form className="card form" onSubmit={save}>
+      <h3>{editing ? 'تعديل' : 'إضافة'}</h3>
+      {fields.map((f) => (<div key={f.key} className="field"><label htmlFor={`f-${f.key}`}>{f.label}</label>{control(f)}{f.help && <small className="muted">{f.help}</small>}</div>))}
+      {msg && <p className="err" role="alert">{msg}</p>}
+      <div className="row"><button className="btn" disabled={busy}>حفظ</button><button type="button" className="btn ghost" onClick={() => setForm(null)}>إلغاء</button></div>
+    </form>)}
+  </section>);
+}
