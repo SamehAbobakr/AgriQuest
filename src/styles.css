@@ -644,3 +644,12 @@ img.avatar{object-fit:cover}
   .mod-side .chip{font-size:.78rem;padding:2px 10px;margin-inline-start:0;white-space:nowrap}
   .mod-side .chev{flex:none;width:18px;height:18px}
 }
+
+/* ---------- lab pane stays put while the task list scrolls (desktop) ---------- */
+@media (min-width:901px){
+  .split.lab-on{height:auto;min-height:0;align-items:start}
+  .split.lab-on>.pane-lab{position:sticky;top:var(--hdr);align-self:start;height:calc(100dvh - var(--hdr));max-height:calc(100dvh - var(--hdr));overflow:auto}
+  .split.lab-on>.gutter{position:sticky;top:var(--hdr);height:calc(100dvh - var(--hdr))}
+  .split.lab-on>.pane-content{overflow:visible;padding-bottom:90px}
+  .split.lab-on>.pane-lab:fullscreen{height:100dvh;max-height:100dvh}
+}
