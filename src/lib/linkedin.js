@@ -1,6 +1,6 @@
 // LinkedIn helpers: "Add to profile" (Licenses & Certifications form pre-filled) and "Share" (post with the verify link).
 // Optional: set VITE_LINKEDIN_ORG_ID (the numeric id of the AgriQuest company page) so the platform logo shows on the credential.
-export const ORG_NAME = 'AgriQuest';
+const ORG_NAME = 'AgriQuest';
 const ORG_ID = import.meta.env?.VITE_LINKEDIN_ORG_ID;
 export const verifyUrl = (code) => `${window.location.origin}/verify/${encodeURIComponent(code)}`;
 export function linkedInAddUrl(cert) {

@@ -4,7 +4,7 @@ declare p uuid; r uuid; t uuid;
 begin
   if exists(select 1 from rooms where slug='greenhouse-explore') then return; end if;
   select id into p from paths order by (slug = 'plant-basics') desc limit 1;
-  if p is null then raise exception 'no paths: run seed.sql first'; end if;
+  if p is null then return; end if;
   insert into rooms(path_id,slug,title,description,difficulty,est_minutes,completion_points,position,published)
     values (p,'greenhouse-explore','اكتشف الصوبة الزراعية','جولة تفاعلية داخل صوبة.','easy',10,20,1,true) returning id into r;
   insert into tasks(room_id,position,title,body,kind,points,hint,lab_type,lab_config)

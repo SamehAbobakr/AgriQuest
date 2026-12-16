@@ -610,17 +610,25 @@ img.avatar{object-fit:cover}
 .solved-btn{background:var(--lime);color:#0b1220;cursor:default;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;pointer-events:none}
 .lab-fs{border:0;padding:0;margin:0;min-width:0}.lab-fs:disabled{opacity:.9}
 
-/* مشهد طلمبة الطاقة الشمسية */
+/* لعبة طلمبة الطاقة الشمسية */
+.solar{display:grid;gap:10px}
 .solar svg{display:block;width:100%;height:auto;border-radius:var(--r)}
-.solar .panels{cursor:pointer}
-.solar .panels:focus-visible{outline:none}
-.solar .panels:focus-visible .hit{stroke:var(--blue);stroke-width:3}
-.solar:not(.on) .panels{animation:solar-hint 1.6s ease-in-out infinite}
-.solar .water,.solar .power,.solar .drop{opacity:0;stroke-dasharray:10 6}
-.solar.on .water,.solar.on .power,.solar.on .drop{opacity:1;animation:solar-flow .6s linear infinite}
-.solar .lamp{fill:#c9ced6}.solar.on .lamp{fill:#a3ea2a}
-.solar .soil{fill:#d3ab7c;transition:fill 1.2s}.solar.on .soil{fill:#6f4a2a}
-.solar .plant{fill:#93a35a;transition:fill 1.2s}.solar.on .plant{fill:#2f9a3a}
-@keyframes solar-flow{to{stroke-dashoffset:-16}}
-@keyframes solar-hint{50%{filter:brightness(1.35)}}
+.solar-steps{display:flex;gap:6px;margin:0;padding:0;list-style:none;font-size:.85rem}
+.solar-steps li{flex:1;text-align:center;padding:4px;border-bottom:3px solid var(--line);color:var(--tx2)}
+.solar-steps li.now{border-color:var(--warn);color:var(--tx)}
+.solar-steps li.ok{border-color:var(--lime);color:var(--tx)}
+.solar-ctl{display:grid;gap:4px}
+.solar-ctl input,.solar-ctl meter{width:100%}
+.solar .power,.solar .drop{opacity:0;stroke-dasharray:6 5}
+.solar .water{stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1.6s linear}
+.solar.on .water{stroke-dashoffset:0}
+.solar.on .power{opacity:1;animation:solar-flow .5s linear infinite}
+.solar.on .drop{opacity:1;animation:solar-flow .5s linear 1.2s infinite}
+.solar .lamp{fill:#6b7280}.solar.on .lamp{fill:#a3ea2a}
+.solar.on .pump{animation:solar-hum .15s linear infinite}
+.solar .soil{fill:#a97c50;transition:fill 1.5s 1.2s}.solar.on .soil{fill:#3f2815}
+.solar .plant{transform:scale(.45);filter:sepia(.8);transition:transform 1.8s,filter 1.8s}
+.solar.on .plant{transform:scale(1);filter:none}
+@keyframes solar-flow{to{stroke-dashoffset:-11}}
+@keyframes solar-hum{50%{transform:translateY(.8px)}}
 @media (prefers-reduced-motion:reduce){.solar *{animation:none!important;transition:none!important}}

@@ -1,7 +1,7 @@
 import { Award, CalendarCheck, Flag, Flame, Footprints, Map as MapIcon, Medal, Mountain, Star, Trophy, Zap } from 'lucide-react';
 const ICONS = { Award, CalendarCheck, Flag, Flame, Footprints, Map: MapIcon, Medal, Mountain, Star, Trophy, Zap };
 export const ICON_NAMES = Object.keys(ICONS);
-export const RARITY = { common: 'عادية', rare: 'نادرة', epic: 'ملحمية', legendary: 'أسطورية' };
+const RARITY = { common: 'عادية', rare: 'نادرة', epic: 'ملحمية', legendary: 'أسطورية' };
 export default function BadgeGrid({ badges }) {
   if (!badges?.length) return <p className="muted">لا توجد شارات بعد.</p>;
   return (<ul className="badges list">{badges.map((b) => { const Icon = ICONS[b.icon] || Award; const got = !!b.awarded_at;

@@ -1,5 +1,5 @@
 // Extracts the 11-char YouTube id from any common URL form (watch, youtu.be, embed, shorts, live) or a bare id.
-export function youtubeId(input) {
+function youtubeId(input) {
   if (!input) return null;
   const s = String(input).trim();
   if (/^[\w-]{11}$/.test(s)) return s;
