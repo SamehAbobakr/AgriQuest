@@ -35,11 +35,24 @@ function DragDrop({ cfg, val, set }) {
       </li>))}</ol></div>);
 }
 
+function Scene({ cfg, val, set }) {
+  const [act, setAct] = useState(null); const found = val.found || [];
+  const open = (p) => { setAct(p); if (!found.includes(p.id)) set({ ...val, found: [...found, p.id] }); };
+  return (<div>
+    <p className="muted">اضغط على النقاط واكتشف أجزاء المكان: <bdi>{found.length}/{cfg.spots.length}</bdi></p>
+    <div className="scene"><img src={cfg.image_url} alt="صوبة زراعية من الداخل" />
+      {cfg.spots.map((p, i) => <button type="button" key={p.id} className={found.includes(p.id) ? 'seen' : ''} style={{ left: `${p.x}%`, top: `${p.y}%` }} aria-label={`اكتشف النقطة ${i + 1}`} onClick={() => open(p)}>{found.includes(p.id) ? '✓' : i + 1}</button>)}
+    </div>
+    <div className="note-ok" role="status">{act ? <><strong>{act.name}:</strong> {act.info}</> : 'ابدأ بأي نقطة.'}</div></div>);
+}
+
 function MultipleChoice({ cfg, val, set }) {
   const sel = val.selected;
-  const toggle = (id) => set({ selected: cfg.multiple ? (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]) : [id] });
-  return (<fieldset className="opts"><legend className="muted">{cfg.multiple ? 'اختر كل الإجابات الصحيحة' : 'اختر إجابة واحدة'}</legend>
+  const toggle = (id) => set({ ...val, selected: cfg.multiple ? (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]) : [id] });
+  const locked = cfg.spots && (val.found?.length || 0) < cfg.spots.length;
+  const question = (<fieldset className="opts" disabled={locked}><legend className="muted">{cfg.spots ? 'التحدي: ما الجزء المسؤول عن حماية النباتات وتوفير بيئة نمو مناسبة؟' : cfg.multiple ? 'اختر كل الإجابات الصحيحة' : 'اختر إجابة واحدة'}</legend>
     {cfg.options.map((o) => <label key={o.id} className="inline"><input type={cfg.multiple ? 'checkbox' : 'radio'} name="mc" checked={sel.includes(o.id)} onChange={() => toggle(o.id)} />{o.text}</label>)}</fieldset>);
+  return cfg.spots ? <><Scene cfg={cfg} val={val} set={set} />{question}</> : question;
 }
 
 function Calc({ cfg, val, set }) {

@@ -517,3 +517,8 @@ img.avatar{object-fit:cover}
 .fcounts button{background:none;border:0;color:var(--tx2);font:inherit;cursor:pointer}.fcounts b{color:var(--tx)}
 .flist{list-style:none;padding:0;margin:0;max-height:260px;overflow:auto}.flist a{display:flex;align-items:center;gap:10px;padding:6px}.flist .avatar{width:36px;height:36px;font-size:1rem;background:var(--lime)}
 .tbl a.user{color:inherit;text-decoration:none}
+
+/* مشهد الاستكشاف */
+.scene{position:relative;direction:ltr;margin-bottom:10px}.scene img{display:block;width:100%;border-radius:12px}
+.scene button{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:#d9432f;color:#fff;font-weight:700;cursor:pointer;box-shadow:0 0 0 4px rgb(0 0 0/.25)}
+.scene button.seen{background:#2f8f3f}
