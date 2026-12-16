@@ -19,7 +19,7 @@ export default function Room() {
   const load = useCallback(async () => {
     const { data: r } = await supabase.from('rooms').select('*, paths(slug,name_ar)').eq('slug', slug).maybeSingle();
     setRoom(r || false); if (!r) return;
-    const { data: s } = await supabase.rpc('room_status', { p_room: r.id }); setSt(s); if (!user) return;
+    const { data: s } = await supabase.rpc('room_status', { p_room: r.id }); setSt(s);
     const [{ data: j }, { data: t }, { data: c }, { data: sv }] = await Promise.all([
       supabase.from('room_joins').select('*').eq('room_id', r.id).maybeSingle(),
       supabase.from('tasks').select('id,position,title,body,kind,points,hint,image_url,links,lab_type,lab_config').eq('room_id', r.id).order('position'),
@@ -43,6 +43,7 @@ export default function Room() {
     if (error) setErr(error.message.includes('prerequisites') ? 'أكمل الغرف المطلوبة أولا' : error.message.includes('temporarily') ? 'الغرفة غير متاحة مؤقتا' : 'تعذر الانضمام'); else load();
   }
   const verdict = (data) => {
+    if (data.flag) return 'إجابة صحيحة! ظهر لك العلم';
     const text = data.correct ? (data.points ? `إجابة صحيحة (+${data.points} XP)` : 'إجابة صحيحة (أنجزت سابقا)') : 'إجابة غير صحيحة، حاول مرة أخرى';
     const bn = data.new_badges?.length ? ` — شارة جديدة: ${data.new_badges.map((b) => b.name).join('، ')}` : '';
     return (data.room_completed ? `${text} — أكملت الغرفة!` : text) + bn;
@@ -55,7 +56,7 @@ export default function Room() {
   async function submitLab(t, response) {
     setBusy(t.id);
     const { data, error } = await supabase.rpc('submit_lab', { p_task: t.id, p_response: response });
-    const r = error ? { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } : { ok: data.correct, text: verdict(data), explanation: data.explanation };
+    const r = error ? { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } : { ok: data.correct, text: verdict(data), explanation: data.explanation, flag: data.flag };
     setLabRes((s) => ({ ...s, [t.id]: r })); setBusy(null);
     if (!error) { await load(); refreshProfile(); }
   }
@@ -158,7 +159,8 @@ export default function Room() {
       <section className="pane-content" aria-label="التعليمات والمهام">
         {videoCard}
         {siblings}
-        {joined && tasks.map((t, i) => {
+        {!joined && !st?.unavailable && <div className="banner"><Info size={18} aria-hidden /> {user ? 'اقرأ المهام براحتك، وانضم إلى الغرفة لتجيب وتفتح المختبر.' : 'سجل الدخول ثم انضم إلى الغرفة لتجيب وتفتح المختبر.'}</div>}
+        {tasks.map((t, i) => {
           const isOpen = open === t.id; const ok = done.has(t.id);
           return (<article key={t.id} className={`task ${ok ? 'done' : ''}`}>
             <button className="task-h" aria-expanded={isOpen} onClick={() => openTask(t)}>
@@ -168,15 +170,16 @@ export default function Room() {
               <span className="tr"><span className="chip"><bdi>{t.points} XP</bdi></span>{t.kind === 'lab' && <FlaskConical size={18} aria-hidden />}{isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}</span>
             </button>
             {isOpen && <div className="task-b">
-              {t.kind === 'lab' && <div className="task-top"><button className="btn" onClick={() => toLab(t)}><FlaskConical size={16} aria-hidden /> افتح المختبر</button></div>}
+              {t.kind === 'lab' && <div className="task-top"><button className="btn" disabled={!joined} onClick={() => toLab(t)}>{joined ? <FlaskConical size={16} aria-hidden /> : <Lock size={16} aria-hidden />} {joined ? 'افتح المختبر' : 'انضم لفتح المختبر'}</button></div>}
               {t.body && <p>{t.body}</p>}
               {t.image_url && <img className="task-img" src={t.image_url} alt="" loading="lazy" />}
               {parseLinks(t.links).length > 0 && <ul className="task-links">{parseLinks(t.links).map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} aria-hidden /> <bdi>{l.title}</bdi></a></li>)}</ul>}
-              {t.hint && <details><summary><Lightbulb size={14} aria-hidden /> تلميح (مجاني)</summary><p className="muted">{t.hint}</p></details>}
-              {t.kind !== 'lab' && (<>
+              {(t.kind !== 'lab' || t.lab_config?.flag) && (<>
+                {t.kind === 'lab' && <p className="muted">جاوب على السؤال العملي في المختبر ليظهر لك العلم، ثم اكتبه هنا.</p>}
                 <form className="row" onSubmit={(e) => { e.preventDefault(); submit(t); }}>
-                  <input dir="auto" placeholder={t.kind === 'flag' ? 'AGRI{...}' : 'إجابتك'} value={ans[t.id] || ''} onChange={(e) => setAns({ ...ans, [t.id]: e.target.value })} required />
-                  <button className="btn">إرسال</button></form>
+                  <input dir="auto" disabled={!joined} placeholder={!joined ? 'انضم إلى الغرفة أولا' : t.kind !== 'question' ? 'AGRI{...}' : 'إجابتك'} value={ans[t.id] || ''} onChange={(e) => setAns({ ...ans, [t.id]: e.target.value })} required />
+                  <button className="btn" disabled={!joined}>إرسال</button></form>
+                {t.kind !== 'lab' && t.hint && <details><summary><Lightbulb size={14} aria-hidden /> تلميح للإجابة</summary><p className="muted">{t.hint}</p></details>}
                 {fb[t.id] && <p role="status" className={`fb ${fb[t.id].ok ? 'good' : 'bad'}`}>{fb[t.id].text}</p>}</>)}
               {t.kind === 'lab' && labRes[t.id]?.ok && labRes[t.id].explanation && <div className="note-ok"><strong>الشرح:</strong> {labRes[t.id].explanation}</div>}
             </div>}
