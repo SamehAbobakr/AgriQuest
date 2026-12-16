@@ -33,8 +33,10 @@ const SIG2 = 'M0 30c8-24 14-30 20-14 6-20 14-20 20 0s14 6 22-8c6 14 18 10 28-10m
 export function certificateSvg({ name = '', path = '', issuedAt, minutes = 0, code = '', url = '', qr, preview = false, done = true, ids = preview ? 'p' : 'f' } = {}) {
   const who = clip(name, 56); const pth = clip(path, 64); const hasName = !!who; const id = (s) => `${ids}-${s}`;
   const date = issuedAt ? new Date(issuedAt).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
-  const nameSize = who.length <= 14 ? 104 : who.length <= 22 ? 88 : who.length <= 32 ? 70 : 54;
-  const pathSize = pth.length <= 22 ? 70 : pth.length <= 34 ? 56 : pth.length <= 46 ? 46 : 38;
+  // Amiri has no Latin glyphs, so Latin-only text uses the UI font; size is picked from the text width (~800px available)
+  const isLat = (t) => !/[\u0600-\u06FF]/.test(t); const fit = (t, max, min) => Math.round(Math.max(min, Math.min(max, 800 / (Math.max(t.length, 1) * (isLat(t) ? 0.6 : 0.34)))));
+  const nameFont = isLat(who) ? LAT : AR; const pathFont = isLat(pth) ? LAT : AR;
+  const nameSize = fit(who, isLat(who) ? 92 : 104, 40); const pathSize = fit(pth, 70, 34);
   let guil = ''; for (let i = 0; i < 30; i++) guil += `<ellipse rx="470" ry="150" transform="rotate(${i * 6})"/>`;
   let star = ''; for (let i = 0; i < 48; i++) { const r = i % 2 ? 60 : 74; const a = (i * Math.PI) / 24; star += `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)} `; }
   const col = (x, label, value, ltr) => `<text x="${x}" y="792" font-size="22" fill="${MUTED}" font-family="${SANS}" ${AR_}>${label}</text>
@@ -47,20 +49,20 @@ export function certificateSvg({ name = '', path = '', issuedAt, minutes = 0, co
   light.push(`<text x="1500" y="208" font-size="21" fill="${MUTED}" letter-spacing="6" font-family="${LAT}" direction="ltr" text-anchor="end">CERTIFICATE OF COMPLETION</text>`);
   if (!preview) light.push(`<text x="1500" y="318" font-size="34" fill="${MUTED}" font-family="${SANS}" ${AR_}>تشهد منصة <tspan font-family="${LAT}" font-weight="700" fill="${GREEN}">AgriQuest</tspan> بأن</text>`);
   // learner
-  light.push(`<text x="1500" y="${preview ? 400 : 452}" font-size="${preview ? Math.min(nameSize, 96) : nameSize}" font-weight="700" fill="${hasName ? INK : '#2b3340'}" font-family="${AR}" ${AR_}>${hasName ? esc(who) : 'اسمك هنا'}</text>`);
+  light.push(`<text x="1500" y="${preview ? 400 : 452}" font-size="${preview ? Math.min(nameSize, 96) : nameSize}" font-weight="700" fill="${hasName ? INK : '#2b3340'}" font-family="${hasName ? nameFont : AR}" ${AR_}>${hasName ? esc(who) : 'اسمك هنا'}</text>`);
   light.push(`<line x1="${preview ? 640 : 700}" y1="${preview ? 436 : 520}" x2="1500" y2="${preview ? 436 : 520}" stroke="#b6bfae" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>`);
   if (!preview) light.push(`<text x="1500" y="590" font-size="32" fill="${MUTED}" font-family="${SANS}" ${AR_}>قد أتم بنجاح جميع غرف المسار التعليمي</text>`);
   // path
   if (preview) light.push(hasName && pth ? `<text x="1500" y="500" font-size="${Math.min(pathSize, 48)}" font-weight="700" fill="${GREEN}" font-family="${AR}" ${AR_}>${esc(pth)}</text>` : bars(1500, 470, 640, 380));
-  else light.push(`<text x="1500" y="690" font-size="${pathSize}" font-weight="700" fill="${GREEN}" font-family="${AR}" ${AR_}>${esc(pth)}</text><rect x="1380" y="718" width="120" height="6" rx="3" fill="#a3ea2a"/>`);
+  else light.push(`<text x="1500" y="690" font-size="${pathSize}" font-weight="700" fill="${GREEN}" font-family="${pathFont}" ${AR_}>${esc(pth)}</text><rect x="1380" y="718" width="120" height="6" rx="3" fill="#a3ea2a"/>`);
   // facts
   if (!preview) {
     light.push(col(1500, 'تاريخ الإتمام', date), col(1215, 'مدة التعلم المقدرة', fmtHoursAr(minutes)), col(960, 'رقم الشهادة', code, true));
     light.push(`<path d="M1240 770v90M985 770v90" stroke="#c7cfbe" stroke-width="2"/>`);
-    light.push(`<text x="1500" y="890" font-size="18" fill="#7b8491" font-family="${SANS}" ${AR_}>* مدة التعلم تقدير وضعه المشرفون وليس وقتا مقاسا.</text>`);
+    light.push(`<text x="1500" y="880" font-size="18" fill="#7b8491" font-family="${SANS}" ${AR_}>* مدة التعلم تقدير وضعه المشرفون وليس وقتا مقاسا.</text>`);
   }
   // signatures
-  const sy = preview ? 884 : 960; const sg = (cx, d, label) => `<g transform="translate(${cx - 78} ${sy - 62})" fill="none" stroke="#374151" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="${done ? 1 : 0.55}"><path d="${d}"/></g>
+  const sy = preview ? 884 : 972; const sg = (cx, d, label) => `<g transform="translate(${cx - 78} ${sy - 62})" fill="none" stroke="#374151" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="${done ? 1 : 0.55}"><path d="${d}"/></g>
     <line x1="${cx - 150}" y1="${sy}" x2="${cx + 150}" y2="${sy}" stroke="#9aa391" stroke-width="2"/><text x="${cx}" y="${sy + 36}" font-size="23" fill="${MUTED}" font-family="${SANS}" text-anchor="middle">${label}</text>`;
   light.push(sg(1350, SIG1, 'مؤسس المنصة'), sg(1010, SIG2, 'الإدارة الأكاديمية'));
   if (!preview) {

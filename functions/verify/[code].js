@@ -20,8 +20,8 @@ export async function onRequestGet({ request, env, params }) {
 <meta property="og:url" content="${esc(`${url.origin}/verify/${c.code}`)}"><meta property="og:image" content="${esc(`${url.origin}/og-certificate.png`)}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(`${url.origin}/og-certificate.png`)}">`;
-    const out = new HTMLRewriter().on('head', { element(el) { el.append(tags, { html: true }); } }).transform(page);
-    const h = new Headers(out.headers); h.set('Cache-Control', 'public, max-age=300');
+    const out = new HTMLRewriter().on('head', { element(el) { el.append(tags, { html: true }); } }).transform(page.clone());
+    const h = new Headers(out.headers); h.delete('content-length'); h.set('Cache-Control', 'public, max-age=300');
     return new Response(out.body, { status: 200, headers: h });
   } catch { return page; }
 }
