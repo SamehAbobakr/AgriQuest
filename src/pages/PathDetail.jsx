@@ -3,8 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Check, ChevronDown, ChevronUp, ClipboardList, Clock, Hourglass, Layers, Lock } from 'lucide-react';
 import { supabase, fmtMinutes } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import { Bars, Ring, Thumb } from '../components/ui';
+import { Bars, Thumb } from '../components/ui';
 import { certificateSvg, fmtHoursAr } from '../lib/certSvg';
+import SessionPlanner from '../components/SessionPlanner';
 import LinkedInButtons from '../components/LinkedInButtons';
 import { modulesLabel, roomsLabel } from '../lib/plural';
 
@@ -39,18 +40,15 @@ function CertCard({ path, user, profile, total, done, cert, onIssue, busy, msg }
   </aside>);
 }
 
-function StateIcon({ r }) {
-  if (r.state === 'completed') return <span className="donecheck" role="img" aria-label={STATE_LABEL.completed}><Check size={16} aria-hidden /></span>;
-  if (r.state === 'in_progress') return <Ring pct={r.task_count ? Math.round((r.done_count / r.task_count) * 100) : 0} />;
-  if (r.state === 'locked') return <span className="st-ico" role="img" aria-label={STATE_LABEL.locked}><Lock size={14} aria-hidden /></span>;
-  if (r.state === 'unavailable') return <span className="st-ico warn" role="img" aria-label={STATE_LABEL.unavailable}><Hourglass size={14} aria-hidden /></span>;
-  return <span className="st-ico empty" role="img" aria-label={STATE_LABEL.available} />;
-}
-
 function RoomRow({ r }) {
   const missing = r.state === 'locked' ? (r.missing || []).map((x) => x.title).join('، ') : '';
+  const pct = r.task_count ? Math.round((r.done_count / r.task_count) * 100) : 0;
+  const Mark = { completed: Check, locked: Lock, unavailable: Hourglass }[r.state];
   return (<li><Link to={`/rooms/${r.slug}`} className={`rrow ${r.state}`}>
-    <StateIcon r={r} />
+    <span className="rc" style={{ '--p': r.state === 'completed' ? 100 : pct }} role="img" aria-label={STATE_LABEL[r.state]}>
+      <Thumb src={r.cover_url} seed={r.slug} className="rc-img" />
+      {Mark && <span className="rc-mark"><Mark size={24} aria-hidden /></span>}
+    </span>
     <span className="rinfo"><b>{r.title}</b>
       {r.description && <small>{r.description}</small>}
       {missing && <small className="req-line">يتطلب إكمال: {missing}</small>}
@@ -128,7 +126,10 @@ export default function PathDetail() {
         {groups.length === 0 && <p className="muted">لا توجد غرف منشورة في هذا المسار بعد.</p>}
         <div className="mods">{groups.map((g) => <Module key={g.id} id={g.id} title={g.title} desc={g.desc} cover={g.cover} seed={g.slug} rooms={g.rooms} open={set.has(g.id)} toggle={() => toggle(g.id)} />)}</div>
       </section>
-      <CertCard path={path} user={user} profile={profile} total={total} done={done} cert={cert} onIssue={issue} busy={busy} msg={msg} />
+      <div className="pd-side">
+        <CertCard path={path} user={user} profile={profile} total={total} done={done} cert={cert} onIssue={issue} busy={busy} msg={msg} />
+        {user && <SessionPlanner key={`${user.id}:${path.slug}`} userId={user.id} path={path} pct={total ? Math.round((done / total) * 100) : 0} />}
+      </div>
     </div>
   </>);
 }
