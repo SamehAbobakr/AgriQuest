@@ -34,7 +34,8 @@ function RecheckButton() {
   return <><button className="btn ghost" onClick={run}>إعادة فحص الشارات للجميع</button>{s && <span role="status" className="note">{s}</span>}</>;
 }
 const COND = [['rooms_joined', 'عدد الغرف المنضم إليها'], ['rooms_completed', 'عدد الغرف المكتملة'], ['flags_completed', 'عدد الـ Flags'], ['tasks_completed', 'عدد المهام المكتملة'],
-  ['hard_rooms_completed', 'غرف صعبة/مجنونة مكتملة'], ['paths_completed', 'مسارات مكتملة'], ['streak_days', 'أطول سلسلة أيام متتالية'], ['active_days', 'إجمالي أيام النشاط'], ['level_reached', 'الوصول إلى مستوى'], ['xp_reached', 'الوصول إلى XP']].map(([value, label]) => ({ value, label }));
+  ['hard_rooms_completed', 'غرف صعبة/مجنونة مكتملة'], ['paths_completed', 'مسارات مكتملة'], ['streak_days', 'أطول سلسلة أيام متتالية'], ['active_days', 'إجمالي أيام النشاط'], ['level_reached', 'الوصول إلى مستوى'], ['xp_reached', 'الوصول إلى XP'],
+  ['task_completed', 'إكمال مهمة محددة (اكتب عنوانها في «عنوان المهمة المطلوبة»)']].map(([value, label]) => ({ value, label }));
 const SECTIONS = {
   domains: { title: 'المجالات', table: 'domains', label: (r) => `${r.name_ar} (${r.slug})`, defaults: { position: 0 }, fields: [slug, { key: 'name_ar', label: 'الاسم', required: true }, pos] },
   specializations: { title: 'التخصصات', table: 'specializations', order: 'name_ar', select: '*,domains(name_ar)', label: specLabel, defaults: { is_foundation: false },
@@ -91,6 +92,7 @@ const SECTIONS = {
       { key: 'icon', label: 'الأيقونة', type: 'select', required: true, options: ICON_NAMES.map((n) => ({ value: n, label: n })) }, { key: 'category', label: 'التصنيف' },
       { key: 'rarity', label: 'الندرة', type: 'select', required: true, options: [{ value: 'common', label: 'عادية' }, { value: 'rare', label: 'نادرة' }, { value: 'epic', label: 'ملحمية' }, { value: 'legendary', label: 'أسطورية' }] },
       { key: 'condition_type', label: 'شرط المنح', type: 'select', required: true, options: COND }, { key: 'threshold', label: 'الحد المطلوب', type: 'number', required: true, help: 'تمنح تلقائيا مرة واحدة فقط لكل متعلم' },
+      { key: 'condition_key', label: 'عنوان المهمة المطلوبة (لشرط: إكمال مهمة محددة)', help: 'اكتب عنوان المهمة بالضبط كما هو في غرفتها. يُستخدم فقط عندما يكون شرط المنح «إكمال مهمة محددة».' },
       pos, { key: 'active', label: 'مفعلة', type: 'checkbox' }] },
   levels: { title: 'المستويات', table: 'levels', pk: 'level', order: 'level', noDelete: true, toolbar: <RecalcButton />, label: (r) => `${r.level}. ${r.name_ar} — من ${r.min_xp} XP`,
     fields: [{ key: 'level', label: 'رقم المستوى', type: 'number', required: true, lockOnEdit: true }, { key: 'name_ar', label: 'الاسم', required: true }, { key: 'min_xp', label: 'الحد الأدنى من XP', type: 'number', required: true }] },

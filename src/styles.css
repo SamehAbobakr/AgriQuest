@@ -633,6 +633,13 @@ img.avatar{object-fit:cover}
 @keyframes solar-hum{50%{transform:translateY(.8px)}}
 @media (prefers-reduced-motion:reduce){.solar *{animation:none!important;transition:none!important}}
 
+/* لاب صومعة الحبوب «أنقذ شحنة القمح!» */
+.gs{display:grid;gap:10px}
+.gs-scene svg{display:block;width:100%;height:auto;border-radius:var(--r)}
+.gs-risks{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:.9rem}
+.gs-risks li{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--elev)}
+.gs-risks b{color:var(--tx)}
+
 /* ---------- module cards on phones: long titles/descriptions get the full width instead of a narrow column ---------- */
 @media (max-width:900px){
   .mod-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"thumb title side" "desc desc desc";align-items:center;gap:10px 12px;padding:14px 14px 16px;text-align:start}
