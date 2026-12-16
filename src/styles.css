@@ -645,11 +645,11 @@ img.avatar{object-fit:cover}
   .mod-side .chev{flex:none;width:18px;height:18px}
 }
 
-/* ---------- lab pane stays put while the task list scrolls (desktop) ---------- */
+/* ---------- open lab: pinned second pane, only the task list scrolls (desktop) ---------- */
 @media (min-width:901px){
-  .split.lab-on{height:auto;min-height:0;align-items:start}
-  .split.lab-on>.pane-lab{position:sticky;top:var(--hdr);align-self:start;height:calc(100dvh - var(--hdr));max-height:calc(100dvh - var(--hdr));overflow:auto}
-  .split.lab-on>.gutter{position:sticky;top:var(--hdr);height:calc(100dvh - var(--hdr))}
-  .split.lab-on>.pane-content{overflow:visible;padding-bottom:90px}
+  .split.lab-on{position:fixed;inset-block-start:var(--hdr);inset-inline:0;height:calc(100dvh - var(--hdr));min-height:0;z-index:20;background:var(--bg);box-shadow:0 -1px 0 var(--bd)}
+  .split.lab-on>.pane-lab{height:100%;max-height:100%;overflow:auto;overscroll-behavior:contain}
+  .split.lab-on>.pane-content{height:100%;overflow:auto;overscroll-behavior:contain;padding-bottom:90px}
+  .split.lab-on>.gutter{height:100%}
   .split.lab-on>.pane-lab:fullscreen{height:100dvh;max-height:100dvh}
 }
