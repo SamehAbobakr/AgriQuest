@@ -55,7 +55,7 @@ function RoomView() {
     const g = {}; (qRes.data || []).forEach((q) => { (g[q.task_id] ||= []).push(q); });
     setQs(g); setQdone(Object.fromEntries((qcRes.data || []).map((x) => [x.question_id, x.answer || ''])));
     setSt(stRes.data ?? null); setJoined(jRes.data || null); setSaved(!!svRes.data); setTasks(list); setDone(d);
-    if (d.size && mRes?.data) setMine((o) => ({ ...o, ...mRes.data }));
+    if (mRes?.data) setMine((o) => ({ ...o, ...mRes.data }));
     if (list.some((x) => x.kind === 'lab')) {
       const { labInit } = await import('../components/labs/Lab');
       if (seq !== loadSeq.current) return;
@@ -100,7 +100,11 @@ function RoomView() {
     if (data.correct) {
       if (data.task_completed) text = verdict(data);
       else if (data.needs_main) text = 'إجابة صحيحة — بقي الجزء العملي أو العلم لتكتمل المهمة';
-      else text = data.remaining ? `إجابة صحيحة — بقي ${data.remaining} من الأسئلة` : 'إجابة صحيحة';
+      else {
+        const mainLeft = (t.kind === 'lab' ? !!t.lab_config?.flag : t.main_answer !== false) && mine[t.id] === undefined ? 1 : 0;
+        const left = (data.remaining || 0) + mainLeft;
+        text = left ? `إجابة صحيحة — بقي ${left} من الأسئلة` : 'إجابة صحيحة';
+      }
     }
     setQfb((s) => ({ ...s, [q.id]: { ok: data.correct, text } }));
     if (data.correct) { setQdone((o) => ({ ...o, [q.id]: q.kind === 'ack' ? '' : (qans[q.id] || '').trim() })); invalidateLeaderboard(); await load(); refreshProfile(); }
@@ -222,31 +226,30 @@ function RoomView() {
         {!joined && !st?.unavailable && <div className="banner"><Info size={18} aria-hidden /> {user ? 'اقرأ المهام براحتك، وانضم إلى الغرفة لتجيب وتفتح المختبر.' : 'سجل الدخول ثم انضم إلى الغرفة لتجيب وتفتح المختبر.'}</div>}
         {tasks.map((t, i) => {
           const isOpen = open === t.id; const ok = done.has(t.id);
+          const list = qs[t.id] || [];
+          const hasMain = t.kind === 'lab' ? !!t.lab_config?.flag : t.main_answer !== false;
+          // my_answers يرجع العلم فور قبوله، حتى لو باقي أسئلة المهمة
+          const mainOk = ok || mine[t.id] !== undefined;
+          const solved = (q) => ok || qdone[q.id] !== undefined;
+          const total = list.length + (hasMain ? 1 : 0);
+          const n = list.filter(solved).length + (hasMain && mainOk ? 1 : 0);
+          const isFlag = t.kind !== 'question';
           return (<article key={t.id} className={`task ${ok ? 'done' : ''}`}>
             <button className="task-h" aria-expanded={isOpen} onClick={() => openTask(t)}>
               <span className="tn">المهمة <bdi>{i + 1}</bdi></span>
               <span className="dot" aria-label={ok ? 'مكتملة' : 'غير مكتملة'}>{ok && <Check size={12} aria-hidden />}</span>
               <span className="tt">{t.title}</span>
-              <span className="tr">{(qs[t.id] || []).length > 0 && <span className="chip" title="الأسئلة المحلولة"><bdi>{ok ? qs[t.id].length : qs[t.id].filter((q) => qdone[q.id] !== undefined).length}/{qs[t.id].length}</bdi></span>}<span className="chip"><bdi>{t.points} XP</bdi></span>{t.kind === 'lab' && <FlaskConical size={18} aria-hidden />}{isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}</span>
+              <span className="tr">{total > 0 && <span className="chip" title="الأسئلة المحلولة"><bdi>{n}/{total}</bdi></span>}<span className="chip"><bdi>{t.points} XP</bdi></span>{t.kind === 'lab' && <FlaskConical size={18} aria-hidden />}{isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}</span>
             </button>
             <div className={`task-wrap${isOpen ? ' open' : ''}`}><div><div className="task-b">
               {t.kind === 'lab' && <div className="task-top"><button className="btn" disabled={!joined} onClick={() => toLab(t)}>{joined ? <FlaskConical size={16} aria-hidden /> : <Lock size={16} aria-hidden />} {joined ? 'افتح المختبر' : 'انضم لفتح المختبر'}</button></div>}
               {t.body && <RichText text={t.body} />}
               {t.image_url && <img className="task-img" src={t.image_url} alt="" loading="lazy" />}
               {parseLinks(t.links).length > 0 && <ul className="task-links">{parseLinks(t.links).map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} aria-hidden /> <bdi>{l.title}</bdi></a></li>)}</ul>}
-              {(t.kind === 'lab' ? t.lab_config?.flag : t.main_answer !== false) && (<>
-                {t.kind === 'lab' && <p className="muted">جاوب على السؤال العملي في المختبر ليظهر لك العلم، ثم اكتبه هنا.</p>}
-                <form className="row ans-row" onSubmit={(e) => { e.preventDefault(); if (!ok) submit(t); }}>
-                  <input className={ok ? 'solved' : ''} dir={t.kind === 'question' ? 'auto' : 'ltr'} autoComplete="off" disabled={!joined || ok} placeholder={!joined ? 'انضم إلى الغرفة أولا' : t.kind !== 'question' ? 'AQ{________________}' : '________'} value={ok ? (mine[t.id] ?? ans[t.id] ?? '') : (ans[t.id] || '')} onChange={(e) => setAns({ ...ans, [t.id]: e.target.value })} required={!ok} />
-                  {ok ? <span className="btn solved-btn" role="status"><Check size={16} aria-hidden /> إجابة صحيحة</span> : <button className="btn check-btn" disabled={!joined}>تحقق</button>}
-                  {!ok && t.kind !== 'lab' && t.hint && <button type="button" className="btn hint-btn" aria-label="تلميح" title="تلميح" aria-expanded={!!hintOn[`t${t.id}`]} onClick={() => setHintOn((o) => ({ ...o, [`t${t.id}`]: !o[`t${t.id}`] }))}><Lightbulb size={18} aria-hidden /></button>}</form>
-                {!ok && t.kind !== 'lab' && t.hint && hintOn[`t${t.id}`] && <p className="hint-text">{t.hint}</p>}
-                {fb[t.id] && <p role="status" className={`fb ${fb[t.id].ok ? 'good' : 'bad'}`}>{fb[t.id].text}</p>}</>)}
               {t.kind === 'lab' && labRes[t.id]?.ok && labRes[t.id].explanation && <div className="note-ok"><strong>الشرح:</strong> {labRes[t.id].explanation}</div>}
-              {(qs[t.id] || []).length > 0 && (() => {
-                const list = qs[t.id]; const solved = (q) => ok || qdone[q.id] !== undefined; const n = list.filter(solved).length;
-                return (<section className="qs" aria-label="أسئلة المهمة">
-                  <div className={`qs-h${n === list.length ? ' all' : ''}`}><h4>أجب عن الأسئلة التالية</h4><i className="qs-line" aria-hidden /><span className="chip"><bdi>{n}/{list.length}</bdi></span></div>
+              {total > 0 && (
+                <section className="qs" aria-label="أسئلة المهمة">
+                  <div className={`qs-h${n === total ? ' all' : ''}`}><h4>أجب عن الأسئلة التالية</h4><i className="qs-line" aria-hidden /><span className="chip"><bdi>{n}/{total}</bdi></span></div>
                   {list.map((q, qi) => { const sv = solved(q); const f = qfb[q.id]; const isAck = q.kind === 'ack'; const hk = `q${q.id}`;
                     const ph = !joined ? 'انضم إلى الغرفة أولا' : isAck ? (q.placeholder || 'لا إجابة مطلوبة') : (q.placeholder || (q.kind === 'flag' ? 'AQ{________________}' : '________'));
                     return (<form key={q.id} className={`q-item ${sv ? 'solved' : ''}`} onSubmit={(e) => { e.preventDefault(); if (!sv) submitQuestion(t, q); }}>
@@ -262,8 +265,17 @@ function RoomView() {
                       {!sv && q.hint && hintOn[hk] && <p className="hint-text">{q.hint}</p>}
                       {f && <p role="status" className={`fb ${f.ok ? 'good' : 'bad'}`}>{f.text}</p>}
                     </form>); })}
-                </section>);
-              })()}
+                  {hasMain && (<form className={`q-item ${mainOk ? 'solved' : ''}`} onSubmit={(e) => { e.preventDefault(); if (!mainOk) submit(t); }}>
+                    <div className="q-text"><p>{t.kind === 'lab' ? 'حل السؤال العملي في المختبر، ما العلم الذي ظهر لك؟' : isFlag ? 'ما العلم الذي وجدته؟' : 'ما إجابة المهمة؟'}</p></div>
+                    <div className="q-row">
+                      <input className={`q-input ${mainOk ? 'solved' : ''}`} dir={isFlag ? 'ltr' : 'auto'} autoComplete="off" aria-label={isFlag ? 'إجابة العلم' : 'إجابة المهمة'} disabled={!joined || mainOk} placeholder={!joined ? 'انضم إلى الغرفة أولا' : isFlag ? 'AQ{________________}' : '________'} value={mainOk ? (mine[t.id] ?? '') : (ans[t.id] || '')} onChange={(e) => setAns((o) => ({ ...o, [t.id]: e.target.value }))} required={!mainOk} />
+                      {mainOk ? <span className="btn solved-btn q-btn" role="status"><Check size={18} aria-hidden /> إجابة صحيحة</span> : <button className="btn check-btn q-btn" disabled={!joined}>تحقق</button>}
+                      {!mainOk && t.kind !== 'lab' && t.hint && <button type="button" className="btn hint-btn" aria-label="تلميح" title="تلميح" aria-expanded={!!hintOn[`t${t.id}`]} onClick={() => setHintOn((o) => ({ ...o, [`t${t.id}`]: !o[`t${t.id}`] }))}><Lightbulb size={18} aria-hidden /></button>}
+                    </div>
+                    {!mainOk && t.kind !== 'lab' && t.hint && hintOn[`t${t.id}`] && <p className="hint-text">{t.hint}</p>}
+                    {fb[t.id] && <p role="status" className={`fb ${fb[t.id].ok ? 'good' : 'bad'}`}>{fb[t.id].text}</p>}
+                  </form>)}
+                </section>)}
             </div></div></div>
           </article>);
         })}
