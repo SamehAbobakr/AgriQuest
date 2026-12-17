@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
-import { Award, BookOpen, Check, Flame, Gem, LayoutDashboard, LogOut, Map as MapIcon, Settings2, ShieldCheck, Sprout, Trophy, UserRound } from 'lucide-react';
+import { Award, BookOpen, Bookmark, Check, Flame, Gem, LayoutDashboard, LogOut, Map as MapIcon, Moon, Settings2, ShieldCheck, Sprout, Trophy, UserRound } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
+
+const THEME_KEY = 'aq-theme';
+function readTheme() { try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } }
 
 const WD = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
 // the current week, Saturday → Friday (Arabic week), marked with the days the learner was active
@@ -56,6 +59,21 @@ function StatsMenu({ profile, cal, levels }) {
 export function Layout() {
   const { user, profile, signOut } = useAuth(); const loc = useLocation();
   const [cal, setCal] = useState(null); const [levels, setLevels] = useState([]);
+  const [theme, setTheme] = useState(readTheme); const umenu = useRef(null);
+  useEffect(() => {
+    const el = document.documentElement;
+    if (theme === 'light') el.dataset.theme = 'light'; else delete el.dataset.theme;
+    try { localStorage.setItem(THEME_KEY, theme); } catch { /* storage blocked */ }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#ffffff' : '#1c2538');
+  }, [theme]);
+  useEffect(() => {
+    const down = (e) => { const d = umenu.current; if (d?.open && !d.contains(e.target)) d.removeAttribute('open'); };
+    const key = (e) => { if (e.key === 'Escape') umenu.current?.removeAttribute('open'); };
+    document.addEventListener('pointerdown', down); document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key); };
+  }, [user?.id]);
+  const closeMenu = (e) => e.currentTarget.closest('details')?.removeAttribute('open');
   useEffect(() => {
     if (!user) { setCal(null); return; }
     supabase.rpc('activity_calendar').then(({ data }) => setCal(data || null));
@@ -82,11 +100,16 @@ export function Layout() {
       {user ? (<>
         <StatsMenu profile={profile} cal={cal} levels={levels} />
         <span className="hsep" aria-hidden />
-        <details className="usermenu">
+        <details className="usermenu" ref={umenu}>
           <summary aria-label="قائمة الحساب">{profile?.avatar_url ? <img className="avatar" src={profile.avatar_url} alt="" /> : <span className="avatar">{initial}</span>}</summary>
           <div className="pop">
             <div className="who"><bdi>{profile?.username}</bdi></div>
-            <Link to={profile?.username ? `/u/${profile.username}` : '/dashboard'}><UserRound size={16} aria-hidden /> ملفي الشخصي</Link>
+            <Link to={profile?.username ? `/u/${profile.username}` : '/dashboard'} onClick={closeMenu}><UserRound size={16} aria-hidden /> ملفي الشخصي</Link>
+            <Link to="/dashboard?tab=saved" onClick={closeMenu}><Bookmark size={16} aria-hidden /> الغرف المحفوظة</Link>
+            <button type="button" className="pop-toggle" role="switch" aria-checked={theme === 'dark'} onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}>
+              <Moon size={16} aria-hidden /> الوضع الداكن <span className="sw" aria-hidden="true" />
+            </button>
+            <div className="pop-sep" aria-hidden="true" />
             <button onClick={signOut}><LogOut size={16} aria-hidden /> تسجيل الخروج</button>
           </div>
         </details></>)

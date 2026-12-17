@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowLeft, BookOpen, Bookmark, CalendarDays, Check, CheckCircle2, Circle, Clock, Flame, History, Lock,
   ListChecks, Medal, Settings2, Sparkles, Target, Trophy, UserRound, Zap,
@@ -90,9 +90,18 @@ export default function Dashboard() {
   const [certs, setCerts] = useState(null);
   const [lb, setLb] = useState(null);
   const [pathData, setPathData] = useState(undefined);
-  const [learnTab, setLearnTab] = useState('current');
+  const loc = useLocation();
+  const tabFromUrl = () => { const t = new URLSearchParams(loc.search).get('tab'); return t === 'saved' || t === 'recent' || t === 'current' ? t : null; };
+  const [learnTab, setLearnTab] = useState(() => tabFromUrl() || 'current');
   const [roomsTab, setRoomsTab] = useState('rec');
   const learnRef = useRef(null);
+  // open the requested tab when arriving from a link such as the account menu's "الغرف المحفوظة"
+  useEffect(() => {
+    const t = tabFromUrl();
+    if (!t) return;
+    setLearnTab(t);
+    if (t === 'saved') requestAnimationFrame(() => learnRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }, [loc.key]);
 
   useEffect(() => {
     supabase.from('levels').select('*').order('level').then(({ data }) => setLevels(data || []));
