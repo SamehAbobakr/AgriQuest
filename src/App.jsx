@@ -1,10 +1,20 @@
 import { Routes, Route } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary';
 import { Layout, Protected } from './components/Layout';
-import Landing from './pages/Landing'; import Auth from './pages/Auth'; import Room from './pages/Room'; import Dashboard from './pages/Dashboard'; import Admin from './pages/admin/Admin';
-import Privacy from './pages/Privacy';
-import Profile from './pages/Profile';
-import Leaderboard from './pages/Leaderboard'; import Verify from './pages/Verify'; import Paths from './pages/Paths'; import PathDetail from './pages/PathDetail'; import Modules from './pages/Modules';
+import Landing from './pages/Landing';
+import Paths from './pages/Paths'; // يستورده Landing أصلا (الخريطة)، فيبقى مع الحزمة الأولى
+import lazyRetry from './lib/lazyRetry';
+// باقي الصفحات تُحمَّل عند الحاجة فقط (تقسيم الكود) لتسريع أول تحميل على الاتصالات البطيئة.
+const Auth = lazyRetry(() => import('./pages/Auth'));
+const Room = lazyRetry(() => import('./pages/Room'));
+const Dashboard = lazyRetry(() => import('./pages/Dashboard'));
+const Admin = lazyRetry(() => import('./pages/admin/Admin'));
+const Privacy = lazyRetry(() => import('./pages/Privacy'));
+const Profile = lazyRetry(() => import('./pages/Profile'));
+const Leaderboard = lazyRetry(() => import('./pages/Leaderboard'));
+const Verify = lazyRetry(() => import('./pages/Verify'));
+const PathDetail = lazyRetry(() => import('./pages/PathDetail'));
+const Modules = lazyRetry(() => import('./pages/Modules'));
 export default function App() {
   return (<Routes><Route element={<Layout />}>
     <Route path="/" element={<Landing />} /><Route path="/login" element={<Auth />} />

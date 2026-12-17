@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { Bookmark, CalendarDays, CheckCircle2, Circle, Crown, Flame, Gem, Info, Linkedin, Sprout } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { getLevels } from '../lib/queries';
 import { linkedInAddUrl } from '../lib/linkedin';
 import { useAuth } from '../context/AuthContext';
 import Heatmap from '../components/Heatmap';
@@ -38,8 +39,8 @@ export default function Profile() {
   useEffect(() => {
     if (!pid) return;
     let alive = true;
-    setLevels([]); setCal(null); setBadges(null); setCerts(null); setJoins(null); setSaved(null);
-    supabase.from('levels').select('*').order('level').then(({ data }) => { if (alive) setLevels(data || []); });
+    setCal(null); setBadges(null); setCerts(null); setJoins(null); setSaved(null);
+    getLevels().then(({ data }) => { if (alive) setLevels(data || []); });
     supabase.rpc('activity_calendar', { p_user: pid }).then(({ data }) => { if (alive) setCal(data ?? null); });
     supabase.rpc('badge_status', { p_user: pid }).then(({ data }) => { if (alive) setBadges(Array.isArray(data) ? data : []); });
     if (own) {
@@ -80,7 +81,7 @@ export default function Profile() {
     <div className="p-banner"><Grid /></div>
     <div className="wrap p-grid">
       <aside className="p-side">
-        <div className="ava-big">{person.avatar_url ? <img src={person.avatar_url} alt="" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} /> : name[0]?.toUpperCase()}<Crown className="crown" size={70} strokeWidth={1.6} aria-hidden /></div>
+        <div className="ava-big">{person.avatar_url ? <img src={person.avatar_url} alt="" decoding="async" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} /> : name[0]?.toUpperCase()}<Crown className="crown" size={70} strokeWidth={1.6} aria-hidden /></div>
         <h1><bdi>{name}</bdi></h1>
         <div className="sub"><span><Sprout size={15} aria-hidden /> المستوى {person.level}: {cur?.name_ar || '—'}</span>{person.created_at && <span><CalendarDays size={15} aria-hidden /> انضم في {new Date(person.created_at).toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' })}</span>}</div>
         <ProfileLinks links={person.links} />

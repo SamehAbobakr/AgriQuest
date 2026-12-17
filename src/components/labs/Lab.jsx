@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
 import { WIDGETS } from './widgets';
 import { LAB_TYPES } from '../../lib/labs';
+import FlagBox from '../FlagBox';
 
 export const labInit = (task) => WIDGETS[task.lab_type]?.init(task.lab_config);
 
@@ -18,7 +19,7 @@ export default function LabConsole({ task, solved, val, set, res, busy, onSend }
         {solved ? <span className="btn solved-btn"><Check size={16} aria-hidden /> إجابة صحيحة</span> : <button className="btn" onClick={() => onSend(task, W.out(val))} disabled={busy}>{busy ? 'جار التحقق…' : 'تحقق من الإجابة'}</button>}
       </div>
       {res && <p role="status" className={`fb ${res.ok ? 'good' : 'bad'}`}>{res.text}</p>}
-      {res?.flag && <div className="note-ok" role="status"><strong>🚩 العلم:</strong> <bdi dir="ltr" style={{ fontFamily: 'var(--mono)', userSelect: 'all' }}>{res.flag}</bdi> <button type="button" className="btn ghost sm" onClick={() => navigator.clipboard?.writeText(res.flag)}>نسخ</button></div>}
+      {res?.flag && <FlagBox flag={res.flag} />}
       {res?.ok && res.explanation && <div className="note-ok" role="status"><strong>الشرح:</strong> {res.explanation}</div>}
     </div>
   </div>);

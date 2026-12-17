@@ -11,8 +11,8 @@ const SITES = {
   website: ['موقعك', Globe, /./],
 };
 
-export function Avatar({ p, className = 'avatar' }) {
-  return p.avatar_url ? <img className={className} src={p.avatar_url} alt="" /> : <span className={className} aria-hidden>{(p.username || '?')[0]}</span>;
+function Avatar({ p, className = 'avatar' }) {
+  return p.avatar_url ? <img className={className} src={p.avatar_url} alt="" loading="lazy" decoding="async" /> : <span className={className} aria-hidden>{(p.username || '?')[0]}</span>;
 }
 
 export function ProfileLinks({ links }) {
@@ -77,16 +77,18 @@ export function ProfileEditor({ profile, onSaved }) {
 }
 
 export function FollowBox({ id }) {
-  const { user } = useAuth(); const nav = useNavigate();
+  const { user } = useAuth(); const nav = useNavigate(); const uid = user?.id;
   const [n, setN] = useState({ followers: 0, following: 0 }); const [mine, setMine] = useState(null);
   const [tab, setTab] = useState(''); const [list, setList] = useState(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [ver, setVer] = useState(0);
   useEffect(() => { setTab(''); setErr(''); }, [id]);
   useEffect(() => {
+    let alive = true;
     const count = (col) => supabase.from('follows').select('*', { count: 'exact', head: true }).eq(col, id);
-    Promise.all([count('following_id'), count('follower_id')]).then(([a, b]) => setN({ followers: a.count || 0, following: b.count || 0 }));
+    Promise.all([count('following_id'), count('follower_id')]).then(([a, b]) => { if (alive) setN({ followers: a.count || 0, following: b.count || 0 }); });
     setMine(null);
-    if (user && user.id !== id) supabase.from('follows').select('following_id').eq('follower_id', user.id).eq('following_id', id).maybeSingle().then(({ data }) => setMine(!!data));
-  }, [id, user?.id, ver]);
+    if (uid && uid !== id) supabase.from('follows').select('following_id').eq('follower_id', uid).eq('following_id', id).maybeSingle().then(({ data }) => { if (alive) setMine(!!data); });
+    return () => { alive = false; };
+  }, [id, uid, ver]);
   useEffect(() => {
     if (!tab) return; setList(null);
     const [col, other] = tab === 'followers' ? ['following_id', 'follower_id'] : ['follower_id', 'following_id'];

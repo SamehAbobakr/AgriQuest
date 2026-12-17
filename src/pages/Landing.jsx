@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Clock, Boxes, Map as MapIcon, Layers, Route, Trophy } from 'lucide-react';
-import { supabase, fmtMinutes } from '../lib/supabase';
+import { fmtMinutes } from '../lib/supabase';
+import { getRoomsCatalog } from '../lib/queries';
 import { Bars, HeroArt, Thumb } from '../components/ui';
 import { Roadmap, useRoadmapData } from './Paths';
 
@@ -11,7 +12,11 @@ export default function Landing() {
   const tab = sp.get('tab') === 'rooms' ? 'rooms' : 'roadmap';
   const setTab = (k) => setSp(k === 'rooms' ? { tab: 'rooms' } : {}, { replace: true });
   const rm = useRoadmapData();
-  useEffect(() => { supabase.from('rooms').select('id,slug,title,description,cover_url,difficulty,est_minutes').order('position').then(({ data, error }) => error ? setErr('تعذر تحميل الغرف') : setRooms(data)); }, []);
+  useEffect(() => {
+    let alive = true;
+    getRoomsCatalog().then(({ data, error }) => { if (alive) error ? setErr('تعذر تحميل الغرف') : setRooms(data || []); });
+    return () => { alive = false; };
+  }, []);
   const TABS = [['roadmap', 'خريطة الطريق', MapIcon], ['rooms', 'الغرف', Layers]];
   return (<>
     <div className="hero-band bleed"><div className="wrap hero-in">
