@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Clock, Map as MapIcon, Layers, Trophy } from 'lucide-react';
+import { Clock, Boxes, Map as MapIcon, Layers, Route, Trophy } from 'lucide-react';
 import { supabase, fmtMinutes } from '../lib/supabase';
 import { Bars, HeroArt, Thumb } from '../components/ui';
 import { Roadmap, useRoadmapData } from './Paths';
@@ -25,6 +25,8 @@ export default function Landing() {
     </div></div>
     <div className="subtabs bleed" style={{ marginTop: 0 }}><div className="wrap" role="tablist">
       {TABS.map(([k, l, I]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><I size={18} aria-hidden />{l}</button>)}
+      <Link to="/paths"><Route size={18} aria-hidden />المسارات</Link>
+      <Link to="/modules"><Boxes size={18} aria-hidden />الموديولات</Link>
       <Link to="/leaderboard"><Trophy size={18} aria-hidden />المتصدرون</Link>
     </div></div>
     {tab === 'roadmap' && <>

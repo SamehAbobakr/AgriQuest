@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Check, ChevronDown, ChevronUp, ClipboardList, Clock, Hourglass, Layers, Lock } from 'lucide-react';
 import { supabase, fmtMinutes } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
@@ -60,9 +60,9 @@ function RoomRow({ r }) {
   </Link></li>);
 }
 
-function Module({ id, title, desc, cover, seed, rooms, open, toggle }) {
+function Module({ id, slug, title, desc, cover, seed, rooms, open, toggle }) {
   const done = rooms.filter((r) => r.state === 'completed').length; const all = rooms.length > 0 && done === rooms.length;
-  return (<section className={`mod ${open ? 'open' : ''} ${all ? 'is-done' : ''}`}>
+  return (<section id={`module-${slug}`} className={`mod ${open ? 'open' : ''} ${all ? 'is-done' : ''}`}>
     <button type="button" className="mod-head" aria-expanded={open} aria-controls={`mod-${id}`} onClick={toggle}>
       {all ? <span className="mod-done donecheck" role="img" aria-label="موديول مكتمل"><Check size={26} aria-hidden /></span> : <Thumb src={cover} seed={seed} className="mod-thumb" />}
       <span className="mod-info"><b>{title}</b>{desc && <small>{desc}</small>}</span>
@@ -74,7 +74,8 @@ function Module({ id, title, desc, cover, seed, rooms, open, toggle }) {
 }
 
 export default function PathDetail() {
-  const { slug } = useParams(); const { user, profile } = useAuth(); const nav = useNavigate();
+  const { slug } = useParams(); const [sp] = useSearchParams(); const modSlug = sp.get('module');
+  const { user, profile } = useAuth(); const nav = useNavigate();
   const [data, setData] = useState(undefined); const [cert, setCert] = useState(null); const [open, setOpen] = useState(() => new Set()); const [details, setDetails] = useState(true); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -83,6 +84,15 @@ export default function PathDetail() {
     if (user && d) { const { data: c } = await supabase.rpc('my_certificates'); setCert((c || []).find((x) => x.path_id === d.path.id) || null); } else setCert(null);
   }, [slug, user?.id]); // eslint-disable-line
   useEffect(() => { setData(undefined); setOpen(new Set()); setMsg(''); load(); }, [load]);
+  // arriving from the Modules page (/paths/:slug?module=slug): open that module and scroll to it
+  useEffect(() => {
+    if (!data || !modSlug) return;
+    const m = (data.modules || []).find((x) => x.slug === modSlug);
+    if (!m) return;
+    setOpen((o) => (o.has(m.id) ? o : new Set(o).add(m.id)));
+    const t = setTimeout(() => document.getElementById(`module-${modSlug}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    return () => clearTimeout(t);
+  }, [data, modSlug]);
 
   const groups = useMemo(() => {
     if (!data) return [];
@@ -127,7 +137,7 @@ export default function PathDetail() {
     <div className="pd-grid">
       <section className="pd-mods" aria-label="موديولات المسار">
         {groups.length === 0 && <p className="muted">لا توجد غرف منشورة في هذا المسار بعد.</p>}
-        <div className="mods">{groups.map((g) => <Module key={g.id} id={g.id} title={g.title} desc={g.desc} cover={g.cover} seed={g.slug} rooms={g.rooms} open={set.has(g.id)} toggle={() => toggle(g.id)} />)}</div>
+        <div className="mods">{groups.map((g) => <Module key={g.id} id={g.id} slug={g.slug} title={g.title} desc={g.desc} cover={g.cover} seed={g.slug} rooms={g.rooms} open={set.has(g.id)} toggle={() => toggle(g.id)} />)}</div>
       </section>
       <div className="pd-side">
         <CertCard path={path} user={user} profile={profile} total={total} done={done} cert={cert} onIssue={issue} busy={busy} msg={msg} />

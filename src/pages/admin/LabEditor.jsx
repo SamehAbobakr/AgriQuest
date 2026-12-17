@@ -42,9 +42,14 @@ const SPEC = {
     T('word_prompt', 'السؤال النظري (إجابة بكلمة واحدة)'), T('word_length', 'عدد حروف الإجابة', { t: 'number' }),
     T('word_hint', 'تلميح قصير (اختياري)'), T('k_word', 'كلمة الإجابة الصحيحة'), EXPL], arrays: [
     { k: 'options', title: 'خيارات سؤال التحدي', fields: [TXT(), CORRECT] }] },
+  engine: { top: [T('flag', 'إظهار العلم بعد الحل الصحيح', { t: 'checkbox' }),
+    T('q1_prompt', 'نص سؤال القسم 1 (الوقود)'), T('q2_prompt', 'نص سؤال القسم 2 (PTO)'), T('challenge_prompt', 'نص التحدي العملي'), EXPL], arrays: [
+    { k: 'q1_options', title: 'خيارات سؤال القسم 1', fields: [TXT(), CORRECT] },
+    { k: 'q2_options', title: 'خيارات سؤال القسم 2', fields: [TXT(), CORRECT] },
+    { k: 'challenge_options', title: 'خيارات التحدي العملي (المعرفات المطلوبة: piston، cylinder، rod، crankshaft)', fields: [T('id', 'المعرف (إنجليزي)', { ltr: true }), TXT(), CORRECT] }] },
 };
 
-const init = (type) => ({ ...Object.fromEntries(SPEC[type].top.filter((f) => !f.k.startsWith('k_')).map((f) => [f.k, f.t === 'checkbox' ? false : ''])), ...Object.fromEntries(SPEC[type].arrays.map((a) => [a.k, []])), ...(type === 'tractor' ? { word_length: 6, word_hint: 'يبدأ بحرف الألف' } : {}) });
+const init = (type) => ({ ...Object.fromEntries(SPEC[type].top.filter((f) => !f.k.startsWith('k_')).map((f) => [f.k, f.t === 'checkbox' ? false : ''])), ...Object.fromEntries(SPEC[type].arrays.map((a) => [a.k, []])), ...(type === 'tractor' ? { word_length: 6, word_hint: 'يبدأ بحرف الألف' } : {}), ...(type === 'engine' ? { k_parts: ['piston', 'cylinder', 'rod', 'crankshaft'] } : {}) });
 function split(d) {
   const cfg = {}; const key = {};
   for (const [k, v] of Object.entries(d)) {
@@ -88,6 +93,12 @@ function validate(type, d) {
       const w = Array.from(String(d.k_word || '').replace(/\s/g, ''));
       if (!w.length) return 'اكتب كلمة الإجابة الصحيحة للسؤال النظري';
       return Number(d.word_length) === w.length ? '' : `عدد الحروف لازم يساوي طول كلمة الإجابة (${w.length})`; }
+    case 'engine': { const one = (rows) => rows.length >= 2 && rows.filter((o) => o.k_correct).length === 1 && rows.every((o) => String(o.id || '').trim()) && new Set(rows.map((o) => o.id)).size === rows.length;
+      if (!one(A('q1_options'))) return 'سؤال القسم 1: أضف خيارين على الأقل بمعرفات فريدة وحدد إجابة صحيحة واحدة';
+      if (!one(A('q2_options'))) return 'سؤال القسم 2: أضف خيارين على الأقل بمعرفات فريدة وحدد إجابة صحيحة واحدة';
+      if (!one(A('challenge_options'))) return 'التحدي العملي: أضف خيارين على الأقل بمعرفات فريدة وحدد إجابة صحيحة واحدة';
+      const ids = A('challenge_options').map((o) => o.id);
+      return ['piston', 'cylinder', 'rod', 'crankshaft'].every((x) => ids.includes(x)) ? '' : 'خيارات التحدي العملي لازم تشمل المعرفات: piston و cylinder و rod و crankshaft'; }
     default: return 'نوع غير معروف';
   }
 }

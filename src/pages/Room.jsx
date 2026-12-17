@@ -187,7 +187,7 @@ function RoomView() {
               {(t.kind !== 'lab' || t.lab_config?.flag) && (<>
                 {t.kind === 'lab' && <p className="muted">جاوب على السؤال العملي في المختبر ليظهر لك العلم، ثم اكتبه هنا.</p>}
                 <form className="row ans-row" onSubmit={(e) => { e.preventDefault(); if (!ok) submit(t); }}>
-                  <input className={ok ? 'solved' : ''} dir={t.kind === 'question' ? 'auto' : 'ltr'} style={t.kind === 'question' ? undefined : { textAlign: 'right' }} disabled={!joined || ok} placeholder={!joined ? 'انضم إلى الغرفة أولا' : t.kind !== 'question' ? 'AGRI{...}' : 'إجابتك'} value={ok ? (mine[t.id] ?? ans[t.id] ?? '') : (ans[t.id] || '')} onChange={(e) => setAns({ ...ans, [t.id]: e.target.value })} required={!ok} />
+                  <input className={ok ? 'solved' : ''} dir={t.kind === 'question' ? 'auto' : 'ltr'} style={t.kind === 'question' ? undefined : { textAlign: 'right' }} disabled={!joined || ok} placeholder={!joined ? 'انضم إلى الغرفة أولا' : t.kind !== 'question' ? 'AQ{...}' : 'إجابتك'} value={ok ? (mine[t.id] ?? ans[t.id] ?? '') : (ans[t.id] || '')} onChange={(e) => setAns({ ...ans, [t.id]: e.target.value })} required={!ok} />
                   {ok ? <span className="btn solved-btn" role="status"><Check size={16} aria-hidden /> إجابة صحيحة</span> : <button className="btn" disabled={!joined}>إرسال</button>}</form>
                 {t.kind !== 'lab' && t.hint && <details><summary><Lightbulb size={14} aria-hidden /> تلميح للإجابة</summary><p className="muted">{t.hint}</p></details>}
                 {fb[t.id] && <p role="status" className={`fb ${fb[t.id].ok ? 'good' : 'bad'}`}>{fb[t.id].text}</p>}</>)}

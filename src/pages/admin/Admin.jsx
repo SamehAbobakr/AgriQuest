@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, useParams } from 'react-router-dom';
+import { RotateCcw, TriangleAlert } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import Crud from './Crud';
@@ -32,6 +33,48 @@ function RecheckButton() {
   const [s, setS] = useState('');
   async function run() { const { data, error } = await supabase.rpc('recheck_badges'); setS(error ? 'تعذر التنفيذ' : `منحت ${data} شارة جديدة`); }
   return <><button className="btn ghost" onClick={run}>إعادة فحص الشارات للجميع</button>{s && <span role="status" className="note">{s}</span>}</>;
+}
+
+// Admin-only command (SQL function reset_all_progress, migration 027): wipes every learner's progress so everyone starts over.
+const RESET_PARTS = [['learners', 'حساب أُعيد ضبطه'], ['joins', 'انضمام لغرفة'], ['completions', 'إكمال مهمة'], ['attempts', 'محاولة'], ['ledger', 'حركة نقاط'], ['activity_days', 'يوم نشاط'], ['badges', 'شارة ممنوحة'], ['certificates', 'شهادة']];
+function ResetProgress() {
+  const { refreshProfile } = useAuth();
+  const [armed, setArmed] = useState(false); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState(''); const [res, setRes] = useState(null);
+  async function run() {
+    setBusy(true); setMsg('');
+    const { data, error } = await supabase.rpc('reset_all_progress');
+    setBusy(false); setArmed(false);
+    if (error) {
+      setMsg(error.message.includes('reset_all_progress') ? 'نفّذ ملف 027_reset_all_progress.sql في Supabase SQL Editor أولا ثم أعد المحاولة.' : error.message.includes('forbidden') ? 'هذا الأمر للمشرفين فقط.' : 'تعذر تنفيذ التصفير.');
+      return;
+    }
+    setRes(data || {}); await refreshProfile();
+  }
+  return (<div className="card reset-card">
+    <h2><TriangleAlert size={22} aria-hidden /> تصفير تقدم جميع المتعلمين</h2>
+    <p className="muted">يجعل كل الحسابات تبدأ من جديد: يمسح كل ما سبق أن أنجزه المتعلمون، ويعيد الجميع إلى XP = 0 والمستوى 1.</p>
+    <div className="reset-warn">
+      <TriangleAlert size={20} aria-hidden />
+      <div>
+        <b>لا يمكن التراجع عن هذه العملية.</b>
+        <ul>
+          <li>يُمسح: الانضمام للغرف، إكمال المهام، المحاولات، النقاط وسجلها، أيام النشاط والسلسلة، الشارات الممنوحة، والشهادات الصادرة (وروابط التحقق الخاصة بها).</li>
+          <li>يبقى كما هو: الحسابات وبياناتها، المسارات والموديولات والغرف والمهام، الغرف المحفوظة، والمتابعات.</li>
+        </ul>
+      </div>
+    </div>
+    {!armed
+      ? <div className="row" style={{ justifyContent: 'flex-start', marginTop: 16 }}><button type="button" className="btn ghost danger" onClick={() => { setArmed(true); setMsg(''); setRes(null); }}><RotateCcw size={16} aria-hidden /> تصفير تقدم الجميع</button></div>
+      : <div className="row" style={{ justifyContent: 'flex-start', marginTop: 16 }}>
+          <button type="button" className="btn danger solid" disabled={busy} onClick={run}><TriangleAlert size={16} aria-hidden /> {busy ? 'جار التصفير…' : 'تأكيد التصفير النهائي'}</button>
+          <button type="button" className="btn ghost" disabled={busy} onClick={() => setArmed(false)}>إلغاء</button>
+        </div>}
+    {msg && <p className="err" role="alert">{msg}</p>}
+    {res && <div role="status">
+      <p className="ok" style={{ marginBottom: 6 }}>تم تصفير التقدم. كل المتعلمين الآن على XP = 0 والمستوى 1.</p>
+      <div className="reset-res">{RESET_PARTS.map(([k, l]) => <span key={k} className="pill">{l}: <bdi>{res[k] ?? 0}</bdi></span>)}</div>
+    </div>}
+  </div>);
 }
 const COND = [['rooms_joined', 'عدد الغرف المنضم إليها'], ['rooms_completed', 'عدد الغرف المكتملة'], ['flags_completed', 'عدد الـ Flags'], ['tasks_completed', 'عدد المهام المكتملة'],
   ['hard_rooms_completed', 'غرف صعبة/مجنونة مكتملة'], ['paths_completed', 'مسارات مكتملة'], ['streak_days', 'أطول سلسلة أيام متتالية'], ['active_days', 'إجمالي أيام النشاط'], ['level_reached', 'الوصول إلى مستوى'], ['xp_reached', 'الوصول إلى XP'],
@@ -159,7 +202,7 @@ export default function Admin() {
   const cfg = SECTIONS[section];
   return (<>
     <h1>لوحة الإدارة</h1>
-    <nav className="tabs" aria-label="أقسام الإدارة">{Object.entries(SECTIONS).map(([k, s]) => <NavLink key={k} to={`/admin/${k}`}>{s.title}</NavLink>)}<NavLink to="/admin/labs">المعامل</NavLink><NavLink to="/admin/certs">الشهادات</NavLink><NavLink to="/admin/certdesign">تصميم الشهادة</NavLink><NavLink to="/admin/ledger">سجل النقاط</NavLink></nav>
-    {section === 'ledger' ? <Ledger /> : section === 'labs' ? <LabEditor /> : section === 'certs' ? <Certs /> : section === 'certdesign' ? <CertDesign /> : cfg ? <Crud key={section} {...cfg} /> : <p className="err">القسم غير موجود.</p>}
+    <nav className="tabs" aria-label="أقسام الإدارة">{Object.entries(SECTIONS).map(([k, s]) => <NavLink key={k} to={`/admin/${k}`}>{s.title}</NavLink>)}<NavLink to="/admin/labs">المعامل</NavLink><NavLink to="/admin/certs">الشهادات</NavLink><NavLink to="/admin/certdesign">تصميم الشهادة</NavLink><NavLink to="/admin/ledger">سجل النقاط</NavLink><NavLink to="/admin/reset">تصفير التقدم</NavLink></nav>
+    {section === 'ledger' ? <Ledger /> : section === 'labs' ? <LabEditor /> : section === 'certs' ? <Certs /> : section === 'certdesign' ? <CertDesign /> : section === 'reset' ? <ResetProgress /> : cfg ? <Crud key={section} {...cfg} /> : <p className="err">القسم غير موجود.</p>}
   </>);
 }

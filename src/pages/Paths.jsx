@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check } from 'lucide-react';
+import { Check, Layers } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { Bars, Ring, Shield, Thumb } from '../components/ui';
-import { modulesLabel, levelName } from '../lib/plural';
+import { BrowseToolbar, LearnCard, normAr } from '../components/LearnCards';
+import { modulesLabel, roomsLabel, levelName } from '../lib/plural';
 
 // A path card + its certificate card. The path card opens the path page (/paths/:slug) where its modules and rooms live;
 // the certificate card claims/opens the certificate once every room is completed.
@@ -104,7 +105,7 @@ export function useRoadmapData() {
   const [paths, setPaths] = useState(null); const [stats, setStats] = useState({}); const [catalog, setCatalog] = useState({ domains: [], specs: [] }); const [err, setErr] = useState('');
   useEffect(() => {
     Promise.all([
-      supabase.from('paths').select('id,slug,name_ar,description,cover_url,certificate_url,difficulty,access_status,position,specializations(id,name_ar,is_foundation,domains(id,name_ar,position))').order('position'),
+      supabase.from('paths').select('id,slug,name_ar,description,cover_url,certificate_url,difficulty,access_status,position,specializations(id,name_ar,is_foundation,domains(id,name_ar,position))').eq('published', true).order('position'),
       supabase.rpc('paths_overview'),
       supabase.from('domains').select('id,name_ar,position'),
       supabase.from('specializations').select('id,name_ar,is_foundation,domains(id,name_ar,position)'),
@@ -116,13 +117,40 @@ export function useRoadmapData() {
   return { paths, stats, err, user, catalog };
 }
 
+// Browse page (Learn → Paths): search, difficulty/status filters and a card grid with each path's progress ring.
+// The roadmap tree with its certificate cards still lives on the Learn page (Landing).
 export default function Paths() {
-  const { paths, stats, err, user, catalog } = useRoadmapData();
+  const { paths, stats, err, user } = useRoadmapData();
+  const [q, setQ] = useState(''); const [diff, setDiff] = useState(''); const [status, setStatus] = useState('');
+  const list = useMemo(() => (paths || []).map((p) => {
+    const st = stats[p.id] || { rooms_total: 0, rooms_done: 0, modules_total: 0 };
+    const total = st.rooms_total || 0; const dn = st.rooms_done || 0;
+    const state = total > 0 && dn >= total ? 'done' : dn > 0 ? 'progress' : 'todo';
+    const pct = state === 'done' ? 100 : dn > 0 ? Math.min(99, Math.round((dn / total) * 100)) : 0;
+    return { p, st, total, state, pct };
+  }), [paths, stats]);
+  const nq = normAr(q);
+  const shown = list.filter(({ p, state }) => (!diff || p.difficulty === diff) && (!status || state === status)
+    && (!nq || normAr(`${p.name_ar} ${p.description || ''} ${p.specializations?.name_ar || ''} ${p.specializations?.domains?.name_ar || ''}`).includes(nq)));
+  const hasFilter = !!(q || diff || status);
+  const clear = () => { setQ(''); setDiff(''); setStatus(''); };
   return (<>
-    <h1 className="section-title" style={{ marginTop: 8 }}>مسارات التعلم</h1>
-    <p className="section-sub">ابدأ بأساسيات مجالك، ثم اختر تخصصك. أكمل المسارات بالترتيب، تابع تقدمك، واحصل على شهادتك.</p>
+    <header className="learn-head">
+      <h1>مسارات التعلم</h1>
+      <p>تعلم الزراعة والهندسة الزراعية وطوّر مهاراتك باتباع مسار تعلم منظم — من الأساسيات إلى الاحتراف، خطوة بخطوة.</p>
+    </header>
+    <BrowseToolbar q={q} setQ={setQ} diff={diff} setDiff={setDiff} status={status} setStatus={setStatus} placeholder="ابحث في مسارات التعلم..." searchLabel="ابحث في مسارات التعلم" />
     {err && <p className="err" role="alert">{err}</p>}
     {!paths && !err && <p className="muted">جار التحميل…</p>}
-    {paths && <Roadmap paths={paths} stats={stats} user={user} catalog={catalog} />}
+    {paths && (shown.length === 0
+      ? <div className="lc-empty">
+        <p>{list.length === 0 ? 'لا توجد مسارات منشورة بعد.' : 'لا توجد مسارات مطابقة للبحث أو الفلاتر الحالية.'}</p>
+        {hasFilter && list.length > 0 && <button type="button" className="btn ghost sm" onClick={clear}>مسح البحث والفلاتر</button>}
+      </div>
+      : <div className="lc-grid">{shown.map(({ p, st, total, state, pct }) => (
+        <LearnCard key={p.id} to={`/paths/${p.slug}`} cover={p.cover_url} seed={p.slug} title={levelName(p.name_ar)} desc={p.description}
+          diff={p.difficulty} kind={p.access_status === 'unavailable' ? 'مسار · غير متاح مؤقتا' : 'مسار'} user={user} pct={pct} done={!!user && state === 'done'}
+          foot={<><Layers size={14} aria-hidden /> {st.modules_total > 0 && <>{modulesLabel(st.modules_total)} <span className="lc-dot">·</span></>}{roomsLabel(total)}</>} />
+      ))}</div>)}
   </>);
 }
