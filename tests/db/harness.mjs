@@ -43,9 +43,11 @@ export async function migrationFiles() {
  * Boot an in-memory database and optionally apply every migration (001..latest).
  * @param {{ migrate?: boolean, only?: string[] }} opts
  */
-// The content migrations 023+ were written against the live site's existing rooms. A clean database
-// needs two minimal content rows (one livestock-facility room and one power-machinery path/room) so
-// those migrations can find their targets. This is only test fixture content.
+// The content migrations 023+ (now inside the squashed 000 baseline) were written against the live site's
+// existing rooms. A clean database needs two minimal content rows (one livestock-facility room and one
+// power-machinery path/room) so those migrations can find their targets. This is only test fixture content;
+// the baseline carries a marker comment where it is injected.
+const FIXTURE_MARKER = '-- @test-harness-content-fixture';
 const CONTENT_FIXTURE = `
 do $$
 declare p uuid; r uuid;
@@ -59,7 +61,7 @@ begin
 end $$;
 `;
 
-export async function createDb({ migrate = true, only = null, beforeFile = null } = {}) {
+export async function createDb({ migrate = true, only = null } = {}) {
   const db = new PGlite();
   await db.exec(BOOTSTRAP);
   if (migrate) {
@@ -67,8 +69,14 @@ export async function createDb({ migrate = true, only = null, beforeFile = null 
     for (const file of files) {
       const sql = await readFile(path.join(MIGRATIONS_DIR, file), 'utf8');
       try {
-        if (beforeFile && beforeFile[file]) await beforeFile[file](db);
-        await db.exec(sql);
+        if (sql.includes(FIXTURE_MARKER)) {
+          const [before, after] = sql.split(FIXTURE_MARKER);
+          await db.exec(before);
+          await db.exec(CONTENT_FIXTURE);
+          await db.exec(after);
+        } else {
+          await db.exec(sql);
+        }
       } catch (err) {
         throw new Error(`Migration ${file} failed: ${err.message}`);
       }
@@ -78,7 +86,7 @@ export async function createDb({ migrate = true, only = null, beforeFile = null 
 }
 
 export async function createAppDb(opts = {}) {
-  return createDb({ ...opts, beforeFile: { '023_solar_pump_mission.sql': (db) => db.exec(CONTENT_FIXTURE), ...(opts.beforeFile || {}) } });
+  return createDb(opts);
 }
 
 export async function setUser(db, uid) {

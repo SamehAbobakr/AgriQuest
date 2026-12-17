@@ -16,7 +16,8 @@ Migrations **035** and **036** are additive/idempotent and were validated in an 
 1. **Back up / snapshot first.** In Supabase Dashboard → Database → Backups, confirm a recent backup (or take a
    manual snapshot). If possible, apply on a staging/branch project first and run `npm run test:db`-equivalent checks
    there.
-2. Confirm the current schema is at **034** (i.e. 001–034 were applied in order). The project applies migrations
+2. Confirm the current schema is at **034** (i.e. 001–034 were applied in order; they are now stored in the repo as
+   the single squashed `000_baseline_001_034.sql`, which must NOT be run on this existing project). The project applies migrations
    manually via the SQL Editor, so there is no migrations tracking table to consult; check that the latest objects
    exist and the new ones do not:
    ```sql
@@ -156,11 +157,12 @@ k6 is not installed here; no k6 results exist yet. Do **not** report VU numbers 
 5. **Backups**: confirm plan backup/PITR retention and perform one restore drill to a staging project.
 6. **Secrets hygiene**: confirm no `service_role` key is set in Cloudflare Pages variables or any `VITE_*` variable
    (anything `VITE_*` is embedded in the browser bundle). Rotate any key that may have been shared in chat/docs.
-7. **Remove the stray destructive script** `supabase/reset_now.sql` from the repository (pre-existing; inspected but
-   deliberately left untouched here). Also review `engtest2.html` and `src/__engtest2.jsx` (pre-existing manual test
-   files; not imported by the app or build) and remove them if no longer needed.
-8. **Optional cleanup**: if `@playwright/test` stays unused, remove it from devDependencies; consider patch updates
-   `@supabase/supabase-js` 2.120.1 and `react-router-dom` 7.18.8 in a separate low-risk change.
+7. **Done in cleanup:** `supabase/reset_now.sql`, `engtest2.html` and `src/__engtest2.jsx` were removed from the repo
+   (and 001–034 were squashed into `000_baseline_001_034.sql`; do **not** run the baseline on the existing project —
+   it is for fresh databases only). Nothing further needed here.
+8. **Already cleaned / remaining optional**: `@playwright/test` (unused) and `eslint-plugin-react-refresh` (rule was
+   disabled) were removed from devDependencies. Still optional: patch updates `@supabase/supabase-js` 2.120.1 and
+   `react-router-dom` 7.18.8 in a separate low-risk change.
 9. **Re-run performance checks after migration** with the k6 leaderboard flow and compare against §3 of
    `LOAD_TESTING.md`; confirm `leaderboard_cache` rows and `refreshed_at` move every ≤ 30 s under load.
 

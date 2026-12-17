@@ -9,7 +9,7 @@ import { roomsLabel, levelName } from '../lib/plural';
 const RANK = { easy: 1, medium: 2, hard: 3, insane: 4 };
 
 // Published modules that live in a published path, with each module's rooms and (for signed-in learners) completion progress.
-export function useModulesData() {
+function useModulesData() {
   const { user } = useAuth(); const uid = user?.id;
   const [mods, setMods] = useState(null); const [err, setErr] = useState('');
   useEffect(() => {

@@ -24,12 +24,12 @@
 | Auth init | Duplicate profile fetch (getSession + onAuthStateChange) and out-of-order response risk | Single fetch per user, sequence guard against stale responses, deferred auth callback, retry + timezone logic preserved |
 | Assets & delivery | No `_headers` (no immutable caching / security headers); Google Fonts stylesheet render-blocking; no bundle analyzer | `public/_headers` (immutable hashed assets, revalidating HTML, nosniff/referrer/frame/permissions headers); non-blocking font load with `display=swap` and `<noscript>` fallback; `npm run analyze` |
 | Load testing | One zero-dependency arrival-rate script | + 10-flow k6 suite (anon, auth, profile, catalog, tasks/questions, leaderboard, progress, submissions, page delivery, mixed), progressive 10→1000 VU runner that stops at first failed threshold, SQL seed/verify/teardown for the write flow, synthetic-user setup script |
-| Tests & tooling | No test/lint/typecheck scripts | Vitest + Testing Library (33 unit tests), PGlite DB upgrade/equivalence suite (36 migrations, 19 checks), ESLint flat config (0 problems), Prettier config, `tsc` syntax/module check, npm audit 0 vulnerabilities |
+| Tests & tooling | No test/lint/typecheck scripts | Vitest + Testing Library (37 unit tests after the cleanup campaign), PGlite DB upgrade/equivalence suite (3 migration files after squashing, 19 checks), ESLint flat config (0 problems), Prettier config, `tsc` syntax/module check, npm audit 0 vulnerabilities |
 
 Local evidence highlights:
 
-* `npm run test` — **33/33** unit tests pass (cache, queries, leaderboard UI/RTL markup, AuthContext, upload function).
-* `npm run test:db` — all **36 migrations** apply cleanly; **19/19** behavioural checks pass (pre-034 → 035+036 in place).
+* `npm run test` — **37/37** unit tests pass (cache, queries, leaderboard UI/RTL markup, leaderboard mobile CSS guard, AuthContext, upload function).
+* `npm run test:db` — all migrations apply cleanly (**3 files**: squashed baseline 001–034 + 035 + 036); **19/19** behavioural checks pass (pre-034 baseline → 035+036 in place).
 * `npm run build` — succeeds; `npm run lint` — 0 errors, 0 warnings; `npm run typecheck` — exit 0; `npm audit` — 0 vulnerabilities.
 * `node scripts/loadtest.mjs --url http://localhost:4173 --rps 1000 --duration 5` — **5000/5000 OK, p95 7.7 ms, p99 13.2 ms, PASS** (earlier baseline run this mission: p95 10.4 ms / p99 79.3 ms).
 * Live read-only probe (8 sequential anon `leaderboard` calls): **8/8 HTTP 200**, min 176 / median 186 / p95 197 / max 197 ms. The live project currently has 3 ranked rows, so PostgREST/network latency dominates today; the cache win grows with ledger size.
@@ -53,8 +53,8 @@ Deliverables:
 | No k6 binary installed | Suite authored + `node --check` + ESLint + runner dry-run. Results must be produced by the operator. |
 | Write load tests against production are forbidden | Flow 09 and SQL seed/verify/teardown are gated on `WRITE_TESTS=true` and staging data. |
 | No production deploy | `public/_headers` and the `index.html` font change take effect at the next Cloudflare Pages build. |
-| Repository is not a git repo | No history/undo; changes tracked manually in `FILES_CHANGED.md`. Pre-existing stray files (`engtest2.html`, `src/__engtest2.jsx`, `supabase/reset_now.sql`) were inspected but left untouched. **`supabase/reset_now.sql` is a destructive data-reset script — do not run it against production.** |
-| Preserve Arabic RTL UI, design system and business logic | No visual redesign; CSS untouched; Leaderboard markup/classes (incl. mobile card layout) unchanged; all RPC outputs proven equivalent to pre-035/036 implementations. |
+| Repository is not a git repo | No history/undo; changes tracked manually in `FILES_CHANGED.md`. Pre-existing stray files (`engtest2.html`, `src/__engtest2.jsx`, `supabase/reset_now.sql` — a destructive data-reset script) were inspected and then **removed in the cleanup campaign**, which also squashed migrations 001–034 into `000_baseline_001_034.sql` and fixed the mobile Leaderboard layout (see the cleanup section of `FILES_CHANGED.md`). |
+| Preserve Arabic RTL UI, design system and business logic | No redesign; CSS changed only for the mobile Leaderboard fix; Leaderboard markup/classes unchanged; all RPC outputs proven equivalent to pre-035/036 implementations. |
 
 Validation commands run after the final change:
 
@@ -63,8 +63,8 @@ npm install            # devDependencies added (see dependency inventory); warni
 npm run build          # ✓ built; dist/_headers and dist/_redirects present
 npm run lint           # eslint . → 0 problems
 npm run typecheck      # tsc -p tsconfig.json (allowJs, checkJs:false) → exit 0
-npm run test           # vitest run → 5 files, 33 tests passed
-npm run test:db        # smoke (36 migrations) + upgrade.test.mjs → 19/19 checks passed
+npm run test           # vitest run → 6 files, 37 tests passed (after cleanup)
+npm run test:db        # smoke (3 migration files) + upgrade.test.mjs → 19/19 checks passed
 npm audit              # found 0 vulnerabilities
 node --check functions/api/upload.js "functions/verify/[code].js"   # parse OK
 ```
@@ -232,14 +232,14 @@ Full analysis in [SCALABILITY_READINESS.md](./SCALABILITY_READINESS.md). Headlin
 
 Full matrix and evidence in [SECURITY_RLS_VERIFICATION.md](./SECURITY_RLS_VERIFICATION.md).
 
-* All 36 migrations apply cleanly from scratch (28 public tables, 36 public functions).
+* All migrations apply cleanly from scratch (3 files after squashing: `000_baseline_001_034.sql` + 035 + 036; 28 public tables, 36 public functions).
 * Cache tables are invisible to clients: RLS on, no policies, no grants; verified in PGlite (`permission denied`) and via grants assertions; live probe shows the tables do not exist yet in production (PGRST205 → 035 not applied).
 * `refresh_leaderboard_cache` and `_leaderboard_live` are not executable by anon/authenticated (PGlite assertions); `leaderboard` remains executable by both with unchanged output.
 * Live anon probes: `task_answers`, `task_question_answers`, `score_ledger`, `room_joins` → HTTP 401 (`42501` permission denied). `tasks` → HTTP 200 by design (`read published tasks` policy for published rooms; `main_answer` is a boolean switch, real answer keys stay in the unreadable tables).
 * `submit_answer`/`submit_lab`/`submit_question` still require `auth.uid()`, a room join, and validate server-side; repeat submissions award 0 points (PGlite end-to-end check + unique partial indexes `uq_ledger_task` / `uq_ledger_room`).
 * Upload function validated by 8 unit tests (scoped per-user avatar pruning, admin gate for content folders, MIME/size, path traversal → `misc/`, public URL composition, no service key exposure).
 * OG certificate function escapes interpolated values, validates the code format and falls back to the plain SPA on errors/revocations.
-* Residual recommendations: Cloudflare rate limiting/WAF for `/auth/v1` and `/rest/v1/rpc/submit_*`, optional CSP (needs `fonts.googleapis.com`, `fonts.gstatic.com`, Supabase and R2 origins), remove `supabase/reset_now.sql` from the repo, ensure no `service_role` key is ever set in Cloudflare Pages or Vite env.
+* Residual recommendations: Cloudflare rate limiting/WAF for `/auth/v1` and `/rest/v1/rpc/submit_*`, optional CSP (needs `fonts.googleapis.com`, `fonts.gstatic.com`, Supabase and R2 origins), ensure no `service_role` key is ever set in Cloudflare Pages or Vite env. (`supabase/reset_now.sql` has since been removed in the cleanup campaign.)
 
 ---
 
@@ -248,7 +248,7 @@ Full matrix and evidence in [SECURITY_RLS_VERIFICATION.md](./SECURITY_RLS_VERIFI
 Full table in [DEPENDENCY_INVENTORY.md](./DEPENDENCY_INVENTORY.md).
 
 * Production: `@supabase/supabase-js` 2.120.0, `lucide-react` 0.383.0, `qrcode` 1.5.4, `react` 18.3.1, `react-dom` 18.3.1, `react-router-dom` 7.18.7 — **0 vulnerabilities**.
-* Dev: added/reconciled `vitest` 5.1.2, `@testing-library/react` 16.3.3, `@testing-library/jest-dom` 8.0.0, `@testing-library/dom` 10.4.2, `jsdom` 31.3.0, `eslint` 9.39.5, `@eslint/js` 9.39.5, `globals` 17.15.0, `eslint-plugin-react-hooks` 7.1.1, `eslint-plugin-react-refresh` 0.5.8, `prettier` 3.10.3, `typescript` 7.0.2, `rollup-plugin-visualizer` 7.3.0, `@electric-sql/pglite` 0.6.3, `@playwright/test` 1.66.0 (pre-existing unused tooling; not used by the new tests), plus existing `vite` 6.4.6, `@vitejs/plugin-react` 4.7.0 — **0 vulnerabilities** (`npm audit`: 0 total).
+* Dev: added/reconciled `vitest` 5.1.2, `@testing-library/react` 16.3.3, `@testing-library/jest-dom` 8.0.0, `@testing-library/dom` 10.4.2, `jsdom` 31.3.0, `eslint` 9.39.5, `@eslint/js` 9.39.5, `globals` 17.15.0, `eslint-plugin-react-hooks` 7.1.1, `prettier` 3.10.3, `typescript` 7.0.2, `rollup-plugin-visualizer` 7.3.0, `@electric-sql/pglite` 0.6.3, plus existing `vite` 6.4.6, `@vitejs/plugin-react` 4.7.0 — **0 vulnerabilities** (`npm audit`: 0 total). `@playwright/test` and `eslint-plugin-react-refresh` were removed in the cleanup campaign as unused.
 * `npm outdated` majors deliberately not taken during a performance mission: React 19.3.1, Vite 8.4.4, `@vitejs/plugin-react` 6.3.1, ESLint 10.17.0, `@eslint/js` 10.0.1, lucide-react 1.94.0; patch/minor available: `@supabase/supabase-js` 2.120.1, `react-router-dom` 7.18.8.
 
 ---

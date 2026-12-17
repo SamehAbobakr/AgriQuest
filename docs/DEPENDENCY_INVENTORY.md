@@ -40,12 +40,12 @@ No runtime dependency was added, removed or upgraded in this mission.
 | `@eslint/js` | `^9.39.5` | 9.39.5 | **added** | ESLint recommended rules |
 | `globals` | `^17.15.0` | 17.15.0 | **added** | Browser/Node globals for ESLint |
 | `eslint-plugin-react-hooks` | `^7.1.1` | 7.1.1 | **added** | `rules-of-hooks` (error) + `exhaustive-deps` (warn) only — v7's React Compiler rules are not enabled because the codebase is React 18 |
-| `eslint-plugin-react-refresh` | `^0.5.8` | 0.5.8 | **added** | Kept consistent with the Vite React setup (not enforced as errors) |
+| `eslint-plugin-react-refresh` | `^0.5.8` | 0.5.8 | **removed** (cleanup) | Added during this mission, then removed in the cleanup campaign because its only rule was disabled |
 | `prettier` | `^3.10.3` | 3.10.3 | **added** | Formatter config only (`.prettierrc.json`); not enforced in scripts |
 | `typescript` | `^7.0.2` | 7.0.2 | **added** | `npm run typecheck` (`tsc -p tsconfig.json`, `allowJs`, `checkJs:false`, `noEmit`) — syntax/import-resolution gate for the JS codebase |
 | `rollup-plugin-visualizer` | `^7.3.0` | 7.3.0 | **added** | `npm run analyze` treemap → `artifacts/bundle-stats.html`; not loaded in normal builds |
 | `@electric-sql/pglite` | `^0.6.3` | 0.6.3 | **added** | In-process Postgres used to validate migrations 001–036 (`npm run test:db`) |
-| `@playwright/test` | `^1.66.0` | 1.66.0 | pre-existing (unused) | Present before this mission; no Playwright specs were added. Candidate for removal if still unused, or use for future E2E/visual tests |
+| `@playwright/test` | `^1.66.0` | 1.66.0 | **removed** (cleanup) | Pre-existing but unused (no Playwright specs in the repo); removed in the cleanup campaign |
 
 **Vulnerabilities in dev dependencies: 0.**
 
@@ -106,7 +106,7 @@ Final sizes are recorded in `artifacts/build-after.txt` and visualised in `artif
 ## 7. Inventory summary
 
 * **6** production dependencies (unchanged), **17** dev dependencies (**14 added** this mission + 3 pre-existing:
-  `vite`, `@vitejs/plugin-react`, and the unused `@playwright/test`).
+  `vite`, `@vitejs/plugin-react`; the unused `@playwright/test` was removed in the cleanup campaign).
 * **0** known vulnerabilities before and after.
 * Lockfile updated and consistent (`npm ls --depth=0` clean).
 * Reproducible install: `npm ci` (uses `package-lock.json`).

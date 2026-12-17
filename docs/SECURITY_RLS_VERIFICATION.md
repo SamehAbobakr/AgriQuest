@@ -60,7 +60,7 @@ duration of the refresh transaction. Concurrent callers get `{refreshed:false, r
 ## 2. Existing RLS model — regression check
 
 No existing policy, grant or security-definer function outside the table above was changed. Snapshot of the model
-(from migrations 001–034):
+(from migrations 001-034, now stored as the squashed `000_baseline_001_034.sql`):
 
 | Table | Client access (RLS) |
 |---|---|
@@ -93,7 +93,7 @@ badge award → `refresh_leaderboard_cache()`:
 `npm run test:db` → `artifacts/test-db-final.txt`:
 
 ```
-Applied 36 migrations; public tables: 28
+Applied 3 migration files (squashed 001-034 baseline + 035 + 036); public tables: 28
 Public functions: 36
 …
 Equivalence (pre-036 vs post-036, same data):            7 checks ok
@@ -201,7 +201,7 @@ No code change was required; behaviour locked in with 8 unit tests (`tests/unit/
 |---|---|
 | No rate limiting on `/auth/v1/token` (login/signup) or `rpc/submit_*` | Add Cloudflare WAF rate-limiting rules (e.g. 10 login attempts/min/IP, 60 RPC writes/min/user), enable Supabase Auth rate limits / CAPTCHA. Requires dashboard access. |
 | No CSP | Add a `Content-Security-Policy` header once third-party origins are whitelisted (`fonts.googleapis.com`, `fonts.gstatic.com`, `*.supabase.co`, R2 public host). Needs testing in report-only mode first. |
-| `supabase/reset_now.sql` in the repo | Destructive reset script. It was pre-existing and left untouched; remove it from the repository / rotate anything it touches. Do not run against production. |
+| `supabase/reset_now.sql` in the repo | Destructive reset script — **removed in the cleanup campaign** (same day). Never run it against production; rotate anything it touched. |
 | `leaderboard_cache` refresh runs inside the caller's `leaderboard()` request when stale | Cost is bounded to one caller per 30 s and the work is indexed by the new covering index. For very large ledgers, schedule `refresh_leaderboard_cache()` with `pg_cron` and lower the TTL window in a later migration (see `SCALABILITY_READINESS.md`). |
 | Profiles: public read + own-row update policy | Pre-existing design. XP/level should only be mutated by definer RPCs/triggers; verify no client code updates `profiles.xp`/`role` directly (existing admin screens rely on RLS). Consider a trigger/column-level guard in a future migration. |
 | `functions/verify/[code].js` fetches upstream on every link preview | Low volume (social crawlers only); failures fall back to the plain page. No action needed. |

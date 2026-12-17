@@ -11,7 +11,7 @@ const SITES = {
   website: ['موقعك', Globe, /./],
 };
 
-export function Avatar({ p, className = 'avatar' }) {
+function Avatar({ p, className = 'avatar' }) {
   return p.avatar_url ? <img className={className} src={p.avatar_url} alt="" loading="lazy" decoding="async" /> : <span className={className} aria-hidden>{(p.username || '?')[0]}</span>;
 }
 

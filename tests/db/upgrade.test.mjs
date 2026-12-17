@@ -1,5 +1,5 @@
-// Behavioral test: boot the schema at migration 034, seed deterministic data, capture the outputs of the
-// ORIGINAL functions, then apply migrations 035 + 036 IN PLACE and assert that:
+// Behavioral test: boot the schema at the squashed 001..034 baseline, seed deterministic data, capture the
+// outputs of the ORIGINAL functions, then apply migrations 035 + 036 IN PLACE and assert that:
 //   * path_map / paths_overview / badge_status / _award_badges / leaderboard return identical results
 //   * the leaderboard cache serves the same data, refreshes after the TTL, falls back safely and stays private
 //   * re-running 035 + 036 is safe, new indexes exist, grants/RLS are as intended
@@ -40,9 +40,10 @@ function sortDeep(v) {
 }
 const one = async (db, sql, params) => (await db.query(sql, params)).rows[0];
 
-console.log('Booting database at migration 034 and seeding fixture...');
+console.log('Booting database at the 001..034 baseline and seeding fixture...');
 const pre = (await migrationFiles()).filter((f) => !NEW_MIGRATIONS.includes(f));
-assert.equal(pre.length, 34, 'expected 34 pre-existing migrations');
+assert.equal(pre.length, 1, 'expected the single squashed 001..034 baseline file');
+assert.match(pre[0], /^000_baseline_/, 'baseline file name');
 const db = await createAppDb({ only: pre });
 let newSql = {};
 for (const f of NEW_MIGRATIONS) newSql[f] = await readFile(path.join(MIGRATIONS_DIR, f), 'utf8');

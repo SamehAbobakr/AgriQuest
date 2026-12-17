@@ -3,7 +3,7 @@ import { supabase } from '../../lib/supabase';
 
 const KINDS = [{ value: 'text', label: 'نص (كلمة أو جملة قصيرة)' }, { value: 'number', label: 'رقم (مع نطاق مقبول)' }, { value: 'flag', label: 'Flag (مطابقة حرفية)' }, { value: 'ack', label: 'بدون إجابة (تأكيد فقط)' }];
 const tmp = () => `new-${Math.random().toString(36).slice(2, 9)}`;
-export const blankQuestion = () => ({ id: tmp(), isNew: true, prompt: '', hint: '', placeholder: '', kind: 'text', answer: '', tolerance: '' });
+const blankQuestion = () => ({ id: tmp(), isNew: true, prompt: '', hint: '', placeholder: '', kind: 'text', answer: '', tolerance: '' });
 
 export async function loadQuestions(taskId) {
   const { data: qs } = await supabase.from('task_questions').select('*').eq('task_id', taskId).order('position');

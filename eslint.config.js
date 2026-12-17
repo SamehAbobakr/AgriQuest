@@ -1,7 +1,6 @@
 import js from '@eslint/js';
 import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
-import reactRefresh from 'eslint-plugin-react-refresh';
 
 export default [
   {
@@ -19,7 +18,7 @@ export default [
       parserOptions: { ecmaFeatures: { jsx: true } },
       globals: { ...globals.browser, ...globals.node },
     },
-    plugins: { 'react-hooks': reactHooks, 'react-refresh': reactRefresh },
+    plugins: { 'react-hooks': reactHooks },
     rules: {
       // Classic hooks rules only. eslint-plugin-react-hooks v7's "recommended" preset also enables the new
       // React Compiler lint rules (set-state-in-effect, refs, purity, ...) which this React 18 codebase was not
@@ -32,7 +31,6 @@ export default [
       // no-unused-vars does not see JSX usage without eslint-plugin-react's jsx-uses-vars, so allow them.
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_|^[A-Z]', varsIgnorePattern: '^[A-Z_]', caughtErrors: 'none' }],
       'no-empty': ['warn', { allowEmptyCatch: true }],
-      'react-refresh/only-export-components': 'off',
     },
   },
   {

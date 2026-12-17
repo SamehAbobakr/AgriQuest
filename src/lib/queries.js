@@ -13,7 +13,7 @@ export const TTL = {
 };
 
 // Columns of the published-room catalogue shared by the landing page rooms tab and the dashboard.
-export const ROOM_CATALOG_COLS = 'id,slug,title,description,cover_url,difficulty,est_minutes,path_id,position,created_at,published';
+const ROOM_CATALOG_COLS = 'id,slug,title,description,cover_url,difficulty,est_minutes,path_id,position,created_at,published';
 
 export const getLevels = () =>
   cachedQuery('levels', TTL.STATIC, () => supabase.from('levels').select('*').order('level'));

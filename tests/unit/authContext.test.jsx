@@ -16,7 +16,7 @@ vi.mock('../../src/lib/supabase', () => ({
   },
 }));
 
-import { cachedQuery, hasFreshCache, clearCache } from '../../src/lib/dataCache.js';
+import { cachedQuery, clearCache } from '../../src/lib/dataCache.js';
 import { AuthProvider, useAuth } from '../../src/context/AuthContext.jsx';
 
 let emitAuth;
@@ -162,10 +162,14 @@ describe('AuthProvider', () => {
     await waitFor(() => expect(screen.getByTestId('profile')).toHaveTextContent('user_u1:Africa/Cairo:55'));
     expect(handler).toHaveBeenCalledTimes(2);
 
-    await cachedQuery('leaderboard:u1:weekly:50', 60_000, async () => ({ rows: [] }));
-    expect(hasFreshCache('leaderboard:u1:weekly:50', 60_000)).toBe(true);
+    let loads = 0;
+    const loader = async () => { loads += 1; return { rows: [] }; };
+    await cachedQuery('leaderboard:u1:weekly:50', 60_000, loader);
+    await cachedQuery('leaderboard:u1:weekly:50', 60_000, loader);
+    expect(loads).toBe(1); // second call served from the cache
     fireEvent.click(screen.getByText('signout'));
     await waitFor(() => expect(sb.signOut).toHaveBeenCalledTimes(1));
-    expect(hasFreshCache('leaderboard:u1:weekly:50', 60_000)).toBe(false);
+    await cachedQuery('leaderboard:u1:weekly:50', 60_000, loader);
+    expect(loads).toBe(2); // cache was cleared on sign-out, so the loader runs again
   });
 });

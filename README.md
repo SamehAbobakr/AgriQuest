@@ -124,7 +124,13 @@
 - نفذ `supabase/migrations/035_leaderboard_cache.sql` بعد 034: كاش لوحة المتصدرين (يتحدث كل 30 ثانية على الأكثر، مع قفل يمنع تكرار التحديث، ونفس شكل وترتيب وصلاحيات الدالة `leaderboard`).
 - نفذ `supabase/migrations/036_query_optimization.sql` بعد 035: 9 فهارس جديدة وإعادة كتابة `path_map` و`paths_overview` و`badge_status` و`_award_badges` بنفس النتائج.
 - الملفان آمنان لإعادة التنفيذ، ولم يُطبّقا على قاعدة البيانات الحقيقية من هذه البيئة — راجع `docs/MANUAL_ACTIONS.md` قبل التطبيق (نسخة احتياطية ثم SQL Editor ثم التحقق).
-- لا تعدل الملفات 001–034؛ أي تغيير مستقبلي يكون في ملف جديد 037 أو أعلى.
+- الملفات القديمة 001–034 (اللي اتنفذت خلاص على المشروع الحقيقي) اتجمعت في ملف واحد `supabase/migrations/000_baseline_001_034.sql` بنفس محتوى SQL بالترتيب. **ماتشغلوش على المشروع الحقيقي** — هو للتثبيت الجديد فقط (بعديه 035 و036). أي تغيير مستقبلي يكون في ملف جديد 037 أو أعلى.
+- أي قاعدة جديدة: شغّل `000_baseline_001_034.sql` ثم `035` ثم `036` بالترتيب (الاختبارات `npm run test:db` بتعمل ده تلقائيًا على PGlite).
+
+### حملة التنظيف (نفس اليوم)
+- اتشال الملفات الميتة: `src/__engtest2.jsx` و`engtest2.html` و`supabase/reset_now.sql` (سكربت خطير بيصفّر البيانات — متشغلوش أبدًا).
+- اتشال الكود غير المستخدم: `hasFreshCache`/`getCacheStats`/`resetCacheStats` من `dataCache.js`، وتصديرات مش مستخدمة من `LearnCards`/`Social`/`QuestionsEditor`/`Modules`/`queries`، والحزم `@playwright/test` و`eslint-plugin-react-refresh`.
+- اتصلح ترتيب كروت المتصدرين على التليفون: عمود واحد بعرض كامل لكل لاعب على الشاشات ≤640px مع مسافة سفلية كافية (`env(safe-area-inset-bottom)` + `viewport-fit=cover`) فمفيش كارت بيتداخل تحت شريط التبويبات أو مع الكارت اللي تحته. في اختبار حماية جديد `tests/unit/leaderboardLayout.test.js`.
 
 ### أوامر جديدة
 ```bash

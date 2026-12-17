@@ -16,7 +16,6 @@
 const store = new Map(); // key -> { at: number, value: any }
 const inflight = new Map(); // key -> Promise<any>
 const MAX_ENTRIES = 200;
-const stats = { hits: 0, misses: 0, deduped: 0 };
 
 function prune() {
   while (store.size > MAX_ENTRIES) {
@@ -39,15 +38,8 @@ function prune() {
 export async function cachedQuery(key, ttlMs, loader, { force = false } = {}) {
   const now = Date.now();
   const hit = store.get(key);
-  if (!force && hit && now - hit.at < ttlMs) {
-    stats.hits++;
-    return hit.value;
-  }
-  if (inflight.has(key)) {
-    stats.deduped++;
-    return inflight.get(key);
-  }
-  stats.misses++;
+  if (!force && hit && now - hit.at < ttlMs) return hit.value;
+  if (inflight.has(key)) return inflight.get(key);
   const promise = (async () => {
     try {
       const value = await loader();
@@ -78,16 +70,4 @@ export function invalidateCache(prefix = '') {
 export function clearCache() {
   store.clear();
   inflight.clear();
-}
-
-/** Read-only inspection helpers for tests and diagnostics. */
-export function hasFreshCache(key, ttlMs) {
-  const hit = store.get(key);
-  return !!hit && Date.now() - hit.at < ttlMs;
-}
-export function getCacheStats() {
-  return { ...stats, size: store.size, inflight: inflight.size };
-}
-export function resetCacheStats() {
-  stats.hits = 0; stats.misses = 0; stats.deduped = 0;
 }

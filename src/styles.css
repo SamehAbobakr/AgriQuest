@@ -572,24 +572,28 @@ img.avatar{object-fit:cover}
 .ldr-card.line{align-items:center;padding:12px 18px;margin-bottom:10px}.line .ldr-ava{width:44px;height:44px;font-size:1.1rem}.line .ldr-who{flex:1}
 @media (max-width:900px){
   .ldr-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  .ldr-card{min-width:0}
   .ldr-card.top{padding:14px}.top .ldr-rank{inset-inline-end:14px;top:12px}.top .ldr-stats{gap:6px;font-size:.8rem}
   .ldr-card.top .ldr-who{padding-inline-end:34px}
   .ldr-card.first,.ldr-card.line{flex-wrap:wrap;gap:12px;padding:16px}.first .ldr-ava{width:70px;height:70px}
   .first .ldr-stats{margin:0;width:100%;justify-content:space-around;padding-bottom:36px}.line .ldr-stats{width:100%}
   .ldr-crown{width:110px;height:60px;padding:6px 10px}.ldr-crown svg{width:22px;height:22px}
-  .ldr-page{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  /* keep the last card clear of the fixed bottom tab bar (body adds its own padding too) */
+  .ldr-page{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
   /* a lone card in the 2-column row fills the row instead of leaving an empty cell */
   .ldr-grid>.ldr-card:last-child:nth-child(odd){grid-column:1/-1}
 }
 @media (max-width:640px){
-  /* one full-width card per row: readable stats, no clipping under the tab bar */
+  /* phones: one full-width row card per player — never a half-width card sliding under the tab bar */
   .ldr-grid{grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:12px}
+  .ldr-card,.ldr-card.first,.ldr-card.line,.ldr-card.top{width:100%;max-width:100%;min-width:0}
   .ldr-card.top{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px}
   .ldr-card.top .ldr-rank{position:static;order:-1;min-width:0;font-size:1.35rem}
   .ldr-card.top .ldr-ava{width:52px;height:52px;font-size:1.2rem}
   .ldr-card.top .ldr-who{flex:1;padding-inline-end:0}
   .ldr-card.top .ldr-stats{margin-top:2px;width:100%;justify-content:space-around;gap:12px;font-size:.85rem}
   .ldr-grid>.ldr-card:last-child:nth-child(odd){grid-column:auto}
+  .ldr-page{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
 }
 
 /* ---------- wide layout + path rooms ---------- */

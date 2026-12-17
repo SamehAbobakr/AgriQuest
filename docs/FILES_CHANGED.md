@@ -20,8 +20,8 @@ and left as-is (or deliberately untouched).
 |---|---|
 | `tests/db/harness.mjs` | PGlite bootstrap emulating Supabase (auth schema/users, `auth.uid()`, anon/authenticated/service_role, default privileges), applies migrations |
 | `tests/db/fixture.mjs` | Deterministic seed data for equivalence/behaviour tests |
-| `tests/db/smoke.mjs` | Applies all 36 migrations from scratch and prints table/function counts |
-| `tests/db/upgrade.test.mjs` | Boots at 034, seeds, applies 035+036 in place, runs 19 equivalence/cache/grant/idempotency/e2e checks |
+| `tests/db/smoke.mjs` | Applies all migrations from scratch (after cleanup: `000` baseline + 035 + 036) and prints table/function counts |
+| `tests/db/upgrade.test.mjs` | Boots at the squashed 001–034 baseline, seeds, applies 035+036 in place, runs 19 equivalence/cache/grant/idempotency/e2e checks |
 
 ### Unit tests (`tests/unit/`)
 | File | Purpose |
@@ -129,15 +129,16 @@ and left as-is (or deliberately untouched).
 
 | File / area | Why untouched |
 |---|---|
-| `supabase/migrations/001`–`034` | Already-applied migrations must not be edited; 035/036 are new files |
 | `functions/api/upload.js` | Audited: avatar pruning is already scoped to `avatars/<uid>/`; folder/MIME/size checks adequate. Locked by 8 new unit tests |
 | `functions/verify/[code].js` | Audited: code format validation, HTML escaping, safe fallback; no change needed |
 | `public/_redirects` | Already correct SPA rewrite |
-| `src/styles.css`, design system | No visual redesign; Leaderboard mobile card fix from earlier work preserved |
 | `scripts/loadtest.mjs` | Pre-existing Node load generator; executed as-is |
-| `src/__engtest2.jsx`, `engtest2.html` | Pre-existing manual test files, not imported by the app/build; left untouched (recommended for removal in `MANUAL_ACTIONS.md` §D.7) |
-| `supabase/reset_now.sql` | Pre-existing destructive reset script; **not run**, left untouched (recommended for removal) |
 | `artifacts/*` | Evidence outputs (build log, bundle treemap, load-test JSON, live probe JSON, DB test log, audit/outdated logs). `artifacts/` is git-ignored; temporary probe/check scripts were deleted after use |
+
+> **Updated by the cleanup campaign (same day):** migrations `001`–`034` were then squashed into
+> `supabase/migrations/000_baseline_001_034.sql` (verbatim content, originals removed); the stray files
+> `src/__engtest2.jsx`, `engtest2.html` and `supabase/reset_now.sql` were deleted; the mobile Leaderboard CSS was
+> adjusted. See the cleanup section at the end of this file for the authoritative list.
 
 ---
 
@@ -150,3 +151,38 @@ and left as-is (or deliberately untouched).
 | k6 scenarios executed | **No** — k6 binary unavailable here (`MANUAL_ACTIONS.md` §C) |
 | Production data writes / destructive SQL | **None** |
 | Secrets added or exposed | **None** (only anon/publishable key read from `.env`; never printed) |
+
+---
+
+# Cleanup campaign + mobile Leaderboard fix (2026-12-17, same day)
+
+## Removed (dead files / dead code / unused dependencies)
+| Item | Reason |
+|---|---|
+| `src/__engtest2.jsx`, `engtest2.html` | Stray manual test page, never imported by app/router/build |
+| `supabase/reset_now.sql` | Destructive data-reset script; not safe to keep in the repo (was never run) |
+| `supabase/migrations/001_*.sql` … `034_*.sql` (34 files) | Already applied; squashed verbatim into `000_baseline_001_034.sql` (originals backed up outside the repo during the work, then removed) |
+| `dataCache.js`: `hasFreshCache`, `getCacheStats`, `resetCacheStats` + internal counters | Diagnostic-only exports with no production caller (tests rewritten to assert behaviour through loader call counts) |
+| Unused exports → now module-private: `diffLabel` (LearnCards), `Avatar` (Social), `blankQuestion` (QuestionsEditor), `useModulesData` (Modules), `ROOM_CATALOG_COLS` → `const` (queries) | No other module imports them |
+| `@playwright/test`, `eslint-plugin-react-refresh` devDependencies + plugin registration in `eslint.config.js` | No Playwright specs exist; the react-refresh rule was disabled (`off`), so the plugin only slowed lint |
+
+## Added / changed
+| File | Change |
+|---|---|
+| `supabase/migrations/000_baseline_001_034.sql` | New consolidated baseline: verbatim concatenation of 001–034 in order, with header explaining it is for fresh databases only and a `-- @test-harness-content-fixture` marker before 023 where the PGlite harness injects its tiny fixture rows |
+| `tests/db/harness.mjs` | Injects `CONTENT_FIXTURE` at the marker inside the baseline instead of via a `beforeFile['023_…']` hook; `createAppDb()` simplified |
+| `tests/db/upgrade.test.mjs` | Asserts the single squashed baseline file before applying 035+036 in place (all 19 checks unchanged) |
+| `src/styles.css` | Mobile Leaderboard: `.ldr-card{min-width:0}` on ≤900px; phones (≤640px) force single-column full-width (`width:100%;max-width:100%;min-width:0`), `viewport-fit`-aware bottom clearance `.ldr-page{padding-bottom:calc(36px + env(safe-area-inset-bottom))}` (28px on tablets), lone-card span reset |
+| `index.html` | `viewport-fit=cover` so `env(safe-area-inset-bottom)` actually clears the fixed tab bar / home indicator on notched phones |
+| `tests/unit/leaderboardLayout.test.js` | New CSS regression guard (4 tests): single-column phones, row cards, bottom-tab-bar clearance, tablet lone-card span |
+| `tests/unit/dataCache.test.js` | Rewritten without the removed diagnostic exports; adds a 200-entry cap eviction test (7 tests) |
+| `tests/unit/authContext.test.jsx` | Sign-out cache-clear assertion now proves it through loader call counts instead of `hasFreshCache` |
+| `src/lib/dataCache.js`, `src/lib/queries.js`, `src/components/LearnCards.jsx`, `src/components/Social.jsx`, `src/pages/Modules.jsx`, `src/pages/admin/QuestionsEditor.jsx` | Removed stats/diagnostic code and un-exported module-private helpers |
+| `eslint.config.js`, `package.json`, `package-lock.json` | Removed unused Playwright and eslint-plugin-react-refresh entries |
+
+## Validation after cleanup
+- `npm run lint` — exit 0, 0 errors / 0 warnings
+- `npm run typecheck` — exit 0
+- `npm run test` — 37/37 unit tests pass (6 files)
+- `npm run test:db` — 3 migration files apply from scratch (28 tables, 36 functions); 19/19 upgrade/equivalence/cache checks pass
+- `npm run build` — succeeds (dist/_headers + dist/_redirects present)
