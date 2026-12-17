@@ -124,7 +124,7 @@ export const WIDGETS = {
     out: (v) => ({ ...v, word: (v.word || []).join(''), parts: v.parts || [], order: v.order || [], selected: v.selected || [] }),
     done: (c, v) => ({ ...v, tractor: v.tractor || 'medium', parts: ['engine', 'clutch', 'gearbox', 'wheels'],
       order: ['engine', 'clutch', 'gearbox', 'differential', 'wheels'], word: v.word || [], selected: v.selected || [] }) },
-  engine: { C: EngineLab, init: () => ({ q1: '', q2: '', q3: '', parts: [], challenge: '' }),
-    out: (v) => ({ q1: v.q1 || '', q2: v.q2 || '', q3: v.q3 || '', parts: v.parts || [], challenge: v.challenge || '' }),
+  engine: { C: EngineLab, init: () => ({ parts: [], challenge: '' }),
+    out: (v) => ({ parts: v.parts || [], challenge: v.challenge || '' }),
     done: (c, v) => ({ ...v, _done: true, parts: ['piston', 'cylinder', 'rod', 'crankshaft'] }) },
 };
