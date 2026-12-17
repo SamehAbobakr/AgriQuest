@@ -61,11 +61,12 @@ export default function QuestionsEditor({ value, onChange }) {
       <label>نص السؤال<textarea rows={3} dir="auto" value={q.prompt} onChange={(e) => up(i, { prompt: e.target.value })} placeholder="مثال: ما اسم الجزء الذي يحول الحركة الترددية إلى دورانية؟" /></label>
       <div className="qe-grid">
         <label>نوع الإجابة<select value={q.kind} onChange={(e) => up(i, { kind: e.target.value })}>{KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}</select></label>
-        {q.kind !== 'ack' && <label>الإجابة الصحيحة<input dir="auto" value={q.answer} onChange={(e) => up(i, { answer: e.target.value })} /></label>}
+        {q.kind !== 'ack' && <label>الإجابة الصحيحة<input dir={q.kind === 'flag' ? 'ltr' : 'auto'} placeholder={q.kind === 'flag' ? 'AQ{...}' : undefined} value={q.answer} onChange={(e) => up(i, { answer: q.kind === 'flag' ? e.target.value.replace(/^AGRI\{/, 'AQ{') : e.target.value })} /></label>}
         {q.kind === 'number' && <label>النطاق المقبول ±<input type="number" step="any" min="0" value={q.tolerance} onChange={(e) => up(i, { tolerance: e.target.value })} /></label>}
         <label>نص داخل الخانة (اختياري)<input dir="auto" value={q.placeholder} onChange={(e) => up(i, { placeholder: e.target.value })} placeholder="مثال: كلمة واحدة" /></label>
       </div>
       {q.kind === 'text' && <small className="muted">لقبول أكثر من صياغة افصل بينها بـ | مثل: عمود المرفق|crankshaft. لا يفرق الفحص بين الحروف الكبيرة والصغيرة ولا بين أ وا وة وه.</small>}
+      {q.kind === 'flag' && <small className="muted">صيغة العلم الموحدة في المنصة: AQ{'{...}'} — المقارنة حرفية.</small>}
       <label>تلميح مجاني (اختياري)<textarea rows={2} dir="auto" value={q.hint} onChange={(e) => up(i, { hint: e.target.value })} /></label>
     </div>))}
     <button type="button" className="btn ghost" onClick={() => onChange([...list, blankQuestion()])}><Plus size={16} aria-hidden /> إضافة سؤال</button>

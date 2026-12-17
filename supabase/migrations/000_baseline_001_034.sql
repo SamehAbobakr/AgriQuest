@@ -944,7 +944,7 @@ begin
   return _record(uid, t, ok) || jsonb_build_object('explanation', case when ok then k->>'explanation' end);
 end $$;
 
-update task_answers set answer = 'AGRI{gr33nh0use_c0ver}' where task_id in (select id from tasks where lab_config->>'image_url' = '/labs/greenhouse.svg');
+update task_answers set answer = 'AQ{gr33nh0use_c0ver}' where task_id in (select id from tasks where lab_config->>'image_url' = '/labs/greenhouse.svg');
 update tasks set lab_config = jsonb_set(lab_config || '{"flag": true}', '{spots}', (
   select jsonb_agg(s || case s->>'id'
     when 'frame' then '{"x":12,"y":56}'::jsonb
@@ -1129,7 +1129,7 @@ begin
   if t is not null then
     -- المهمة موجودة من تشغيل سابق: نحدث نصها ونضيف العلم
     update tasks set body = v_body, lab_config = lab_config || '{"flag": true}' where id = t;
-    update task_answers set answer = 'AGRI{sun_powers_the_farm}' where task_id = t;
+    update task_answers set answer = 'AQ{sun_powers_the_farm}' where task_id = t;
     return;
   end if;
 
@@ -1145,7 +1145,7 @@ v_body,
   returning id into t;
 
   insert into task_answers(task_id, answer, lab_key)
-  values (t, 'AGRI{sun_powers_the_farm}', '{"options":{"a":{"correct":false},"b":{"correct":true},"c":{"correct":false},"d":{"correct":false}},"explanation":"الألواح الشمسية حولت ضوء الشمس إلى كهرباء، والكهرباء شغلت الطلمبة فوصلت المياه للمزرعة. هذا تطبيق حقيقي للطاقة الشمسية في الزراعة."}'::jsonb);
+  values (t, 'AQ{sun_powers_the_farm}', '{"options":{"a":{"correct":false},"b":{"correct":true},"c":{"correct":false},"d":{"correct":false}},"explanation":"الألواح الشمسية حولت ضوء الشمس إلى كهرباء، والكهرباء شغلت الطلمبة فوصلت المياه للمزرعة. هذا تطبيق حقيقي للطاقة الشمسية في الزراعة."}'::jsonb);
 end $$;
 
 -- <<< END 023_solar_pump_mission.sql <<<
@@ -1214,7 +1214,7 @@ declare r uuid; t uuid; n int;
     "options":{"a":{"correct":false},"b":{"correct":true},"c":{"correct":false}},
     "explanation":"ارتفاع الرطوبة داخل الحبوب ينذر بالعفن والتكتل وارتفاع الحرارة، لذا فالصواب فحص حالة الحبوب ثم تجفيفها وتهويتها قبل التخزين. تجاهل القراءة أو زيادة الكمية يزيدان الخطر."
   }$k$::jsonb;
-  v_flag text := 'AGRI{grain_guard_keeps_it_dry}';
+  v_flag text := 'AQ{grain_guard_keeps_it_dry}';
   -- لو ظهر خطأ «لم يتم تحديد الغرفة» اكتب هنا slug الغرفة (الجزء الأخير من رابطها)
   room_slug text := null;
 begin
@@ -1312,7 +1312,7 @@ declare r uuid; t uuid; n int;
     "options":{"a":{"correct":false},"b":{"correct":true},"c":{"correct":false},"d":{"correct":false}},
     "explanation":"التهوية الجيدة والمراوح وتوفير الظل ومياه الشرب الباردة تخفض الحرارة والرطوبة داخل المنشأة وتقلل الإجهاد الحراري. أما إغلاق الفتحات أو زيادة كثافة الحيوانات فيزيدان الحرارة والرطوبة ويضاعفان المشكلة."
   }$k$::jsonb;
-  v_flag text := 'AGRI{barn_design_protects_animals}';
+  v_flag text := 'AQ{barn_design_protects_animals}';
   -- لو ظهر خطأ «لم يتم تحديد الغرفة» اكتب هنا slug الغرفة (الجزء الأخير من رابطها)
   room_slug text := null;
 begin
@@ -1479,7 +1479,7 @@ begin
   if t is not null then
     -- نحافظ على علم المهمة القديم إن وجد
     select answer into v_flag from task_answers where task_id = t;
-    if v_flag is null or v_flag not like 'AGRI{%' then v_flag := 'AGRI{power_path_to_wheels}'; end if;
+    if v_flag is null or v_flag not like 'AQ{%' then v_flag := 'AQ{power_path_to_wheels}'; end if;
     update tasks set
       title = coalesce(nullif(trim(title), ''), v_title),
       body = v_body, kind = 'lab', lab_type = 'tractor',
@@ -1490,7 +1490,7 @@ begin
     insert into task_answers(task_id, answer, lab_key) values (t, v_flag, v_key)
       on conflict (task_id) do update set answer = excluded.answer, lab_key = excluded.lab_key;
   else
-    v_flag := 'AGRI{power_path_to_wheels}';
+    v_flag := 'AQ{power_path_to_wheels}';
     update tasks set position = position + 1000 where room_id = r and position >= 1;
     update tasks set position = position - 999 where room_id = r and position >= 1000;
 

@@ -97,12 +97,12 @@ export async function seedFixture(db) {
   const tasks = [
     // n, room, pos, title, kind, points, answer, lab_type, lab_config
     [1, 1, 1, 'مهمة 1', 'question', 10, 'answer1', null, null],
-    [2, 1, 2, 'مهمة 2', 'flag', 15, 'AGRI{fixture_two}', null, null],
+    [2, 1, 2, 'مهمة 2', 'flag', 15, 'AQ{fixture_two}', null, null],
     [3, 2, 1, 'مهمة 3', 'question', 10, 'answer3', null, null],
     [4, 2, 2, 'مهمة 4', 'lab', 20, null, 'multiple_choice', { options: { a: { correct: 'true' }, b: { correct: 'false' } } }],
-    [5, 3, 1, 'مهمة 5', 'flag', 30, 'AGRI{fixture_five}', null, null],
+    [5, 3, 1, 'مهمة 5', 'flag', 30, 'AQ{fixture_five}', null, null],
     [6, 4, 1, 'مهمة 6', 'question', 5, 'answer6', null, null],
-    [7, 4, 2, 'مهمة 7', 'flag', 5, 'AGRI{fixture_seven}', null, null],
+    [7, 4, 2, 'مهمة 7', 'flag', 5, 'AQ{fixture_seven}', null, null],
     [8, 5, 1, 'مهمة 8', 'question', 10, 'answer8', null, null],
     [9, 6, 1, 'مهمة 9', 'question', 12, 'answer9', null, null],
     [10, 7, 1, 'مهمة 10', 'question', 7, 'answer10', null, null],

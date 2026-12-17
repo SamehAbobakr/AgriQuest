@@ -128,7 +128,7 @@ const SECTIONS = {
       const qerr = validateQuestions(qs); if (qerr) throw new Error(qerr);
       const tol = v.tolerance === '' || v.tolerance == null ? null : Number(v.tolerance);
       if (hasAnswer && tol !== null && Number.isNaN(Number(String(v.answer).replace(',', '.')))) throw new Error('عند تحديد نطاق مقبول يجب أن تكون الإجابة رقما');
-      if (hasAnswer) { const { error } = await supabase.from('task_answers').upsert({ task_id: r.id, answer: String(v.answer).trim(), tolerance: tol }); if (error) throw error; }
+      if (hasAnswer) { const { error } = await supabase.from('task_answers').upsert({ task_id: r.id, answer: String(v.answer).trim().replace(/^AGRI\{/, 'AQ{'), tolerance: tol }); if (error) throw error; }
       else { const { error } = await supabase.from('task_answers').delete().eq('task_id', r.id); if (error) throw error; }
       const { error: e2 } = await supabase.from('tasks').update({ main_answer: hasAnswer }).eq('id', r.id); if (e2) throw e2;
       await saveQuestions(r.id, qs);
@@ -139,7 +139,7 @@ const SECTIONS = {
       { key: 'points', label: 'النقاط (تمنح عند إكمال المهمة)', type: 'number', required: true }, { key: 'hint', label: 'تلميح مجاني للإجابة الرئيسية (اختياري)', type: 'textarea' },
       { key: 'image_url', label: 'صورة المهمة (اختياري)', type: 'image' },
       { key: 'links', label: 'روابط (اختياري)', type: 'textarea', help: 'رابط في كل سطر بصيغة: العنوان | https://example.com' },
-      { key: 'answer', label: 'الإجابة الرئيسية (اختياري إن وجدت أسئلة)', virtual: true, help: 'خانة واحدة تظهر بعد الشرح. اتركها فارغة إن كانت المهمة كلها أسئلة فرعية. تحفظ في جدول سري ولا تظهر للمتعلمين.' },
+      { key: 'answer', label: 'الإجابة الرئيسية (اختياري إن وجدت أسئلة)', virtual: true, help: 'خانة واحدة تظهر بعد الشرح. اتركها فارغة إن كانت المهمة كلها أسئلة فرعية. تحفظ في جدول سري ولا تظهر للمتعلمين. صيغة العلم الموحدة: AQ{...}.' },
       { key: 'tolerance', label: 'النطاق المقبول ± للإجابة الرئيسية', type: 'number', virtual: true, help: 'للحسابات الرقمية فقط، اتركه فارغا للنص والـ Flags' }] },
   badges: { title: 'الشارات', table: 'badges', toolbar: <RecheckButton />, defaults: { position: 0, active: true, icon: 'Award', rarity: 'common', category: 'general', threshold: 1 },
     label: (r) => `${r.name_ar}${r.active ? '' : ' (متوقفة)'} — ${COND.find((c) => c.value === r.condition_type)?.label} ≥ ${r.threshold}`,

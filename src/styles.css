@@ -630,6 +630,14 @@ img.avatar{object-fit:cover}
 .solved-btn{background:var(--lime);color:#0b1220;cursor:default;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;pointer-events:none}
 .lab-fs{border:0;padding:0;margin:0;min-width:0}.lab-fs:disabled{opacity:.9}
 
+/* flag reveal — same visual language as the answer row: big mono field + lime button */
+.flag-box{margin-top:12px;padding:12px 14px 14px;border:1px solid var(--ok);border-radius:10px;background:rgba(55,163,38,.1)}
+.flag-label{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--lime2);margin-bottom:8px}
+.flag-row{display:flex;gap:12px;align-items:stretch}
+.flag-code{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;min-height:56px;padding:12px 18px;font-family:var(--mono);font-size:1.08rem;letter-spacing:.3px;background:var(--bg2);border:2px solid var(--ok);border-radius:8px;color:var(--lime);user-select:all;overflow-wrap:anywhere;text-align:right}
+.flag-copy{min-height:56px;min-width:150px;padding:0 24px;font-size:1rem;border-radius:8px}
+@media (max-width:640px){.flag-row{flex-direction:column}.flag-copy{width:100%;min-width:0}}
+
 /* لعبة طلمبة الطاقة الشمسية */
 .solar{display:grid;gap:10px}
 .solar svg{display:block;width:100%;height:auto;border-radius:var(--r)}

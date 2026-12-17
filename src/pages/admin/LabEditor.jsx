@@ -161,7 +161,8 @@ export default function LabEditor() {
       const row = { room_id: room, kind: 'lab', lab_type: f.lab_type, lab_config: cfg, title: f.title, body: f.body || null, hint: f.hint || null, image_url: f.image_url || null, links: f.links || null, points: Number(f.points), position: Number(f.position) };
       const q = editing ? supabase.from('tasks').update(row).eq('id', editing.id) : supabase.from('tasks').insert(row);
       const { data, error } = await q.select().single(); if (error) throw error;
-      const { error: e2 } = await supabase.from('task_answers').upsert({ task_id: data.id, answer: null, lab_key: key }); if (e2) throw e2;
+      // Keep an existing flag answer when editing a lab; only clear it for a brand-new task.
+      const { error: e2 } = await supabase.from('task_answers').upsert({ task_id: data.id, lab_key: key, ...(editing ? {} : { answer: null }) }); if (e2) throw e2;
       await saveQuestions(data.id, f.questions || []);
       setF(null); await load();
     } catch (er) { setMsg(er.message); } finally { setBusy(false); }
