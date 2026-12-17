@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { ImageField } from './Crud';
 import { LAB_TYPES, evalFormula } from '../../lib/labs';
-import RichEditor from './RichEditor';
-import QuestionsEditor, { loadQuestions, saveQuestions, validateQuestions } from './QuestionsEditor';
 
 const uid = () => 'i' + Math.random().toString(36).slice(2, 8);
 const T = (k, l, x) => ({ k, l, ...x });
@@ -45,32 +43,19 @@ const SPEC = {
     T('word_hint', 'تلميح قصير (اختياري)'), T('k_word', 'كلمة الإجابة الصحيحة'), EXPL], arrays: [
     { k: 'options', title: 'خيارات سؤال التحدي', fields: [TXT(), CORRECT] }] },
   engine: { top: [T('flag', 'إظهار العلم بعد الحل الصحيح', { t: 'checkbox' }),
-    T('challenge_prompt', 'نص التحدي العملي'), EXPL], arrays: [
+    T('q1_prompt', 'نص السؤال النظري 1 (الوقود)'), T('q2_prompt', 'نص السؤال النظري 2 (PTO)'), T('q3_prompt', 'نص السؤال النظري 3 (إضافي)'), T('challenge_prompt', 'نص التحدي العملي'), EXPL], arrays: [
+    { k: 'q1_options', title: 'خيارات السؤال النظري 1', fields: [TXT(), CORRECT] },
+    { k: 'q2_options', title: 'خيارات السؤال النظري 2', fields: [TXT(), CORRECT] },
+    { k: 'q3_options', title: 'خيارات السؤال النظري 3', fields: [TXT(), CORRECT] },
     { k: 'challenge_options', title: 'خيارات التحدي العملي (المعرفات المطلوبة: piston، cylinder، rod، crankshaft)', fields: [T('id', 'المعرف (إنجليزي)', { ltr: true }), TXT(), CORRECT] }] },
-  receiving: { custom: 'receiving',
-    top: [T('k_answer', 'الكمية المقبولة الصحيحة', { t: 'number' }), T('k_unit', 'الوحدة (مثل كجم)', { ltr: true }),
-      T('k_tolerance', 'النطاق المقبول ±', { t: 'number' }), EXPL] },
 };
 
-const init = (type) => ({ ...Object.fromEntries(SPEC[type].top.filter((f) => !f.k.startsWith('k_')).map((f) => [f.k, f.t === 'checkbox' ? false : ''])), ...Object.fromEntries(SPEC[type].arrays.map((a) => [a.k, []])), ...(type === 'tractor' ? { word_length: 6, word_hint: 'يبدأ بحرف الألف' } : {}), ...(type === 'engine' ? { k_parts: ['piston', 'cylinder', 'rod', 'crankshaft'] } : {}), ...(type === 'receiving' ? { groups: [{ id: 'g1', title: '', weight: 0, options: [{ id: 'a', text: '' }, { id: 'b', text: '' }] }] } : {}) });
-function splitGroupRow(r) {
-  const { options = [], ...rest } = r;
-  const row = { ...rest };
-  if (options.length) row.options = options.map((o) => { const c = { ...o }; delete c.k_correct; return c; });
-  const kk = {};
-  for (const [f, x] of Object.entries(rest)) if (f.startsWith('k_') && x !== '' && x != null) kk[f.slice(2)] = x;
-  if (options.length) kk.options = Object.fromEntries(options.map((o) => [o.id, { correct: !!o.k_correct }]));
-  return { row, kk };
-}
+const init = (type) => ({ ...Object.fromEntries(SPEC[type].top.filter((f) => !f.k.startsWith('k_')).map((f) => [f.k, f.t === 'checkbox' ? false : ''])), ...Object.fromEntries(SPEC[type].arrays.map((a) => [a.k, []])), ...(type === 'tractor' ? { word_length: 6, word_hint: 'يبدأ بحرف الألف' } : {}), ...(type === 'engine' ? { k_parts: ['piston', 'cylinder', 'rod', 'crankshaft'] } : {}) });
 function split(d) {
   const cfg = {}; const key = {};
   for (const [k, v] of Object.entries(d)) {
     if (k.startsWith('k_')) { if (v !== '' && v != null) key[k.slice(2)] = v; continue; }
     if (!Array.isArray(v)) { cfg[k] = v; continue; }
-    if (k === 'groups') {
-      cfg[k] = v.map((r) => { const { row, kk } = splitGroupRow(r); if (Object.keys(kk).length) (key[k] ??= {})[r.id] = kk; return row; });
-      continue;
-    }
     cfg[k] = v.map((r) => { const o = {}; const kk = {};
       for (const [f, x] of Object.entries(r)) { if (f.startsWith('k_')) { if (x !== '' && x != null) kk[f.slice(2)] = x; } else o[f] = x; }
       if (Object.keys(kk).length) (key[k] ??= {})[r.id] = kk; return o; });
@@ -80,13 +65,6 @@ function split(d) {
 function merge(cfg, key) {
   const d = { ...cfg };
   for (const [k, v] of Object.entries(key || {})) {
-    if (k === 'groups' && v && typeof v === 'object') {
-      d[k] = (cfg[k] || []).map((r) => {
-        const gk = v[r.id] || {};
-        return { ...r, options: (r.options || []).map((o) => ({ ...o, ...(gk.options?.[o.id] ? { k_correct: gk.options[o.id].correct } : {}) })) };
-      });
-      continue;
-    }
     if (Array.isArray(cfg[k]) && v && typeof v === 'object') d[k] = cfg[k].map((r) => ({ ...r, ...Object.fromEntries(Object.entries(v[r.id] || {}).map(([f, x]) => [`k_${f}`, x])) }));
     else d[`k_${k}`] = v;
   }
@@ -117,16 +95,12 @@ function validate(type, d) {
       if (!w.length) return 'اكتب كلمة الإجابة الصحيحة للسؤال النظري';
       return Number(d.word_length) === w.length ? '' : `عدد الحروف لازم يساوي طول كلمة الإجابة (${w.length})`; }
     case 'engine': { const one = (rows) => rows.length >= 2 && rows.filter((o) => o.k_correct).length === 1 && rows.every((o) => String(o.id || '').trim()) && new Set(rows.map((o) => o.id)).size === rows.length;
+      if (!one(A('q1_options'))) return 'السؤال النظري 1: أضف خيارين على الأقل بمعرفات فريدة وحدد إجابة صحيحة واحدة';
+      if (!one(A('q2_options'))) return 'السؤال النظري 2: أضف خيارين على الأقل بمعرفات فريدة وحدد إجابة صحيحة واحدة';
+      if (!one(A('q3_options'))) return 'السؤال النظري 3: أضف خيارين على الأقل بمعرفات فريدة وحدد إجابة صحيحة واحدة';
       if (!one(A('challenge_options'))) return 'التحدي العملي: أضف خيارين على الأقل بمعرفات فريدة وحدد إجابة صحيحة واحدة';
       const ids = A('challenge_options').map((o) => o.id);
       return ['piston', 'cylinder', 'rod', 'crankshaft'].every((x) => ids.includes(x)) ? '' : 'خيارات التحدي العملي لازم تشمل المعرفات: piston و cylinder و rod و crankshaft'; }
-    case 'receiving': {
-      if (!num(d.k_answer)) return 'أدخل الكمية المقبولة الصحيحة رقما';
-      if (!A('groups').length) return 'أضف مجموعة واحدة على الأقل';
-      if (A('groups').some((g) => !String(g.title || '').trim() || !num(g.weight))) return 'املأ اسم ووزن كل مجموعة';
-      if (A('groups').some((g) => g.options.length < 2 || g.options.filter((o) => o.k_correct).length !== 1)) return 'كل مجموعة تحتاج خيارين على الأقل وإجابة صحيحة واحدة';
-      return '';
-    }
     default: return 'نوع غير معروف';
   }
 }
@@ -156,34 +130,6 @@ function Rows({ a, draft, setD }) {
     <button type="button" className="btn ghost" onClick={add}>إضافة</button></fieldset>);
 }
 
-function ReceivingEditor({ draft, setD }) {
-  const groups = draft.groups || [];
-  const patchGroup = (id, p) => setD({ groups: groups.map((g) => g.id === id ? { ...g, ...p } : g) });
-  const patchOption = (gid, oid, p) => setD({ groups: groups.map((g) => g.id === gid ? { ...g, options: g.options.map((o) => o.id === oid ? { ...o, ...p } : o) } : g) });
-  const setCorrect = (gid, oid) => setD({ groups: groups.map((g) => g.id === gid ? { ...g, options: g.options.map((o) => ({ ...o, k_correct: o.id === oid })) } : g) });
-  const addGroup = () => setD({ groups: [...groups, { id: `g${groups.length + 1}-${Math.random().toString(36).slice(2, 6)}`, title: '', weight: 0, options: [{ id: 'a', text: '' }, { id: 'b', text: '' }] }] });
-  const addOption = (gid) => { const g = groups.find((x) => x.id === gid); if (!g) return; const id = `o${g.options.length + 1}-${Math.random().toString(36).slice(2, 5)}`; patchGroup(gid, { options: [...g.options, { id, text: '' }] }); };
-  const removeGroup = (gid) => setD({ groups: groups.filter((g) => g.id !== gid) });
-  const removeOption = (gid, oid) => patchGroup(gid, { options: groups.find((g) => g.id === gid)?.options.filter((o) => o.id !== oid) || [] });
-  return (<fieldset className="rows"><legend>مجموعات الشحنة والقرار الصحيح</legend>
-    {groups.map((g, gi) => (<div key={g.id} className="card row-edit">
-      <div className="qe-grid">
-        <label>اسم المجموعة {gi + 1}<input value={g.title} onChange={(e) => patchGroup(g.id, { title: e.target.value })} /></label>
-        <label>الوزن (كغ)<input type="number" min="0" value={g.weight} onChange={(e) => patchGroup(g.id, { weight: Number(e.target.value) })} /></label>
-      </div>
-      <div className="recv-opts" style={{ marginTop: 8 }}>
-        {g.options.map((o, oi) => (<div className="recv-opt" key={o.id}>
-          <input type="radio" name={`correct-${g.id}`} checked={!!o.k_correct} onChange={() => setCorrect(g.id, o.id)} aria-label={`الخيار ${oi + 1} هو الإجابة الصحيحة`} />
-          <input value={o.text} placeholder="نص الخيار" onChange={(e) => patchOption(g.id, o.id, { text: e.target.value })} />
-          <button type="button" className="btn ghost danger sm" onClick={() => removeOption(g.id, o.id)}>حذف</button>
-        </div>))}
-      </div>
-      <div className="row"><button type="button" className="btn ghost sm" onClick={() => addOption(g.id)}>إضافة خيار</button><button type="button" className="btn ghost danger sm" onClick={() => removeGroup(g.id)}>حذف المجموعة</button></div>
-    </div>))}
-    <button type="button" className="btn ghost" onClick={addGroup}>إضافة مجموعة</button>
-  </fieldset>);
-}
-
 function HotspotDraw({ draft, setD }) {
   const [act, setAct] = useState(null); const [from, setFrom] = useState(null);
   const ps = draft.prompts || []; const cur = act || ps[0]?.id;
@@ -207,21 +153,19 @@ export default function LabEditor() {
   useEffect(() => { load(); }, [room]); // eslint-disable-line
   async function open(t) {
     setMsg(''); setEditing(t || null);
-    if (!t) return setF({ title: '', body: '', hint: '', image_url: '', links: '', points: 10, position: (rows?.length || 0) + 1, lab_type: 'multiple_choice', draft: init('multiple_choice'), questions: [] });
+    if (!t) return setF({ title: '', body: '', hint: '', image_url: '', links: '', points: 10, position: (rows?.length || 0) + 1, lab_type: 'multiple_choice', draft: init('multiple_choice') });
     const { data } = await supabase.from('task_answers').select('lab_key').eq('task_id', t.id).maybeSingle();
-    setF({ title: t.title, body: t.body || '', hint: t.hint || '', image_url: t.image_url || '', links: t.links || '', points: t.points, position: t.position, lab_type: t.lab_type, draft: merge(t.lab_config, data?.lab_key), questions: await loadQuestions(t.id) });
+    setF({ title: t.title, body: t.body || '', hint: t.hint || '', image_url: t.image_url || '', links: t.links || '', points: t.points, position: t.position, lab_type: t.lab_type, draft: merge(t.lab_config, data?.lab_key) });
   }
   async function save(e) {
-    e.preventDefault(); const err = validate(f.lab_type, f.draft) || validateQuestions(f.questions || []); if (err) return setMsg(err);
+    e.preventDefault(); const err = validate(f.lab_type, f.draft); if (err) return setMsg(err);
     setBusy(true); setMsg('');
     try {
       const { cfg, key } = split(f.draft);
       const row = { room_id: room, kind: 'lab', lab_type: f.lab_type, lab_config: cfg, title: f.title, body: f.body || null, hint: f.hint || null, image_url: f.image_url || null, links: f.links || null, points: Number(f.points), position: Number(f.position) };
       const q = editing ? supabase.from('tasks').update(row).eq('id', editing.id) : supabase.from('tasks').insert(row);
       const { data, error } = await q.select().single(); if (error) throw error;
-      // Keep an existing flag answer when editing a lab; only clear it for a brand-new task.
-      const { error: e2 } = await supabase.from('task_answers').upsert({ task_id: data.id, lab_key: key, ...(editing ? {} : { answer: null }) }); if (e2) throw e2;
-      await saveQuestions(data.id, f.questions || []);
+      const { error: e2 } = await supabase.from('task_answers').upsert({ task_id: data.id, answer: null, lab_key: key }); if (e2) throw e2;
       setF(null); await load();
     } catch (er) { setMsg(er.message); } finally { setBusy(false); }
   }
@@ -241,15 +185,14 @@ export default function LabEditor() {
       <div className="field"><label htmlFor="lt">نوع اللاب</label><select id="lt" value={f.lab_type} disabled={!!editing} onChange={(e) => setF({ ...f, lab_type: e.target.value, draft: init(e.target.value) })}>
         {Object.entries(LAB_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
       <div className="field"><label htmlFor="lti">العنوان</label><input id="lti" required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
-      <div className="field"><label htmlFor="lb">شرح المهمة (يظهر بجانب التطبيق، ويقبل جداول وصورا)</label><RichEditor id="lb" value={f.body} onChange={(x) => setF((o) => ({ ...o, body: x }))} /></div>
-      <div className="field"><QuestionsEditor value={f.questions} onChange={(x) => setF((o) => ({ ...o, questions: x }))} /></div>
+      <div className="field"><label htmlFor="lb">التعليمات (تظهر في لوحة التعليمات)</label><textarea id="lb" rows={4} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></div>
       <div className="field"><label htmlFor="lh">تلميح مجاني (اختياري)</label><textarea id="lh" rows={2} value={f.hint} onChange={(e) => setF({ ...f, hint: e.target.value })} /></div>
       <div className="field"><label>صورة المهمة (اختياري)</label><ImageField value={f.image_url} onChange={(x) => setF({ ...f, image_url: x })} /></div>
       <div className="field"><label htmlFor="ll">روابط (اختياري)</label><textarea id="ll" rows={3} dir="auto" value={f.links} onChange={(e) => setF({ ...f, links: e.target.value })} /><small className="muted">رابط في كل سطر بصيغة: العنوان | https://example.com</small></div>
       <div className="row"><label>النقاط<input type="number" min="0" required value={f.points} onChange={(e) => setF({ ...f, points: e.target.value })} /></label>
         <label>الترتيب<input type="number" value={f.position} onChange={(e) => setF({ ...f, position: e.target.value })} /></label></div>
       {spec.top.map((t) => <Cell key={t.k} f={t} r={f.draft} draft={f.draft} onChange={(v) => setD({ [t.k]: v })} />)}
-      {spec.custom === 'receiving' ? <ReceivingEditor draft={f.draft} setD={setD} /> : spec.arrays.map((a) => <Rows key={a.k} a={a} draft={f.draft} setD={setD} />)}
+      {spec.arrays.map((a) => <Rows key={a.k} a={a} draft={f.draft} setD={setD} />)}
       {spec.visual && <HotspotDraw draft={f.draft} setD={setD} />}
       <small className="muted">الحقول الخاصة بالإجابة الصحيحة تحفظ في جدول سري ولا تصل للمتعلمين.</small>
       {msg && <p className="err" role="alert">{msg}</p>}

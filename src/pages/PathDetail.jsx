@@ -79,13 +79,9 @@ export default function PathDetail() {
   const [data, setData] = useState(undefined); const [cert, setCert] = useState(null); const [open, setOpen] = useState(() => new Set()); const [details, setDetails] = useState(true); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    // Both RPCs only need the slug / current user, so run them in the same round trip instead of a waterfall.
-    const [{ data: d, error }, certRes] = await Promise.all([
-      supabase.rpc('path_map', { p_slug: slug }),
-      user ? supabase.rpc('my_certificates') : Promise.resolve({ data: null }),
-    ]);
+    const { data: d, error } = await supabase.rpc('path_map', { p_slug: slug });
     if (error) return setData(false); setData(d || null);
-    if (user && d) { const c = certRes?.data; setCert((c || []).find((x) => x.path_id === d.path.id) || null); } else setCert(null);
+    if (user && d) { const { data: c } = await supabase.rpc('my_certificates'); setCert((c || []).find((x) => x.path_id === d.path.id) || null); } else setCert(null);
   }, [slug, user?.id]); // eslint-disable-line
   useEffect(() => { setData(undefined); setOpen(new Set()); setMsg(''); load(); }, [load]);
   // arriving from the Modules page (/paths/:slug?module=slug): open that module and scroll to it

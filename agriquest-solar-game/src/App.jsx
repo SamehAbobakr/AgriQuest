@@ -1,0 +1,33 @@
+import { Routes, Route } from 'react-router-dom';
+import ErrorBoundary from './components/ErrorBoundary';
+import { Layout, Protected } from './components/Layout';
+import Landing from './pages/Landing';
+import Paths from './pages/Paths'; // يستورده Landing أصلا (الخريطة)، فيبقى مع الحزمة الأولى
+import lazyRetry from './lib/lazyRetry';
+// باقي الصفحات تُحمَّل عند الحاجة فقط (تقسيم الكود) لتسريع أول تحميل على الاتصالات البطيئة.
+const Auth = lazyRetry(() => import('./pages/Auth'));
+const Room = lazyRetry(() => import('./pages/Room'));
+const Dashboard = lazyRetry(() => import('./pages/Dashboard'));
+const Admin = lazyRetry(() => import('./pages/admin/Admin'));
+const Privacy = lazyRetry(() => import('./pages/Privacy'));
+const Profile = lazyRetry(() => import('./pages/Profile'));
+const Leaderboard = lazyRetry(() => import('./pages/Leaderboard'));
+const Verify = lazyRetry(() => import('./pages/Verify'));
+const PathDetail = lazyRetry(() => import('./pages/PathDetail'));
+const Modules = lazyRetry(() => import('./pages/Modules'));
+export default function App() {
+  return (<Routes><Route element={<Layout />}>
+    <Route path="/" element={<Landing />} /><Route path="/login" element={<Auth />} />
+    <Route path="/paths" element={<Paths />} /><Route path="/paths/:slug" element={<PathDetail />} />
+    <Route path="/modules" element={<Modules />} />
+    <Route path="/verify" element={<Verify />} /><Route path="/verify/:code" element={<Verify />} />
+    <Route path="/leaderboard" element={<Leaderboard />} />
+    <Route path="/privacy" element={<Privacy />} />
+    <Route path="/u/:username" element={<Profile />} />
+    <Route path="/rooms/:slug" element={<Room />} />
+    <Route path="/dashboard" element={<Protected><ErrorBoundary><Dashboard /></ErrorBoundary></Protected>} />
+    <Route path="/admin" element={<Protected><Admin /></Protected>} />
+    <Route path="/admin/:section" element={<Protected><Admin /></Protected>} />
+    <Route path="*" element={<p className="err">الصفحة غير موجودة.</p>} />
+  </Route></Routes>);
+}

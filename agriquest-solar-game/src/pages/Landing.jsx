@@ -1,0 +1,54 @@
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Clock, Boxes, Map as MapIcon, Layers, Route, Trophy } from 'lucide-react';
+import { fmtMinutes } from '../lib/supabase';
+import { getRoomsCatalog } from '../lib/queries';
+import { Bars, HeroArt, Thumb } from '../components/ui';
+import { Roadmap, useRoadmapData } from './Paths';
+
+export default function Landing() {
+  const [rooms, setRooms] = useState(null); const [err, setErr] = useState('');
+  const [sp, setSp] = useSearchParams();
+  const tab = sp.get('tab') === 'rooms' ? 'rooms' : 'roadmap';
+  const setTab = (k) => setSp(k === 'rooms' ? { tab: 'rooms' } : {}, { replace: true });
+  const rm = useRoadmapData();
+  useEffect(() => {
+    let alive = true;
+    getRoomsCatalog().then(({ data, error }) => { if (alive) error ? setErr('تعذر تحميل الغرف') : setRooms(data || []); });
+    return () => { alive = false; };
+  }, []);
+  const TABS = [['roadmap', 'خريطة الطريق', MapIcon], ['rooms', 'الغرف', Layers]];
+  return (<>
+    <div className="hero-band bleed"><div className="wrap hero-in">
+      <div className="hero"><h1>تعلم الزراعة</h1>
+        <p>تعلم الزراعة والهندسة الزراعية بطريقة ممتعة — مجانا وتفاعليا. شخص الأعطال، احسب الري، وابن مهارات حقلية حقيقية عبر مهام ومختبرات للمبتدئ والمحترف.</p>
+        <div className="hero-stats">
+          <div><strong><bdi>{rooms ? rooms.length : '—'}</bdi></strong><span>غرفة تدريب تفاعلية</span></div>
+          <div><strong><bdi>{rm.paths ? rm.paths.length : '—'}</bdi></strong><span>مسار تعلم بشهادة</span></div>
+          <div><strong><bdi>7</bdi></strong><span>أنواع مختبرات</span></div></div></div>
+      <HeroArt />
+    </div></div>
+    <div className="subtabs bleed" style={{ marginTop: 0 }}><div className="wrap" role="tablist">
+      {TABS.map(([k, l, I]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><I size={18} aria-hidden />{l}</button>)}
+      <Link to="/paths"><Route size={18} aria-hidden />المسارات</Link>
+      <Link to="/modules"><Boxes size={18} aria-hidden />الموديولات</Link>
+      <Link to="/leaderboard"><Trophy size={18} aria-hidden />المتصدرون</Link>
+    </div></div>
+    {tab === 'roadmap' && <>
+      <h2 className="section-title">خريطة تعلم الزراعة</h2>
+      <p className="section-sub">من المبادئ الأساسية إلى التقنيات المتقدمة — خطوات واضحة تبني لك مهارة متكاملة.</p>
+      {rm.err && <p className="err" role="alert">{rm.err}</p>}
+      {!rm.paths && !rm.err && <p className="muted" style={{ textAlign: 'center' }}>جار التحميل…</p>}
+      {rm.paths && <Roadmap paths={rm.paths} stats={rm.stats} user={rm.user} catalog={rm.catalog} />}</>}
+    {tab === 'rooms' && <div style={{ marginTop: 28 }}>
+      {err && <p className="err">{err}</p>}
+      {!rooms && !err && <p className="muted">جار التحميل…</p>}
+      {rooms?.length === 0 && <p className="muted">لا توجد غرف منشورة بعد.</p>}
+      <div className="grid">{rooms?.map((r) => (
+        <Link key={r.id} to={`/rooms/${r.slug}`} className="card room">
+          <Thumb src={r.cover_url} seed={r.slug} />
+          <div className="body"><h3>{r.title}</h3><p className="muted">{r.description}</p>
+            <span className="meta"><Bars level={r.difficulty} /><Clock size={14} aria-hidden /> {fmtMinutes(r.est_minutes)}</span></div>
+        </Link>))}</div></div>}
+  </>);
+}

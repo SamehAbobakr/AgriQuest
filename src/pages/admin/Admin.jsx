@@ -5,7 +5,6 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import Crud from './Crud';
 import LabEditor from './LabEditor';
-import { loadQuestions, saveQuestions, validateQuestions } from './QuestionsEditor';
 import { ICON_NAMES } from '../../components/BadgeGrid';
 import { ImageField } from './Crud';
 import { loadCertSettings, resetCertSettingsCache } from '../../lib/certSettings';
@@ -37,7 +36,7 @@ function RecheckButton() {
 }
 
 // Admin-only command (SQL function reset_all_progress, migration 027): wipes every learner's progress so everyone starts over.
-const RESET_PARTS = [['learners', 'حساب أُعيد ضبطه'], ['joins', 'انضمام لغرفة'], ['completions', 'إكمال مهمة'], ['questions', 'إجابة سؤال فرعي'], ['attempts', 'محاولة'], ['ledger', 'حركة نقاط'], ['activity_days', 'يوم نشاط'], ['badges', 'شارة ممنوحة'], ['certificates', 'شهادة'], ['saved_rooms', 'غرفة محفوظة'], ['follows', 'متابعة']];
+const RESET_PARTS = [['learners', 'حساب أُعيد ضبطه'], ['joins', 'انضمام لغرفة'], ['completions', 'إكمال مهمة'], ['attempts', 'محاولة'], ['ledger', 'حركة نقاط'], ['activity_days', 'يوم نشاط'], ['badges', 'شارة ممنوحة'], ['certificates', 'شهادة']];
 function ResetProgress() {
   const { refreshProfile } = useAuth();
   const [armed, setArmed] = useState(false); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState(''); const [res, setRes] = useState(null);
@@ -59,8 +58,8 @@ function ResetProgress() {
       <div>
         <b>لا يمكن التراجع عن هذه العملية.</b>
         <ul>
-          <li>يُمسح: الانضمام للغرف، إكمال المهام، المحاولات، النقاط وسجلها، أيام النشاط والسلسلة، الشارات الممنوحة، والشهادات الصادرة (وروابط التحقق الخاصة بها)، الغرف المحفوظة، والمتابعات.</li>
-          <li>يبقى كما هو: الحسابات وبياناتها (الاسم والصورة وتسجيل الدخول)، والمسارات والموديولات والغرف والمهام والأسئلة.</li>
+          <li>يُمسح: الانضمام للغرف، إكمال المهام، المحاولات، النقاط وسجلها، أيام النشاط والسلسلة، الشارات الممنوحة، والشهادات الصادرة (وروابط التحقق الخاصة بها).</li>
+          <li>يبقى كما هو: الحسابات وبياناتها، المسارات والموديولات والغرف والمهام، الغرف المحفوظة، والمتابعات.</li>
         </ul>
       </div>
     </div>
@@ -118,29 +117,18 @@ const SECTIONS = {
       { key: 'prereqs', label: 'الغرف المطلوبة قبلها', type: 'multi', virtual: true, optionsFrom: { table: 'rooms', label: 'title' } }] },
   tasks: { title: 'المهام', table: 'tasks', label: (r) => `${r.position}. ${r.title} — ${r.kind === 'flag' ? 'Flag' : 'سؤال'} (${r.points} XP)`,
     defaults: { kind: 'question', points: 10, position: 0 }, filter: (q) => q.neq('kind', 'lab'), scope: { key: 'room_id', label: 'الغرفة', optionsFrom: { table: 'rooms', label: 'title' } },
-    extraLoad: async (r) => {
-      const { data } = await supabase.from('task_answers').select('answer,tolerance').eq('task_id', r.id).maybeSingle();
-      return { answer: data?.answer ?? '', tolerance: data?.tolerance ?? '', questions: await loadQuestions(r.id) };
-    },
+    extraLoad: async (r) => { const { data } = await supabase.from('task_answers').select('answer,tolerance').eq('task_id', r.id).maybeSingle(); return { answer: data?.answer ?? '', tolerance: data?.tolerance ?? '' }; },
     extraSave: async (r, v) => {
-      const qs = Array.isArray(v.questions) ? v.questions : []; const hasAnswer = String(v.answer ?? '').trim() !== '';
-      if (!hasAnswer && !qs.length) throw new Error('أضف إجابة رئيسية للمهمة أو سؤالا واحدا على الأقل');
-      const qerr = validateQuestions(qs); if (qerr) throw new Error(qerr);
       const tol = v.tolerance === '' || v.tolerance == null ? null : Number(v.tolerance);
-      if (hasAnswer && tol !== null && Number.isNaN(Number(String(v.answer).replace(',', '.')))) throw new Error('عند تحديد نطاق مقبول يجب أن تكون الإجابة رقما');
-      if (hasAnswer) { const { error } = await supabase.from('task_answers').upsert({ task_id: r.id, answer: String(v.answer).trim().replace(/^AGRI\{/, 'AQ{'), tolerance: tol }); if (error) throw error; }
-      else { const { error } = await supabase.from('task_answers').delete().eq('task_id', r.id); if (error) throw error; }
-      const { error: e2 } = await supabase.from('tasks').update({ main_answer: hasAnswer }).eq('id', r.id); if (e2) throw e2;
-      await saveQuestions(r.id, qs);
+      if (tol !== null && Number.isNaN(Number(String(v.answer).replace(',', '.')))) throw new Error('عند تحديد نطاق مقبول يجب أن تكون الإجابة رقما');
+      const { error } = await supabase.from('task_answers').upsert({ task_id: r.id, answer: String(v.answer).trim(), tolerance: tol }); if (error) throw error;
     },
     fields: [pos, { key: 'title', label: 'العنوان', required: true }, { key: 'kind', label: 'النوع', type: 'select', required: true, options: [{ value: 'question', label: 'سؤال / حساب' }, { value: 'flag', label: 'Flag' }] },
-      { key: 'body', label: 'شرح المهمة', type: 'rich', help: 'اكتب الشرح هنا، وأدرج الجداول والصور والملاحظات بالأزرار. يظهر للمتعلم فوق الأسئلة.' },
-      { key: 'questions', label: 'الأسئلة', type: 'questions', virtual: true },
-      { key: 'points', label: 'النقاط (تمنح عند إكمال المهمة)', type: 'number', required: true }, { key: 'hint', label: 'تلميح مجاني للإجابة الرئيسية (اختياري)', type: 'textarea' },
+      { key: 'body', label: 'نص المهمة', type: 'textarea' }, { key: 'points', label: 'النقاط', type: 'number', required: true }, { key: 'hint', label: 'تلميح مجاني (اختياري)', type: 'textarea' },
       { key: 'image_url', label: 'صورة المهمة (اختياري)', type: 'image' },
       { key: 'links', label: 'روابط (اختياري)', type: 'textarea', help: 'رابط في كل سطر بصيغة: العنوان | https://example.com' },
-      { key: 'answer', label: 'الإجابة الرئيسية (اختياري إن وجدت أسئلة)', virtual: true, help: 'خانة واحدة تظهر بعد الشرح. اتركها فارغة إن كانت المهمة كلها أسئلة فرعية. تحفظ في جدول سري ولا تظهر للمتعلمين. صيغة العلم الموحدة: AQ{...}.' },
-      { key: 'tolerance', label: 'النطاق المقبول ± للإجابة الرئيسية', type: 'number', virtual: true, help: 'للحسابات الرقمية فقط، اتركه فارغا للنص والـ Flags' }] },
+      { key: 'answer', label: 'الإجابة الصحيحة', required: true, virtual: true, help: 'تحفظ في جدول سري ولا تظهر للمتعلمين' },
+      { key: 'tolerance', label: 'النطاق المقبول ±', type: 'number', virtual: true, help: 'للحسابات الرقمية فقط، اتركه فارغا للنص والـ Flags' }] },
   badges: { title: 'الشارات', table: 'badges', toolbar: <RecheckButton />, defaults: { position: 0, active: true, icon: 'Award', rarity: 'common', category: 'general', threshold: 1 },
     label: (r) => `${r.name_ar}${r.active ? '' : ' (متوقفة)'} — ${COND.find((c) => c.value === r.condition_type)?.label} ≥ ${r.threshold}`,
     fields: [slug, { key: 'name_ar', label: 'الاسم', required: true }, { key: 'description', label: 'الوصف', type: 'textarea' },

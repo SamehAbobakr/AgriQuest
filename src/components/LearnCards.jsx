@@ -3,7 +3,7 @@ import { Check, Search, X } from 'lucide-react';
 import { Ring, Thumb } from './ui';
 
 export const DIFFS = [['easy', 'سهل'], ['medium', 'متوسط'], ['hard', 'صعب'], ['insane', 'مجنون']];
-const diffLabel = (d) => (DIFFS.find(([k]) => k === d) || DIFFS[0])[1];
+export const diffLabel = (d) => (DIFFS.find(([k]) => k === d) || DIFFS[0])[1];
 // Arabic-insensitive comparison so «زراعة» finds «زراعه» and «أ/إ/آ» match «ا».
 export const normAr = (s) => String(s || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
 

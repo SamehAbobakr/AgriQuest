@@ -1,0 +1,274 @@
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, FlaskConical, Info, Lightbulb, Lock, Maximize2, Minimize2, Minus, Sprout, Trophy, Video, X } from 'lucide-react';
+import { supabase, DIFFICULTY, fmtMinutes } from '../lib/supabase';
+import { useAuth } from '../context/AuthContext';
+import { invalidateLeaderboard } from '../lib/queries';
+import lazyRetry from '../lib/lazyRetry';
+const LabConsole = lazyRetry(() => import('../components/labs/Lab'));
+import RichText from '../components/RichText';
+import { Bars, Ring, Thumb } from '../components/ui';
+import { youtubeEmbed, parseLinks } from '../lib/youtube';
+import { levelName } from '../lib/plural';
+
+const isMask = (p) => typeof p === 'string' && /_{2,}/.test(p);
+const Bulb = ({ id, open, toggle }) => (<button type="button" className="btn chk-hint" aria-expanded={!!open[id]} aria-label="تلميح" title="تلميح" onClick={() => toggle((o) => ({ ...o, [id]: !o[id] }))}><Lightbulb size={18} aria-hidden /></button>);
+
+export default function Room() {
+  const { slug } = useParams(); const { user } = useAuth();
+  return <RoomView key={`${slug}:${user?.id || 'guest'}`} />;
+}
+
+function RoomView() {
+  const { slug } = useParams(); const { user, refreshProfile } = useAuth();
+  const [room, setRoom] = useState(null); const [st, setSt] = useState(null); const [joined, setJoined] = useState(null); const [tasks, setTasks] = useState([]);
+  const [done, setDone] = useState(new Set()); const [ans, setAns] = useState({}); const [fb, setFb] = useState({}); const [err, setErr] = useState('');
+  const [open, setOpen] = useState(null); const [active, setActive] = useState(null); const [labVals, setLabVals] = useState({}); const [labRes, setLabRes] = useState({}); const [busy, setBusy] = useState(null);
+  const [split, setSplit] = useState(46); const [sib, setSib] = useState(null); const [labOpen, setLabOpen] = useState(false); const [full, setFull] = useState(false);
+  const box = useRef(null); const consoleEl = useRef(null);
+  const loadSeq = useRef(0); const dragCleanup = useRef(null);
+  const [mine, setMine] = useState({}); const [saved, setSaved] = useState(false); const [saveBusy, setSaveBusy] = useState(false);
+  const [qs, setQs] = useState({}); const [qdone, setQdone] = useState({}); const [qans, setQans] = useState({}); const [qfb, setQfb] = useState({}); const [qbusy, setQbusy] = useState(null); const [hintOpen, setHintOpen] = useState({});
+
+  const load = useCallback(async () => {
+    const seq = ++loadSeq.current;
+    // 1) Room + its tasks (embedded, filtered by RLS to the published room) in one round trip.
+    const { data: r } = await supabase.from('rooms')
+      .select('*, paths(slug,name_ar), tasks(id,position,title,body,kind,points,hint,image_url,links,lab_type,lab_config,main_answer)')
+      .eq('slug', slug).maybeSingle();
+    if (seq !== loadSeq.current) return;
+    setRoom(r || false); if (!r) return;
+    const list = (r.tasks || []).slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+    const ids = list.map((x) => x.id);
+    // 2) Everything that depends only on the room id / current user runs in parallel (was 4 sequential waves).
+    const [stRes, jRes, cRes, svRes, qRes, qcRes, mRes] = await Promise.all([
+      supabase.rpc('room_status', { p_room: r.id }),
+      supabase.from('room_joins').select('*').eq('room_id', r.id).maybeSingle(),
+      supabase.from('task_completions').select('task_id'),
+      supabase.from('saved_rooms').select('room_id').eq('room_id', r.id).maybeSingle(),
+      ids.length
+        ? supabase.from('task_questions').select('id,task_id,position,prompt,hint,placeholder,kind').in('task_id', ids).order('position')
+        : Promise.resolve({ data: [] }),
+      user ? supabase.from('question_completions').select('question_id,answer') : Promise.resolve({ data: [] }),
+      user ? supabase.rpc('my_answers', { p_room: r.id }) : Promise.resolve({ data: null }),
+    ]);
+    if (seq !== loadSeq.current) return;
+    const d = new Set((cRes.data || []).map((x) => x.task_id));
+    const g = {}; (qRes.data || []).forEach((q) => { (g[q.task_id] ||= []).push(q); });
+    setQs(g); setQdone(Object.fromEntries((qcRes.data || []).map((x) => [x.question_id, x.answer || ''])));
+    setSt(stRes.data ?? null); setJoined(jRes.data || null); setSaved(!!svRes.data); setTasks(list); setDone(d);
+    if (d.size && mRes?.data) setMine((o) => ({ ...o, ...mRes.data }));
+    if (list.some((x) => x.kind === 'lab')) {
+      const { labInit } = await import('../components/labs/Lab');
+      if (seq !== loadSeq.current) return;
+      setLabVals((v) => { const n = { ...v }; list.forEach((x) => { if (x.kind === 'lab' && n[x.id] === undefined) n[x.id] = labInit(x); }); return n; });
+    }
+    setOpen((o) => o ?? (list.find((x) => !d.has(x.id)) || list[0])?.id ?? null);
+    setActive((a) => a ?? (list.find((x) => x.kind === 'lab' && !d.has(x.id)) || list.find((x) => x.kind === 'lab'))?.id ?? null);
+  }, [slug, user]);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    if (!room?.paths?.slug) { setSib(null); return; }
+    supabase.rpc('path_map', { p_slug: room.paths.slug }).then(({ data }) => setSib(data?.rooms || null));
+  }, [room?.paths?.slug, user?.id, done.size]);
+  useEffect(() => { const f = () => setFull(!!document.fullscreenElement); document.addEventListener('fullscreenchange', f); return () => document.removeEventListener('fullscreenchange', f); }, []);
+  // Remove any in-progress split-drag listeners if the page unmounts mid-drag.
+  useEffect(() => () => { dragCleanup.current?.(); }, []);
+
+  async function join() {
+    setErr(''); const { error } = await supabase.rpc('join_room', { p_room: room.id });
+    if (error) setErr(error.message.includes('prerequisites') ? 'أكمل الغرف المطلوبة أولا' : error.message.includes('temporarily') ? 'الغرفة غير متاحة مؤقتا' : 'تعذر الانضمام'); else load();
+  }
+  const verdict = (data) => {
+    if (data.flag) return 'إجابة صحيحة! ظهر لك العلم';
+    if (data.pending_questions) return 'إجابة صحيحة — أجب عن أسئلة المهمة لتكتمل';
+    const text = data.correct ? (data.points ? `إجابة صحيحة (+${data.points} XP)` : 'إجابة صحيحة (أنجزت سابقا)') : 'إجابة غير صحيحة، حاول مرة أخرى';
+    const bn = data.new_badges?.length ? ` — شارة جديدة: ${data.new_badges.map((b) => b.name).join('، ')}` : '';
+    return (data.room_completed ? `${text} — أكملت الغرفة!` : text) + bn;
+  };
+  async function submit(t) {
+    const { data, error } = await supabase.rpc('submit_answer', { p_task: t.id, p_answer: ans[t.id] || '' });
+    if (error) return setFb((s) => ({ ...s, [t.id]: { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } }));
+    setFb((s) => ({ ...s, [t.id]: { ok: data.correct, text: verdict(data) } }));
+    if (data.correct) { setMine((o) => ({ ...o, [t.id]: (ans[t.id] || '').trim() })); invalidateLeaderboard(); }
+    await load(); refreshProfile();
+  }
+  async function submitQuestion(t, q) {
+    setQbusy(q.id);
+    const { data, error } = await supabase.rpc('submit_question', { p_question: q.id, p_answer: q.kind === 'ack' ? '' : (qans[q.id] || '') });
+    setQbusy(null);
+    if (error) return setQfb((s) => ({ ...s, [q.id]: { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } }));
+    let text = 'إجابة غير صحيحة، حاول مرة أخرى';
+    if (data.correct) {
+      if (data.task_completed) text = verdict(data);
+      else if (data.needs_main) text = 'إجابة صحيحة — بقي الجزء العملي أو العلم لتكتمل المهمة';
+      else text = data.remaining ? `إجابة صحيحة — بقي ${data.remaining} من الأسئلة` : 'إجابة صحيحة';
+    }
+    setQfb((s) => ({ ...s, [q.id]: { ok: data.correct, text } }));
+    if (data.correct) { setQdone((o) => ({ ...o, [q.id]: q.kind === 'ack' ? '' : (qans[q.id] || '').trim() })); invalidateLeaderboard(); await load(); refreshProfile(); }
+  }
+  async function submitLab(t, response) {
+    setBusy(t.id);
+    const { data, error } = await supabase.rpc('submit_lab', { p_task: t.id, p_response: response });
+    const r = error ? { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } : { ok: data.correct, text: verdict(data), explanation: data.explanation, flag: data.flag };
+    setLabRes((s) => ({ ...s, [t.id]: r })); setBusy(null);
+    if (!error) { if (data?.correct) invalidateLeaderboard(); await load(); refreshProfile(); }
+  }
+  function openTask(t) { const opening = open !== t.id; setOpen(opening ? t.id : null); if (t.kind === 'lab') { setActive(t.id); if (opening && joined && !labOpen && window.matchMedia('(min-width:901px)').matches) { setLabOpen(true); showSplit(); } } }
+  const showSplit = () => setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  function toLab(t) { setActive(t.id); setLabOpen(true); showSplit(); consoleEl.current?.scrollTo({ top: 0, behavior: 'smooth' }); }
+  async function toggleSave() {
+    setErr(''); const was = saved; setSaved(!was); setSaveBusy(true);
+    const { error } = was ? await supabase.from('saved_rooms').delete().eq('room_id', room.id) : await supabase.from('saved_rooms').insert({ room_id: room.id });
+    setSaveBusy(false);
+    if (error && error.code !== '23505') { setSaved(was); setErr('تعذر حفظ الغرفة'); }
+  }
+  function toggleLab() { if (labOpen) closeLab(); else { setLabOpen(true); showSplit(); } }
+  function closeLab() { if (document.fullscreenElement) document.exitFullscreen(); setLabOpen(false); }
+  function drag(e) {
+    e.preventDefault(); const el = box.current; if (!el) return; const r = el.getBoundingClientRect();
+    dragCleanup.current?.(); // finish any previous drag first so listeners never stack up
+    const mv = (ev) => setSplit(Math.round(Math.min(65, Math.max(28, ((ev.clientX - r.left) / r.width) * 100))));
+    const up = () => {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      dragCleanup.current = null;
+    };
+    dragCleanup.current = up;
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  }
+  const gkey = (e) => { if (e.key === 'ArrowLeft') setSplit((s) => Math.max(28, s - 3)); if (e.key === 'ArrowRight') setSplit((s) => Math.min(65, s + 3)); };
+  const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : consoleEl.current?.requestFullscreen?.());
+
+  if (room === null) return <p className="muted wrap" style={{ paddingTop: 24 }}>جار التحميل…</p>;
+  if (room === false) return <p className="err wrap" style={{ paddingTop: 24 }}>الغرفة غير موجودة.</p>;
+  const pct = tasks.length ? Math.round((done.size / tasks.length) * 100) : 0;
+  const lab = tasks.find((t) => t.id === active);
+  const idx = tasks.findIndex((t) => t.id === active);
+  const allDone = tasks.length > 0 && done.size === tasks.length;
+
+  const embed = youtubeEmbed(room.video_url);
+  const hero = (<header className="room-hero">
+    <div className={`rh-bg${room.cover_url ? '' : ' art'}`} aria-hidden style={room.cover_url ? { backgroundImage: `url(${room.cover_url})` } : undefined} />
+    <div className="wrap rh-in">
+      <Link className="rh-back" to={room.paths ? `/paths/${room.paths.slug}` : '/paths'}><ArrowRight size={16} aria-hidden /> {room.paths ? `العودة إلى مسار ${levelName(room.paths.name_ar)}` : 'العودة إلى المسارات'}</Link>
+      <div className="rh-main">
+        <Thumb className="rh-cover" src={room.cover_url} seed={room.slug} />
+        <div className="rh-text">
+          <h1>{room.title}</h1>
+          {room.description && <p>{room.description}</p>}
+          <span className="meta"><Bars level={room.difficulty} /><span className={`tag ${room.difficulty}`}>{DIFFICULTY[room.difficulty]}</span><span><Clock size={14} aria-hidden /> {fmtMinutes(room.est_minutes)}</span>{tasks.length > 0 && <span><FlaskConical size={14} aria-hidden /> <bdi>{tasks.length}</bdi> مهمة</span>}</span>
+          <div className="rh-actions">
+            {!user && <Link className="btn" to="/login" state={{ from: `/rooms/${slug}` }}>سجل الدخول للانضمام</Link>}
+            {user && !joined && <button className="btn" onClick={join} disabled={!!st?.unavailable || st?.missing?.length > 0}>انضم إلى الغرفة</button>}
+            {!user && <Link className="btn ghost" to="/login" state={{ from: `/rooms/${slug}` }}><Bookmark size={16} aria-hidden /> حفظ الغرفة</Link>}
+            {user && <button type="button" className={`btn ghost ${saved ? 'saved' : ''}`} aria-pressed={saved} disabled={saveBusy} onClick={toggleSave}><Bookmark size={16} aria-hidden fill={saved ? 'currentColor' : 'none'} /> {saved ? 'تم الحفظ' : 'حفظ الغرفة'}</button>}
+            {joined && <button type="button" className={`btn ${labOpen ? 'ghost' : 'blue'}`} aria-pressed={labOpen} onClick={toggleLab}>{labOpen ? <X size={16} aria-hidden /> : <FlaskConical size={16} aria-hidden />} {labOpen ? 'إغلاق المختبر' : 'عرض المختبر'}</button>}
+          </div>
+          {!joined && st?.unavailable && <p className="note" role="note">هذه الغرفة غير متاحة مؤقتا.</p>}
+          {!joined && st?.missing?.length > 0 && <p className="note" role="note">أكمل أولا: {st.missing.map((m, i) => <span key={m.id}>{i > 0 && '، '}<Link to={`/rooms/${m.slug}`}>{m.title}</Link></span>)}</p>}
+          {err && <p className="err" role="alert">{err}</p>}
+        </div>
+      </div>
+    </div>
+    {joined && <div className="rh-progress" role="progressbar" aria-label="تقدم الغرفة" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: `${pct}%` }} /><span><bdi>{pct}%</bdi></span></div>}
+  </header>);
+
+  const videoCard = embed && (<section className="video-card" aria-label="فيديو الغرفة">
+    <div className="vc-tabs" role="tablist"><span className="vc-tab" role="tab" aria-selected="true"><Video size={18} aria-hidden /> فيديو</span></div>
+    <div className="vc-meta"><h2><bdi>{room.video_title || room.title}</bdi>{room.video_date && <><span aria-hidden> • </span><time dateTime={room.video_date}>{new Date(`${room.video_date}T00:00:00Z`).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</time></>}</h2>
+      <span className="vc-src">المصدر: <bdi>YouTube</bdi></span></div>
+    <div className="video"><iframe src={embed} title={`فيديو: ${room.video_title || room.title}`} loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>
+  </section>);
+  const siblings = room.paths && sib && sib.length > 1 && (<details className="path-rooms"><summary>غرف المسار: {levelName(room.paths.name_ar)} <span className="chip"><bdi>{sib.filter((r) => r.state === 'completed').length}/{sib.length}</bdi></span></summary>
+    <ol>{sib.map((r) => (<li key={r.id} className={r.slug === room.slug ? 'cur' : ''}>{r.state === 'locked' || r.state === 'unavailable'
+      ? <span className="muted"><Lock size={14} aria-hidden /> {r.title}</span>
+      : <Link to={`/rooms/${r.slug}`} aria-current={r.slug === room.slug ? 'page' : undefined}>{r.state === 'completed' && <Check size={14} aria-hidden />} {r.title}</Link>}</li>))}</ol></details>);
+
+  return (<>
+    <div className={`room-layout${labOpen ? ' lab-pinned' : ''}`} style={{ '--s': `${split}%` }}>
+    {hero}
+    <div className={`split ${labOpen ? 'lab-on' : 'solo'}`} ref={box}>
+      {labOpen && <aside className="pane-lab" ref={consoleEl} aria-label="المختبر">
+        <div className="console-h">
+          <span className="eye"><Sprout size={22} aria-hidden /></span>
+          <div style={{ flex: 1, minWidth: 0 }}><h2>{lab ? lab.title : room.title}</h2><small>FIELD · OPERATIONS · CENTRE</small></div>
+          {joined && <span className={`status ${allDone ? 'done' : ''}`}><i />{allDone ? 'اكتملت الغرفة' : 'تحد نشط'}</span>}
+          <button className="btn ghost sm" onClick={closeLab} aria-label="إغلاق المختبر"><X size={16} aria-hidden /> <span>إغلاق</span></button>
+          <button className="btn ghost sm" onClick={toggleFull} aria-label={full ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}>{full ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />} <span>{full ? 'إنهاء' : 'ملء الشاشة'}</span></button>
+        </div>
+        <div className="console-b">
+          {!joined && <div className="banner"><Info size={18} aria-hidden /> انضم إلى الغرفة لتفتح مهامها ومختبراتها.</div>}
+          {joined && lab && (<>
+            <div className="cbox"><span className="eyebrow">المهمة {idx + 1} · مختبر تفاعلي</span><h3>{lab.title}</h3>
+              <p className="ok" style={{ margin: '4px 0 0', fontFamily: 'var(--mono)', fontSize: '.8rem' }}>● {done.has(lab.id) ? 'أنجزت' : 'قيد التنفيذ'}</p></div>
+            <div className="banner"><Info size={18} aria-hidden /> أنجز نقاط التحقق بالترتيب، وتحفظ إجاباتك أثناء تنقلك بين المهام.</div>
+            <Suspense fallback={<p className="page-loading" role="status" aria-live="polite">جارٍ تحميل المختبر…</p>}><LabConsole task={lab} solved={done.has(lab.id)} val={labVals[lab.id]} set={(v) => setLabVals((s) => ({ ...s, [lab.id]: v }))} res={labRes[lab.id]} busy={busy === lab.id} onSend={submitLab} /></Suspense>
+          </>)}
+          {joined && !lab && (<>
+            <div className="cbox"><span className="eyebrow">لوحة الغرفة</span><h3>{room.title}</h3>
+              <dl className="kv" style={{ marginTop: 14 }}>
+                <div><dt>المسار</dt><dd>{levelName(room.paths?.name_ar) || '—'}</dd></div>
+                <div><dt>الصعوبة</dt><dd>{DIFFICULTY[room.difficulty]}</dd></div>
+                <div><dt>النقاط المتاحة</dt><dd><Trophy size={14} aria-hidden /> <bdi>{tasks.reduce((n, t) => n + t.points, 0) + (room.completion_points || 0)} XP</bdi></dd></div>
+                <div><dt>التقدم</dt><dd style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Ring pct={pct} size={38} /> {done.size}/{tasks.length} مهمة</dd></div></dl></div>
+            <div className="banner"><Info size={18} aria-hidden /> هذه الغرفة أسئلة نصية فقط — أجب عنها من قائمة المهام.</div></>)}
+        </div>
+        <div className="console-foot"><button aria-label="تصغير"><Minus size={16} aria-hidden /></button><span className="tabpill">{room.title}</span></div>
+      </aside>}
+      {labOpen && <div className="gutter" role="separator" aria-orientation="vertical" aria-label="تغيير عرض اللوحتين" aria-valuenow={split} tabIndex={0} onPointerDown={drag} onKeyDown={gkey} />}
+      <section className="pane-content" aria-label="التعليمات والمهام">
+        {videoCard}
+        {siblings}
+        {!joined && !st?.unavailable && <div className="banner"><Info size={18} aria-hidden /> {user ? 'اقرأ المهام براحتك، وانضم إلى الغرفة لتجيب وتفتح المختبر.' : 'سجل الدخول ثم انضم إلى الغرفة لتجيب وتفتح المختبر.'}</div>}
+        {tasks.map((t, i) => {
+          const isOpen = open === t.id; const ok = done.has(t.id);
+          return (<article key={t.id} className={`task ${ok ? 'done' : ''}`}>
+            <button className="task-h" aria-expanded={isOpen} onClick={() => openTask(t)}>
+              <span className="tn">المهمة <bdi>{i + 1}</bdi></span>
+              <span className="dot" aria-label={ok ? 'مكتملة' : 'غير مكتملة'}>{ok && <Check size={12} aria-hidden />}</span>
+              <span className="tt">{t.title}</span>
+              <span className="tr">{(qs[t.id] || []).length > 0 && <span className="chip" title="الأسئلة المحلولة"><bdi>{ok ? qs[t.id].length : qs[t.id].filter((q) => qdone[q.id] !== undefined).length}/{qs[t.id].length}</bdi></span>}<span className="chip"><bdi>{t.points} XP</bdi></span>{t.kind === 'lab' && <FlaskConical size={18} aria-hidden />}{isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}</span>
+            </button>
+            <div className={`task-wrap${isOpen ? ' open' : ''}`}><div><div className="task-b">
+              {t.kind === 'lab' && <div className="task-top"><button className="btn" disabled={!joined} onClick={() => toLab(t)}>{joined ? <FlaskConical size={16} aria-hidden /> : <Lock size={16} aria-hidden />} {joined ? 'افتح المختبر' : 'انضم لفتح المختبر'}</button></div>}
+              {t.body && <RichText text={t.body} />}
+              {t.image_url && <img className="task-img" src={t.image_url} alt="" loading="lazy" />}
+              {parseLinks(t.links).length > 0 && <ul className="task-links">{parseLinks(t.links).map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} aria-hidden /> <bdi>{l.title}</bdi></a></li>)}</ul>}
+              {(t.kind === 'lab' ? t.lab_config?.flag : t.main_answer !== false) && (<>
+                {t.kind === 'lab' && <p className="muted">جاوب على السؤال العملي في المختبر ليظهر لك العلم، ثم اكتبه هنا.</p>}
+                <form className="row ans-row" onSubmit={(e) => { e.preventDefault(); if (!ok) submit(t); }}>
+                  <input className={ok ? 'solved' : ''} dir={t.kind === 'question' ? 'auto' : 'ltr'} style={t.kind === 'question' ? undefined : { textAlign: 'right' }} disabled={!joined || ok} placeholder={!joined ? 'انضم إلى الغرفة أولا' : t.kind !== 'question' ? 'AQ{...}' : 'إجابتك'} value={ok ? (mine[t.id] ?? ans[t.id] ?? '') : (ans[t.id] || '')} onChange={(e) => setAns({ ...ans, [t.id]: e.target.value })} required={!ok} />
+                  {ok ? <span className="btn solved-btn" role="status"><Check size={16} aria-hidden /> إجابة صحيحة</span> : <div className="q-actions"><button className="btn chk" disabled={!joined}>Check</button>
+                    {t.kind !== 'lab' && t.hint && <Bulb id={`t${t.id}`} open={hintOpen} toggle={setHintOpen} />}</div>}</form>
+                {!ok && t.kind !== 'lab' && t.hint && hintOpen[`t${t.id}`] && <p className="muted hint-p">{t.hint}</p>}
+                {fb[t.id] && <p role="status" className={`fb ${fb[t.id].ok ? 'good' : 'bad'}`}>{fb[t.id].text}</p>}</>)}
+              {t.kind === 'lab' && labRes[t.id]?.ok && labRes[t.id].explanation && <div className="note-ok"><strong>الشرح:</strong> {labRes[t.id].explanation}</div>}
+              {(qs[t.id] || []).length > 0 && (() => {
+                const list = qs[t.id]; const solved = (q) => ok || qdone[q.id] !== undefined; const n = list.filter(solved).length;
+                return (<section className="qs" aria-label="أسئلة المهمة">
+                  <div className="qs-h"><h4>أجب عن الأسئلة التالية</h4><span className="chip"><bdi>{n}/{list.length}</bdi></span></div>
+                  {list.map((q, qi) => { const sv = solved(q); const f = qfb[q.id];
+                    return (<form key={q.id} className={`q-item ${sv ? 'solved' : ''}`} onSubmit={(e) => { e.preventDefault(); if (!sv) submitQuestion(t, q); }}>
+                      <div className="q-prompt"><span className="q-n"><bdi>{qi + 1}</bdi></span><div className="q-text"><RichText text={q.prompt} /></div></div>
+                      <div className="q-row">
+                        <input className={`q-input ${sv ? 'solved' : ''}${q.kind === 'ack' ? ' ack' : ''}${isMask(q.placeholder) ? ' mask' : ''}`} dir={isMask(q.placeholder) || !(q.kind === 'text' || q.kind === 'ack') ? 'ltr' : 'auto'} style={isMask(q.placeholder) ? undefined : (q.kind === 'text' || q.kind === 'ack' ? undefined : { textAlign: 'right' })} inputMode={q.kind === 'number' ? 'decimal' : undefined} autoComplete="off" aria-label={q.kind === 'ack' ? `السؤال ${qi + 1}: لا إجابة مطلوبة` : `إجابة السؤال ${qi + 1}`}
+                          disabled={!joined || sv} readOnly={q.kind === 'ack'} placeholder={!joined ? 'انضم إلى الغرفة أولا' : (q.kind === 'ack' ? (q.placeholder || 'لا إجابة مطلوبة') : (q.placeholder || (q.kind === 'flag' ? 'AQ{...}' : 'اكتب إجابتك هنا')))}
+                          value={q.kind === 'ack' ? '' : (sv ? (qdone[q.id] || '') : (qans[q.id] || ''))} onChange={(e) => setQans((o) => ({ ...o, [q.id]: e.target.value }))} required={!sv && q.kind !== 'ack'} />
+                        {sv ? <span className="btn solved-btn q-btn" role="status"><Check size={18} aria-hidden /> إجابة صحيحة</span>
+                          : <div className="q-actions"><button className="btn q-btn chk" disabled={!joined || qbusy === q.id}>{qbusy === q.id ? '…' : 'Check'}</button>
+                            {q.hint && <Bulb id={q.id} open={hintOpen} toggle={setHintOpen} />}</div>}
+                      </div>
+                      {!sv && q.hint && hintOpen[q.id] && <p className="muted hint-p">{q.hint}</p>}
+                      {f && <p role="status" className={`fb ${f.ok ? 'good' : 'bad'}`}>{f.text}</p>}
+                    </form>); })}
+                </section>);
+              })()}
+            </div></div></div>
+          </article>);
+        })}
+        {joined && tasks.length === 0 && <p className="muted">لا توجد مهام في هذه الغرفة بعد.</p>}
+      </section>
+    </div>
+    </div>
+  </>);
+}

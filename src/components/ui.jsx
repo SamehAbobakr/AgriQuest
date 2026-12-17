@@ -6,7 +6,7 @@ const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >
 
 // Cover image if the admin uploaded one, otherwise a generated agri-themed tile (stable per seed).
 export function Thumb({ src, seed = '', className = '' }) {
-  if (src) return <img className={`thumb ${className}`} src={src} alt="" loading="lazy" decoding="async" />;
+  if (src) return <img className={`thumb ${className}`} src={src} alt="" loading="lazy" />;
   const h = hash(seed); const Icon = ICONS[h % ICONS.length]; const [a, b] = TONES[(h >>> 3) % TONES.length];
   return (<span className={`thumb gen ${className}`} aria-hidden style={{ '--a': a, '--b': b }}>
     <svg viewBox="0 0 90 90" className="thumb-art"><g stroke="currentColor" strokeWidth="1.4" fill="none" opacity=".35">

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 // «اكتشف ما يحدث داخل محرك الجرار»: اللاب العملي فقط — اكتشاف أجزاء محرك مقطوع بصور حقيقية
 // (المكبس، الأسطوانة، ذراع التوصيل، عمود المرفق) + محاكاة متحركة للحركة الترددية إلى دورانية
-// + التحدي العملي (بدون أسئلة نظرية). الشرح التفصيلي والصور والجداول في نص المهمة.
+// + التحدي العملي + أسئلة نظرية (الوقود، PTO، وسؤال إضافي). الشرح التفصيلي والصور والجداول في نص المهمة.
 const CUTAWAY = '/labs/engine-cutaway.jpg';
 const CUTAWAY_ALT = 'صورة حقيقية لمحرك ديزل لجرار زراعي مقطوع جزئيًا يظهر فيه المكبس داخل الأسطوانة وذراع التوصيل وعمود المرفق';
 
@@ -22,6 +22,22 @@ const PARTS = [
     info: 'عمود يدور بفعل حركة ذراع التوصيل، فيحوّل الحركة الترددية للمكبس إلى حركة دورانية تنتقل إلى ناقل الحركة ثم العجلات.' },
 ];
 
+const DEF_Q1 = 'ما الوقود المستخدم غالبًا في محركات الجرارات الزراعية؟';
+const DEF_Q1_OPTS = [
+  { id: 'a', text: 'البنزين' }, { id: 'b', text: 'السولار' }, { id: 'c', text: 'الغاز الطبيعي' }, { id: 'd', text: 'الكهرباء' },
+];
+const DEF_Q2 = 'ما وظيفة عمود الإدارة الخلفي (PTO)؟';
+const DEF_Q2_OPTS = [
+  { id: 'a', text: 'زيادة سرعة الجرار على الطريق' },
+  { id: 'b', text: 'نقل القدرة من المحرك لتشغيل بعض الآلات الزراعية' },
+  { id: 'c', text: 'تبريد المحرك' },
+  { id: 'd', text: 'توجيه العجلات الأمامية' },
+];
+const DEF_Q3 = 'أي جزء يتحرك لأعلى وأسفل داخل الأسطوانة ويستقبل قوة الاحتراق مباشرة؟';
+const DEF_Q3_OPTS = [
+  { id: 'a', text: 'المكبس (Piston)' }, { id: 'b', text: 'عمود المرفق (Crankshaft)' },
+  { id: 'c', text: 'الأسطوانة (Cylinder)' }, { id: 'd', text: 'عمود الإدارة الخلفي (PTO)' },
+];
 const DEF_CH = 'أي جزء داخل المحرك يحوّل الحركة الترددية للمكبس (أعلى/أسفل) إلى حركة دورانية؟';
 const DEF_CH_OPTS = [
   { id: 'piston', text: 'المكبس (Piston)' }, { id: 'cylinder', text: 'الأسطوانة (Cylinder)' },
@@ -119,10 +135,13 @@ function PistonAnim() {
 
 export default function EngineLab({ cfg, val, set }) {
   const done = !!val._done;
-  const challenge = val.challenge || '';
+  const q1 = val.q1 || ''; const q2 = val.q2 || ''; const q3 = val.q3 || ''; const challenge = val.challenge || '';
   const parts = val.parts || [];
   const [active, setActive] = useState(() => (val._done ? PARTS[0].id : null));
   const sideRef = useRef(null);
+  const q1Opts = cfg.q1_options?.length ? cfg.q1_options : DEF_Q1_OPTS;
+  const q2Opts = cfg.q2_options?.length ? cfg.q2_options : DEF_Q2_OPTS;
+  const q3Opts = cfg.q3_options?.length ? cfg.q3_options : DEF_Q3_OPTS;
   const chOpts = cfg.challenge_options?.length ? cfg.challenge_options : DEF_CH_OPTS;
   const found = (id) => parts.includes(id);
   const allParts = PARTS.every((p) => found(p.id));
@@ -138,7 +157,7 @@ export default function EngineLab({ cfg, val, set }) {
   };
 
   return (<div className="tlab englab">
-    <p className="muted" style={{ margin: 0 }}>المختبر العملي: استكشف محرك ديزل حقيقي لجرار زراعي، اكتشف أجزاءه، شاهد كيف تتحول الحركة، ثم أجب عن التحدي العملي.</p>
+    <p className="muted" style={{ margin: 0 }}>المختبر العملي: استكشف محرك ديزل حقيقي لجرار زراعي، اكتشف أجزاءه، شاهد كيف تتحول الحركة، ثم أجب عن التحدي العملي والأسئلة النظرية.</p>
 
     {/* 1) اكتشاف الأجزاء */}
     <h4 className="tlab-title"><span className="tlab-badge">1</span> اكتشف الأجزاء داخل المحرك <bdi className="tlab-count">{PARTS.filter((p) => found(p.id)).length}/{PARTS.length}</bdi></h4>
@@ -177,5 +196,11 @@ export default function EngineLab({ cfg, val, set }) {
     {(allParts || done)
       ? <Mcq name="eng-ch" legend={cfg.challenge_prompt || DEF_CH} options={chOpts} value={challenge} done={done} onPick={(id) => set({ ...val, challenge: id })} />
       : <p className="tlab-lock">اكتشف الأجزاء الأربعة في الصورة أولًا ليظهر التحدي العملي.</p>}
+
+    {/* 4) أسئلة نظرية */}
+    <h4 className="tlab-title"><span className="tlab-badge">4</span> أسئلة نظرية</h4>
+    <Mcq name="eng-q1" legend={cfg.q1_prompt || DEF_Q1} options={q1Opts} value={q1} done={done} onPick={(id) => set({ ...val, q1: id })} />
+    <Mcq name="eng-q2" legend={cfg.q2_prompt || DEF_Q2} options={q2Opts} value={q2} done={done} onPick={(id) => set({ ...val, q2: id })} />
+    <Mcq name="eng-q3" legend={cfg.q3_prompt || DEF_Q3} options={q3Opts} value={q3} done={done} onPick={(id) => set({ ...val, q3: id })} />
   </div>);
 }
