@@ -37,7 +37,7 @@ function RecheckButton() {
 }
 
 // Admin-only command (SQL function reset_all_progress, migration 027): wipes every learner's progress so everyone starts over.
-const RESET_PARTS = [['learners', 'حساب أُعيد ضبطه'], ['joins', 'انضمام لغرفة'], ['completions', 'إكمال مهمة'], ['questions', 'إجابة سؤال فرعي'], ['attempts', 'محاولة'], ['ledger', 'حركة نقاط'], ['activity_days', 'يوم نشاط'], ['badges', 'شارة ممنوحة'], ['certificates', 'شهادة']];
+const RESET_PARTS = [['learners', 'حساب أُعيد ضبطه'], ['joins', 'انضمام لغرفة'], ['completions', 'إكمال مهمة'], ['questions', 'إجابة سؤال فرعي'], ['attempts', 'محاولة'], ['ledger', 'حركة نقاط'], ['activity_days', 'يوم نشاط'], ['badges', 'شارة ممنوحة'], ['certificates', 'شهادة'], ['saved_rooms', 'غرفة محفوظة'], ['follows', 'متابعة']];
 function ResetProgress() {
   const { refreshProfile } = useAuth();
   const [armed, setArmed] = useState(false); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState(''); const [res, setRes] = useState(null);
@@ -59,8 +59,8 @@ function ResetProgress() {
       <div>
         <b>لا يمكن التراجع عن هذه العملية.</b>
         <ul>
-          <li>يُمسح: الانضمام للغرف، إكمال المهام، المحاولات، النقاط وسجلها، أيام النشاط والسلسلة، الشارات الممنوحة، والشهادات الصادرة (وروابط التحقق الخاصة بها).</li>
-          <li>يبقى كما هو: الحسابات وبياناتها، المسارات والموديولات والغرف والمهام، الغرف المحفوظة، والمتابعات.</li>
+          <li>يُمسح: الانضمام للغرف، إكمال المهام، المحاولات، النقاط وسجلها، أيام النشاط والسلسلة، الشارات الممنوحة، والشهادات الصادرة (وروابط التحقق الخاصة بها)، الغرف المحفوظة، والمتابعات.</li>
+          <li>يبقى كما هو: الحسابات وبياناتها (الاسم والصورة وتسجيل الدخول)، والمسارات والموديولات والغرف والمهام والأسئلة.</li>
         </ul>
       </div>
     </div>
