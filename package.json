@@ -12,7 +12,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:db": "node tests/db/smoke.mjs && node tests/db/upgrade.test.mjs",
+    "test:db": "node tests/db/smoke.mjs && node tests/db/upgrade.test.mjs && node tests/db/receiving.test.mjs",
     "test:all": "npm run test && npm run test:db",
     "analyze": "vite build --mode analyze",
     "loadtest": "node scripts/loadtest.mjs",

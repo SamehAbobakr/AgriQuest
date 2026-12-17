@@ -587,7 +587,7 @@ img.avatar{object-fit:cover}
   /* phones: one full-width row card per player — never a half-width card sliding under the tab bar */
   .ldr-grid{grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:12px}
   .ldr-card,.ldr-card.first,.ldr-card.line,.ldr-card.podium{width:100%;max-width:100%;min-width:0}
-  .ldr-card.podium{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px}
+.ldr-card.podium{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px}.ldr-card.top{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px}
   .ldr-card.podium .ldr-rank{position:static;order:-1;min-width:0;font-size:1.35rem}
   .ldr-card.podium .ldr-ava{width:52px;height:52px;font-size:1.2rem}
   .ldr-card.podium .ldr-who{flex:1;padding-inline-end:0}
@@ -1351,3 +1351,25 @@ html[data-theme=light] .rt-code-i{background:rgba(18,33,46,.07)}
 .btn.sm{padding:5px 10px;font-size:.84rem}
 
 .page-loading{text-align:center;color:var(--tx2);padding:48px 16px;margin:0;font-size:.95rem}
+
+/* ?????? ???? ?????? */
+.recv{display:grid;gap:10px;margin:12px 0}
+.recv-group{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0;background:var(--bg2);min-width:0}
+.recv-group legend{color:var(--tx);font-weight:700;padding:0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.recv-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--lime);color:#10200a;font-size:.82rem;font-weight:800;flex:none}
+.recv-opts{display:grid;gap:6px;margin-top:8px}
+.recv-opt{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border:1px solid var(--bd);border-radius:8px;cursor:pointer;line-height:1.6}
+.recv-opt:hover{border-color:var(--lime)}
+.recv-opt:has(input:checked){border-color:var(--lime);background:var(--elev);outline:2px solid rgba(163,234,42,.22)}
+.recv-opt input{margin-top:4px;flex:none}
+.recv-opt span{min-width:0}
+.recv-answer{margin:12px 0 0;gap:4px}
+.recv-answer .calc{max-width:260px}
+.recv-answer .calc input{width:100%;min-height:42px}
+@media (max-width:640px){
+  .recv-group{padding:10px}
+  .recv-opt{padding:8px 9px}
+  .recv-answer .calc{max-width:none}
+}
+
+.recv-opt input[type=text]{flex:1;min-width:0}

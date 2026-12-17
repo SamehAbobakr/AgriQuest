@@ -1,5 +1,5 @@
 // Behavioral test: boot the schema at the squashed 001..034 baseline, seed deterministic data, capture the
-// outputs of the ORIGINAL functions, then apply migrations 035 + 036 IN PLACE and assert that:
+// outputs of the ORIGINAL functions, then apply migrations 035 + 036 + 037 + 038 IN PLACE and assert that:
 //   * path_map / paths_overview / badge_status / _award_badges / leaderboard return identical results
 //   * the leaderboard cache serves the same data, refreshes after the TTL, falls back safely and stays private
 //   * re-running 035 + 036 is safe, new indexes exist, grants/RLS are as intended
@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { createAppDb, closeDb, migrationFiles, MIGRATIONS_DIR, asAnon, asUser, asService } from './harness.mjs';
 import { seedFixture, id, U, R, T, USER_IDS } from './fixture.mjs';
 
-const NEW_MIGRATIONS = ['035_leaderboard_cache.sql', '036_query_optimization.sql'];
+const NEW_MIGRATIONS = ['035_leaderboard_cache.sql', '036_query_optimization.sql', '037_unify_flag_pattern.sql', '038_mango_receiving_mission.sql'];
 const results = [];
 let failures = 0;
 

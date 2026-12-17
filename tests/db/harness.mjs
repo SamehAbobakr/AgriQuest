@@ -50,7 +50,7 @@ export async function migrationFiles() {
 const FIXTURE_MARKER = '-- @test-harness-content-fixture';
 const CONTENT_FIXTURE = `
 do $$
-declare p uuid; r uuid;
+declare p uuid; r uuid; p2 uuid;
 begin
   insert into paths(slug, name_ar, published, difficulty, access_status, position)
     values ('fixture-power', 'هندسة القوى والآلات', true, 'medium', 'open', 1) returning id into p;
@@ -58,6 +58,10 @@ begin
     values (p, 'agri-eng-power-machinery', 'هندسة القوى والآلات', 'fixture', 'medium', 30, 20, true, 1) returning id into r;
   insert into rooms(slug, title, description, difficulty, est_minutes, completion_points, published, position)
     values ('fixture-livestock', 'منشآت الإنتاج الحيواني', 'fixture', 'easy', 20, 20, true, 2);
+  insert into paths(slug, name_ar, published, difficulty, access_status, position)
+    values ('fixture-food', 'هندسة تصنيع المنتجات الزراعية', false, 'easy', 'open', 2) returning id into p2;
+  insert into rooms(path_id, slug, title, description, difficulty, est_minutes, completion_points, published, position)
+    values (p2, 'agri-eng-food-processing', 'هندسة تصنيع المنتجات الزراعية', 'fixture', 'easy', 30, 20, true, 3);
 end $$;
 `;
 

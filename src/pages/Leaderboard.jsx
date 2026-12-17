@@ -46,7 +46,7 @@ export default function Leaderboard() {
     {data && rows.length === 0 && <p className="muted">لا توجد نقاط في هذه الفترة بعد. كن أول المتصدرين!</p>}
     {rows.length > 0 && <>
       {card(rows[0], 'first')}
-      <div className="ldr-grid">{rows.slice(1, 5).map((r) => card(r, 'podium'))}</div>
+      <div className="ldr-grid">{rows.slice(1, 5).map((r) => card(r, 'podium top'))}</div>
       {rows.slice(5).map((r) => card(r, 'line'))}
       {data.me && !rows.some((r) => r.user_id === myId) && card(data.me, 'line')}
     </>}

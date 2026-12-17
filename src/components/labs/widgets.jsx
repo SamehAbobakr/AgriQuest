@@ -108,6 +108,33 @@ function Hotspots({ cfg, val, set }) {
     </div></div>);
 }
 
+function Receiving({ cfg, val, set }) {
+  const groups = cfg.groups || [];
+  const decisions = val.decisions || {};
+  const chosen = groups.filter((g) => decisions[g.id]).length;
+  const pick = (gid, oid) => set({ ...val, decisions: { ...decisions, [gid]: oid } });
+  return (<div>
+    <p className="muted">اختر قرارًا مناسبًا لكل مجموعة من مجموعات الشحنة، ثم احسب الكمية التي يمكن قبولها <b>مباشرة</b> للتصنيع.</p>
+    <div className="recv">
+      {groups.map((g, i) => (<fieldset className="recv-group" key={g.id}>
+        <legend><span className="recv-n">{i + 1}</span>{g.title} <bdi className="chip">{g.weight} كجم</bdi></legend>
+        <div className="recv-opts">
+          {g.options.map((o) => (<label key={o.id} className="recv-opt">
+            <input type="radio" name={`recv-${g.id}`} checked={decisions[g.id] === o.id} onChange={() => pick(g.id, o.id)} />
+            <span>{o.text}</span>
+          </label>))}
+        </div>
+      </fieldset>))}
+    </div>
+    <label className="field recv-answer">
+      الكمية المقبولة مباشرة (كجم)
+      <span className="row calc"><input dir="ltr" inputMode="numeric" value={val.value ?? ''} onChange={(e) => set({ ...val, value: e.target.value })} />
+        <bdi className="chip">{cfg.unit || 'كجم'}</bdi></span>
+    </label>
+    <p className="muted" style={{ margin: '8px 0 0' }}>تم اختيار {chosen} من {groups.length} مجموعات.</p>
+  </div>);
+}
+
 // init: starting state; out: state -> response sent to submit_lab
 export const WIDGETS = {
   image_match: { C: ImageMatch, init: () => ({}), out: (v) => v },
@@ -127,4 +154,6 @@ export const WIDGETS = {
   engine: { C: EngineLab, init: () => ({ parts: [], challenge: '' }),
     out: (v) => ({ parts: v.parts || [], challenge: v.challenge || '' }),
     done: (c, v) => ({ ...v, _done: true, parts: ['piston', 'cylinder', 'rod', 'crankshaft'] }) },
+  receiving: { C: Receiving, init: () => ({ decisions: {}, value: '' }),
+    out: (v) => ({ decisions: v.decisions || {}, value: v.value ?? '' }) },
 };

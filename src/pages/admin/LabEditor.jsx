@@ -47,14 +47,30 @@ const SPEC = {
   engine: { top: [T('flag', 'إظهار العلم بعد الحل الصحيح', { t: 'checkbox' }),
     T('challenge_prompt', 'نص التحدي العملي'), EXPL], arrays: [
     { k: 'challenge_options', title: 'خيارات التحدي العملي (المعرفات المطلوبة: piston، cylinder، rod، crankshaft)', fields: [T('id', 'المعرف (إنجليزي)', { ltr: true }), TXT(), CORRECT] }] },
+  receiving: { custom: 'receiving',
+    top: [T('k_answer', 'الكمية المقبولة الصحيحة', { t: 'number' }), T('k_unit', 'الوحدة (مثل كجم)', { ltr: true }),
+      T('k_tolerance', 'النطاق المقبول ±', { t: 'number' }), EXPL] },
 };
 
-const init = (type) => ({ ...Object.fromEntries(SPEC[type].top.filter((f) => !f.k.startsWith('k_')).map((f) => [f.k, f.t === 'checkbox' ? false : ''])), ...Object.fromEntries(SPEC[type].arrays.map((a) => [a.k, []])), ...(type === 'tractor' ? { word_length: 6, word_hint: 'يبدأ بحرف الألف' } : {}), ...(type === 'engine' ? { k_parts: ['piston', 'cylinder', 'rod', 'crankshaft'] } : {}) });
+const init = (type) => ({ ...Object.fromEntries(SPEC[type].top.filter((f) => !f.k.startsWith('k_')).map((f) => [f.k, f.t === 'checkbox' ? false : ''])), ...Object.fromEntries(SPEC[type].arrays.map((a) => [a.k, []])), ...(type === 'tractor' ? { word_length: 6, word_hint: 'يبدأ بحرف الألف' } : {}), ...(type === 'engine' ? { k_parts: ['piston', 'cylinder', 'rod', 'crankshaft'] } : {}), ...(type === 'receiving' ? { groups: [{ id: 'g1', title: '', weight: 0, options: [{ id: 'a', text: '' }, { id: 'b', text: '' }] }] } : {}) });
+function splitGroupRow(r) {
+  const { options = [], ...rest } = r;
+  const row = { ...rest };
+  if (options.length) row.options = options.map((o) => { const c = { ...o }; delete c.k_correct; return c; });
+  const kk = {};
+  for (const [f, x] of Object.entries(rest)) if (f.startsWith('k_') && x !== '' && x != null) kk[f.slice(2)] = x;
+  if (options.length) kk.options = Object.fromEntries(options.map((o) => [o.id, { correct: !!o.k_correct }]));
+  return { row, kk };
+}
 function split(d) {
   const cfg = {}; const key = {};
   for (const [k, v] of Object.entries(d)) {
     if (k.startsWith('k_')) { if (v !== '' && v != null) key[k.slice(2)] = v; continue; }
     if (!Array.isArray(v)) { cfg[k] = v; continue; }
+    if (k === 'groups') {
+      cfg[k] = v.map((r) => { const { row, kk } = splitGroupRow(r); if (Object.keys(kk).length) (key[k] ??= {})[r.id] = kk; return row; });
+      continue;
+    }
     cfg[k] = v.map((r) => { const o = {}; const kk = {};
       for (const [f, x] of Object.entries(r)) { if (f.startsWith('k_')) { if (x !== '' && x != null) kk[f.slice(2)] = x; } else o[f] = x; }
       if (Object.keys(kk).length) (key[k] ??= {})[r.id] = kk; return o; });
@@ -64,6 +80,13 @@ function split(d) {
 function merge(cfg, key) {
   const d = { ...cfg };
   for (const [k, v] of Object.entries(key || {})) {
+    if (k === 'groups' && v && typeof v === 'object') {
+      d[k] = (cfg[k] || []).map((r) => {
+        const gk = v[r.id] || {};
+        return { ...r, options: (r.options || []).map((o) => ({ ...o, ...(gk.options?.[o.id] ? { k_correct: gk.options[o.id].correct } : {}) })) };
+      });
+      continue;
+    }
     if (Array.isArray(cfg[k]) && v && typeof v === 'object') d[k] = cfg[k].map((r) => ({ ...r, ...Object.fromEntries(Object.entries(v[r.id] || {}).map(([f, x]) => [`k_${f}`, x])) }));
     else d[`k_${k}`] = v;
   }
@@ -97,6 +120,13 @@ function validate(type, d) {
       if (!one(A('challenge_options'))) return 'التحدي العملي: أضف خيارين على الأقل بمعرفات فريدة وحدد إجابة صحيحة واحدة';
       const ids = A('challenge_options').map((o) => o.id);
       return ['piston', 'cylinder', 'rod', 'crankshaft'].every((x) => ids.includes(x)) ? '' : 'خيارات التحدي العملي لازم تشمل المعرفات: piston و cylinder و rod و crankshaft'; }
+    case 'receiving': {
+      if (!num(d.k_answer)) return 'أدخل الكمية المقبولة الصحيحة رقما';
+      if (!A('groups').length) return 'أضف مجموعة واحدة على الأقل';
+      if (A('groups').some((g) => !String(g.title || '').trim() || !num(g.weight))) return 'املأ اسم ووزن كل مجموعة';
+      if (A('groups').some((g) => g.options.length < 2 || g.options.filter((o) => o.k_correct).length !== 1)) return 'كل مجموعة تحتاج خيارين على الأقل وإجابة صحيحة واحدة';
+      return '';
+    }
     default: return 'نوع غير معروف';
   }
 }
@@ -124,6 +154,34 @@ function Rows({ a, draft, setD }) {
       {a.fields.map((f) => <Cell key={f.k} f={f} r={r} draft={draft} onChange={(v) => up(i, { [f.k]: v })} />)}
       <button type="button" className="btn ghost danger" onClick={() => setD({ [a.k]: rows.filter((_, n) => n !== i) })}>حذف</button></div>))}
     <button type="button" className="btn ghost" onClick={add}>إضافة</button></fieldset>);
+}
+
+function ReceivingEditor({ draft, setD }) {
+  const groups = draft.groups || [];
+  const patchGroup = (id, p) => setD({ groups: groups.map((g) => g.id === id ? { ...g, ...p } : g) });
+  const patchOption = (gid, oid, p) => setD({ groups: groups.map((g) => g.id === gid ? { ...g, options: g.options.map((o) => o.id === oid ? { ...o, ...p } : o) } : g) });
+  const setCorrect = (gid, oid) => setD({ groups: groups.map((g) => g.id === gid ? { ...g, options: g.options.map((o) => ({ ...o, k_correct: o.id === oid })) } : g) });
+  const addGroup = () => setD({ groups: [...groups, { id: `g${groups.length + 1}-${Math.random().toString(36).slice(2, 6)}`, title: '', weight: 0, options: [{ id: 'a', text: '' }, { id: 'b', text: '' }] }] });
+  const addOption = (gid) => { const g = groups.find((x) => x.id === gid); if (!g) return; const id = `o${g.options.length + 1}-${Math.random().toString(36).slice(2, 5)}`; patchGroup(gid, { options: [...g.options, { id, text: '' }] }); };
+  const removeGroup = (gid) => setD({ groups: groups.filter((g) => g.id !== gid) });
+  const removeOption = (gid, oid) => patchGroup(gid, { options: groups.find((g) => g.id === gid)?.options.filter((o) => o.id !== oid) || [] });
+  return (<fieldset className="rows"><legend>مجموعات الشحنة والقرار الصحيح</legend>
+    {groups.map((g, gi) => (<div key={g.id} className="card row-edit">
+      <div className="qe-grid">
+        <label>اسم المجموعة {gi + 1}<input value={g.title} onChange={(e) => patchGroup(g.id, { title: e.target.value })} /></label>
+        <label>الوزن (كغ)<input type="number" min="0" value={g.weight} onChange={(e) => patchGroup(g.id, { weight: Number(e.target.value) })} /></label>
+      </div>
+      <div className="recv-opts" style={{ marginTop: 8 }}>
+        {g.options.map((o, oi) => (<div className="recv-opt" key={o.id}>
+          <input type="radio" name={`correct-${g.id}`} checked={!!o.k_correct} onChange={() => setCorrect(g.id, o.id)} aria-label={`الخيار ${oi + 1} هو الإجابة الصحيحة`} />
+          <input value={o.text} placeholder="نص الخيار" onChange={(e) => patchOption(g.id, o.id, { text: e.target.value })} />
+          <button type="button" className="btn ghost danger sm" onClick={() => removeOption(g.id, o.id)}>حذف</button>
+        </div>))}
+      </div>
+      <div className="row"><button type="button" className="btn ghost sm" onClick={() => addOption(g.id)}>إضافة خيار</button><button type="button" className="btn ghost danger sm" onClick={() => removeGroup(g.id)}>حذف المجموعة</button></div>
+    </div>))}
+    <button type="button" className="btn ghost" onClick={addGroup}>إضافة مجموعة</button>
+  </fieldset>);
 }
 
 function HotspotDraw({ draft, setD }) {
@@ -191,7 +249,7 @@ export default function LabEditor() {
       <div className="row"><label>النقاط<input type="number" min="0" required value={f.points} onChange={(e) => setF({ ...f, points: e.target.value })} /></label>
         <label>الترتيب<input type="number" value={f.position} onChange={(e) => setF({ ...f, position: e.target.value })} /></label></div>
       {spec.top.map((t) => <Cell key={t.k} f={t} r={f.draft} draft={f.draft} onChange={(v) => setD({ [t.k]: v })} />)}
-      {spec.arrays.map((a) => <Rows key={a.k} a={a} draft={f.draft} setD={setD} />)}
+      {spec.custom === 'receiving' ? <ReceivingEditor draft={f.draft} setD={setD} /> : spec.arrays.map((a) => <Rows key={a.k} a={a} draft={f.draft} setD={setD} />)}
       {spec.visual && <HotspotDraw draft={f.draft} setD={setD} />}
       <small className="muted">الحقول الخاصة بالإجابة الصحيحة تحفظ في جدول سري ولا تصل للمتعلمين.</small>
       {msg && <p className="err" role="alert">{msg}</p>}
