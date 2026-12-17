@@ -74,7 +74,7 @@ function RoomView() {
   }
   async function submitQuestion(t, q) {
     setQbusy(q.id);
-    const { data, error } = await supabase.rpc('submit_question', { p_question: q.id, p_answer: qans[q.id] || '' });
+    const { data, error } = await supabase.rpc('submit_question', { p_question: q.id, p_answer: q.kind === 'ack' ? '' : (qans[q.id] || '') });
     setQbusy(null);
     if (error) return setQfb((s) => ({ ...s, [q.id]: { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } }));
     let text = 'إجابة غير صحيحة، حاول مرة أخرى';
@@ -84,7 +84,7 @@ function RoomView() {
       else text = data.remaining ? `إجابة صحيحة — بقي ${data.remaining} من الأسئلة` : 'إجابة صحيحة';
     }
     setQfb((s) => ({ ...s, [q.id]: { ok: data.correct, text } }));
-    if (data.correct) { setQdone((o) => ({ ...o, [q.id]: (qans[q.id] || '').trim() })); await load(); refreshProfile(); }
+    if (data.correct) { setQdone((o) => ({ ...o, [q.id]: q.kind === 'ack' ? '' : (qans[q.id] || '').trim() })); await load(); refreshProfile(); }
   }
   async function submitLab(t, response) {
     setBusy(t.id);
@@ -224,9 +224,9 @@ function RoomView() {
                     return (<form key={q.id} className={`q-item ${sv ? 'solved' : ''}`} onSubmit={(e) => { e.preventDefault(); if (!sv) submitQuestion(t, q); }}>
                       <div className="q-prompt"><span className="q-n"><bdi>{qi + 1}</bdi></span><div className="q-text"><RichText text={q.prompt} /></div></div>
                       <div className="q-row">
-                        <input className={`q-input ${sv ? 'solved' : ''}`} dir={q.kind === 'text' ? 'auto' : 'ltr'} style={q.kind === 'text' ? undefined : { textAlign: 'right' }} inputMode={q.kind === 'number' ? 'decimal' : undefined} autoComplete="off" aria-label={`إجابة السؤال ${qi + 1}`}
-                          disabled={!joined || sv} placeholder={!joined ? 'انضم إلى الغرفة أولا' : (q.placeholder || (q.kind === 'flag' ? 'AQ{...}' : 'اكتب إجابتك هنا'))}
-                          value={sv ? (qdone[q.id] || '') : (qans[q.id] || '')} onChange={(e) => setQans((o) => ({ ...o, [q.id]: e.target.value }))} required={!sv} />
+                        <input className={`q-input ${sv ? 'solved' : ''}${q.kind === 'ack' ? ' ack' : ''}`} dir={q.kind === 'text' || q.kind === 'ack' ? 'auto' : 'ltr'} style={q.kind === 'text' || q.kind === 'ack' ? undefined : { textAlign: 'right' }} inputMode={q.kind === 'number' ? 'decimal' : undefined} autoComplete="off" aria-label={q.kind === 'ack' ? `السؤال ${qi + 1}: لا إجابة مطلوبة` : `إجابة السؤال ${qi + 1}`}
+                          disabled={!joined || sv} readOnly={q.kind === 'ack'} placeholder={!joined ? 'انضم إلى الغرفة أولا' : (q.kind === 'ack' ? (q.placeholder || 'لا إجابة مطلوبة') : (q.placeholder || (q.kind === 'flag' ? 'AQ{...}' : 'اكتب إجابتك هنا')))}
+                          value={q.kind === 'ack' ? '' : (sv ? (qdone[q.id] || '') : (qans[q.id] || ''))} onChange={(e) => setQans((o) => ({ ...o, [q.id]: e.target.value }))} required={!sv && q.kind !== 'ack'} />
                         {sv ? <span className="btn solved-btn q-btn" role="status"><Check size={18} aria-hidden /> إجابة صحيحة</span>
                           : <button className="btn q-btn" disabled={!joined || qbusy === q.id}>{qbusy === q.id ? 'جار الفحص…' : 'إرسال'}</button>}
                       </div>

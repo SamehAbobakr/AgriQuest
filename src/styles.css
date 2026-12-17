@@ -1281,6 +1281,9 @@ html[data-theme=light] .reset-warn{background:rgba(207,51,64,.06)}
 .task-b .ans-row{gap:12px;align-items:stretch}
 .task-b .ans-row .btn,.q-btn{min-height:56px;min-width:150px;padding:0 24px;font-size:1rem;border-radius:8px}
 .task-b .q-input.solved,.task-b .ans-row input.solved{background:rgba(55,163,38,.1);border-color:var(--ok)}
+.task-b .q-input.ack{cursor:default}
+.task-b .q-input.ack.solved{background:rgba(148,163,184,.12);border-color:var(--line);opacity:.55;-webkit-text-fill-color:var(--tx2)}
+.q-item.solved:has(.q-input.ack) .q-text{opacity:.6}
 .q-hint{margin:0}.q-hint summary{cursor:pointer;color:var(--tx2);display:inline-flex;align-items:center;gap:6px;font-size:.9rem}
 .q-item .fb{margin:0}
 @media (max-width:640px){
