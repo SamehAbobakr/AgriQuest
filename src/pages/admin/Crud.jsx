@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { uploadImage } from '../../lib/upload';
 import RichEditor from './RichEditor';
@@ -30,13 +30,16 @@ export default function Crud({ table, fields, pk = 'id', order = 'position', lab
     })).then((e) => { const o = Object.fromEntries(e); setOpts(o); if (scope && o[scope.key]?.length) setScopeVal((v) => v || o[scope.key][0].value); });
   }, [table]); // eslint-disable-line
 
+  // Parents pass `filter` as an inline arrow function, so reading it through a ref avoids making `load`
+  // change identity on every render (which would re-fetch in a loop).
+  const filterRef = useRef(filter); filterRef.current = filter;
   const load = useCallback(async () => {
     if (scope && !scopeVal) return setRows([]);
     let q = supabase.from(table).select(select).order(order);
     if (scope) q = q.eq(scope.key, scopeVal);
-    if (filter) q = filter(q);
+    if (filterRef.current) q = filterRef.current(q);
     const { data, error } = await q; if (error) setMsg('تعذر التحميل'); else setRows(data);
-  }, [table, order, scope, scopeVal]);
+  }, [table, order, scope, scopeVal, select]);
   useEffect(() => { load(); }, [load]);
 
   async function open(row) {

@@ -551,6 +551,7 @@ img.avatar{object-fit:cover}
 @media (max-width:900px){.room-hero .rh-in{min-height:0}.rh-bg.art{width:100%;opacity:.2}}
 
 /* ---------- leaderboard cards ---------- */
+.ldr-page{padding-bottom:8px}
 .ldr-bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:20px}.ldr-mine{color:#6ea8ff}
 .ldr-seg{display:flex;border:1px solid var(--lime);border-radius:6px;overflow:hidden}
 .ldr-seg button{background:none;border:0;color:var(--tx);font:inherit;padding:8px 22px;min-height:40px;cursor:pointer}
@@ -565,15 +566,30 @@ img.avatar{object-fit:cover}
 .first .ldr-ava{width:100px;height:100px;border:4px solid var(--lime)}
 .first .ldr-who{flex:1}.first .ldr-stats{margin-inline-end:170px}
 .ldr-crown{position:absolute;left:0;bottom:0;width:200px;height:110px;background:var(--lime);color:#141c2b;clip-path:polygon(0 0,0 100%,100% 100%);display:flex;align-items:flex-end;padding:14px 24px;direction:ltr}
-.ldr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin-bottom:26px}
+.ldr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin-bottom:26px;align-items:stretch}
 .ldr-card.top{flex-direction:column;padding:24px}.top .ldr-rank{position:absolute;inset-inline-end:24px;top:22px}
+.ldr-card.top .ldr-who{flex:1}.top .ldr-stats{margin-top:auto}
 .ldr-card.line{align-items:center;padding:12px 18px;margin-bottom:10px}.line .ldr-ava{width:44px;height:44px;font-size:1.1rem}.line .ldr-who{flex:1}
 @media (max-width:900px){
-  .ldr-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .ldr-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
   .ldr-card.top{padding:14px}.top .ldr-rank{inset-inline-end:14px;top:12px}.top .ldr-stats{gap:6px;font-size:.8rem}
+  .ldr-card.top .ldr-who{padding-inline-end:34px}
   .ldr-card.first,.ldr-card.line{flex-wrap:wrap;gap:12px;padding:16px}.first .ldr-ava{width:70px;height:70px}
   .first .ldr-stats{margin:0;width:100%;justify-content:space-around;padding-bottom:36px}.line .ldr-stats{width:100%}
   .ldr-crown{width:110px;height:60px;padding:6px 10px}.ldr-crown svg{width:22px;height:22px}
+  .ldr-page{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  /* a lone card in the 2-column row fills the row instead of leaving an empty cell */
+  .ldr-grid>.ldr-card:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media (max-width:640px){
+  /* one full-width card per row: readable stats, no clipping under the tab bar */
+  .ldr-grid{grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:12px}
+  .ldr-card.top{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px}
+  .ldr-card.top .ldr-rank{position:static;order:-1;min-width:0;font-size:1.35rem}
+  .ldr-card.top .ldr-ava{width:52px;height:52px;font-size:1.2rem}
+  .ldr-card.top .ldr-who{flex:1;padding-inline-end:0}
+  .ldr-card.top .ldr-stats{margin-top:2px;width:100%;justify-content:space-around;gap:12px;font-size:.85rem}
+  .ldr-grid>.ldr-card:last-child:nth-child(odd){grid-column:auto}
 }
 
 /* ---------- wide layout + path rooms ---------- */
@@ -1321,3 +1337,5 @@ html[data-theme=light] .rt-code-i{background:rgba(18,33,46,.07)}
 .qe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .qe label,.qe-item label{display:flex;flex-direction:column;gap:4px}
 .btn.sm{padding:5px 10px;font-size:.84rem}
+
+.page-loading{text-align:center;color:var(--tx2);padding:48px 16px;margin:0;font-size:.95rem}

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { Award, BookOpen, Bookmark, Boxes, Check, Flame, Gem, LayoutDashboard, LogOut, Map as MapIcon, Moon, Settings2, ShieldCheck, Sprout, Trophy, UserRound } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { getLevels } from '../lib/queries';
 import { useAuth } from '../context/AuthContext';
 
 const THEME_KEY = 'aq-theme';
@@ -57,7 +58,7 @@ function StatsMenu({ profile, cal, levels }) {
 }
 
 export function Layout() {
-  const { user, profile, signOut } = useAuth(); const loc = useLocation();
+  const { user, profile, signOut } = useAuth(); const uid = user?.id; const loc = useLocation();
   const [cal, setCal] = useState(null); const [levels, setLevels] = useState([]);
   const [theme, setTheme] = useState(readTheme); const umenu = useRef(null);
   useEffect(() => {
@@ -75,10 +76,17 @@ export function Layout() {
   }, [user?.id]);
   const closeMenu = (e) => e.currentTarget.closest('details')?.removeAttribute('open');
   useEffect(() => {
-    if (!user) { setCal(null); return; }
-    supabase.rpc('activity_calendar').then(({ data }) => setCal(data || null));
-  }, [user?.id, profile?.xp]);
-  useEffect(() => { if (user) supabase.from('levels').select('*').order('level').then(({ data }) => setLevels(data || [])); }, [user?.id]);
+    if (!uid) { setCal(null); return; }
+    let alive = true;
+    supabase.rpc('activity_calendar').then(({ data }) => { if (alive) setCal(data || null); });
+    return () => { alive = false; };
+  }, [uid, profile?.xp]);
+  useEffect(() => {
+    if (!uid) { setLevels([]); return; }
+    let alive = true;
+    getLevels().then(({ data }) => { if (alive) setLevels(data || []); });
+    return () => { alive = false; };
+  }, [uid]);
   const full = loc.pathname.startsWith('/rooms/');
   const bare = loc.pathname === '/login';
   const initial = (profile?.username || profile?.full_name || '?')[0];
@@ -102,7 +110,7 @@ export function Layout() {
         <StatsMenu profile={profile} cal={cal} levels={levels} />
         <span className="hsep" aria-hidden />
         <details className="usermenu" ref={umenu}>
-          <summary aria-label="قائمة الحساب">{profile?.avatar_url ? <img className="avatar" src={profile.avatar_url} alt="" /> : <span className="avatar">{initial}</span>}</summary>
+          <summary aria-label="قائمة الحساب">{profile?.avatar_url ? <img className="avatar" src={profile.avatar_url} alt="" decoding="async" /> : <span className="avatar">{initial}</span>}</summary>
           <div className="pop">
             <div className="who"><bdi>{profile?.username}</bdi></div>
             <Link to={profile?.username ? `/u/${profile.username}` : '/dashboard'} onClick={closeMenu}><UserRound size={16} aria-hidden /> ملفي الشخصي</Link>
@@ -116,7 +124,7 @@ export function Layout() {
         </details></>)
         : <Link className="btn" to="/login">دخول / تسجيل</Link>}
     </div></header>}
-    <main className={full || bare ? 'full' : 'wrap'}><Outlet /></main>
+    <main className={full || bare ? 'full' : 'wrap'}><Suspense fallback={<p className="page-loading" role="status" aria-live="polite">جارٍ التحميل…</p>}><Outlet /></Suspense></main>
   </>);
 }
 export function Protected({ children }) {

@@ -1,0 +1,8 @@
+dist
+node_modules
+artifacts
+artifacts-npm-audit.json
+package-lock.json
+public
+supabase
+*.md

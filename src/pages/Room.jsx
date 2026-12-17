@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, FlaskConical, Info, Lightbulb, Lock, Maximize2, Minimize2, Minus, Sprout, Trophy, Video, X } from 'lucide-react';
 import { supabase, DIFFICULTY, fmtMinutes } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import LabConsole, { labInit } from '../components/labs/Lab';
+import { invalidateLeaderboard } from '../lib/queries';
+import lazyRetry from '../lib/lazyRetry';
+const LabConsole = lazyRetry(() => import('../components/labs/Lab'));
 import RichText from '../components/RichText';
 import { Bars, Ring, Thumb } from '../components/ui';
 import { youtubeEmbed, parseLinks } from '../lib/youtube';
@@ -21,29 +23,43 @@ function RoomView() {
   const [open, setOpen] = useState(null); const [active, setActive] = useState(null); const [labVals, setLabVals] = useState({}); const [labRes, setLabRes] = useState({}); const [busy, setBusy] = useState(null);
   const [split, setSplit] = useState(46); const [sib, setSib] = useState(null); const [labOpen, setLabOpen] = useState(false); const [full, setFull] = useState(false);
   const box = useRef(null); const consoleEl = useRef(null);
+  const loadSeq = useRef(0); const dragCleanup = useRef(null);
   const [mine, setMine] = useState({}); const [saved, setSaved] = useState(false); const [saveBusy, setSaveBusy] = useState(false);
   const [qs, setQs] = useState({}); const [qdone, setQdone] = useState({}); const [qans, setQans] = useState({}); const [qfb, setQfb] = useState({}); const [qbusy, setQbusy] = useState(null);
 
   const load = useCallback(async () => {
-    const { data: r } = await supabase.from('rooms').select('*, paths(slug,name_ar)').eq('slug', slug).maybeSingle();
+    const seq = ++loadSeq.current;
+    // 1) Room + its tasks (embedded, filtered by RLS to the published room) in one round trip.
+    const { data: r } = await supabase.from('rooms')
+      .select('*, paths(slug,name_ar), tasks(id,position,title,body,kind,points,hint,image_url,links,lab_type,lab_config,main_answer)')
+      .eq('slug', slug).maybeSingle();
+    if (seq !== loadSeq.current) return;
     setRoom(r || false); if (!r) return;
-    const { data: s } = await supabase.rpc('room_status', { p_room: r.id }); setSt(s);
-    const [{ data: j }, { data: t }, { data: c }, { data: sv }] = await Promise.all([
+    const list = (r.tasks || []).slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+    const ids = list.map((x) => x.id);
+    // 2) Everything that depends only on the room id / current user runs in parallel (was 4 sequential waves).
+    const [stRes, jRes, cRes, svRes, qRes, qcRes, mRes] = await Promise.all([
+      supabase.rpc('room_status', { p_room: r.id }),
       supabase.from('room_joins').select('*').eq('room_id', r.id).maybeSingle(),
-      supabase.from('tasks').select('id,position,title,body,kind,points,hint,image_url,links,lab_type,lab_config,main_answer').eq('room_id', r.id).order('position'),
       supabase.from('task_completions').select('task_id'),
-      supabase.from('saved_rooms').select('room_id').eq('room_id', r.id).maybeSingle()]);
-    const list = t || []; const d = new Set((c || []).map((x) => x.task_id));
-    if (list.length) {
-      const [{ data: qrows }, { data: qc }] = await Promise.all([
-        supabase.from('task_questions').select('id,task_id,position,prompt,hint,placeholder,kind').in('task_id', list.map((x) => x.id)).order('position'),
-        user ? supabase.from('question_completions').select('question_id,answer') : Promise.resolve({ data: [] })]);
-      const g = {}; (qrows || []).forEach((q) => { (g[q.task_id] ||= []).push(q); });
-      setQs(g); setQdone(Object.fromEntries((qc || []).map((x) => [x.question_id, x.answer || ''])));
+      supabase.from('saved_rooms').select('room_id').eq('room_id', r.id).maybeSingle(),
+      ids.length
+        ? supabase.from('task_questions').select('id,task_id,position,prompt,hint,placeholder,kind').in('task_id', ids).order('position')
+        : Promise.resolve({ data: [] }),
+      user ? supabase.from('question_completions').select('question_id,answer') : Promise.resolve({ data: [] }),
+      user ? supabase.rpc('my_answers', { p_room: r.id }) : Promise.resolve({ data: null }),
+    ]);
+    if (seq !== loadSeq.current) return;
+    const d = new Set((cRes.data || []).map((x) => x.task_id));
+    const g = {}; (qRes.data || []).forEach((q) => { (g[q.task_id] ||= []).push(q); });
+    setQs(g); setQdone(Object.fromEntries((qcRes.data || []).map((x) => [x.question_id, x.answer || ''])));
+    setSt(stRes.data ?? null); setJoined(jRes.data || null); setSaved(!!svRes.data); setTasks(list); setDone(d);
+    if (d.size && mRes?.data) setMine((o) => ({ ...o, ...mRes.data }));
+    if (list.some((x) => x.kind === 'lab')) {
+      const { labInit } = await import('../components/labs/Lab');
+      if (seq !== loadSeq.current) return;
+      setLabVals((v) => { const n = { ...v }; list.forEach((x) => { if (x.kind === 'lab' && n[x.id] === undefined) n[x.id] = labInit(x); }); return n; });
     }
-    setJoined(j); setSaved(!!sv); setTasks(list); setDone(d);
-    if (d.size) { const { data: m } = await supabase.rpc('my_answers', { p_room: r.id }); setMine((o) => ({ ...o, ...(m || {}) })); }
-    setLabVals((v) => { const n = { ...v }; list.forEach((x) => { if (x.kind === 'lab' && n[x.id] === undefined) n[x.id] = labInit(x); }); return n; });
     setOpen((o) => o ?? (list.find((x) => !d.has(x.id)) || list[0])?.id ?? null);
     setActive((a) => a ?? (list.find((x) => x.kind === 'lab' && !d.has(x.id)) || list.find((x) => x.kind === 'lab'))?.id ?? null);
   }, [slug, user]);
@@ -53,6 +69,8 @@ function RoomView() {
     supabase.rpc('path_map', { p_slug: room.paths.slug }).then(({ data }) => setSib(data?.rooms || null));
   }, [room?.paths?.slug, user?.id, done.size]);
   useEffect(() => { const f = () => setFull(!!document.fullscreenElement); document.addEventListener('fullscreenchange', f); return () => document.removeEventListener('fullscreenchange', f); }, []);
+  // Remove any in-progress split-drag listeners if the page unmounts mid-drag.
+  useEffect(() => () => { dragCleanup.current?.(); }, []);
 
   async function join() {
     setErr(''); const { error } = await supabase.rpc('join_room', { p_room: room.id });
@@ -69,7 +87,7 @@ function RoomView() {
     const { data, error } = await supabase.rpc('submit_answer', { p_task: t.id, p_answer: ans[t.id] || '' });
     if (error) return setFb((s) => ({ ...s, [t.id]: { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } }));
     setFb((s) => ({ ...s, [t.id]: { ok: data.correct, text: verdict(data) } }));
-    if (data.correct) setMine((o) => ({ ...o, [t.id]: (ans[t.id] || '').trim() }));
+    if (data.correct) { setMine((o) => ({ ...o, [t.id]: (ans[t.id] || '').trim() })); invalidateLeaderboard(); }
     await load(); refreshProfile();
   }
   async function submitQuestion(t, q) {
@@ -84,14 +102,14 @@ function RoomView() {
       else text = data.remaining ? `إجابة صحيحة — بقي ${data.remaining} من الأسئلة` : 'إجابة صحيحة';
     }
     setQfb((s) => ({ ...s, [q.id]: { ok: data.correct, text } }));
-    if (data.correct) { setQdone((o) => ({ ...o, [q.id]: q.kind === 'ack' ? '' : (qans[q.id] || '').trim() })); await load(); refreshProfile(); }
+    if (data.correct) { setQdone((o) => ({ ...o, [q.id]: q.kind === 'ack' ? '' : (qans[q.id] || '').trim() })); invalidateLeaderboard(); await load(); refreshProfile(); }
   }
   async function submitLab(t, response) {
     setBusy(t.id);
     const { data, error } = await supabase.rpc('submit_lab', { p_task: t.id, p_response: response });
     const r = error ? { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } : { ok: data.correct, text: verdict(data), explanation: data.explanation, flag: data.flag };
     setLabRes((s) => ({ ...s, [t.id]: r })); setBusy(null);
-    if (!error) { await load(); refreshProfile(); }
+    if (!error) { if (data?.correct) invalidateLeaderboard(); await load(); refreshProfile(); }
   }
   function openTask(t) { const opening = open !== t.id; setOpen(opening ? t.id : null); if (t.kind === 'lab') { setActive(t.id); if (opening && joined && !labOpen && window.matchMedia('(min-width:901px)').matches) { setLabOpen(true); showSplit(); } } }
   const showSplit = () => setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
@@ -105,10 +123,15 @@ function RoomView() {
   function toggleLab() { if (labOpen) closeLab(); else { setLabOpen(true); showSplit(); } }
   function closeLab() { if (document.fullscreenElement) document.exitFullscreen(); setLabOpen(false); }
   function drag(e) {
-    e.preventDefault(); const r = box.current.getBoundingClientRect();
+    e.preventDefault(); const el = box.current; if (!el) return; const r = el.getBoundingClientRect();
+    dragCleanup.current?.(); // finish any previous drag first so listeners never stack up
     const mv = (ev) => setSplit(Math.round(Math.min(65, Math.max(28, ((ev.clientX - r.left) / r.width) * 100))));
-    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
-    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    const up = () => {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      dragCleanup.current = null;
+    };
+    dragCleanup.current = up;
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   }
   const gkey = (e) => { if (e.key === 'ArrowLeft') setSplit((s) => Math.max(28, s - 3)); if (e.key === 'ArrowRight') setSplit((s) => Math.min(65, s + 3)); };
   const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : consoleEl.current?.requestFullscreen?.());
@@ -176,7 +199,7 @@ function RoomView() {
             <div className="cbox"><span className="eyebrow">المهمة {idx + 1} · مختبر تفاعلي</span><h3>{lab.title}</h3>
               <p className="ok" style={{ margin: '4px 0 0', fontFamily: 'var(--mono)', fontSize: '.8rem' }}>● {done.has(lab.id) ? 'أنجزت' : 'قيد التنفيذ'}</p></div>
             <div className="banner"><Info size={18} aria-hidden /> أنجز نقاط التحقق بالترتيب، وتحفظ إجاباتك أثناء تنقلك بين المهام.</div>
-            <LabConsole task={lab} solved={done.has(lab.id)} val={labVals[lab.id]} set={(v) => setLabVals((s) => ({ ...s, [lab.id]: v }))} res={labRes[lab.id]} busy={busy === lab.id} onSend={submitLab} />
+            <Suspense fallback={<p className="page-loading" role="status" aria-live="polite">جارٍ تحميل المختبر…</p>}><LabConsole task={lab} solved={done.has(lab.id)} val={labVals[lab.id]} set={(v) => setLabVals((s) => ({ ...s, [lab.id]: v }))} res={labRes[lab.id]} busy={busy === lab.id} onSend={submitLab} /></Suspense>
           </>)}
           {joined && !lab && (<>
             <div className="cbox"><span className="eyebrow">لوحة الغرفة</span><h3>{room.title}</h3>

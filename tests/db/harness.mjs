@@ -1,0 +1,108 @@
+// Local, ephemeral PostgreSQL harness (PGlite / WASM Postgres) for validating SQL migrations and RPC behavior.
+// It emulates the tiny part of Supabase our migrations touch: auth schema, auth.users, auth.uid(),
+// and the anon / authenticated / service_role database roles. It is NOT a replacement for a staged
+// Supabase project test, but it runs the real SQL and real PL/pgSQL in-process.
+import { readdir, readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { PGlite } from '@electric-sql/pglite';
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const MIGRATIONS_DIR = path.join(ROOT, 'supabase', 'migrations');
+
+const BOOTSTRAP = `
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin bypassrls; end if;
+end $$;
+create schema if not exists auth;
+create table if not exists auth.users(
+  id uuid primary key,
+  email text,
+  raw_user_meta_data jsonb not null default '{}'::jsonb
+);
+create or replace function auth.uid() returns uuid language sql stable as $$
+  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+$$;
+grant usage on schema auth to anon, authenticated, service_role;
+grant execute on function auth.uid() to anon, authenticated, service_role;
+-- Supabase's public-schema default privileges: API roles get table/sequence/function grants,
+-- and RLS policies (plus explicit revokes in the migrations) decide what is actually allowed.
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+`;
+
+export async function migrationFiles() {
+  const files = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith('.sql')).sort();
+  return files;
+}
+
+/**
+ * Boot an in-memory database and optionally apply every migration (001..latest).
+ * @param {{ migrate?: boolean, only?: string[] }} opts
+ */
+// The content migrations 023+ were written against the live site's existing rooms. A clean database
+// needs two minimal content rows (one livestock-facility room and one power-machinery path/room) so
+// those migrations can find their targets. This is only test fixture content.
+const CONTENT_FIXTURE = `
+do $$
+declare p uuid; r uuid;
+begin
+  insert into paths(slug, name_ar, published, difficulty, access_status, position)
+    values ('fixture-power', 'هندسة القوى والآلات', true, 'medium', 'open', 1) returning id into p;
+  insert into rooms(path_id, slug, title, description, difficulty, est_minutes, completion_points, published, position)
+    values (p, 'agri-eng-power-machinery', 'هندسة القوى والآلات', 'fixture', 'medium', 30, 20, true, 1) returning id into r;
+  insert into rooms(slug, title, description, difficulty, est_minutes, completion_points, published, position)
+    values ('fixture-livestock', 'منشآت الإنتاج الحيواني', 'fixture', 'easy', 20, 20, true, 2);
+end $$;
+`;
+
+export async function createDb({ migrate = true, only = null, beforeFile = null } = {}) {
+  const db = new PGlite();
+  await db.exec(BOOTSTRAP);
+  if (migrate) {
+    const files = only ? only : await migrationFiles();
+    for (const file of files) {
+      const sql = await readFile(path.join(MIGRATIONS_DIR, file), 'utf8');
+      try {
+        if (beforeFile && beforeFile[file]) await beforeFile[file](db);
+        await db.exec(sql);
+      } catch (err) {
+        throw new Error(`Migration ${file} failed: ${err.message}`);
+      }
+    }
+  }
+  return db;
+}
+
+export async function createAppDb(opts = {}) {
+  return createDb({ ...opts, beforeFile: { '023_solar_pump_mission.sql': (db) => db.exec(CONTENT_FIXTURE), ...(opts.beforeFile || {}) } });
+}
+
+export async function setUser(db, uid) {
+  await db.query("select set_config('request.jwt.claim.sub', $1, false)", [uid || '']);
+}
+
+export async function asAnon(db, fn) {
+  await setUser(db, '');
+  await db.exec('set role anon');
+  try { return await fn(); } finally { await db.exec('reset role'); }
+}
+
+export async function asUser(db, uid, fn) {
+  await setUser(db, uid);
+  await db.exec('set role authenticated');
+  try { return await fn(); } finally { await db.exec('reset role'); }
+}
+
+export async function asService(db, fn) {
+  await setUser(db, '');
+  await db.exec('set role service_role');
+  try { return await fn(); } finally { await db.exec('reset role'); }
+}
+
+export async function closeDb(db) {
+  await db.close();
+}

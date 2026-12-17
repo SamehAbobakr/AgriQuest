@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Layers } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { getModulePaths, getPublishedModules, getModuleRooms } from '../lib/queries';
 import { useAuth } from '../context/AuthContext';
 import { BrowseToolbar, DIFFS, LearnCard, normAr } from '../components/LearnCards';
 import { roomsLabel, levelName } from '../lib/plural';
@@ -9,19 +10,20 @@ const RANK = { easy: 1, medium: 2, hard: 3, insane: 4 };
 
 // Published modules that live in a published path, with each module's rooms and (for signed-in learners) completion progress.
 export function useModulesData() {
-  const { user } = useAuth();
+  const { user } = useAuth(); const uid = user?.id;
   const [mods, setMods] = useState(null); const [err, setErr] = useState('');
   useEffect(() => {
     let alive = true;
     (async () => {
       const [ps, ms, rs, js] = await Promise.all([
-        supabase.from('paths').select('id,slug,name_ar,position').eq('published', true),
-        supabase.from('modules').select('id,slug,title,description,cover_url,position,path_id').eq('published', true).order('position'),
-        supabase.from('rooms').select('id,module_id,difficulty,position').eq('published', true),
-        user ? supabase.from('room_joins').select('room_id,completed_at') : Promise.resolve({ data: [], error: null }),
+        getModulePaths(),
+        getPublishedModules(),
+        getModuleRooms(),
+        uid ? supabase.from('room_joins').select('room_id,completed_at') : Promise.resolve({ data: [], error: null }),
       ]);
       if (!alive) return;
-      if (ps.error || ms.error || rs.error) { setErr('تعذر تحميل الموديولات'); return; }
+      if (ps.error || ms.error || rs.error || js.error) { setErr('تعذر تحميل الموديولات'); return; }
+      setErr('');
       const paths = new Map((ps.data || []).map((p) => [p.id, p]));
       const done = new Set((js.data || []).filter((j) => j.completed_at).map((j) => j.room_id));
       const byMod = new Map();
@@ -39,7 +41,7 @@ export function useModulesData() {
       setMods(list);
     })();
     return () => { alive = false; };
-  }, [user?.id]);
+  }, [uid]);
   return { mods, err, user };
 }
 

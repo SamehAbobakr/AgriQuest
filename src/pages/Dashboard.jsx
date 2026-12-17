@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowLeft, BookOpen, Bookmark, CalendarDays, Check, CheckCircle2, Circle, Clock, Flame, History, Lock,
@@ -8,6 +8,7 @@ import { supabase, DIFFICULTY, fmtMinutes } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { Bars, Thumb } from '../components/ui';
 import { levelName } from '../lib/plural';
+import { getLevels, getPublishedPaths, getRoomsCatalog, getLeaderboard } from '../lib/queries';
 
 const DAY = 86400000;
 const STATE_CHIP = {
@@ -91,7 +92,7 @@ export default function Dashboard() {
   const [lb, setLb] = useState(null);
   const [pathData, setPathData] = useState(undefined);
   const loc = useLocation();
-  const tabFromUrl = () => { const t = new URLSearchParams(loc.search).get('tab'); return t === 'saved' || t === 'recent' || t === 'current' ? t : null; };
+  const tabFromUrl = useCallback(() => { const t = new URLSearchParams(loc.search).get('tab'); return t === 'saved' || t === 'recent' || t === 'current' ? t : null; }, [loc.search]);
   const [learnTab, setLearnTab] = useState(() => tabFromUrl() || 'current');
   const [roomsTab, setRoomsTab] = useState('rec');
   const learnRef = useRef(null);
@@ -101,23 +102,24 @@ export default function Dashboard() {
     if (!t) return;
     setLearnTab(t);
     if (t === 'saved') requestAnimationFrame(() => learnRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  }, [loc.key]);
+  }, [loc.key, tabFromUrl]);
 
   useEffect(() => {
-    supabase.from('levels').select('*').order('level').then(({ data }) => setLevels(data || []));
-    supabase.from('paths').select('id,slug,name_ar,description,cover_url,difficulty,position,published').eq('published', true).order('position')
-      .then(({ data }) => setPaths(data || []));
+    // Stable reference data comes from the short-TTL cache (shared with the landing page / leaderboard).
+    getLevels().then(({ data }) => setLevels(data || []));
+    getPublishedPaths().then(({ data }) => setPaths(data || []));
+    getRoomsCatalog().then(({ data }) => setRooms(data || []));
+    getLeaderboard('weekly', 50, user?.id).then(({ data }) => setLb(data || null));
+    // Learner-specific reads are never cached; all of them run in parallel.
     supabase.rpc('paths_overview').then(({ data }) => setOverview(Object.fromEntries((data || []).map((x) => [x.path_id, x]))));
     supabase.from('room_joins').select(`joined_at, completed_at, rooms(${ROOM_COLS})`).order('joined_at', { ascending: false })
       .then(({ data }) => setJoins(Array.isArray(data) ? data.filter((j) => j.rooms && j.rooms.published !== false) : []));
     supabase.from('saved_rooms').select(`room_id, created_at, rooms(${ROOM_COLS})`).order('created_at', { ascending: false })
       .then(({ data }) => setSaved(Array.isArray(data) ? data.filter((x) => x.rooms && x.rooms.published !== false) : []));
-    supabase.from('rooms').select(ROOM_COLS).eq('published', true).order('position').then(({ data }) => setRooms(data || []));
     supabase.rpc('activity_calendar').then(({ data }) => setCal(data || null));
     supabase.rpc('badge_status').then(({ data }) => setBadges(Array.isArray(data) ? data : []));
     supabase.rpc('my_certificates').then(({ data }) => setCerts(Array.isArray(data) ? data : []));
-    supabase.rpc('leaderboard', { p_period: 'weekly', p_limit: 50 }).then(({ data }) => setLb(data || null));
-  }, []);
+  }, [user?.id]);
 
   const myJoins = useMemo(() => (joins || []).filter((j) => j.rooms), [joins]);
 

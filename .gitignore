@@ -2,3 +2,7 @@ node_modules
 dist
 .env
 .dev.vars
+artifacts/
+playwright-report/
+test-results/
+.wrangler/

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, Layers } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { getRoadmapPaths, getDomains, getSpecializations } from '../lib/queries';
 import { useAuth } from '../context/AuthContext';
 import { Bars, Ring, Shield, Thumb } from '../components/ui';
 import { BrowseToolbar, LearnCard, normAr } from '../components/LearnCards';
@@ -104,15 +105,21 @@ export function useRoadmapData() {
   const { user } = useAuth();
   const [paths, setPaths] = useState(null); const [stats, setStats] = useState({}); const [catalog, setCatalog] = useState({ domains: [], specs: [] }); const [err, setErr] = useState('');
   useEffect(() => {
+    let alive = true;
+    // The catalogue (paths, domains, specializations) is public and cached; paths_overview carries the
+    // caller's own progress, so it is always fetched fresh.
     Promise.all([
-      supabase.from('paths').select('id,slug,name_ar,description,cover_url,certificate_url,difficulty,access_status,position,specializations(id,name_ar,is_foundation,domains(id,name_ar,position))').eq('published', true).order('position'),
+      getRoadmapPaths(),
       supabase.rpc('paths_overview'),
-      supabase.from('domains').select('id,name_ar,position'),
-      supabase.from('specializations').select('id,name_ar,is_foundation,domains(id,name_ar,position)'),
+      getDomains(),
+      getSpecializations(),
     ]).then(([p, o, d, sp]) => {
+      if (!alive) return;
       if (p.error || o.error) return setErr('تعذر تحميل المسارات');
-      setCatalog({ domains: d.data || [], specs: sp.data || [] }); setPaths(p.data); setStats(Object.fromEntries((o.data || []).map((x) => [x.path_id, x])));
+      setErr('');
+      setCatalog({ domains: d.data || [], specs: sp.data || [] }); setPaths(p.data || []); setStats(Object.fromEntries((o.data || []).map((x) => [x.path_id, x])));
     });
+    return () => { alive = false; };
   }, [user?.id]);
   return { paths, stats, err, user, catalog };
 }
