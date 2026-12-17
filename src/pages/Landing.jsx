@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Clock, Map as MapIcon, Layers, Trophy } from 'lucide-react';
 import { supabase, fmtMinutes } from '../lib/supabase';
 import { Bars, HeroArt, Thumb } from '../components/ui';
 import { Roadmap, useRoadmapData } from './Paths';
 
 export default function Landing() {
-  const [rooms, setRooms] = useState(null); const [err, setErr] = useState(''); const [tab, setTab] = useState('roadmap');
+  const [rooms, setRooms] = useState(null); const [err, setErr] = useState('');
+  const [sp, setSp] = useSearchParams();
+  const tab = sp.get('tab') === 'rooms' ? 'rooms' : 'roadmap';
+  const setTab = (k) => setSp(k === 'rooms' ? { tab: 'rooms' } : {}, { replace: true });
   const rm = useRoadmapData();
   useEffect(() => { supabase.from('rooms').select('id,slug,title,description,cover_url,difficulty,est_minutes').order('position').then(({ data, error }) => error ? setErr('تعذر تحميل الغرف') : setRooms(data)); }, []);
   const TABS = [['roadmap', 'خريطة الطريق', MapIcon], ['rooms', 'الغرف', Layers]];

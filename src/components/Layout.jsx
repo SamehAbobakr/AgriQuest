@@ -62,9 +62,10 @@ export function Layout() {
   }, [user?.id, profile?.xp]);
   useEffect(() => { if (user) supabase.from('levels').select('*').order('level').then(({ data }) => setLevels(data || [])); }, [user?.id]);
   const full = loc.pathname.startsWith('/rooms/');
+  const bare = loc.pathname === '/login';
   const initial = (profile?.username || profile?.full_name || '?')[0];
   return (<>
-    <header className="top"><div className="wrap bar">
+    {!bare && <header className="top"><div className="wrap bar">
       <Link to="/" className="brand" aria-label="AgriQuest — الرئيسية">
         <span className="logo"><Sprout size={26} aria-hidden /></span>
         <span><bdi>Agri</bdi><small><bdi>Quest</bdi></small></span>
@@ -85,13 +86,13 @@ export function Layout() {
           <summary aria-label="قائمة الحساب">{profile?.avatar_url ? <img className="avatar" src={profile.avatar_url} alt="" /> : <span className="avatar">{initial}</span>}</summary>
           <div className="pop">
             <div className="who"><bdi>{profile?.username}</bdi></div>
-            <Link to="/dashboard"><UserRound size={16} aria-hidden /> ملفي</Link>
+            <Link to={profile?.username ? `/u/${profile.username}` : '/dashboard'}><UserRound size={16} aria-hidden /> ملفي الشخصي</Link>
             <button onClick={signOut}><LogOut size={16} aria-hidden /> تسجيل الخروج</button>
           </div>
         </details></>)
         : <Link className="btn" to="/login">دخول / تسجيل</Link>}
-    </div></header>
-    <main className={full ? 'full' : 'wrap'}><Outlet /></main>
+    </div></header>}
+    <main className={full || bare ? 'full' : 'wrap'}><Outlet /></main>
   </>);
 }
 export function Protected({ children }) {

@@ -8,3 +8,6 @@
 - tractor-gearbox.jpg — "Farmall F-20 tractor transmission VA1" (Wikimedia Commons, CC BY-SA) — https://upload.wikimedia.org/wikipedia/commons/1/1a/Farmall_F-20_tractor_transmission_VA1.jpg
 - tractor-wheels.jpg — crop from "Ford 8N tractor, side view" (Wikimedia Commons, CC BY-SA)
 - tractor-plow.jpg — "Tractor ploughing potato field" (Flickr, CC BY) — https://live.staticflickr.com/65535/52152987493_2d70762234_b.jpg
+
+# صور أخرى
+- `public/auth-farm.jpg` — "20150827-NRCS-LSC-0366" (USDA NRCS, Public Domain / Flickr) — https://live.staticflickr.com/702/23235232651_7d08d558b5_b.jpg
