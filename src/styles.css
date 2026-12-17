@@ -1404,3 +1404,8 @@ html[data-theme=light] .rt-code-i{background:rgba(18,33,46,.07)}
 .rh-progress{height:18px;margin:0;background:linear-gradient(270deg,#1d2e51,#1c2c48 25%,#2d4870 70%)}
 .rh-progress i{max-width:100%;background:#1153e4}
 .rh-progress span{line-height:18px;font-size:.8125rem;color:#fff}
+
+/* أسئلة المهمة: نفس السمك قبل وبعد الحل، وشكل باهت بعد الإجابة */
+.task-b .q-item .q-input,.task-b .q-item .q-row .btn{height:40px;min-height:40px;border-width:1px;font-size:.95rem;font-weight:600}
+.task-b .q-item .q-input.solved{background:rgba(55,163,38,.05);border-color:rgba(55,163,38,.4);opacity:.6}
+.task-b .q-item .q-row .solved-btn{opacity:.45}

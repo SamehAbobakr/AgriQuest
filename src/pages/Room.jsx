@@ -263,7 +263,7 @@ function RoomView() {
                         {!sv && q.hint && <button type="button" className="btn hint-btn" aria-label="تلميح" title="تلميح" aria-expanded={!!hintOn[hk]} onClick={() => setHintOn((o) => ({ ...o, [hk]: !o[hk] }))}><Lightbulb size={18} aria-hidden /></button>}
                       </div>
                       {!sv && q.hint && hintOn[hk] && <p className="hint-text">{q.hint}</p>}
-                      {f && <p role="status" className={`fb ${f.ok ? 'good' : 'bad'}`}>{f.text}</p>}
+                      {f && (!f.ok || /شارة|أكملت/.test(f.text)) && <p role="status" className={`fb ${f.ok ? 'good' : 'bad'}`}>{f.text}</p>}
                     </form>); })}
                   {hasMain && (<form className={`q-item ${mainOk ? 'solved' : ''}`} onSubmit={(e) => { e.preventDefault(); if (!mainOk) submit(t); }}>
                     <div className="q-text"><p>{t.kind === 'lab' ? 'حل السؤال العملي في المختبر، ما العلم الذي ظهر لك؟' : isFlag ? 'ما العلم الذي وجدته؟' : 'ما إجابة المهمة؟'}</p></div>
@@ -273,7 +273,7 @@ function RoomView() {
                       {!mainOk && t.kind !== 'lab' && t.hint && <button type="button" className="btn hint-btn" aria-label="تلميح" title="تلميح" aria-expanded={!!hintOn[`t${t.id}`]} onClick={() => setHintOn((o) => ({ ...o, [`t${t.id}`]: !o[`t${t.id}`] }))}><Lightbulb size={18} aria-hidden /></button>}
                     </div>
                     {!mainOk && t.kind !== 'lab' && t.hint && hintOn[`t${t.id}`] && <p className="hint-text">{t.hint}</p>}
-                    {fb[t.id] && <p role="status" className={`fb ${fb[t.id].ok ? 'good' : 'bad'}`}>{fb[t.id].text}</p>}
+                    {fb[t.id] && (!fb[t.id].ok || /شارة|أكملت/.test(fb[t.id].text)) && <p role="status" className={`fb ${fb[t.id].ok ? 'good' : 'bad'}`}>{fb[t.id].text}</p>}
                   </form>)}
                 </section>)}
             </div></div></div>
