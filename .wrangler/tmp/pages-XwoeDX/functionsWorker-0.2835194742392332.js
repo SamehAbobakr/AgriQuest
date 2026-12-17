@@ -8,22 +8,29 @@ var json = /* @__PURE__ */ __name((d, s = 200) => new Response(JSON.stringify(d)
 async function onRequestPost({ request, env }) {
   const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) return json({ error: "\u063A\u064A\u0631 \u0645\u0635\u0631\u062D" }, 401);
-  const chk = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/is_admin`, {
-    method: "POST",
-    headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: "{}"
-  });
-  if (!chk.ok) return json({ error: "\u062C\u0644\u0633\u0629 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D\u0629" }, 401);
-  if (await chk.json() !== true) return json({ error: "\u0644\u0644\u0645\u0634\u0631\u0641\u064A\u0646 \u0641\u0642\u0637" }, 403);
+  const headers = { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` };
+  const who = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers });
+  if (!who.ok) return json({ error: "\u062C\u0644\u0633\u0629 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D\u0629" }, 401);
+  const { id: uid } = await who.json();
   const form = await request.formData();
   const file = form.get("file");
-  const folder = FOLDERS.includes(form.get("folder")) ? form.get("folder") : "misc";
+  const avatar = form.get("folder") === "avatars";
+  if (!avatar) {
+    const chk = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/is_admin`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: "{}" });
+    if (!chk.ok || await chk.json() !== true) return json({ error: "\u0644\u0644\u0645\u0634\u0631\u0641\u064A\u0646 \u0641\u0642\u0637" }, 403);
+  }
+  const folder = avatar ? `avatars/${uid}` : FOLDERS.includes(form.get("folder")) ? form.get("folder") : "misc";
   if (!(file instanceof File)) return json({ error: "\u0644\u0627 \u064A\u0648\u062C\u062F \u0645\u0644\u0641" }, 400);
   const ext = TYPES[file.type];
   if (!ext) return json({ error: "\u0627\u0644\u0635\u064A\u063A\u0629 \u063A\u064A\u0631 \u0645\u062F\u0639\u0648\u0645\u0629 (PNG / JPG / WebP)" }, 415);
-  if (file.size > 5 * 1024 * 1024) return json({ error: "\u0627\u0644\u062D\u062C\u0645 \u0627\u0644\u0623\u0642\u0635\u0649 5MB" }, 413);
+  if (file.size > (avatar ? 1 : 5) * 1024 * 1024) return json({ error: `\u0627\u0644\u062D\u062C\u0645 \u0627\u0644\u0623\u0642\u0635\u0649 ${avatar ? 1 : 5}MB` }, 413);
   const key = `${folder}/${crypto.randomUUID()}.${ext}`;
   await env.MEDIA.put(key, file.stream(), { httpMetadata: { contentType: file.type } });
+  if (avatar) {
+    const { objects } = await env.MEDIA.list({ prefix: `${folder}/` });
+    const old = objects.sort((p, q) => q.uploaded - p.uploaded).slice(3).map((o) => o.key);
+    if (old.length) await env.MEDIA.delete(old);
+  }
   return json({ url: `${env.R2_PUBLIC_URL.replace(/\/$/, "")}/${key}` });
 }
 __name(onRequestPost, "onRequestPost");
@@ -52,8 +59,9 @@ async function onRequestGet({ request, env, params }) {
 <meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(`${url.origin}/og-certificate.png`)}">`;
     const out = new HTMLRewriter().on("head", { element(el) {
       el.append(tags, { html: true });
-    } }).transform(page);
+    } }).transform(page.clone());
     const h = new Headers(out.headers);
+    h.delete("content-length");
     h.set("Cache-Control", "public, max-age=300");
     return new Response(out.body, { status: 200, headers: h });
   } catch {
@@ -62,7 +70,7 @@ async function onRequestGet({ request, env, params }) {
 }
 __name(onRequestGet, "onRequestGet");
 
-// ../.wrangler/tmp/pages-j2aSUF/functionsRoutes-0.7173546439926973.mjs
+// ../.wrangler/tmp/pages-XwoeDX/functionsRoutes-0.0010517957880413764.mjs
 var routes = [
   {
     routePath: "/api/upload",

@@ -1,19 +1,22 @@
 -- مهمة «اكتشف ما يحدث داخل محرك الجرار»: المهمة الثانية في غرفة «هندسة القوى والآلات» (بدون أي تعديل على المهمة الأولى).
--- لاب جديد lab_type = 'engine': قسمان تعليميان بصور حقيقية + سؤال لكل قسم + لاب عملي (نقاط على صورة محرك مقطوع)
--- + محاكاة متحركة لحركة المكبس + تحدٍ عملي. العلم: AQ{engine_power}.
--- آمن للتنفيذ أكثر من مرة.
+-- النسخة النهائية:
+--   * الشرح الكامل (فقرات + خطوط عريضة + جداول + صور حقيقية + خلاصات) داخل نص المهمة (tasks.body)، ويُعرض منسّقًا في لوحة المهمة.
+--   * اللاب (lab_type = 'engine') عملي فقط: نقاط على صورة محرك مقطوع (المكبس/الأسطوانة/ذراع التوصيل/عمود المرفق)
+--     + محاكاة متحركة لحركة المكبس + تحدٍ عملي + أسئلة نظرية (3 أسئلة، منها سؤال إضافي غير التحدي العملي).
+--   * العلم: AQ{engine_power}.
+-- آمن للتنفيذ أكثر من مرة. لو كنت نفّذت نسخة أقدم من هذا الملف فنفّذ 029 (أو أعد تنفيذ هذا الملف) للتحديث.
 
--- 1) تطبيع النص العربي (نفس التعريف المستخدم في لاب الجرار، مكرر هنا ليعمل الملف بشكل مستقل)
+-- 1) تطبيع النص العربي
 create or replace function _norm_ar(p text) returns text language sql immutable as $$
   select translate(regexp_replace(coalesce(p, ''), '[[:space:]ً-ٰـ]', '', 'g'), 'أإآٱىة', 'اااايه')
 $$;
 
--- 2) السماح بنوع اللاب الجديد 'engine' في قيد tasks.lab_type مع الحفاظ على 'tractor' وباقي الأنواع
+-- 2) السماح بنوع اللاب 'engine' في قيد tasks.lab_type مع الحفاظ على 'tractor' وباقي الأنواع
 alter table tasks drop constraint if exists tasks_lab_type_check;
 alter table tasks add constraint tasks_lab_type_check check (lab_type is null or lab_type in
   ('image_match','drag_drop','multiple_choice','calc','diagnosis','simulation','hotspots','tractor','engine'));
 
--- 3) submit_lab: نفس التعريف الحالي مع إضافة حالة 'engine' فقط (كل الحالات القديمة كما هي)
+-- 3) submit_lab: نفس التعريف الحالي مع فرع 'engine' (يتحقق من الأسئلة النظرية الثلاثة + التحدي العملي + الأجزاء المكتشفة)
 create or replace function submit_lab(p_task uuid, p_response jsonb) returns jsonb language plpgsql security definer set search_path=public as $$
 declare uid uuid := auth.uid(); t tasks; k jsonb; f text; ok boolean := false;
 begin
@@ -44,15 +47,17 @@ begin
         and coalesce(k->>'word', '') <> '' and _norm_ar(p_response->>'word') = _norm_ar(k->>'word')
         and jsonb_typeof(k->'order') = 'array' and coalesce(p_response->'order', '[]'::jsonb) = k->'order';
     when 'engine' then
-      -- سؤال القسم 1 + سؤال القسم 2 + التحدي العملي: لكل سؤال إجابة صحيحة واحدة فقط في المفتاح
-      ok := jsonb_typeof(k->'q1_options') = 'object' and jsonb_typeof(k->'q2_options') = 'object' and jsonb_typeof(k->'challenge_options') = 'object'
-        and exists(select 1 from jsonb_each(k->'q1_options') e where e.value->>'correct' = 'true')
+      -- لكل سؤال (نظري 1، نظري 2، نظري 3، التحدي العملي) إجابة صحيحة واحدة محددة في المفتاح ويجب أن يختارها المتعلم
+      ok := jsonb_typeof(k->'q1_options') = 'object' and exists(select 1 from jsonb_each(k->'q1_options') e where e.value->>'correct' = 'true')
         and coalesce((select array_agg(e.key order by e.key) from jsonb_each(k->'q1_options') e where e.value->>'correct' = 'true'), '{}')
           = coalesce((select array_agg(e.key order by e.key) from jsonb_each(k->'q1_options') e where e.key = p_response->>'q1' and e.value->>'correct' = 'true'), '{}')
-        and exists(select 1 from jsonb_each(k->'q2_options') e where e.value->>'correct' = 'true')
+        and jsonb_typeof(k->'q2_options') = 'object' and exists(select 1 from jsonb_each(k->'q2_options') e where e.value->>'correct' = 'true')
         and coalesce((select array_agg(e.key order by e.key) from jsonb_each(k->'q2_options') e where e.value->>'correct' = 'true'), '{}')
           = coalesce((select array_agg(e.key order by e.key) from jsonb_each(k->'q2_options') e where e.key = p_response->>'q2' and e.value->>'correct' = 'true'), '{}')
-        and exists(select 1 from jsonb_each(k->'challenge_options') e where e.value->>'correct' = 'true')
+        and jsonb_typeof(k->'q3_options') = 'object' and exists(select 1 from jsonb_each(k->'q3_options') e where e.value->>'correct' = 'true')
+        and coalesce((select array_agg(e.key order by e.key) from jsonb_each(k->'q3_options') e where e.value->>'correct' = 'true'), '{}')
+          = coalesce((select array_agg(e.key order by e.key) from jsonb_each(k->'q3_options') e where e.key = p_response->>'q3' and e.value->>'correct' = 'true'), '{}')
+        and jsonb_typeof(k->'challenge_options') = 'object' and exists(select 1 from jsonb_each(k->'challenge_options') e where e.value->>'correct' = 'true')
         and coalesce((select array_agg(e.key order by e.key) from jsonb_each(k->'challenge_options') e where e.value->>'correct' = 'true'), '{}')
           = coalesce((select array_agg(e.key order by e.key) from jsonb_each(k->'challenge_options') e where e.key = p_response->>'challenge' and e.value->>'correct' = 'true'), '{}')
         -- يجب اكتشاف كل الأجزاء الأربعة في صورة المحرك المقطوع
@@ -86,11 +91,10 @@ begin
   return _record(uid, t, ok) || jsonb_build_object('explanation', case when ok then k->>'explanation' end);
 end $$;
 
--- 4) إضافة المهمة الثانية (ترتيب 2) في غرفة «هندسة القوى والآلات» — المهمة الأولى (ترتيب 1) لا تُلمس
+-- 4) إضافة/تحديث المهمة الثانية (ترتيب 2) في غرفة «هندسة القوى والآلات» — المهمة الأولى (ترتيب 1) لا تُلمس
 do $$
-declare r uuid; t uuid; v_flag text := 'AQ{engine_power}'; v_key jsonb; v_cfg jsonb; v_body text;
+declare r uuid; t uuid; v_flag text := 'AQ{engine_power}'; v_key jsonb; v_cfg jsonb; v_body text; v_hint text;
   v_title text := 'اكتشف ما يحدث داخل محرك الجرار';
-  v_hint text := 'المكبس يتحرك لأعلى وأسفل داخل الأسطوانة، وذراع التوصيل ينقل الحركة إلى العمود الذي يدور. وتذكّر: PTO = مأخذ قدرة خلفي، ووقود الجرارات الأشهر هو السولار.';
   -- لو ظهر خطأ «لم يتم تحديد الغرفة» اكتب هنا slug الغرفة (الجزء الأخير من رابطها)
   room_slug text := 'agri-eng-power-machinery';
 begin
@@ -107,15 +111,63 @@ begin
   end if;
   if r is null then raise exception 'لم يتم تحديد غرفة هندسة القوى والآلات: اكتب room_slug أعلى الملف'; end if;
 
-  v_body := $b$اكتشف ما يحدث داخل محرك الجرار — Inside the Tractor Engine (5–8 دقائق)
+  v_hint := 'المكبس يتحرك لأعلى وأسفل داخل الأسطوانة، وذراع التوصيل ينقل الحركة إلى العمود الذي يدور. وتذكّر: PTO = مأخذ قدرة خلفي، ووقود الجرارات الأشهر هو السولار.';
 
-كيف يتحول وقود مثل السولار إلى قوة تحرك جرارًا كاملًا؟ في هذه المهمة قسمان قصيران بصور حقيقية، ثم لاب عملي داخل محرك جرار:
+  v_body := $b$## كيف يتحوّل الوقود إلى حركة داخل الجرار؟
 
-1) من الوقود إلى الحركة: كيف يحوّل محرك الديزل احتراق الوقود إلى حركة ميكانيكية تصل إلى العجلات؟ + سؤال سريع.
-2) هل كل قوة المحرك تذهب إلى العجلات؟ تعرّف على عمود الإدارة الخلفي (PTO) + سؤال سريع.
-3) اللاب العملي: على صورة حقيقية لمحرك ديزل مقطوع، اضغط على النقاط واكتشف: المكبس، الأسطوانة، ذراع التوصيل، وعمود المرفق (صورة مقربة واسم عربي وإنجليزي ووظيفة مبسطة لكل جزء).
-4) شاهد المحاكاة المتحركة: المكبس يتحرك لأعلى وأسفل (حركة ترددية) وذراع التوصيل ينقل الحركة إلى عمود المرفق فيدور (حركة دورانية).
-5) أجب عن التحدي العملي: أي جزء يحوّل الحركة الترددية إلى حركة دورانية؟ عند نجاحك في كل الخطوات يظهر لك العلم، اكتبه في خانة الإجابة بالأسفل لإتمام المهمة.$b$;
+الجرار الزراعي آلة ضخمة، لكن كل حركتها تبدأ من **محرك** يحوّل الطاقة المخزنة في الوقود إلى **حركة ميكانيكية**. في هذه المهمة ستتعرّف على رحلة الطاقة من خزان الوقود حتى العجلات، ثم تدخل المختبر لتستكشف أجزاء المحرك بنفسك.
+
+![محرك ديزل حقيقي داخل جرار زراعي أخضر وغطاء المحرك مفتوح](/labs/engine-diesel.jpg "محرك ديزل حقيقي لجرار زراعي (Oliver Super 77) — الصورة: Acroterion، رخصة CC BY-SA 4.0، ويكيميديا كومنز")
+
+## 1) من الوقود إلى الحركة
+
+في محرك الجرار (محرك **الديزل**) يختلط **السولار** بالهواء المضغوط داخل **الأسطوانة**، فيشتعل ويحترق. تتحوّل طاقة الاحتراق إلى **طاقة حرارية** وضغط شديد يدفع **المكبس** لأسفل، فتتحول إلى **حركة ميكانيكية** تنقلها الأجزاء حتى تصل إلى العجلات.
+
+| المرحلة | ما الذي يحدث؟ | النتيجة |
+|---|---|---|
+| 1. الاحتراق | يشتعل السولار مع الهواء المضغوط داخل الأسطوانة | طاقة حرارية وضغط شديد |
+| 2. حركة المكبس | الضغط يدفع المكبس لأسفل داخل الأسطوانة | **حركة ترددية** (أعلى/أسفل) |
+| 3. دوران عمود المرفق | ذراع التوصيل ينقل حركة المكبس إلى عمود المرفق | **حركة دورانية** |
+| 4. نقل الحركة | القابض وناقل الحركة والتروس التفاضلية تنقل الدوران وتضبطه | عزم مناسب لجرّ المعدات |
+| 5. العجلات | العجلات المحركة تدور وتدفع الجرار | الجرار يتحرك ويجرّ الآلات |
+
+> **لماذا السولار غالبًا في الجرارات؟** لأن محرك الديزل يعطي **عزمًا كبيرًا** عند السرعات المنخفضة، ويستهلك **وقودًا أقل** في الأحمال الثقيلة مثل الحرث والجرّ، وهو مناسب للعمل الشاق الطويل في الحقول.
+
+### خلاصة القسم
+
+**سولار + هواء ← احتراق داخل الأسطوانة ← حركة ترددية للمكبس ← حركة دورانية لعمود المرفق ← ناقل الحركة ← العجلات.**
+
+## 2) هل كل قوة المحرك تذهب إلى العجلات؟
+
+**لا.** جزء من قدرة المحرك يمر عبر ناقل الحركة لتحريك العجلات، وجزء آخر يخرج من **عمود الإدارة الخلفي (PTO — Power Take-Off)** في مؤخرة الجرار؛ وهو عمود دوّار يوصَل بمأخذ القدرة في الآلة الزراعية لتشتغل بنفس المحرك.
+
+![عمود الإدارة الخلفي PTO في مؤخرة جرار موصولًا بآلة زراعية](/labs/tractor-pto.jpg "عمود الإدارة الخلفي (PTO) موصولًا بآلة زراعية خلف الجرار — الصورة: MarkusHagenlocher، رخصة CC BY-SA 3.0، ويكيميديا كومنز")
+
+| وجهة القدرة | كيف تصل؟ | أمثلة |
+|---|---|---|
+| **العجلات** (نقل الحركة) | المحرك ← القابض ← ناقل الحركة ← التروس التفاضلية ← العجلات | تحريك الجرار وجرّ المحاريث والمقطورات |
+| **عمود الإدارة الخلفي (PTO)** | عمود دوّار في مؤخرة الجرار يوصَل بمأخذ القدرة في الآلة | الرشاشات، المحشات، آلات فرم المخلفات |
+
+> **تذكّر:** PTO اختصار **Power Take-Off** أي «مأخذ القدرة». وظيفته **نقل القدرة من المحرك لتشغيل بعض الآلات الزراعية**، وليس زيادة سرعة الجرار أو تبريد المحرك أو توجيه العجلات.
+
+## 3) الأجزاء التي ستستكشفها داخل المحرك
+
+هذه هي الأجزاء الأربعة الرئيسية التي ستبحث عنها في صورة المحرك المقطوع داخل المختبر:
+
+| الجزء | الاسم بالإنجليزية | صورته الحقيقية | وظيفته ببساطة |
+|---|---|---|---|
+| **المكبس** | Piston | ![المكبس داخل الأسطوانة](/labs/engine-piston.jpg) | يتحرك لأعلى وأسفل داخل الأسطوانة، ويستقبل قوة الاحتراق |
+| **الأسطوانة** | Cylinder | ![تجويف الأسطوانة والصمامات](/labs/engine-cylinder.jpg) | التجويف الذي يحدث فيه الاحتراق ويتحرك داخله المكبس |
+| **ذراع التوصيل** | Connecting Rod | ![ذراع التوصيل](/labs/engine-connecting-rod.jpg) | يربط المكبس بعمود المرفق وينقل إليه الحركة |
+| **عمود المرفق** | Crankshaft | ![عمود المرفق وثقل الموازنة](/labs/engine-crankshaft.jpg) | يحوّل الحركة الترددية للمكبس إلى حركة دورانية |
+
+## 4) دورك في المختبر العملي
+
+الشرح انتهى، ودورك الآن في **المختبر**:
+
+- اضغط على **النقاط المرقّمة** في صورة المحرك المقطوع لتكتشف الأجزاء الأربعة: صورة مقربة لكل جزء واسمه بالعربي والإنجليزي ووظيفته.
+- شاهد **المحاكاة المتحركة** للمكبس وذراع التوصيل وعمود المرفق، وتأكد بنفسك كيف تتحول الحركة الترددية إلى حركة دورانية.
+- أجب عن **التحدي العملي** ثم **الأسئلة النظرية**، وعند نجاحك في كل الخطوات سيظهر لك **العلم** لتكتبه في خانة الإجابة بالأسفل.$b$;
 
   v_cfg := $j${
     "scene":"engine","flag":true,
@@ -133,6 +185,13 @@ begin
       {"id":"c","text":"تبريد المحرك"},
       {"id":"d","text":"توجيه العجلات الأمامية"}
     ],
+    "q3_prompt":"أي جزء يتحرك لأعلى وأسفل داخل الأسطوانة ويستقبل قوة الاحتراق مباشرة؟",
+    "q3_options":[
+      {"id":"a","text":"المكبس (Piston)"},
+      {"id":"b","text":"عمود المرفق (Crankshaft)"},
+      {"id":"c","text":"الأسطوانة (Cylinder)"},
+      {"id":"d","text":"عمود الإدارة الخلفي (PTO)"}
+    ],
     "challenge_prompt":"أي جزء داخل المحرك يحوّل الحركة الترددية للمكبس (أعلى/أسفل) إلى حركة دورانية؟",
     "challenge_options":[
       {"id":"piston","text":"المكبس (Piston)"},
@@ -145,9 +204,10 @@ begin
   v_key := $k${
     "q1_options":{"a":{"correct":false},"b":{"correct":true},"c":{"correct":false},"d":{"correct":false}},
     "q2_options":{"a":{"correct":false},"b":{"correct":true},"c":{"correct":false},"d":{"correct":false}},
+    "q3_options":{"a":{"correct":true},"b":{"correct":false},"c":{"correct":false},"d":{"correct":false}},
     "challenge_options":{"piston":{"correct":false},"cylinder":{"correct":false},"rod":{"correct":false},"crankshaft":{"correct":true}},
     "parts":["piston","cylinder","rod","crankshaft"],
-    "explanation":"الوقود الغالب في محركات الجرارات الزراعية هو السولار (الديزل)؛ لأن محرك الديزل يعطي عزمًا كبيرًا ويستهلك وقودًا أقل عند الأحمال الثقيلة. ووظيفة عمود الإدارة الخلفي (PTO) هي نقل القدرة من المحرك لتشغيل بعض الآلات الزراعية مثل الرشاشات والمحشات وآلات الفرم، وليس زيادة السرعة أو التبريد أو التوجيه. وداخل المحرك يتحرك المكبس لأعلى وأسفل (حركة ترددية) داخل الأسطوانة، وينقل ذراع التوصيل هذه الحركة إلى عمود المرفق الذي يحوّلها إلى حركة دورانية تدير ناقل الحركة ثم العجلات."
+    "explanation":"الوقود الغالب في محركات الجرارات الزراعية هو السولار (الديزل)؛ لأن محرك الديزل يعطي عزمًا كبيرًا ويستهلك وقودًا أقل عند الأحمال الثقيلة. ووظيفة عمود الإدارة الخلفي (PTO) هي نقل القدرة من المحرك لتشغيل بعض الآلات الزراعية مثل الرشاشات والمحشات وآلات الفرم، وليس زيادة السرعة أو التبريد أو التوجيه. وداخل الأسطوانة يتحرك المكبس لأعلى وأسفل (حركة ترددية) مستقبلًا قوة الاحتراق مباشرة، وينقل ذراع التوصيل هذه الحركة إلى عمود المرفق الذي يحوّلها إلى حركة دورانية تدير ناقل الحركة ثم العجلات."
   }$k$::jsonb;
 
   select id into t from tasks where room_id = r and lab_type = 'engine' order by position, id limit 1;

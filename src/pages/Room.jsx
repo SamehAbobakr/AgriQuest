@@ -4,6 +4,7 @@ import { ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLin
 import { supabase, DIFFICULTY, fmtMinutes } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import LabConsole, { labInit } from '../components/labs/Lab';
+import RichText from '../components/RichText';
 import { Bars, Ring, Thumb } from '../components/ui';
 import { youtubeEmbed, parseLinks } from '../lib/youtube';
 import { levelName } from '../lib/plural';
@@ -21,6 +22,7 @@ function RoomView() {
   const [split, setSplit] = useState(46); const [sib, setSib] = useState(null); const [labOpen, setLabOpen] = useState(false); const [full, setFull] = useState(false);
   const box = useRef(null); const consoleEl = useRef(null);
   const [mine, setMine] = useState({}); const [saved, setSaved] = useState(false); const [saveBusy, setSaveBusy] = useState(false);
+  const [qs, setQs] = useState({}); const [qdone, setQdone] = useState({}); const [qans, setQans] = useState({}); const [qfb, setQfb] = useState({}); const [qbusy, setQbusy] = useState(null);
 
   const load = useCallback(async () => {
     const { data: r } = await supabase.from('rooms').select('*, paths(slug,name_ar)').eq('slug', slug).maybeSingle();
@@ -28,10 +30,17 @@ function RoomView() {
     const { data: s } = await supabase.rpc('room_status', { p_room: r.id }); setSt(s);
     const [{ data: j }, { data: t }, { data: c }, { data: sv }] = await Promise.all([
       supabase.from('room_joins').select('*').eq('room_id', r.id).maybeSingle(),
-      supabase.from('tasks').select('id,position,title,body,kind,points,hint,image_url,links,lab_type,lab_config').eq('room_id', r.id).order('position'),
+      supabase.from('tasks').select('id,position,title,body,kind,points,hint,image_url,links,lab_type,lab_config,main_answer').eq('room_id', r.id).order('position'),
       supabase.from('task_completions').select('task_id'),
       supabase.from('saved_rooms').select('room_id').eq('room_id', r.id).maybeSingle()]);
     const list = t || []; const d = new Set((c || []).map((x) => x.task_id));
+    if (list.length) {
+      const [{ data: qrows }, { data: qc }] = await Promise.all([
+        supabase.from('task_questions').select('id,task_id,position,prompt,hint,placeholder,kind').in('task_id', list.map((x) => x.id)).order('position'),
+        user ? supabase.from('question_completions').select('question_id,answer') : Promise.resolve({ data: [] })]);
+      const g = {}; (qrows || []).forEach((q) => { (g[q.task_id] ||= []).push(q); });
+      setQs(g); setQdone(Object.fromEntries((qc || []).map((x) => [x.question_id, x.answer || ''])));
+    }
     setJoined(j); setSaved(!!sv); setTasks(list); setDone(d);
     if (d.size) { const { data: m } = await supabase.rpc('my_answers', { p_room: r.id }); setMine((o) => ({ ...o, ...(m || {}) })); }
     setLabVals((v) => { const n = { ...v }; list.forEach((x) => { if (x.kind === 'lab' && n[x.id] === undefined) n[x.id] = labInit(x); }); return n; });
@@ -51,6 +60,7 @@ function RoomView() {
   }
   const verdict = (data) => {
     if (data.flag) return 'إجابة صحيحة! ظهر لك العلم';
+    if (data.pending_questions) return 'إجابة صحيحة — أجب عن أسئلة المهمة لتكتمل';
     const text = data.correct ? (data.points ? `إجابة صحيحة (+${data.points} XP)` : 'إجابة صحيحة (أنجزت سابقا)') : 'إجابة غير صحيحة، حاول مرة أخرى';
     const bn = data.new_badges?.length ? ` — شارة جديدة: ${data.new_badges.map((b) => b.name).join('، ')}` : '';
     return (data.room_completed ? `${text} — أكملت الغرفة!` : text) + bn;
@@ -62,6 +72,20 @@ function RoomView() {
     if (data.correct) setMine((o) => ({ ...o, [t.id]: (ans[t.id] || '').trim() }));
     await load(); refreshProfile();
   }
+  async function submitQuestion(t, q) {
+    setQbusy(q.id);
+    const { data, error } = await supabase.rpc('submit_question', { p_question: q.id, p_answer: qans[q.id] || '' });
+    setQbusy(null);
+    if (error) return setQfb((s) => ({ ...s, [q.id]: { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } }));
+    let text = 'إجابة غير صحيحة، حاول مرة أخرى';
+    if (data.correct) {
+      if (data.task_completed) text = verdict(data);
+      else if (data.needs_main) text = 'إجابة صحيحة — بقي الجزء العملي أو العلم لتكتمل المهمة';
+      else text = data.remaining ? `إجابة صحيحة — بقي ${data.remaining} من الأسئلة` : 'إجابة صحيحة';
+    }
+    setQfb((s) => ({ ...s, [q.id]: { ok: data.correct, text } }));
+    if (data.correct) { setQdone((o) => ({ ...o, [q.id]: (qans[q.id] || '').trim() })); await load(); refreshProfile(); }
+  }
   async function submitLab(t, response) {
     setBusy(t.id);
     const { data, error } = await supabase.rpc('submit_lab', { p_task: t.id, p_response: response });
@@ -69,7 +93,7 @@ function RoomView() {
     setLabRes((s) => ({ ...s, [t.id]: r })); setBusy(null);
     if (!error) { await load(); refreshProfile(); }
   }
-  function openTask(t) { setOpen(open === t.id ? null : t.id); if (t.kind === 'lab') { setActive(t.id); } }
+  function openTask(t) { const opening = open !== t.id; setOpen(opening ? t.id : null); if (t.kind === 'lab') { setActive(t.id); if (opening && joined && !labOpen && window.matchMedia('(min-width:901px)').matches) { setLabOpen(true); showSplit(); } } }
   const showSplit = () => setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   function toLab(t) { setActive(t.id); setLabOpen(true); showSplit(); consoleEl.current?.scrollTo({ top: 0, behavior: 'smooth' }); }
   async function toggleSave() {
@@ -177,14 +201,14 @@ function RoomView() {
               <span className="tn">المهمة <bdi>{i + 1}</bdi></span>
               <span className="dot" aria-label={ok ? 'مكتملة' : 'غير مكتملة'}>{ok && <Check size={12} aria-hidden />}</span>
               <span className="tt">{t.title}</span>
-              <span className="tr"><span className="chip"><bdi>{t.points} XP</bdi></span>{t.kind === 'lab' && <FlaskConical size={18} aria-hidden />}{isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}</span>
+              <span className="tr">{(qs[t.id] || []).length > 0 && <span className="chip" title="الأسئلة المحلولة"><bdi>{ok ? qs[t.id].length : qs[t.id].filter((q) => qdone[q.id] !== undefined).length}/{qs[t.id].length}</bdi></span>}<span className="chip"><bdi>{t.points} XP</bdi></span>{t.kind === 'lab' && <FlaskConical size={18} aria-hidden />}{isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}</span>
             </button>
             <div className={`task-wrap${isOpen ? ' open' : ''}`}><div><div className="task-b">
               {t.kind === 'lab' && <div className="task-top"><button className="btn" disabled={!joined} onClick={() => toLab(t)}>{joined ? <FlaskConical size={16} aria-hidden /> : <Lock size={16} aria-hidden />} {joined ? 'افتح المختبر' : 'انضم لفتح المختبر'}</button></div>}
-              {t.body && <p style={{ whiteSpace: 'pre-line' }}>{t.body}</p>}
+              {t.body && <RichText text={t.body} />}
               {t.image_url && <img className="task-img" src={t.image_url} alt="" loading="lazy" />}
               {parseLinks(t.links).length > 0 && <ul className="task-links">{parseLinks(t.links).map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} aria-hidden /> <bdi>{l.title}</bdi></a></li>)}</ul>}
-              {(t.kind !== 'lab' || t.lab_config?.flag) && (<>
+              {(t.kind === 'lab' ? t.lab_config?.flag : t.main_answer !== false) && (<>
                 {t.kind === 'lab' && <p className="muted">جاوب على السؤال العملي في المختبر ليظهر لك العلم، ثم اكتبه هنا.</p>}
                 <form className="row ans-row" onSubmit={(e) => { e.preventDefault(); if (!ok) submit(t); }}>
                   <input className={ok ? 'solved' : ''} dir={t.kind === 'question' ? 'auto' : 'ltr'} style={t.kind === 'question' ? undefined : { textAlign: 'right' }} disabled={!joined || ok} placeholder={!joined ? 'انضم إلى الغرفة أولا' : t.kind !== 'question' ? 'AQ{...}' : 'إجابتك'} value={ok ? (mine[t.id] ?? ans[t.id] ?? '') : (ans[t.id] || '')} onChange={(e) => setAns({ ...ans, [t.id]: e.target.value })} required={!ok} />
@@ -192,6 +216,25 @@ function RoomView() {
                 {t.kind !== 'lab' && t.hint && <details><summary><Lightbulb size={14} aria-hidden /> تلميح للإجابة</summary><p className="muted">{t.hint}</p></details>}
                 {fb[t.id] && <p role="status" className={`fb ${fb[t.id].ok ? 'good' : 'bad'}`}>{fb[t.id].text}</p>}</>)}
               {t.kind === 'lab' && labRes[t.id]?.ok && labRes[t.id].explanation && <div className="note-ok"><strong>الشرح:</strong> {labRes[t.id].explanation}</div>}
+              {(qs[t.id] || []).length > 0 && (() => {
+                const list = qs[t.id]; const solved = (q) => ok || qdone[q.id] !== undefined; const n = list.filter(solved).length;
+                return (<section className="qs" aria-label="أسئلة المهمة">
+                  <div className="qs-h"><h4>أجب عن الأسئلة التالية</h4><span className="chip"><bdi>{n}/{list.length}</bdi></span></div>
+                  {list.map((q, qi) => { const sv = solved(q); const f = qfb[q.id];
+                    return (<form key={q.id} className={`q-item ${sv ? 'solved' : ''}`} onSubmit={(e) => { e.preventDefault(); if (!sv) submitQuestion(t, q); }}>
+                      <div className="q-prompt"><span className="q-n"><bdi>{qi + 1}</bdi></span><div className="q-text"><RichText text={q.prompt} /></div></div>
+                      <div className="q-row">
+                        <input className={`q-input ${sv ? 'solved' : ''}`} dir={q.kind === 'text' ? 'auto' : 'ltr'} style={q.kind === 'text' ? undefined : { textAlign: 'right' }} inputMode={q.kind === 'number' ? 'decimal' : undefined} autoComplete="off" aria-label={`إجابة السؤال ${qi + 1}`}
+                          disabled={!joined || sv} placeholder={!joined ? 'انضم إلى الغرفة أولا' : (q.placeholder || (q.kind === 'flag' ? 'AQ{...}' : 'اكتب إجابتك هنا'))}
+                          value={sv ? (qdone[q.id] || '') : (qans[q.id] || '')} onChange={(e) => setQans((o) => ({ ...o, [q.id]: e.target.value }))} required={!sv} />
+                        {sv ? <span className="btn solved-btn q-btn" role="status"><Check size={18} aria-hidden /> إجابة صحيحة</span>
+                          : <button className="btn q-btn" disabled={!joined || qbusy === q.id}>{qbusy === q.id ? 'جار الفحص…' : 'إرسال'}</button>}
+                      </div>
+                      {!sv && q.hint && <details className="q-hint"><summary><Lightbulb size={14} aria-hidden /> تلميح</summary><p className="muted">{q.hint}</p></details>}
+                      {f && <p role="status" className={`fb ${f.ok ? 'good' : 'bad'}`}>{f.text}</p>}
+                    </form>); })}
+                </section>);
+              })()}
             </div></div></div>
           </article>);
         })}

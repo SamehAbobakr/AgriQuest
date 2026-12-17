@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { uploadImage } from '../../lib/upload';
+import RichEditor from './RichEditor';
+import QuestionsEditor from './QuestionsEditor';
 
 export function ImageField({ value, onChange }) {
   const [state, setState] = useState('');
@@ -72,6 +74,8 @@ export default function Crud({ table, fields, pk = 'id', order = 'position', lab
     const on = (e) => setF(f.key, e.target.value);
     switch (f.type) {
       case 'textarea': return <textarea {...c} rows={4} value={v ?? ''} onChange={on} />;
+      case 'rich': return <RichEditor id={c.id} value={v} onChange={(x) => setF(f.key, x)} />;
+      case 'questions': return <QuestionsEditor value={v} onChange={(x) => setF(f.key, x)} />;
       case 'select': return <select {...c} value={v ?? ''} onChange={on}><option value="">—</option>{(f.options || opts[f.key] || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>;
       case 'checkbox': return <input type="checkbox" checked={!!v} onChange={(e) => setF(f.key, e.target.checked)} />;
       case 'multi': return <div className="checks">{(opts[f.key] || []).filter((o) => o.value !== editing?.id).map((o) => (

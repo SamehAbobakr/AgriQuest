@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { ImageField } from './Crud';
 import { LAB_TYPES, evalFormula } from '../../lib/labs';
+import RichEditor from './RichEditor';
+import QuestionsEditor, { loadQuestions, saveQuestions, validateQuestions } from './QuestionsEditor';
 
 const uid = () => 'i' + Math.random().toString(36).slice(2, 8);
 const T = (k, l, x) => ({ k, l, ...x });
@@ -43,9 +45,10 @@ const SPEC = {
     T('word_hint', 'تلميح قصير (اختياري)'), T('k_word', 'كلمة الإجابة الصحيحة'), EXPL], arrays: [
     { k: 'options', title: 'خيارات سؤال التحدي', fields: [TXT(), CORRECT] }] },
   engine: { top: [T('flag', 'إظهار العلم بعد الحل الصحيح', { t: 'checkbox' }),
-    T('q1_prompt', 'نص سؤال القسم 1 (الوقود)'), T('q2_prompt', 'نص سؤال القسم 2 (PTO)'), T('challenge_prompt', 'نص التحدي العملي'), EXPL], arrays: [
-    { k: 'q1_options', title: 'خيارات سؤال القسم 1', fields: [TXT(), CORRECT] },
-    { k: 'q2_options', title: 'خيارات سؤال القسم 2', fields: [TXT(), CORRECT] },
+    T('q1_prompt', 'نص السؤال النظري 1 (الوقود)'), T('q2_prompt', 'نص السؤال النظري 2 (PTO)'), T('q3_prompt', 'نص السؤال النظري 3 (إضافي)'), T('challenge_prompt', 'نص التحدي العملي'), EXPL], arrays: [
+    { k: 'q1_options', title: 'خيارات السؤال النظري 1', fields: [TXT(), CORRECT] },
+    { k: 'q2_options', title: 'خيارات السؤال النظري 2', fields: [TXT(), CORRECT] },
+    { k: 'q3_options', title: 'خيارات السؤال النظري 3', fields: [TXT(), CORRECT] },
     { k: 'challenge_options', title: 'خيارات التحدي العملي (المعرفات المطلوبة: piston، cylinder، rod، crankshaft)', fields: [T('id', 'المعرف (إنجليزي)', { ltr: true }), TXT(), CORRECT] }] },
 };
 
@@ -94,8 +97,9 @@ function validate(type, d) {
       if (!w.length) return 'اكتب كلمة الإجابة الصحيحة للسؤال النظري';
       return Number(d.word_length) === w.length ? '' : `عدد الحروف لازم يساوي طول كلمة الإجابة (${w.length})`; }
     case 'engine': { const one = (rows) => rows.length >= 2 && rows.filter((o) => o.k_correct).length === 1 && rows.every((o) => String(o.id || '').trim()) && new Set(rows.map((o) => o.id)).size === rows.length;
-      if (!one(A('q1_options'))) return 'سؤال القسم 1: أضف خيارين على الأقل بمعرفات فريدة وحدد إجابة صحيحة واحدة';
-      if (!one(A('q2_options'))) return 'سؤال القسم 2: أضف خيارين على الأقل بمعرفات فريدة وحدد إجابة صحيحة واحدة';
+      if (!one(A('q1_options'))) return 'السؤال النظري 1: أضف خيارين على الأقل بمعرفات فريدة وحدد إجابة صحيحة واحدة';
+      if (!one(A('q2_options'))) return 'السؤال النظري 2: أضف خيارين على الأقل بمعرفات فريدة وحدد إجابة صحيحة واحدة';
+      if (!one(A('q3_options'))) return 'السؤال النظري 3: أضف خيارين على الأقل بمعرفات فريدة وحدد إجابة صحيحة واحدة';
       if (!one(A('challenge_options'))) return 'التحدي العملي: أضف خيارين على الأقل بمعرفات فريدة وحدد إجابة صحيحة واحدة';
       const ids = A('challenge_options').map((o) => o.id);
       return ['piston', 'cylinder', 'rod', 'crankshaft'].every((x) => ids.includes(x)) ? '' : 'خيارات التحدي العملي لازم تشمل المعرفات: piston و cylinder و rod و crankshaft'; }
@@ -151,12 +155,12 @@ export default function LabEditor() {
   useEffect(() => { load(); }, [room]); // eslint-disable-line
   async function open(t) {
     setMsg(''); setEditing(t || null);
-    if (!t) return setF({ title: '', body: '', hint: '', image_url: '', links: '', points: 10, position: (rows?.length || 0) + 1, lab_type: 'multiple_choice', draft: init('multiple_choice') });
+    if (!t) return setF({ title: '', body: '', hint: '', image_url: '', links: '', points: 10, position: (rows?.length || 0) + 1, lab_type: 'multiple_choice', draft: init('multiple_choice'), questions: [] });
     const { data } = await supabase.from('task_answers').select('lab_key').eq('task_id', t.id).maybeSingle();
-    setF({ title: t.title, body: t.body || '', hint: t.hint || '', image_url: t.image_url || '', links: t.links || '', points: t.points, position: t.position, lab_type: t.lab_type, draft: merge(t.lab_config, data?.lab_key) });
+    setF({ title: t.title, body: t.body || '', hint: t.hint || '', image_url: t.image_url || '', links: t.links || '', points: t.points, position: t.position, lab_type: t.lab_type, draft: merge(t.lab_config, data?.lab_key), questions: await loadQuestions(t.id) });
   }
   async function save(e) {
-    e.preventDefault(); const err = validate(f.lab_type, f.draft); if (err) return setMsg(err);
+    e.preventDefault(); const err = validate(f.lab_type, f.draft) || validateQuestions(f.questions || []); if (err) return setMsg(err);
     setBusy(true); setMsg('');
     try {
       const { cfg, key } = split(f.draft);
@@ -164,6 +168,7 @@ export default function LabEditor() {
       const q = editing ? supabase.from('tasks').update(row).eq('id', editing.id) : supabase.from('tasks').insert(row);
       const { data, error } = await q.select().single(); if (error) throw error;
       const { error: e2 } = await supabase.from('task_answers').upsert({ task_id: data.id, answer: null, lab_key: key }); if (e2) throw e2;
+      await saveQuestions(data.id, f.questions || []);
       setF(null); await load();
     } catch (er) { setMsg(er.message); } finally { setBusy(false); }
   }
@@ -183,7 +188,8 @@ export default function LabEditor() {
       <div className="field"><label htmlFor="lt">نوع اللاب</label><select id="lt" value={f.lab_type} disabled={!!editing} onChange={(e) => setF({ ...f, lab_type: e.target.value, draft: init(e.target.value) })}>
         {Object.entries(LAB_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
       <div className="field"><label htmlFor="lti">العنوان</label><input id="lti" required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
-      <div className="field"><label htmlFor="lb">التعليمات (تظهر في لوحة التعليمات)</label><textarea id="lb" rows={4} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></div>
+      <div className="field"><label htmlFor="lb">شرح المهمة (يظهر بجانب التطبيق، ويقبل جداول وصورا)</label><RichEditor id="lb" value={f.body} onChange={(x) => setF((o) => ({ ...o, body: x }))} /></div>
+      <div className="field"><QuestionsEditor value={f.questions} onChange={(x) => setF((o) => ({ ...o, questions: x }))} /></div>
       <div className="field"><label htmlFor="lh">تلميح مجاني (اختياري)</label><textarea id="lh" rows={2} value={f.hint} onChange={(e) => setF({ ...f, hint: e.target.value })} /></div>
       <div className="field"><label>صورة المهمة (اختياري)</label><ImageField value={f.image_url} onChange={(x) => setF({ ...f, image_url: x })} /></div>
       <div className="field"><label htmlFor="ll">روابط (اختياري)</label><textarea id="ll" rows={3} dir="auto" value={f.links} onChange={(e) => setF({ ...f, links: e.target.value })} /><small className="muted">رابط في كل سطر بصيغة: العنوان | https://example.com</small></div>

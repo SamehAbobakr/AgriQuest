@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
-// «اكتشف ما يحدث داخل محرك الجرار»: قسمان تعليميان بصور حقيقية + سؤال لكل قسم + لاب عملي على صورة محرك مقطوع
-// (المكبس، الأسطوانة، ذراع التوصيل، عمود المرفق) + محاكاة متحركة للحركة الترددية إلى دورانية + تحدٍ عملي.
+// «اكتشف ما يحدث داخل محرك الجرار»: اللاب العملي فقط — اكتشاف أجزاء محرك مقطوع بصور حقيقية
+// (المكبس، الأسطوانة، ذراع التوصيل، عمود المرفق) + محاكاة متحركة للحركة الترددية إلى دورانية
+// + التحدي العملي + أسئلة نظرية (الوقود، PTO، وسؤال إضافي). الشرح التفصيلي والصور والجداول في نص المهمة.
 const CUTAWAY = '/labs/engine-cutaway.jpg';
 const CUTAWAY_ALT = 'صورة حقيقية لمحرك ديزل لجرار زراعي مقطوع جزئيًا يظهر فيه المكبس داخل الأسطوانة وذراع التوصيل وعمود المرفق';
 
@@ -31,6 +32,11 @@ const DEF_Q2_OPTS = [
   { id: 'b', text: 'نقل القدرة من المحرك لتشغيل بعض الآلات الزراعية' },
   { id: 'c', text: 'تبريد المحرك' },
   { id: 'd', text: 'توجيه العجلات الأمامية' },
+];
+const DEF_Q3 = 'أي جزء يتحرك لأعلى وأسفل داخل الأسطوانة ويستقبل قوة الاحتراق مباشرة؟';
+const DEF_Q3_OPTS = [
+  { id: 'a', text: 'المكبس (Piston)' }, { id: 'b', text: 'عمود المرفق (Crankshaft)' },
+  { id: 'c', text: 'الأسطوانة (Cylinder)' }, { id: 'd', text: 'عمود الإدارة الخلفي (PTO)' },
 ];
 const DEF_CH = 'أي جزء داخل المحرك يحوّل الحركة الترددية للمكبس (أعلى/أسفل) إلى حركة دورانية؟';
 const DEF_CH_OPTS = [
@@ -129,17 +135,17 @@ function PistonAnim() {
 
 export default function EngineLab({ cfg, val, set }) {
   const done = !!val._done;
-  const q1 = val.q1 || ''; const q2 = val.q2 || ''; const challenge = val.challenge || '';
+  const q1 = val.q1 || ''; const q2 = val.q2 || ''; const q3 = val.q3 || ''; const challenge = val.challenge || '';
   const parts = val.parts || [];
   const [active, setActive] = useState(() => (val._done ? PARTS[0].id : null));
   const sideRef = useRef(null);
   const q1Opts = cfg.q1_options?.length ? cfg.q1_options : DEF_Q1_OPTS;
   const q2Opts = cfg.q2_options?.length ? cfg.q2_options : DEF_Q2_OPTS;
+  const q3Opts = cfg.q3_options?.length ? cfg.q3_options : DEF_Q3_OPTS;
   const chOpts = cfg.challenge_options?.length ? cfg.challenge_options : DEF_CH_OPTS;
   const found = (id) => parts.includes(id);
   const allParts = PARTS.every((p) => found(p.id));
   const activePart = PARTS.find((p) => p.id === active) || null;
-  const canChallenge = allParts && !!q1 && !!q2;
 
   const pickPart = (id) => {
     setActive(id);
@@ -151,29 +157,11 @@ export default function EngineLab({ cfg, val, set }) {
   };
 
   return (<div className="tlab englab">
-    <p className="muted" style={{ margin: 0 }}>قسمان قصيران بصور حقيقية، ثم لاب عملي داخل محرك ديزل حقيقي لجرار زراعي (5–8 دقائق).</p>
+    <p className="muted" style={{ margin: 0 }}>المختبر العملي: استكشف محرك ديزل حقيقي لجرار زراعي، اكتشف أجزاءه، شاهد كيف تتحول الحركة، ثم أجب عن التحدي العملي والأسئلة النظرية.</p>
 
-    {/* القسم 1: من الوقود إلى الحركة */}
-    <h4 className="tlab-title"><span className="tlab-badge">1</span> من الوقود إلى الحركة</h4>
-    <figure className="eng-fig">
-      <img src="/labs/engine-diesel.jpg" alt="صورة حقيقية لمحرك ديزل داخل جرار زراعي أخضر بغطاء المحرك مفتوح" loading="lazy" />
-      <figcaption>محرك ديزل حقيقي لجرار زراعي (Oliver Super 77) — الصورة: Acroterion، رخصة CC BY-SA 4.0، ويكيميديا كومنز</figcaption>
-    </figure>
-    <p className="eng-txt">في محرك الجرار (الديزل) يحترق الوقود داخل الأسطوانات، فتتحول طاقة الاحتراق إلى <b>طاقة حرارية</b> ثم إلى <b>حركة ميكانيكية</b> تدير عمود المرفق. تنتقل هذه القوة بعد ذلك عبر ناقل الحركة إلى العجلات، فيتحرك الجرار ويجرّ المعدات.</p>
-    <Mcq name="eng-q1" legend={cfg.q1_prompt || DEF_Q1} options={q1Opts} value={q1} done={done} onPick={(id) => set({ ...val, q1: id })} />
-
-    {/* القسم 2: PTO */}
-    <h4 className="tlab-title"><span className="tlab-badge">2</span> هل كل قوة المحرك تذهب إلى العجلات؟</h4>
-    <figure className="eng-fig">
-      <img src="/labs/tractor-pto.jpg" alt="صورة حقيقية لعمود الإدارة الخلفي (PTO) في مؤخرة جرار موصولًا بآلة زراعية" loading="lazy" />
-      <figcaption>عمود الإدارة الخلفي (PTO) موصولًا بآلة زراعية خلف الجرار — الصورة: MarkusHagenlocher، رخصة CC BY-SA 3.0، ويكيميديا كومنز</figcaption>
-    </figure>
-    <p className="eng-txt">لا، ليست كل القوة تذهب إلى العجلات. جزء من قدرة المحرك يحرّك الجرار، وجزء آخر يخرج من <b>عمود الإدارة الخلفي (PTO — Power Take-Off)</b> في مؤخرة الجرار لتشغيل آلات زراعية مثل الرشاشات والمحشات وآلات فرم المخلفات، فيعمل المحرك والآلة معًا.</p>
-    <Mcq name="eng-q2" legend={cfg.q2_prompt || DEF_Q2} options={q2Opts} value={q2} done={done} onPick={(id) => set({ ...val, q2: id })} />
-
-    {/* اللاب العملي: اكتشاف الأجزاء */}
-    <h4 className="tlab-title"><span className="tlab-badge">3</span> اللاب العملي: اكتشف ما يحدث داخل محرك الجرار <bdi className="tlab-count">{PARTS.filter((p) => found(p.id)).length}/{PARTS.length}</bdi></h4>
-    <p className="muted" style={{ margin: 0 }}>هذه صورة حقيقية لمحرك ديزل لجرار زراعي مقطوع جزئيًا (Cutaway) ليظهر ما بداخله. اضغط على النقاط المرقّمة واكتشف الأجزاء الأربعة.</p>
+    {/* 1) اكتشاف الأجزاء */}
+    <h4 className="tlab-title"><span className="tlab-badge">1</span> اكتشف الأجزاء داخل المحرك <bdi className="tlab-count">{PARTS.filter((p) => found(p.id)).length}/{PARTS.length}</bdi></h4>
+    <p className="muted" style={{ margin: 0 }}>هذه صورة حقيقية لمحرك ديزل لجرار زراعي مقطوع جزئيًا (Cutaway) ليظهر ما بداخله. اضغط على النقاط المرقّمة واكتشف الأجزاء الأربعة: صورة مقربة لكل جزء واسمه ووظيفته.</p>
     <div className="eng-lab">
       <div className="tlab-photo eng-cut">
         <img src={CUTAWAY} alt={CUTAWAY_ALT} draggable={false} />
@@ -198,15 +186,21 @@ export default function EngineLab({ cfg, val, set }) {
       </div>
     </div>
 
-    {/* المحاكاة المتحركة */}
-    <h4 className="tlab-title"><span className="tlab-badge">4</span> كيف تتحول الحركة داخل المحرك؟</h4>
+    {/* 2) المحاكاة المتحركة */}
+    <h4 className="tlab-title"><span className="tlab-badge">2</span> شاهد الحركة داخل المحرك</h4>
     <PistonAnim />
     <p className="eng-txt">المكبس يتحرك لأعلى وأسفل داخل الأسطوانة (<b>حركة ترددية</b>)، وذراع التوصيل ينقل هذه الحركة إلى عمود المرفق فيدور (<b>حركة دورانية</b>). هذا الدوران هو ما ينتقل بعد ذلك إلى ناقل الحركة ثم العجلات.</p>
 
-    {/* التحدي العملي */}
-    <h4 className="tlab-title"><span className="tlab-badge">5</span> التحدي العملي</h4>
-    {(canChallenge || done)
+    {/* 3) التحدي العملي */}
+    <h4 className="tlab-title"><span className="tlab-badge">3</span> التحدي العملي</h4>
+    {(allParts || done)
       ? <Mcq name="eng-ch" legend={cfg.challenge_prompt || DEF_CH} options={chOpts} value={challenge} done={done} onPick={(id) => set({ ...val, challenge: id })} />
-      : <p className="tlab-lock">5) التحدي العملي — اكتشف الأجزاء الأربعة في الصورة وأجب عن سؤالي القسمين أولًا ليظهر التحدي.</p>}
+      : <p className="tlab-lock">اكتشف الأجزاء الأربعة في الصورة أولًا ليظهر التحدي العملي.</p>}
+
+    {/* 4) أسئلة نظرية */}
+    <h4 className="tlab-title"><span className="tlab-badge">4</span> أسئلة نظرية</h4>
+    <Mcq name="eng-q1" legend={cfg.q1_prompt || DEF_Q1} options={q1Opts} value={q1} done={done} onPick={(id) => set({ ...val, q1: id })} />
+    <Mcq name="eng-q2" legend={cfg.q2_prompt || DEF_Q2} options={q2Opts} value={q2} done={done} onPick={(id) => set({ ...val, q2: id })} />
+    <Mcq name="eng-q3" legend={cfg.q3_prompt || DEF_Q3} options={q3Opts} value={q3} done={done} onPick={(id) => set({ ...val, q3: id })} />
   </div>);
 }
