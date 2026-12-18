@@ -47,6 +47,11 @@ export const getPublishedModules = () =>
   cachedQuery('modules:published', TTL.CONTENT, () =>
     supabase.from('modules').select('id,slug,title,description,cover_url,position,path_id').eq('published', true).order('position'));
 
+// A module can belong to several paths (module_paths, migration 042); each link has its own position in that path.
+export const getModuleLinks = () =>
+  cachedQuery('modules:links', TTL.CONTENT, () =>
+    supabase.from('module_paths').select('module_id,path_id,position'));
+
 export const getModuleRooms = () =>
   cachedQuery('modules:rooms', TTL.CONTENT, () =>
     supabase.from('rooms').select('id,module_id,difficulty,position').eq('published', true));
