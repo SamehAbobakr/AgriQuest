@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Layers } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { getModulePaths, getPublishedModules, getModuleRooms, getModuleLinks } from '../lib/queries';
+import { getModulePaths, getPublishedModules, getModuleRooms } from '../lib/queries';
 import { useAuth } from '../context/AuthContext';
 import { BrowseToolbar, DIFFS, LearnCard, normAr } from '../components/LearnCards';
 import { roomsLabel, levelName } from '../lib/plural';
@@ -15,37 +15,28 @@ function useModulesData() {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const [ps, ms, rs, js, ls] = await Promise.all([
+      const [ps, ms, rs, js] = await Promise.all([
         getModulePaths(),
         getPublishedModules(),
         getModuleRooms(),
         uid ? supabase.from('room_joins').select('room_id,completed_at') : Promise.resolve({ data: [], error: null }),
-        getModuleLinks(),
       ]);
       if (!alive) return;
       if (ps.error || ms.error || rs.error || js.error) { setErr('تعذر تحميل الموديولات'); return; }
       setErr('');
       const paths = new Map((ps.data || []).map((p) => [p.id, p]));
-      // before migration 042 the links table does not exist: fall back to each module's own path
-      const links = ls.error ? [] : (ls.data || []);
       const done = new Set((js.data || []).filter((j) => j.completed_at).map((j) => j.room_id));
       const byMod = new Map();
       for (const r of rs.data || []) { if (r.module_id) { if (!byMod.has(r.module_id)) byMod.set(r.module_id, []); byMod.get(r.module_id).push(r); } }
-      const list = (ms.data || []).map((m) => {
-        // a module can sit in several paths: open it from the first one, show all their names
-        const mine = links.filter((l) => l.module_id === m.id);
-        const opts = (mine.length ? mine : [{ path_id: m.path_id, position: m.position }])
-          .filter((l) => paths.has(l.path_id)).map((l) => ({ p: paths.get(l.path_id), pos: l.position ?? 0 }))
-          .sort((a, b) => (a.p.position ?? 0) - (b.p.position ?? 0));
-        if (!opts.length) return null;
-        const first = opts[0];
+      const list = (ms.data || []).filter((m) => paths.has(m.path_id)).map((m) => {
         const rooms = (byMod.get(m.id) || []).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
         const total = rooms.length; const doneN = rooms.filter((r) => done.has(r.id)).length;
         // module difficulty = the most common difficulty of its rooms (ties go to the harder one)
         const cnt = {}; rooms.forEach((r) => { cnt[r.difficulty] = (cnt[r.difficulty] || 0) + 1; });
         const diff = DIFFS.map(([k]) => k).sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0) || RANK[b] - RANK[a])[0] || 'easy';
-        return { ...m, position: first.pos, path_slug: first.p.slug, path_name: opts.map((o) => o.p.name_ar).join(' · '), path_pos: first.p.position ?? 0, rooms_total: total, rooms_done: doneN, difficulty: diff };
-      }).filter((m) => m && m.rooms_total > 0) // a module with no published rooms is not shown on the path page either
+        const p = paths.get(m.path_id);
+        return { ...m, path_slug: p.slug, path_name: p.name_ar, path_pos: p.position ?? 0, rooms_total: total, rooms_done: doneN, difficulty: diff };
+      }).filter((m) => m.rooms_total > 0) // a module with no published rooms is not shown on the path page either
         .sort((a, b) => a.path_pos - b.path_pos || (a.position ?? 0) - (b.position ?? 0) || a.title.localeCompare(b.title, 'ar'));
       setMods(list);
     })();

@@ -65,15 +65,13 @@ begin
 end $$;
 `;
 
-export async function createDb({ migrate = true, only = null, includeContent = false } = {}) {
+export async function createDb({ migrate = true, only = null } = {}) {
   const db = new PGlite();
   await db.exec(BOOTSTRAP);
   if (migrate) {
     const files = only ? only : await migrationFiles();
     for (const file of files) {
       const sql = await readFile(path.join(MIGRATIONS_DIR, file), 'utf8');
-      // migrations that only make sense against the live site's real paths are exercised by their own tests
-      if (!includeContent && sql.includes('@production-content')) continue;
       try {
         if (sql.includes(FIXTURE_MARKER)) {
           const [before, after] = sql.split(FIXTURE_MARKER);

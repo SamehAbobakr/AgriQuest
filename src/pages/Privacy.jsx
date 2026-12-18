@@ -20,7 +20,7 @@ export default function Privacy() {
       <p>يمكنك تعديل صورتك وروابطك من «لوحتي». ولحذف حسابك أو صورك وبياناتك راسلنا على <a href={`mailto:${MAIL}`}>{MAIL}</a>.</p>
 
       <h2>مصادر الصور</h2>
-      <p>صور المانجو من ويكيميديا كومنز: <bdi>Bhaskaranaidu</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Aathavan jaffna</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Jessephu</bdi> (<bdi>CC BY-SA 4.0</bdi>).</p>
+      <p>صور المانجو ومصنع العصائر من ويكيميديا كومنز: <bdi>Bhaskaranaidu</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Aathavan jaffna</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Jessephu</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>IPPA photographer</bdi> (<bdi>CC BY 4.0</bdi>)، و<bdi>Yahuzaishat</bdi> (<bdi>CC BY 4.0</bdi>)، و<bdi>Thomas Fehring</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>Ctechmarketing</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Li7618u</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Nikitha Jotheswari</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>USAID in Africa</bdi> (ملكية عامة). التفاصيل الكاملة في <bdi>public/labs/CREDITS.md</bdi>.</p>
     </article>
   );
 }
