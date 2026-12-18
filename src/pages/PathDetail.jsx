@@ -60,16 +60,21 @@ function RoomRow({ r }) {
   </Link></li>);
 }
 
-function Module({ id, slug, title, desc, cover, seed, rooms, open, toggle }) {
+function Module({ id, slug, title, desc, cover, seed, rooms, upcoming = 0, open, toggle }) {
   const done = rooms.filter((r) => r.state === 'completed').length; const all = rooms.length > 0 && done === rooms.length;
+  const pct = rooms.length ? Math.round((done / rooms.length) * 100) : 0;
   return (<section id={`module-${slug}`} className={`mod ${open ? 'open' : ''} ${all ? 'is-done' : ''}`}>
     <button type="button" className="mod-head" aria-expanded={open} aria-controls={`mod-${id}`} onClick={toggle}>
       {all ? <span className="mod-done donecheck" role="img" aria-label="موديول مكتمل"><Check size={26} aria-hidden /></span> : <Thumb src={cover} seed={seed} className="mod-thumb" />}
       <span className="mod-info"><b>{title}</b>{desc && <small>{desc}</small>}</span>
-      <span className="mod-side"><span className="chip"><bdi>{done}/{rooms.length}</bdi> غرفة</span>
+      <span className="mod-side">
+        {rooms.length === 0 && upcoming > 0 && <span className="chip">{roomsLabel(upcoming)} قادمة</span>}
+        <span className="chip"><bdi>{done}/{rooms.length}</bdi> غرفة · <bdi>{pct}%</bdi></span>
         <ChevronDown size={20} className="chev" aria-hidden /></span>
     </button>
-    {open && <ul className="rooms" id={`mod-${id}`}>{rooms.map((r) => <RoomRow key={r.id} r={r} />)}</ul>}
+    {open && (rooms.length > 0
+      ? <ul className="rooms" id={`mod-${id}`}>{rooms.map((r) => <RoomRow key={r.id} r={r} />)}</ul>
+      : <ul className="rooms" id={`mod-${id}`}><li className="muted">هذا الموديول قيد الإعداد: {roomsLabel(upcoming)} قادمة في هذا المسار.</li></ul>)}
   </section>);
 }
 
@@ -100,9 +105,11 @@ export default function PathDetail() {
 
   const groups = useMemo(() => {
     if (!data) return [];
-    const mods = (data.modules || []).map((m) => ({ id: m.id, slug: m.slug, title: m.title, desc: m.description, cover: m.cover_url, rooms: data.rooms.filter((r) => r.module_id === m.id) })).filter((g) => g.rooms.length > 0);
+    // A published module with only draft rooms is still shown (e.g. the shared computer-fundamentals module)
+    // so it keeps its position on both paths; its draft rooms stay hidden until published.
+    const mods = (data.modules || []).map((m) => ({ id: m.id, slug: m.slug, title: m.title, desc: m.description, cover: m.cover_url, upcoming: m.upcoming_rooms || 0, rooms: data.rooms.filter((r) => r.module_id === m.id) })).filter((g) => g.rooms.length > 0 || g.upcoming > 0);
     const ids = new Set((data.modules || []).map((m) => m.id)); const rest = data.rooms.filter((r) => !r.module_id || !ids.has(r.module_id));
-    if (rest.length) mods.push({ id: OTHER, slug: `${slug}-${OTHER}`, title: mods.length ? 'غرف أخرى' : 'غرف المسار', desc: '', cover: null, rooms: rest });
+    if (rest.length) mods.push({ id: OTHER, slug: `${slug}-${OTHER}`, title: mods.length ? 'غرف أخرى' : 'غرف المسار', desc: '', cover: null, upcoming: 0, rooms: rest });
     return mods;
   }, [data, slug]);
   if (data === undefined) return <p className="muted">جار التحميل…</p>;
@@ -141,7 +148,7 @@ export default function PathDetail() {
     <div className="pd-grid">
       <section className="pd-mods" aria-label="موديولات المسار">
         {groups.length === 0 && <p className="muted">لا توجد غرف منشورة في هذا المسار بعد.</p>}
-        <div className="mods">{groups.map((g) => <Module key={g.id} id={g.id} slug={g.slug} title={g.title} desc={g.desc} cover={g.cover} seed={g.slug} rooms={g.rooms} open={set.has(g.id)} toggle={() => toggle(g.id)} />)}</div>
+        <div className="mods">{groups.map((g) => <Module key={g.id} id={g.id} slug={g.slug} title={g.title} desc={g.desc} cover={g.cover} seed={g.slug} rooms={g.rooms} upcoming={g.upcoming} open={set.has(g.id)} toggle={() => toggle(g.id)} />)}</div>
       </section>
       <div className="pd-side">
         <CertCard path={path} user={user} profile={profile} total={total} done={done} cert={cert} onIssue={issue} busy={busy} msg={msg} />

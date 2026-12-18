@@ -14,6 +14,7 @@ const NEW_MIGRATIONS = [
   '035_leaderboard_cache.sql', '036_query_optimization.sql', '037_unify_flag_pattern.sql',
   '038_mango_receiving_mission.sql', '039_persist_main_answer.sql', '040_trim_mango_task_body.sql',
   '041_mango_task_cleanup.sql', '042_juice_factory_tour.sql',
+  '043_module_paths.sql', '044_computer_fundamentals_module.sql',
 ];
 const results = [];
 let failures = 0;
@@ -32,6 +33,11 @@ async function step(name, fn) {
 
 function canon(value) {
   return JSON.stringify(sortDeep(value));
+}
+// 043 adds upcoming_rooms to each listed module (for modules with draft rooms); existing fields must stay identical.
+function stripUpcoming(v) {
+  if (!v || !Array.isArray(v.modules)) return v;
+  return { ...v, modules: v.modules.map(({ upcoming_rooms: _upcoming, ...m }) => m) };
 }
 function sortDeep(v) {
   if (Array.isArray(v)) return v.map(sortDeep);
@@ -111,28 +117,43 @@ for (const n of USER_IDS) {
 // ---------------------------------------------------------------------------------------------
 // Apply the new migrations IN PLACE
 // ---------------------------------------------------------------------------------------------
-console.log('Applying 035..042 in place...');
+console.log('Applying 035..044 in place...');
 for (const f of NEW_MIGRATIONS) await db.exec(newSql[f]);
 
 console.log('\nEquivalence (pre-036 vs post-036, same data):');
 
-await step('path_map identical for anon and all users (published, unavailable, unpublished, empty, missing)', async () => {
+await step('path_map identical (plus 043 upcoming_rooms field) for anon and all users (published, unavailable, unpublished, empty, missing)', async () => {
   for (const who of callers) {
     for (const slug of pathSlugs) {
       const r = await callRpc(async () => one(db, 'select path_map($1) as v', [slug]), who);
-      assert.equal(canon(r.v), canon(baseline.pathMap[`${who}:${slug}`]), `path_map mismatch for ${who}:${slug}`);
+      assert.equal(canon(stripUpcoming(r.v)), canon(stripUpcoming(baseline.pathMap[`${who}:${slug}`])), `path_map mismatch for ${who}:${slug}`);
+      for (const m of r.v?.modules || []) assert.equal(typeof m.upcoming_rooms, 'number', 'every module must expose upcoming_rooms');
     }
   }
 });
 
-await step('paths_overview identical for anon and all users', async () => {
+await step('paths_overview identical for anon and all users (except the new shared module count on the two target paths)', async () => {
+  const targetIds = new Set((await db.query(
+    "select id from paths where slug in ('agriculture-level-1', 'agri-eng-level-1')",
+  )).rows.map((r) => r.id));
+  assert.equal(targetIds.size, 2, 'target fixture paths exist');
   for (const who of callers) {
     const r = await callRpc(async () => one(db, 'select paths_overview() as v'), who);
     const got = sortDeep(r.v);
     const want = sortDeep(baseline.overview[who]);
     // aggregate order of paths is unspecified; compare as a set keyed by path_id
-    const byId = (arr) => [...arr].sort((a, b) => String(a.path_id).localeCompare(String(b.path_id)));
-    assert.equal(canon(byId(got)), canon(byId(want)), `paths_overview mismatch for ${who}`);
+    const byId = (arr) => Object.fromEntries(arr.map((x) => [x.path_id, x]));
+    const gotById = byId(got); const wantById = byId(want);
+    assert.deepEqual(Object.keys(gotById).sort(), Object.keys(wantById).sort(), `paths_overview path set mismatch for ${who}`);
+    for (const id of Object.keys(wantById)) {
+      const g = { ...gotById[id] }; const w = { ...wantById[id] };
+      // 044 links the single shared module to both target paths, so only their published module count grows by 1.
+      if (targetIds.has(id)) {
+        assert.equal(g.modules_total, (w.modules_total || 0) + 1, `shared module count for ${who}:${id}`);
+        g.modules_total = w.modules_total;
+      }
+      assert.equal(canon(g), canon(w), `paths_overview mismatch for ${who}:${id}`);
+    }
   }
 });
 
@@ -340,6 +361,9 @@ await step('grants: public RPCs executable by clients, internals and cache table
 await step('re-applying 035 + 036 is safe and keeps cached data consistent', async () => {
   await db.exec(newSql['035_leaderboard_cache.sql']);
   await db.exec(newSql['036_query_optimization.sql']);
+  // Restore the latest (043/044) path-aware functions after the deliberate 036 re-run.
+  await db.exec(newSql['043_module_paths.sql']);
+  await db.exec(newSql['044_computer_fundamentals_module.sql']);
   for (const period of periods) {
     const viaRpc = (await asAnon(db, async () => one(db, 'select leaderboard($1, 10) as v', [period]))).v;
     const live = (await one(db, 'select _leaderboard_live($1, 10) as v', [period])).v;
