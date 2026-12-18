@@ -7,6 +7,7 @@ import LivestockBarn from './LivestockBarn';
 import TractorLab from './TractorLab';
 import EngineLab from './EngineLab';
 import FactoryTourLab from './FactoryTourLab';
+import WaterCards from './WaterCards';
 
 function ImageMatch({ cfg, val, set }) {
   return (<div className="lab-grid">{cfg.items.map((it, i) => (
@@ -167,4 +168,8 @@ export const WIDGETS = {
         order: (v.order || []).length === st.length ? v.order : st.map((s) => s.id),
         faults: v.faults || {} };
     } },
+  watercards: { C: WaterCards, init: (c) => ({ phase: 'intro', round: 0, lives: c?.lives || 3, firsts: {}, reveal: null }),
+    out: (v) => ({ firsts: v.firsts || {} }),
+    canSend: (v) => v.phase === 'won',
+    done: (c, v) => ({ ...v, phase: 'won', reveal: null, _done: true }) },
 };

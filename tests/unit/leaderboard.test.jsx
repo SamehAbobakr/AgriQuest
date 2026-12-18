@@ -36,7 +36,7 @@ describe('Leaderboard page', () => {
     const cards = container.querySelectorAll('.ldr-card');
     expect(cards).toHaveLength(8);
     expect(container.querySelectorAll('.ldr-card.first')).toHaveLength(1);
-    expect(container.querySelectorAll('.ldr-card.top')).toHaveLength(4);
+    expect(container.querySelectorAll('.ldr-card.podium')).toHaveLength(4);
     expect(container.querySelectorAll('.ldr-card.line')).toHaveLength(3);
     expect(container.querySelector('.ldr-card.first')).toHaveTextContent('player1');
     expect(container.querySelector('.ldr-card.first .ldr-crown')).toBeTruthy();

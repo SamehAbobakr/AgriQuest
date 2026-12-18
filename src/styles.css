@@ -1556,3 +1556,45 @@ html[data-theme=light] header.top .hstat:hover,html[data-theme=light] header.top
 .brand .logo,html[data-theme=light] .brand .logo{background:#a3ea2a;color:#10200a;box-shadow:none;border:0}
 .brand .logo svg{stroke-width:2.8}
 .brand:hover .logo{background:#b6f23f}
+
+/* ---------- Lab: «مدير مياه المزرعة» (بطاقات بتوقيت) ---------- */
+.wc{background:#202b44;border:1px solid var(--bd);border-radius:10px;padding:14px 14px 18px;color:var(--tx)}
+.wc-center{text-align:center;display:grid;gap:10px;justify-items:center;padding:24px 14px}
+.wc-title{margin:0;font-family:var(--mono);font-size:1.25rem;color:var(--lime)}
+.wc-title.bad{color:var(--red)}
+.wc-lead{margin:0;font-family:var(--mono);color:var(--tx2)}
+.wc-small{margin:0;color:var(--tx2);font-size:.88rem;max-width:46ch}
+.wc-legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wc-legend span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #3a4763;border-radius:999px;font-size:.85rem}
+.wc-legend svg{color:var(--lime)}
+.wc-trophy{color:var(--lime)}
+.wc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:var(--mono);font-size:.9rem;padding-block-end:10px}
+.wc-top b{color:#fff}
+.wc-top b.low{color:var(--red)}
+.wc-hearts{display:inline-flex;gap:4px}
+.wc-hearts svg{color:#47506a}
+.wc-hearts svg.on{color:var(--red);fill:var(--red)}
+.wc-hearts-row{display:flex;justify-content:center}
+.wc-bar{height:5px;border-radius:3px;background:#2f3b57;overflow:hidden}
+.wc-bar i{display:block;height:100%;background:var(--lime);transition:width .3s linear}
+.wc-bar i.low{background:var(--red)}
+.wc-tag{margin:18px 0 0;text-align:center;font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;color:var(--lime)}
+.wc-question{margin:8px auto 20px;max-width:60ch;text-align:center;font-family:var(--mono);font-size:1.05rem;line-height:1.9;font-weight:600}
+.wc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px}
+.wc-card{position:relative;min-height:170px;display:grid;place-items:center;padding:34px 10px;background:#747d94;color:var(--lime);border:4px solid #fff;border-radius:8px;font:inherit;cursor:pointer;transition:border-color .15s,transform .15s,opacity .2s}
+.wc-card:hover:not(:disabled),.wc-card:focus-visible{border-color:#e8143c;transform:translateY(-3px)}
+.wc-card:disabled{cursor:default}
+.wc-name{font-family:var(--mono);font-weight:800;font-size:1.02rem;text-align:center;overflow-wrap:anywhere}
+.wc-corner{position:absolute;display:flex;color:var(--lime)}
+.wc-corner.tl{inset-block-start:8px;inset-inline-start:10px}
+.wc-corner.br{inset-block-end:8px;inset-inline-end:10px;transform:rotate(180deg)}
+.wc-n{position:absolute;inset-block-end:8px;inset-inline-start:12px;font-family:var(--mono);font-size:.78rem;color:#dfe6f5;opacity:.8}
+.wc-card.right{border-color:var(--lime);box-shadow:0 0 0 3px rgba(163,234,42,.3)}
+.wc-card.wrong{border-color:#e8143c;animation:wc-shake .35s}
+.wc-card.dim{opacity:.45}
+.wc-reveal{margin-top:16px;padding:12px 14px;border-radius:8px;border-inline-start:4px solid var(--lime);background:#1b2437;display:grid;gap:8px;justify-items:start}
+.wc-reveal.no{border-inline-start-color:#e8143c}
+.wc-reveal p{margin:0;color:var(--tx2);line-height:1.8}
+@keyframes wc-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.wc-card.wrong{animation:none}.wc-card,.wc-bar i{transition:none}}
+@media (max-width:520px){.wc-cards{grid-template-columns:repeat(2,1fr)}.wc-card{min-height:140px}.wc-question{font-size:.98rem}}

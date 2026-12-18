@@ -42,7 +42,7 @@ describe('leaderboard mobile CSS', () => {
   });
 
   it('renders phone cards as rows and keeps them clear of the bottom tab bar', () => {
-    expect(small).toMatch(/\.ldr-card\.top\{[^}]*flex-direction:row/);
+    expect(small).toMatch(/\.ldr-card\.podium\{[^}]*flex-direction:row/);
     expect(small).toMatch(/\.ldr-page\{[^}]*padding-bottom:calc\([^)]*env\(safe-area-inset-bottom\)\)/);
     expect(tablet).toMatch(/\.ldr-page\{[^}]*padding-bottom:calc\([^)]*env\(safe-area-inset-bottom\)\)/);
     expect(tablet).toMatch(/\.ldr-card\{[^}]*min-width:0/);

@@ -236,22 +236,22 @@ export default function LabEditor() {
     setF({ title: t.title, body: t.body || '', hint: t.hint || '', image_url: t.image_url || '', links: t.links || '', points: t.points, position: t.position, lab_type: t.lab_type, draft: merge(t.lab_config, data?.lab_key), questions: await loadQuestions(t.id) });
   }
   async function save(e) {
-    e.preventDefault(); const err = validate(f.lab_type, f.draft) || validateQuestions(f.questions || []); if (err) return setMsg(err);
+    e.preventDefault(); const err = (SPEC[f.lab_type] ? validate(f.lab_type, f.draft) : '') || validateQuestions(f.questions || []); if (err) return setMsg(err);
     setBusy(true); setMsg('');
     try {
-      const { cfg, key } = split(f.draft);
-      const row = { room_id: room, kind: 'lab', lab_type: f.lab_type, lab_config: cfg, title: f.title, body: f.body || null, hint: f.hint || null, image_url: f.image_url || null, links: f.links || null, points: Number(f.points), position: Number(f.position) };
+      const locked = !SPEC[f.lab_type]; const { cfg, key } = locked ? {} : split(f.draft);
+      const row = { room_id: room, kind: 'lab', lab_type: f.lab_type, ...(locked ? {} : { lab_config: cfg }), title: f.title, body: f.body || null, hint: f.hint || null, image_url: f.image_url || null, links: f.links || null, points: Number(f.points), position: Number(f.position) };
       const q = editing ? supabase.from('tasks').update(row).eq('id', editing.id) : supabase.from('tasks').insert(row);
       const { data, error } = await q.select().single(); if (error) throw error;
       // Keep an existing flag answer when editing a lab; only clear it for a brand-new task.
-      const { error: e2 } = await supabase.from('task_answers').upsert({ task_id: data.id, lab_key: key, ...(editing ? {} : { answer: null }) }); if (e2) throw e2;
+      if (!locked) { const { error: e2 } = await supabase.from('task_answers').upsert({ task_id: data.id, lab_key: key, ...(editing ? {} : { answer: null }) }); if (e2) throw e2; }
       await saveQuestions(data.id, f.questions || []);
       setF(null); await load();
     } catch (er) { setMsg(er.message); } finally { setBusy(false); }
   }
   async function remove(t) { if (!window.confirm('حذف اللاب نهائيا؟')) return; const { error } = await supabase.from('tasks').delete().eq('id', t.id); if (error) setMsg('تعذر الحذف'); else load(); }
   const setD = (p) => setF((x) => ({ ...x, draft: { ...x.draft, ...p } }));
-  const spec = f && SPEC[f.lab_type];
+  const spec = f && (SPEC[f.lab_type] || { top: [], arrays: [], locked: true });
   return (<section>
     <div className="row"><label className="inline">الغرفة<select value={room} onChange={(e) => setRoom(e.target.value)}>{rooms.map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}</select></label>
       <button className="btn" onClick={() => open(null)} disabled={!room}>إضافة لاب</button></div>
@@ -263,7 +263,7 @@ export default function LabEditor() {
     {f && (<form className="card form" onSubmit={save}>
       <h3>{editing ? 'تعديل لاب' : 'لاب جديد'}</h3>
       <div className="field"><label htmlFor="lt">نوع اللاب</label><select id="lt" value={f.lab_type} disabled={!!editing} onChange={(e) => setF({ ...f, lab_type: e.target.value, draft: init(e.target.value) })}>
-        {Object.entries(LAB_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+        {Object.entries(LAB_TYPES).filter(([k]) => SPEC[k] || k === f.lab_type).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
       <div className="field"><label htmlFor="lti">العنوان</label><input id="lti" required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
       <div className="field"><label htmlFor="lb">شرح المهمة (يظهر بجانب التطبيق، ويقبل جداول وصورا)</label><RichEditor id="lb" value={f.body} onChange={(x) => setF((o) => ({ ...o, body: x }))} /></div>
       <div className="field"><QuestionsEditor value={f.questions} onChange={(x) => setF((o) => ({ ...o, questions: x }))} /></div>
@@ -275,7 +275,7 @@ export default function LabEditor() {
       {spec.top.map((t) => <Cell key={t.k} f={t} r={f.draft} draft={f.draft} onChange={(v) => setD({ [t.k]: v })} />)}
       {spec.custom === 'receiving' ? <ReceivingEditor draft={f.draft} setD={setD} /> : spec.arrays.map((a) => <Rows key={a.k} a={a} draft={f.draft} setD={setD} />)}
       {spec.visual && <HotspotDraw draft={f.draft} setD={setD} />}
-      <small className="muted">الحقول الخاصة بالإجابة الصحيحة تحفظ في جدول سري ولا تصل للمتعلمين.</small>
+      {spec.locked ? <small className="muted">إعدادات هذا النوع (الجولات ومفتاح الإجابة) تُعدَّل من ملف SQL، ويمكنك هنا تعديل الشرح والأسئلة والتلميح فقط.</small> : <small className="muted">الحقول الخاصة بالإجابة الصحيحة تحفظ في جدول سري ولا تصل للمتعلمين.</small>}
       {msg && <p className="err" role="alert">{msg}</p>}
       <div className="row"><button className="btn" disabled={busy}>حفظ</button><button type="button" className="btn ghost" onClick={() => setF(null)}>إلغاء</button></div>
     </form>)}
