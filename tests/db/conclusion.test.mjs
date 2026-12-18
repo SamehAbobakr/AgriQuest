@@ -28,7 +28,9 @@ assert.equal(conclusion.points, 5, 'conclusion awards 5 XP');
 assert.equal(conclusion.lab_type, null, 'conclusion has no lab');
 assert.ok(conclusion.title.includes('الخاتمة'), 'conclusion title mentions the ending');
 assert.ok(conclusion.body.includes('هذه بداية فقط'), 'body carries the conclusion');
-assert.ok(conclusion.body.includes('استمر فى التعلم'), 'body tells the learner to keep learning');
+assert.ok(conclusion.body.includes('استمر في التعلم ولا تتوقف'), 'body completes the sentence instead of leaving dots');
+assert.ok(conclusion.body.includes('مهندسًا زراعيًا متميزًا'), 'body finishes the closing message');
+assert.ok(!conclusion.body.includes('...........'), 'body has no unfinished placeholder dots');
 
 const questions = (await db.query(
   `select q.id, q.position, q.prompt, q.placeholder, q.kind, a.answer, a.tolerance
@@ -41,8 +43,9 @@ assert.equal(ack.kind, 'ack', 'the question kind is ack (no answer needed)');
 assert.equal(ack.answer, 'ack');
 assert.equal(ack.tolerance, null);
 assert.equal(ack.placeholder, 'لا إجابة مطلوبة');
-assert.ok(ack.prompt.includes('هذه بداية فقط') && ack.prompt.includes('استمر في التعلم'), 'prompt carries the closing message');
-assert.ok(ack.prompt.includes('أشياء كثيرة'), 'prompt mentions there is much to learn');
+assert.ok(ack.prompt.includes('هذه بداية فقط') && ack.prompt.includes('استمر في التعلم ولا تتوقف'), 'prompt carries the completed closing message');
+assert.ok(ack.prompt.includes('أشياء كثيرة') && ack.prompt.includes('تقربك من هدفك'), 'prompt mentions there is much to learn and completes the sentence');
+assert.ok(!ack.prompt.endsWith('...'), 'prompt does not trail off with dots');
 
 // A joined learner completes the task by submitting an empty answer to the ack question.
 const u = U(6);
@@ -79,7 +82,28 @@ try {
 assert.ok(anonError, 'anon is blocked from submitting the ack question');
 assert.equal(anonError.code, '42501', 'anon is blocked by execute privilege');
 
-// Re-applying 046 is idempotent: no duplicate task, question or answer, and positions stay intact.
+// Simulate a database that applied the earlier 046 wording with unfinished dots, then run 047.
+await db.query(`update tasks set body = $1 where id = $2`, [
+  '## الخاتمة\n\n> **هذه بداية فقط تحتاج لتعلم أشياء كثيرة استمر فى التعلم ...........**',
+  conclusion.id,
+]);
+await db.query(`update task_questions set prompt = $1 where id = $2`, [
+  'هذه بداية فقط؛ تحتاج لتعلم أشياء كثيرة، استمر في التعلم...', ack.id,
+]);
+const fixSql = await readFile(path.join(MIGRATIONS_DIR, '047_complete_conclusion_sentence.sql'), 'utf8');
+await db.exec(fixSql);
+const fixedTask = (await db.query('select body, kind, points, main_answer from tasks where id = $1', [conclusion.id])).rows[0];
+assert.ok(fixedTask.body.includes('استمر في التعلم ولا تتوقف') && fixedTask.body.includes('مهندسًا زراعيًا متميزًا'), '047 completes the body of an existing 046 conclusion');
+assert.ok(!fixedTask.body.includes('...........'), '047 removes the unfinished dots from the body');
+assert.equal(fixedTask.kind, 'question');
+assert.equal(fixedTask.points, 5);
+assert.equal(fixedTask.main_answer, false);
+const fixedQ = (await db.query('select prompt, placeholder, kind from task_questions where id = $1', [ack.id])).rows[0];
+assert.ok(fixedQ.prompt.includes('استمر في التعلم ولا تتوقف') && fixedQ.prompt.includes('تقربك من هدفك'), '047 completes the ack prompt');
+assert.equal(fixedQ.kind, 'ack');
+assert.equal(fixedQ.placeholder, 'لا إجابة مطلوبة');
+
+// Re-applying 046 and 047 is idempotent: no duplicate task, question or answer, and positions stay intact.
 const sql = await readFile(path.join(MIGRATIONS_DIR, '046_food_processing_conclusion.sql'), 'utf8');
 await db.exec(sql);
 const tasksAfter = (await db.query(`select id, position, title from tasks where room_id = $1 order by position, id`, [room.id])).rows;

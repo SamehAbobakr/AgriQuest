@@ -1,7 +1,9 @@
 // 042 behavior: the juice factory tour lab validates the three modes (explore / trace / quiz),
 // reveals the flag only for a complete correct response, and the task question completes the task afterwards.
 import assert from 'node:assert/strict';
-import { createAppDb, closeDb, asUser, asAnon } from './harness.mjs';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { createAppDb, closeDb, asUser, asAnon, MIGRATIONS_DIR } from './harness.mjs';
 import { seedFixture, U } from './fixture.mjs';
 
 const db = await createAppDb();
@@ -15,15 +17,31 @@ const task = (await db.query(
 assert.ok(task, 'factory task was created by 042');
 assert.equal(task.lab_type, 'factory');
 assert.equal(task.lab_config.flag, true, 'flag input is shown under the task');
-// 045: the hero image has no caption underneath; its credit sits in the task preface above the image.
+// 045/048: the hero image has no caption underneath and no image-source note inside the task body;
+// the source attribution lives in the Privacy page and public/labs/CREDITS.md instead.
 {
   const body = task.body || '';
   assert.ok(!body.includes('![محطة معالجة'), 'hero caption is removed from under the image');
   assert.ok(body.includes('![](/labs/factory-hero.jpg)'), 'hero image renders without a figcaption');
-  const creditAt = body.indexOf('مصدر الصورة');
-  const imageAt = body.indexOf('![](/labs/factory-hero.jpg)');
-  assert.ok(creditAt > 0 && creditAt < imageAt, 'image credit moved to the task preface before the image');
-  assert.ok(body.includes('USAID in Africa') && body.includes('ويكيميديا كومنز'), 'credit keeps attribution');
+  assert.ok(!body.includes('مصدر الصورة'), 'image-source note is removed from the task body');
+  assert.ok(!body.includes('USAID in Africa'), 'hero image-source attribution is not repeated inside the task');
+  assert.ok(!body.includes('محطة معالجة مانجو'), 'hero image-source text is not repeated inside the task');
+}
+
+// A database that ran the earlier 045 with the credit line is cleaned by 048.
+{
+  const legacy = '## من الشحنة إلى العبوة\n\n> **مصدر الصورة:** محطة معالجة مانجو ضمن سلسلة قيمة المانجو في مالي — USAID in Africa، ملكية عامة، ويكيميديا كومنز.\n\n![وصف](/labs/factory-hero.jpg)\n\nباقي الشرح.';
+  await db.query('update tasks set body = $1 where id = $2', [legacy, task.id]);
+  const cleanup = await readFile(path.join(MIGRATIONS_DIR, '048_remove_factory_credit_from_task.sql'), 'utf8');
+  await db.exec(cleanup);
+  const cleaned = (await db.query('select body from tasks where id = $1', [task.id])).rows[0].body;
+  assert.ok(!cleaned.includes('مصدر الصورة') && !cleaned.includes('USAID in Africa'), '048 removes the credit line');
+  assert.ok(cleaned.includes('![](/labs/factory-hero.jpg)'), '048 keeps the hero image without a caption');
+  assert.ok(cleaned.includes('باقي الشرح.'), '048 keeps the rest of the task body');
+  assert.ok(!cleaned.includes('\n\n\n'), '048 collapses extra blank lines');
+  await db.exec(cleanup);
+  const again = (await db.query('select body from tasks where id = $1', [task.id])).rows[0].body;
+  assert.equal(again, cleaned, '048 is idempotent');
 }
 
 const room = (await db.query(`select id from rooms where slug = 'agri-eng-food-processing'`)).rows[0];

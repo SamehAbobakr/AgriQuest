@@ -15,7 +15,8 @@ const NEW_MIGRATIONS = [
   '038_mango_receiving_mission.sql', '039_persist_main_answer.sql', '040_trim_mango_task_body.sql',
   '041_mango_task_cleanup.sql', '042_juice_factory_tour.sql',
   '043_module_paths.sql', '044_computer_fundamentals_module.sql', '045_juice_factory_hero_cleanup.sql',
-  '046_food_processing_conclusion.sql',
+  '046_food_processing_conclusion.sql', '047_complete_conclusion_sentence.sql',
+  '048_remove_factory_credit_from_task.sql',
 ];
 const results = [];
 let failures = 0;

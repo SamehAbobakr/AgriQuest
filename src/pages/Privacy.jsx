@@ -21,6 +21,7 @@ export default function Privacy() {
 
       <h2>مصادر الصور</h2>
       <p>صور المانجو ومصنع العصائر من ويكيميديا كومنز: <bdi>Bhaskaranaidu</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Aathavan jaffna</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Jessephu</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>IPPA photographer</bdi> (<bdi>CC BY 4.0</bdi>)، و<bdi>Yahuzaishat</bdi> (<bdi>CC BY 4.0</bdi>)، و<bdi>Thomas Fehring</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>Ctechmarketing</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Li7618u</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Nikitha Jotheswari</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>USAID in Africa</bdi> (ملكية عامة). التفاصيل الكاملة في <bdi>public/labs/CREDITS.md</bdi>.</p>
+      <p>صورة محطة معالجة المانجو ضمن سلسلة قيمة المانجو في مالي من ويكيميديا كومنز — <b>مصدر الصورة:</b> <bdi>USAID in Africa</bdi> (ملكية عامة).</p>
     </article>
   );
 }
