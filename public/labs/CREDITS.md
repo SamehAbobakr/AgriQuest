@@ -19,5 +19,15 @@
 - engine-connecting-rod.jpg — close-up crop of the connecting rod from "AGCO Sisu Power 49 AWI diesel engine cutaway" — Tommi Nummelin — CC BY-SA 3.0
 - engine-crankshaft.jpg — close-up crop of the crankshaft from "AGCO Sisu Power 49 AWI diesel engine cutaway" — Tommi Nummelin — CC BY-SA 3.0
 
+# صور مهمة «جولة داخل مصنع العصائر» (صور حقيقية بترخيص مفتوح)
+
+- factory-washing.jpg — "The new center for washing and sorting fruit was opened on the Golan Heights (FL62944805)" — IPPA photographer — CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — https://commons.wikimedia.org/wiki/File:The_new_center_for_washing_and_sorting_fruit_was_opened_on_the_Golan_Heights_(FL62944805).jpg (resized from the original)
+- factory-peeling.jpg — "Peeling off Mango" — Yahuzaishat — CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — https://commons.wikimedia.org/wiki/File:Peeling_off_Mango.jpg (resized from the original)
+- factory-extraction.jpg — "Juice extractor test facility - at JBT plant in Florida 2017" — Thomas Fehring — CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — https://commons.wikimedia.org/wiki/File:Juice_extractor_test_facility_-_at_JBT_plant_in_Florida_2017.jpg (resized from the original)
+- factory-thermal.jpg — "C-Tech Innovation Ohmic Heater integrated with fruit juice pasteurisation equipment" — Ctechmarketing — CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) — https://commons.wikimedia.org/wiki/File:C-Tech_Innovation_Ohmic_Heater_integrated_with_fruit_juice_pasteurisation_equipment.jpg
+- factory-packaging.png — "3000-5000BPH Automatic Water Bottling Line" — Li7618u — CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) — https://commons.wikimedia.org/wiki/File:3000-5000BPH_Automatic_Water_Bottling_Line.png (resized from the original)
+- factory-hero.jpg — "AOM Mango Processing Plant - Mali Value Chains (17069833380)" — USAID in Africa (USAID West Africa Trade Hub) — Public domain — https://commons.wikimedia.org/wiki/File:AOM_Mango_Processing_Plant_-_Mali_Value_Chains_(17069833380).jpg (resized from the original)
+- factory-juice.jpg — "Mango pulp juice" — Nikitha Jotheswari — CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — https://commons.wikimedia.org/wiki/File:Mango_pulp_juice.jpg (resized from the original)
+
 # صور أخرى
 - `public/auth-farm.jpg` — "20150827-NRCS-LSC-0366" (USDA NRCS, Public Domain / Flickr) — https://live.staticflickr.com/702/23235232651_7d08d558b5_b.jpg

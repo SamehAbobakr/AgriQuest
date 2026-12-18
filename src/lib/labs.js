@@ -3,6 +3,7 @@ export const LAB_TYPES = {
   calc: 'حسابات هندسية', diagnosis: 'تشخيص الأعطال', simulation: 'محاكاة تفاعلية', hotspots: 'نقاط على الصورة',
   tractor: 'جولة داخل الجرار', engine: 'داخل محرك الجرار',
   receiving: 'استلام وفحص الشحنة',
+  factory: 'جولة داخل مصنع العصائر',
 };
 const FN = { sqrt: Math.sqrt, pow: Math.pow, min: Math.min, max: Math.max, abs: Math.abs, sin: Math.sin, cos: Math.cos, tan: Math.tan, log: Math.log, exp: Math.exp, PI: Math.PI };
 // Only digits, operators, parentheses and whitelisted identifiers are allowed; ^ means power.

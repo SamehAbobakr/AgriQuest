@@ -6,6 +6,7 @@ import GrainSilo from './GrainSilo';
 import LivestockBarn from './LivestockBarn';
 import TractorLab from './TractorLab';
 import EngineLab from './EngineLab';
+import FactoryTourLab from './FactoryTourLab';
 
 function ImageMatch({ cfg, val, set }) {
   return (<div className="lab-grid">{cfg.items.map((it, i) => (
@@ -156,4 +157,14 @@ export const WIDGETS = {
     done: (c, v) => ({ ...v, _done: true, parts: ['piston', 'cylinder', 'rod', 'crankshaft'] }) },
   receiving: { C: Receiving, init: () => ({ decisions: {}, value: '' }),
     out: (v) => ({ decisions: v.decisions || {}, value: v.value ?? '' }) },
+  factory: { C: FactoryTourLab, init: () => ({ visited: [], mini: {}, order: [], faults: {} }),
+    out: (v) => ({ visited: v.visited || [], mini: v.mini || {}, order: v.order || [], faults: v.faults || {} }),
+    done: (c, v) => {
+      const st = c.stations || [];
+      return { ...v, _done: true,
+        visited: st.map((s) => s.id),
+        mini: Object.fromEntries(st.map((s) => [s.id, s.id])),
+        order: (v.order || []).length === st.length ? v.order : st.map((s) => s.id),
+        faults: v.faults || {} };
+    } },
 };

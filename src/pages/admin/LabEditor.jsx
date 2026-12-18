@@ -50,9 +50,18 @@ const SPEC = {
   receiving: { custom: 'receiving',
     top: [T('k_answer', 'الكمية المقبولة الصحيحة', { t: 'number' }), T('k_unit', 'الوحدة (مثل كجم)', { ltr: true }),
       T('k_tolerance', 'النطاق المقبول ±', { t: 'number' }), EXPL] },
+  factory: { top: [T('flag', 'إظهار العلم بعد الحل الصحيح', { t: 'checkbox' }), EXPL], arrays: [
+    { k: 'stations', title: 'محطات المصنع (حدد لكل محطة ترتيبها الصحيح في خط الإنتاج من 1 إلى عدد المحطات)', fields: [
+      T('id', 'المعرف (إنجليزي)', { ltr: true }), T('name', 'الاسم بالعربي'), T('en', 'الاسم بالإنجليزي', { ltr: true }),
+      T('image_url', 'صورة المعدة الحقيقية', { t: 'image' }), T('short', 'وصف قصير جدًا للوظيفة (يظهر في خيارات التحدي المصغّر)'),
+      T('info', 'شرح وظيفة المعدة', { t: 'textarea' }), T('fit', 'طريقة العرض: cover أو contain (اختياري)', { ltr: true }),
+      T('k_step', 'الترتيب الصحيح في خط الإنتاج (1-5)', { t: 'number' })] },
+    { k: 'faults', title: 'سيناريوهات الأعطال (اختبر نفسك)', fields: [
+      T('id', 'المعرف (إنجليزي)', { ltr: true }), T('text', 'وصف العطل أو العَرَض', { t: 'textarea' }),
+      T('k_station', 'المحطة المسؤولة', { t: 'select', from: 'stations' })] }] },
 };
 
-const init = (type) => ({ ...Object.fromEntries(SPEC[type].top.filter((f) => !f.k.startsWith('k_')).map((f) => [f.k, f.t === 'checkbox' ? false : ''])), ...Object.fromEntries(SPEC[type].arrays.map((a) => [a.k, []])), ...(type === 'tractor' ? { word_length: 6, word_hint: 'يبدأ بحرف الألف' } : {}), ...(type === 'engine' ? { k_parts: ['piston', 'cylinder', 'rod', 'crankshaft'] } : {}), ...(type === 'receiving' ? { groups: [{ id: 'g1', title: '', weight: 0, options: [{ id: 'a', text: '' }, { id: 'b', text: '' }] }] } : {}) });
+const init = (type) => ({ ...Object.fromEntries(SPEC[type].top.filter((f) => !f.k.startsWith('k_')).map((f) => [f.k, f.t === 'checkbox' ? false : ''])), ...Object.fromEntries(SPEC[type].arrays.map((a) => [a.k, []])), ...(type === 'tractor' ? { word_length: 6, word_hint: 'يبدأ بحرف الألف' } : {}), ...(type === 'engine' ? { k_parts: ['piston', 'cylinder', 'rod', 'crankshaft'] } : {}), ...(type === 'receiving' ? { groups: [{ id: 'g1', title: '', weight: 0, options: [{ id: 'a', text: '' }, { id: 'b', text: '' }] }] } : {}), ...(type === 'factory' ? { stations: [{ id: 'washing', name: '', en: '', image_url: '', short: '', info: '', fit: '', k_step: 1 }], faults: [{ id: 'f1', text: '', k_station: '' }] } : {}) });
 function splitGroupRow(r) {
   const { options = [], ...rest } = r;
   const row = { ...rest };
@@ -127,6 +136,21 @@ function validate(type, d) {
       if (A('groups').some((g) => g.options.length < 2 || g.options.filter((o) => o.k_correct).length !== 1)) return 'كل مجموعة تحتاج خيارين على الأقل وإجابة صحيحة واحدة';
       return '';
     }
+    case 'factory': {
+      const st = A('stations');
+      if (st.length < 2) return 'أضف محطتين على الأقل للمصنع';
+      if (st.some((s) => !/^[a-z_][a-z0-9_]*$/.test(String(s.id || '').trim()))) return 'معرفات المحطات لازم تكون بحروف إنجليزية صغيرة وأرقام وشرطة سفلية';
+      if (new Set(st.map((s) => s.id)).size !== st.length) return 'معرفات المحطات لازم تكون فريدة';
+      if (st.some((s) => !String(s.name || '').trim() || !String(s.en || '').trim() || !s.image_url || !String(s.short || '').trim() || !String(s.info || '').trim())) return 'املأ لكل محطة: الاسم بالعربي والإنجليزي والصورة والوصف القصير والشرح';
+      const steps = st.map((s) => Number(s.k_step));
+      if (st.some((s, i) => !num(s.k_step) || !Number.isInteger(steps[i]) || steps[i] < 1 || steps[i] > st.length) || new Set(steps).size !== st.length) return `حدد ترتيبًا صحيحًا فريدًا لكل محطة من 1 إلى ${st.length}`;
+      const fl = A('faults');
+      if (!fl.length) return 'أضف سيناريو عطل واحدًا على الأقل';
+      if (fl.some((f) => !/^[a-z_][a-z0-9_]*$/.test(String(f.id || '').trim()))) return 'معرفات الأعطال لازم تكون بحروف إنجليزية صغيرة وأرقام وشرطة سفلية';
+      if (new Set(fl.map((f) => f.id)).size !== fl.length) return 'معرفات الأعطال لازم تكون فريدة';
+      if (fl.some((f) => !String(f.text || '').trim() || !st.some((s) => s.id === f.k_station))) return 'لكل عطل اكتب الوصف واختر المحطة المسؤولة';
+      return '';
+    }
     default: return 'نوع غير معروف';
   }
 }
@@ -136,7 +160,7 @@ function Cell({ f, r, draft, onChange }) {
   if (f.t === 'checkbox') return <label className="inline"><input type="checkbox" checked={!!v} onChange={(e) => onChange(e.target.checked)} />{f.l}</label>;
   if (f.t === 'rect') return <span className={r.k_x != null ? 'ok' : 'note'}>{r.k_x != null ? 'حددت المنطقة' : 'لم تحدد المنطقة'}</span>;
   if (f.t === 'image') return <div><label>{f.l}</label><ImageField value={v} onChange={onChange} /></div>;
-  if (f.t === 'select') { const opts = f.options || (draft[f.from] || []).map((o) => ({ value: o.id, label: o.text || o.label || o.id }));
+  if (f.t === 'select') { const opts = f.options || (draft[f.from] || []).map((o) => ({ value: o.id, label: o.text || o.name || o.label || o.id }));
     return <label>{f.l}<select value={v} onChange={(e) => onChange(e.target.value)}>
       {!f.options && <option value="">—</option>}
       {opts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>; }
