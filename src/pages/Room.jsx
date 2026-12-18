@@ -22,6 +22,7 @@ function RoomView() {
   const [done, setDone] = useState(new Set()); const [ans, setAns] = useState({}); const [fb, setFb] = useState({}); const [err, setErr] = useState('');
   const [open, setOpen] = useState(null); const [active, setActive] = useState(null); const [labVals, setLabVals] = useState({}); const [labRes, setLabRes] = useState({}); const [busy, setBusy] = useState(null);
   const [split, setSplit] = useState(46); const [sib, setSib] = useState(null); const [labOpen, setLabOpen] = useState(false); const [full, setFull] = useState(false);
+  const [labTabs, setLabTabs] = useState([]);
   const box = useRef(null); const consoleEl = useRef(null);
   const loadSeq = useRef(0); const dragCleanup = useRef(null);
   const [mine, setMine] = useState({}); const [saved, setSaved] = useState(false); const [saveBusy, setSaveBusy] = useState(false);
@@ -116,17 +117,35 @@ function RoomView() {
     setLabRes((s) => ({ ...s, [t.id]: r })); setBusy(null);
     if (!error) { if (data?.correct) invalidateLeaderboard(); await load(); refreshProfile(); }
   }
-  function openTask(t) { const opening = open !== t.id; setOpen(opening ? t.id : null); if (t.kind === 'lab') { setActive(t.id); if (opening && joined && !labOpen && window.matchMedia('(min-width:901px)').matches) { setLabOpen(true); showSplit(); } } }
+  function openTask(t) { const opening = open !== t.id; setOpen(opening ? t.id : null); if (t.kind === 'lab') { setActive(t.id); if (opening && joined) addLabTab(t.id); if (opening && joined && !labOpen && window.matchMedia?.('(min-width:901px)').matches) { setLabOpen(true); showSplit(); } } }
+  function addLabTab(id) { setLabTabs((prev) => (prev.includes(id) ? prev : [...prev, id])); }
   const showSplit = () => setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-  function toLab(t) { setActive(t.id); setLabOpen(true); showSplit(); consoleEl.current?.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function toLab(t) { addLabTab(t.id); setActive(t.id); setLabOpen(true); showSplit(); consoleEl.current?.scrollTo({ top: 0, behavior: 'smooth' }); }
   async function toggleSave() {
     setErr(''); const was = saved; setSaved(!was); setSaveBusy(true);
     const { error } = was ? await supabase.from('saved_rooms').delete().eq('room_id', room.id) : await supabase.from('saved_rooms').insert({ room_id: room.id });
     setSaveBusy(false);
     if (error && error.code !== '23505') { setSaved(was); setErr('تعذر حفظ الغرفة'); }
   }
-  function toggleLab() { if (labOpen) closeLab(); else { setLabOpen(true); showSplit(); } }
+  function toggleLab() {
+    if (labOpen) { closeLab(); return; }
+    const t = lab || tasks.find((x) => x.kind === 'lab');
+    if (t) { addLabTab(t.id); setActive(t.id); }
+    setLabOpen(true); showSplit();
+  }
   function closeLab() { if (document.fullscreenElement) document.exitFullscreen(); setLabOpen(false); }
+  function closeTab(id) {
+    const next = labTabs.filter((x) => x !== id);
+    setLabTabs(next);
+    if (active !== id) return;
+    const allLabs = tasks.filter((x) => x.kind === 'lab');
+    const remaining = allLabs.filter((x) => next.includes(x.id));
+    const curIdx = allLabs.findIndex((x) => x.id === id);
+    const fallback = remaining.slice(0, curIdx).pop() || remaining[0] || null;
+    if (fallback) setActive(fallback.id);
+    else { setActive(null); if (document.fullscreenElement) document.exitFullscreen(); setLabOpen(false); }
+  }
+  function selectTab(id) { setActive(id); consoleEl.current?.scrollTo({ top: 0, behavior: 'smooth' }); }
   function drag(e) {
     e.preventDefault(); const el = box.current; if (!el) return; const r = el.getBoundingClientRect();
     dragCleanup.current?.(); // finish any previous drag first so listeners never stack up
@@ -146,6 +165,7 @@ function RoomView() {
   // `done` holds completions from every room, so count only this room's tasks.
   const doneHere = tasks.filter((t) => done.has(t.id)).length;
   const pct = tasks.length ? Math.min(100, Math.round((doneHere / tasks.length) * 100)) : 0;
+  const labsOpen = tasks.filter((t) => t.kind === 'lab' && labTabs.includes(t.id));
   const lab = tasks.find((t) => t.id === active);
   const idx = tasks.findIndex((t) => t.id === active);
   const allDone = tasks.length > 0 && doneHere === tasks.length;
@@ -193,12 +213,26 @@ function RoomView() {
     {hero}
     <div className={`split ${labOpen ? 'lab-on' : 'solo'}`} ref={box}>
       {labOpen && <aside className="pane-lab" ref={consoleEl} aria-label="المختبر">
-        <div className="console-h">
-          <span className="eye"><Sprout size={22} aria-hidden /></span>
-          <div style={{ flex: 1, minWidth: 0 }}><h2>{lab ? lab.title : room.title}</h2><small>FIELD · OPERATIONS · CENTRE</small></div>
-          {joined && <span className={`status ${allDone ? 'done' : ''}`}><i />{allDone ? 'اكتملت الغرفة' : 'تحد نشط'}</span>}
-          <button className="btn ghost sm" onClick={closeLab} aria-label="إغلاق المختبر"><X size={16} aria-hidden /> <span>إغلاق</span></button>
-          <button className="btn ghost sm" onClick={toggleFull} aria-label={full ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}>{full ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />} <span>{full ? 'إنهاء' : 'ملء الشاشة'}</span></button>
+        <div className="console-top">
+          {labsOpen.length > 0 && <div className="lab-tabs" role="tablist" aria-label="المختبرات المفتوحة">
+            {labsOpen.map((t) => {
+              const on = t.id === active;
+              return (<div key={t.id} className={`lab-tab-wrap${on ? ' on' : ''}`}>
+                <button type="button" role="tab" aria-selected={on} className="lab-tab" onClick={() => selectTab(t.id)}>
+                  {done.has(t.id) ? <Check size={12} aria-hidden /> : <FlaskConical size={12} aria-hidden />}
+                  <span>{t.title}</span>
+                </button>
+                <button type="button" className="lab-tab-x" aria-label={`إغلاق ${t.title}`} title="إغلاق المختبر" onClick={() => closeTab(t.id)}><X size={12} aria-hidden /></button>
+              </div>);
+            })}
+          </div>}
+          <div className="console-h">
+            <span className="eye"><Sprout size={22} aria-hidden /></span>
+            <div style={{ flex: 1, minWidth: 0 }}><h2>{lab ? lab.title : room.title}</h2><small>FIELD · OPERATIONS · CENTRE</small></div>
+            {joined && <span className={`status ${allDone ? 'done' : ''}`}><i />{allDone ? 'اكتملت الغرفة' : 'تحد نشط'}</span>}
+            <button className="btn ghost sm" onClick={closeLab} aria-label="إغلاق المختبر"><X size={16} aria-hidden /> <span>إغلاق</span></button>
+            <button className="btn ghost sm" onClick={toggleFull} aria-label={full ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}>{full ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />} <span>{full ? 'إنهاء' : 'ملء الشاشة'}</span></button>
+          </div>
         </div>
         <div className="console-b">
           {!joined && <div className="banner"><Info size={18} aria-hidden /> انضم إلى الغرفة لتفتح مهامها ومختبراتها.</div>}
@@ -217,7 +251,7 @@ function RoomView() {
                 <div><dt>التقدم</dt><dd style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Ring pct={pct} size={38} /> {doneHere}/{tasks.length} مهمة</dd></div></dl></div>
             <div className="banner"><Info size={18} aria-hidden /> هذه الغرفة أسئلة نصية فقط — أجب عنها من قائمة المهام.</div></>)}
         </div>
-        <div className="console-foot"><button aria-label="تصغير"><Minus size={16} aria-hidden /></button><span className="tabpill">{room.title}</span></div>
+        <div className="console-foot"><button aria-label="تصغير" title="إغلاق المختبر" onClick={() => active && closeTab(active)}><Minus size={16} aria-hidden /></button><span className="tabpill">{lab ? lab.title : room.title}</span></div>
       </aside>}
       {labOpen && <div className="gutter" role="separator" aria-orientation="vertical" aria-label="تغيير عرض اللوحتين" aria-valuenow={split} tabIndex={0} onPointerDown={drag} onKeyDown={gkey} />}
       <section className="pane-content" aria-label="التعليمات والمهام">

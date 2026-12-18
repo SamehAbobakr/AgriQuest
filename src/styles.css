@@ -192,7 +192,19 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(-
 .fb{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:9px 12px;border-radius:6px;border:1px solid;font-weight:500}.fb.good{color:var(--lime2);border-color:var(--ok);background:rgba(55,163,38,.12)}.fb.bad{color:var(--err);border-color:var(--err);background:rgba(255,91,103,.1)}
 .note-ok{border-inline-start:3px solid var(--lime);padding:8px 12px;background:var(--elev);border-radius:6px;margin-top:10px}
 
-.console-h{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#141c2b;border-block-end:1px solid var(--bd);position:sticky;top:0;z-index:2}
+.console-top{position:sticky;top:0;z-index:2;background:#141c2b}
+.console-h{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#141c2b;border-block-end:1px solid var(--bd)}
+.lab-tabs{display:flex;align-items:flex-end;gap:6px;padding:8px 12px 0;overflow-x:auto;scrollbar-width:none;background:#141c2b;border-block-end:1px solid var(--bd)}
+.lab-tabs::-webkit-scrollbar{display:none}
+.lab-tab-wrap{display:flex;align-items:center;flex:none;max-width:min(230px,58vw);background:#1b2334;border:1px solid var(--line);border-block-end:0;border-radius:8px 8px 0 0}
+.lab-tab-wrap.on{background:var(--lime);border-color:var(--lime)}
+.lab-tab{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:8px 4px 8px 10px;background:none;border:0;color:var(--tx2);font:inherit;font-size:.82rem;font-weight:600;line-height:1.4;cursor:pointer;white-space:nowrap}
+.lab-tab span{overflow:hidden;text-overflow:ellipsis}
+.lab-tab:hover{color:#fff}
+.lab-tab-wrap.on .lab-tab,.lab-tab-wrap.on .lab-tab:hover{color:#10200a}
+.lab-tab-x{display:grid;place-items:center;flex:none;width:24px;height:30px;padding:0;background:none;border:0;color:var(--tx2);cursor:pointer}
+.lab-tab-x:hover{color:var(--err)}
+.lab-tab-wrap.on .lab-tab-x,.lab-tab-wrap.on .lab-tab-x:hover{color:#10200a}
 .console-h .eye{width:42px;height:42px;border-radius:8px;display:grid;place-items:center;background:#1f3a23;border:1px solid var(--ok);color:var(--lime-ink)}
 .console-h h2{margin:0;font-size:1.05rem;line-height:1.2}.console-h small{display:block;font-family:var(--mono);color:var(--tx2);font-size:.68rem;letter-spacing:.14em}
 .status{font-family:var(--mono);font-size:.74rem;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;border:1px solid #8a6a1d;color:#f5c542;background:rgba(245,197,66,.08)}.status i{width:7px;height:7px;border-radius:50%;background:currentColor}
@@ -207,7 +219,7 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(-
 .lab-box .lh{display:flex;align-items:center;gap:10px;padding:11px 16px;border-block-end:1px solid var(--bd);font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;color:var(--tx2)}
 .lab-box .lh svg{color:var(--lime2)}.lab-box .lbody{padding:18px}
 .console-foot{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#141c2b;border-block-start:1px solid var(--bd)}
-.console-foot .tabpill{background:#2e2e3a;border:1px solid var(--line);border-radius:5px;padding:6px 14px;font-size:.88rem}
+.console-foot .tabpill{background:#2e2e3a;border:1px solid var(--line);border-radius:5px;padding:6px 14px;font-size:.88rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .console-foot button{background:none;border:0;color:var(--tx2);cursor:pointer;padding:4px 6px}
 .pane-lab:fullscreen{background:#172030;overflow:auto}
 .video{position:relative;aspect-ratio:16/9;background:#000}.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -1246,7 +1258,9 @@ html[data-theme=light] .ready .rb{background:#e1e8df}
 
 /* Room + lab console */
 html[data-theme=light] .pane-lab,html[data-theme=light] .pane-lab:fullscreen{background:#f1f5ee}
-html[data-theme=light] .console-h,html[data-theme=light] .console-foot{background:var(--bg2)}
+html[data-theme=light] .console-h,html[data-theme=light] .console-foot,html[data-theme=light] .console-top,html[data-theme=light] .lab-tabs{background:var(--bg2)}
+html[data-theme=light] .lab-tab-wrap:not(.on){background:var(--elev)}
+html[data-theme=light] .lab-tab-wrap:not(.on) .lab-tab:hover{color:var(--tx)}
 html[data-theme=light] .console-h .eye{background:#e6f4dc}
 html[data-theme=light] .cbox,html[data-theme=light] .lab-box{background:#ffffff}
 html[data-theme=light] .console-foot .tabpill{background:var(--elev)}

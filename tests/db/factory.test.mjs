@@ -8,13 +8,23 @@ const db = await createAppDb();
 await seedFixture(db);
 
 const task = (await db.query(
-  `select t.id, t.position, t.title, t.lab_type, t.lab_config, a.answer, a.lab_key
+  `select t.id, t.position, t.title, t.body, t.lab_type, t.lab_config, a.answer, a.lab_key
      from tasks t join task_answers a on a.task_id = t.id
     where t.title = 'جولة داخل مصنع العصائر' and t.lab_type = 'factory'`
 )).rows[0];
 assert.ok(task, 'factory task was created by 042');
 assert.equal(task.lab_type, 'factory');
 assert.equal(task.lab_config.flag, true, 'flag input is shown under the task');
+// 045: the hero image has no caption underneath; its credit sits in the task preface above the image.
+{
+  const body = task.body || '';
+  assert.ok(!body.includes('![محطة معالجة'), 'hero caption is removed from under the image');
+  assert.ok(body.includes('![](/labs/factory-hero.jpg)'), 'hero image renders without a figcaption');
+  const creditAt = body.indexOf('مصدر الصورة');
+  const imageAt = body.indexOf('![](/labs/factory-hero.jpg)');
+  assert.ok(creditAt > 0 && creditAt < imageAt, 'image credit moved to the task preface before the image');
+  assert.ok(body.includes('USAID in Africa') && body.includes('ويكيميديا كومنز'), 'credit keeps attribution');
+}
 
 const room = (await db.query(`select id from rooms where slug = 'agri-eng-food-processing'`)).rows[0];
 assert.ok(room, 'food-processing room exists');
