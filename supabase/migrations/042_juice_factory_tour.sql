@@ -105,10 +105,12 @@ begin
   exception when others then ok := false;
   end;
   ok := coalesce(ok, false);
-  if ok and f is not null then
-    return jsonb_build_object('correct', true, 'flag', f, 'explanation', k->>'explanation');
+  if ok then
+    return _record(uid, t, true)
+      || jsonb_build_object('flag', f, 'explanation', k->>'explanation');
   end if;
-  return _record(uid, t, ok) || jsonb_build_object('explanation', case when ok then k->>'explanation' end);
+  return _record(uid, t, false)
+    || jsonb_build_object('explanation', null);
 end $$;
 
 revoke execute on function submit_lab from public, anon;

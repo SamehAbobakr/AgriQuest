@@ -29,5 +29,12 @@
 - factory-hero.jpg — "AOM Mango Processing Plant - Mali Value Chains (17069833380)" — USAID in Africa (USAID West Africa Trade Hub) — Public domain — https://commons.wikimedia.org/wiki/File:AOM_Mango_Processing_Plant_-_Mali_Value_Chains_(17069833380).jpg (cropped from the original)
 - factory-juice.jpg — "Mango pulp juice" — Nikitha Jotheswari — CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — https://commons.wikimedia.org/wiki/File:Mango_pulp_juice.jpg (resized from the original)
 
+# صور غرفة «هندسة نظم المياه والري» — مصادر المياه (صور حقيقية بترخيص مفتوح)
+
+- water-canal-bangladesh.jpg — "Irrigation canal in middle of paddy field in Bangladesh" — MIR ABU KALAM — CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — https://commons.wikimedia.org/wiki/File:Irrigation_canal_in_middle_of_paddy_field_in_Bangladesh.jpg (resized from the original)
+- water-bore-well-pump.jpg — "Bore well water pump Chinawal" — ABHIJEET — CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) — https://commons.wikimedia.org/wiki/File:Bore_well_water_pump_Chinawal.jpg (resized from the original)
+- water-rain-tank-rajasthan.jpg — "Rainwater harvesting tank, India" — Spiritualfade — Public domain — https://commons.wikimedia.org/wiki/File:Rainwater_harvesting_tank,_India.jpg (resized from the original)
+- water-sabarmati-reservoir.jpg — "Sabarmati Irrigation Project Reservoir" — Deccantrap — CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — https://commons.wikimedia.org/wiki/File:Sabarmati_Irrigation_Project_Reservoir.jpg (resized from the original)
+
 # صور أخرى
 - `public/auth-farm.jpg` — "20150827-NRCS-LSC-0366" (USDA NRCS, Public Domain / Flickr) — https://live.staticflickr.com/702/23235232651_7d08d558b5_b.jpg
