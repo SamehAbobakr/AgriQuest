@@ -18,7 +18,7 @@ img{max-width:100%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ---------- header ---------- */
-.top{background:var(--bg2);position:sticky;top:0;z-index:30}
+header.top{background:var(--bg2);position:sticky;top:0;z-index:30}
 .bar{display:flex;align-items:center;gap:28px;height:var(--hdr)}.grow{flex:1}
 .brand{display:flex;align-items:center;gap:8px;color:#fff;font-weight:700;line-height:1.05;font-size:1.05rem}
 .brand .logo{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#1f7a3a,#14532d);color:var(--lime-ink);box-shadow:inset 0 0 0 1.5px rgba(163,234,42,.5)}
@@ -599,7 +599,7 @@ img.avatar{object-fit:cover}
   /* phones: one full-width row card per player — never a half-width card sliding under the tab bar */
   .ldr-grid{grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:12px}
   .ldr-card,.ldr-card.first,.ldr-card.line,.ldr-card.podium{width:100%;max-width:100%;min-width:0}
-.ldr-card.podium{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px}.ldr-card.top{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px}
+.ldr-card.podium{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px}
   .ldr-card.podium .ldr-rank{position:static;order:-1;min-width:0;font-size:1.35rem}
   .ldr-card.podium .ldr-ava{width:52px;height:52px;font-size:1.2rem}
   .ldr-card.podium .ldr-who{flex:1;padding-inline-end:0}
@@ -700,18 +700,19 @@ img.avatar{object-fit:cover}
 .lb-parts b{color:var(--tx)}
 @media (max-width:440px){.lb-grid{grid-template-columns:1fr}}
 
-/* ---------- module cards on phones: long titles/descriptions get the full width instead of a narrow column ---------- */
+.mod-chips{display:flex;align-items:center;gap:12px}
+/* ---------- module cards on phones: title gets the full width; chips move to their own row ---------- */
 @media (max-width:900px){
-  .mod-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"thumb title side" "desc desc desc";align-items:center;gap:10px 12px;padding:14px 14px 16px;text-align:start}
-  .thumb.mod-thumb,.mod-done.donecheck{grid-area:thumb;width:54px;height:54px}
+  .mod-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"thumb title chev" "thumb chips chips" "desc desc desc";align-items:center;gap:8px 12px;padding:14px 14px 16px;text-align:start}
+  .thumb.mod-thumb,.mod-done.donecheck{grid-area:thumb;width:54px;height:54px;align-self:start}
   .mod-info{display:contents}
-  .mod-info b{grid-area:title;font-size:1.08rem;line-height:1.5;overflow-wrap:anywhere}
+  .mod-info b{grid-area:title;font-size:1.08rem;line-height:1.5;overflow-wrap:normal;word-break:normal;min-width:0}
   .mod-info small{grid-area:desc;font-size:.88rem;line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .mod-side{grid-area:side;gap:6px}
-  .mod-side .chip{font-size:.78rem;padding:2px 10px;margin-inline-start:0;white-space:nowrap}
-  .mod-side .chev{flex:none;width:18px;height:18px}
+  .mod-side{display:contents}
+  .mod-chips{grid-area:chips;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+  .mod-chips .chip{font-size:.78rem;padding:2px 10px;margin-inline-start:0;white-space:nowrap}
+  .mod-side .chev{grid-area:chev;flex:none;width:20px;height:20px}
 }
-
 /* ---------- open lab (desktop): lab is a pinned pane on the left; room hero + tasks scroll normally on the right ---------- */
 @media (min-width:901px){
   .split.lab-on{height:auto;min-height:0;grid-template-columns:var(--s,46%) 10px minmax(0,1fr)}
@@ -1220,7 +1221,7 @@ html[data-theme=light]{
 html[data-theme=light] body{background-image:linear-gradient(rgba(18,33,46,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(18,33,46,.035) 1px,transparent 1px)}
 html[data-theme=light] :focus-visible{outline-color:var(--lime-ink)}
 html[data-theme=light] ::selection{background:rgba(163,234,42,.45);color:#12212e}
-html[data-theme=light] .top{box-shadow:0 1px 0 var(--bd)}
+html[data-theme=light] header.top{box-shadow:0 1px 0 var(--bd)}
 html[data-theme=light] .brand{color:var(--tx)}
 html[data-theme=light] .main-nav a:hover,html[data-theme=light] .main-nav a.active{color:var(--tx)}
 html[data-theme=light] .hstat{color:var(--tx)}
@@ -1515,3 +1516,43 @@ html[data-theme=light] .rt-code-i{background:rgba(18,33,46,.07)}
 .task-b .q-item .q-input,.task-b .q-item .q-row .btn{height:40px;min-height:40px;border-width:1px;font-size:.95rem;font-weight:600}
 .task-b .q-item .q-input.solved{background:rgba(55,163,38,.05);border-color:rgba(55,163,38,.4);opacity:.6}
 .task-b .q-item .q-row .solved-btn{opacity:.45}
+
+/* ============ Header — TryHackMe style: dark, taller, logo on the left, user stats on the right ============ */
+header.top{background:#1c2538;box-shadow:none}
+.bar{direction:ltr}
+.stats-pop,.usermenu .pop{direction:rtl}
+.main-nav a{direction:rtl}
+html[data-theme=light] header.top{
+  --bg2:#1c2538;--elev:#212c42;--tx:#f4f6fb;--tx2:#a9b4c9;--bd:#2e3a52;--line:#3e475a;--lime-ink:#a3ea2a;--lime2:#8ad950;
+  background:#1c2538;box-shadow:none}
+/* popups opened from the dark header keep the light theme's colors */
+html[data-theme=light] header.top .stats-pop,html[data-theme=light] header.top .usermenu .pop{
+  --bg:#eef3ea;--bg2:#ffffff;--elev:#f6f9f3;--tx:#12212e;--tx2:#56677a;--bd:#d9e3d6;--line:#c7d3c3;--lime-ink:#356f10;--lime2:#3a7d14}
+html[data-theme=light] header.top .brand,html[data-theme=light] header.top .hstat,
+html[data-theme=light] header.top .main-nav a:hover,html[data-theme=light] header.top .main-nav a.active{color:#f4f6fb}
+html[data-theme=light] header.top .hstat:hover,html[data-theme=light] header.top .hstat[aria-expanded=true]{background:rgba(255,255,255,.07)}
+@media (min-width:901px){
+  :root{--hdr:96px}
+  .bar{gap:36px}
+  .brand{gap:10px;font-size:1.2rem}
+  .brand .logo{width:52px;height:52px;border-radius:12px}
+  .brand .logo svg{width:30px;height:30px}
+  .main-nav{gap:8px}
+  .main-nav a{min-width:84px;padding:10px 12px;gap:5px;font-size:1.02rem}
+  .main-nav a svg{width:28px;height:28px}
+  .hstat{font-size:1.05rem;gap:8px;padding:8px 10px}
+  .hstat svg{width:26px;height:26px}
+  .avatar{width:56px;height:56px}
+  .usermenu .pop{top:72px}
+  .stats-pop{top:calc(100% + 18px)}
+}
+@media (max-width:900px){
+  /* the bottom tab bar keeps the page theme, only the top bar is dark */
+  html[data-theme=light] header.top .main-nav{--bg2:#ffffff;--elev:#f6f9f3;--tx:#12212e;--tx2:#56677a;--bd:#d9e3d6;--lime-ink:#356f10}
+  html[data-theme=light] header.top .main-nav a:hover,html[data-theme=light] header.top .main-nav a.active{color:#12212e}
+}
+
+/* ---------- Logo: solid, flat, bold (no gradient / glass ring) ---------- */
+.brand .logo,html[data-theme=light] .brand .logo{background:#a3ea2a;color:#10200a;box-shadow:none;border:0}
+.brand .logo svg{stroke-width:2.8}
+.brand:hover .logo{background:#b6f23f}

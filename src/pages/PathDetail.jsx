@@ -68,8 +68,10 @@ function Module({ id, slug, title, desc, cover, seed, rooms, upcoming = 0, open,
       {all ? <span className="mod-done donecheck" role="img" aria-label="موديول مكتمل"><Check size={26} aria-hidden /></span> : <Thumb src={cover} seed={seed} className="mod-thumb" />}
       <span className="mod-info"><b>{title}</b>{desc && <small>{desc}</small>}</span>
       <span className="mod-side">
-        {rooms.length === 0 && upcoming > 0 && <span className="chip">{roomsLabel(upcoming)} قادمة</span>}
-        <span className="chip"><bdi>{done}/{rooms.length}</bdi> غرفة · <bdi>{pct}%</bdi></span>
+        <span className="mod-chips">
+          {rooms.length === 0 && upcoming > 0 && <span className="chip">{roomsLabel(upcoming)} قادمة</span>}
+          <span className="chip"><bdi>{done}/{rooms.length}</bdi> غرفة · <bdi>{pct}%</bdi></span>
+        </span>
         <ChevronDown size={20} className="chev" aria-hidden /></span>
     </button>
     {open && (rooms.length > 0
