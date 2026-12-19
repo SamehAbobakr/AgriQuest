@@ -1,7 +1,8 @@
 // 051: Tasks 2 and 3 in the irrigation/water room.
-//   * Task 2 «كيف تصل المياه إلى المزرعة؟» — pumps, pumping station, 2 verified text questions.
-//   * Task 3 «ماذا يدرس مهندس نظم المياه والري وأين يعمل؟» — illustrated cards, no Lab,
-//     no graded questions; completion is a reading ack rendered as a single button.
+//   * Task 2 «كيف تصل المياه إلى المزرعة؟» — pumps, pumping station, 2 short-answer questions
+//     with a letter-count condition and secret accepted answers.
+//   * Task 3 «ماذا يدرس مهندس نظم المياه والري وأين يعمل؟» — icon cards only (no photos), no
+//     Lab, no graded questions; completion is a reading ack rendered as a single button.
 //   * Task 1 (watercards) stays intact; all three tasks complete the room; idempotent.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -41,9 +42,10 @@ assert.equal(t1Answer.answer, 'AQ{water_source_rush}');
 assert.equal(t1Answer.lab_key.rounds.r1.answer, 'surface');
 assert.equal(t1.lab_config.flag, true);
 assert.equal(t1.lab_config.rounds.length, 8);
-const t1Questions = (await db.query(`select id, prompt, kind from task_questions where task_id = $1 order by position`, [t1.id])).rows;
+const t1Questions = (await db.query(`select id, prompt, kind, letter_count from task_questions where task_id = $1 order by position`, [t1.id])).rows;
 assert.equal(t1Questions.length, 1, 'task 1 keeps its single content question');
 assert.equal(t1Questions[0].kind, 'text');
+assert.equal(t1Questions[0].letter_count, null, 'task 1 question has no letter-count condition');
 
 // --- Task 2 content and questions.
 assert.equal(t2.kind, 'question');
@@ -53,10 +55,12 @@ assert.equal(t2.lab_type, null, 'task 2 has no lab');
 assert.equal(t2.lab_config, null, 'task 2 has no lab config');
 for (const needle of [
   'الطاقة الميكانيكية', 'طاقة هيدروليكية',
+  'الضخ (Pumping)', 'الطلمبة الغاطسة (Submersible Pump)',
   'Centrifugal Pump', 'Submersible Pump',
   'الطلمبة الطاردة المركزية', 'الطلمبة الغاطسة',
   'مصدر المياه', 'ماسورة السحب', 'ماسورة الطرد',
   'محرك كهربائي', 'محرك احتراق داخلي',
+  'كلمة واحدة',
   '/labs/water-pump-centrifugal.jpg',
   '/labs/water-pump-submersible.jpg',
   '/labs/water-pump-station-diagram.svg',
@@ -64,21 +68,28 @@ for (const needle of [
 ]) assert.ok(t2.body.includes(needle), `task 2 body mentions ${needle}`);
 
 const q2s = (await db.query(
-  `select q.id, q.position, q.prompt, q.hint, q.placeholder, q.kind, a.answer, a.tolerance
+  `select q.id, q.position, q.prompt, q.hint, q.placeholder, q.kind, q.letter_count, a.answer, a.tolerance
      from task_questions q join task_question_answers a on a.question_id = q.id
     where q.task_id = $1 order by q.position, q.id`, [t2.id],
 )).rows;
 assert.equal(q2s.length, 2, 'task 2 has exactly two questions');
 assert.equal(q2s[0].prompt, 'ما الوظيفة الأساسية لطلمبة المياه في نظام الري؟');
-assert.equal(q2s[1].prompt, 'ما الفرق الأساسي بين الطلمبة الطاردة المركزية والطلمبة الغاطسة من حيث مكان التركيب وطريقة الاستخدام؟');
+assert.equal(q2s[1].prompt, 'ما اسم الطلمبة التي تُغمر داخل الماء في البئر أو الخزان؟');
+assert.equal(q2s[0].placeholder, '____', 'placeholder shows the 4-letter count as underscores');
+assert.equal(q2s[1].placeholder, '_______', 'placeholder shows the 7-letter count as underscores');
+assert.equal(q2s[0].letter_count, 4);
+assert.equal(q2s[1].letter_count, 7);
 for (const q of q2s) {
   assert.equal(q.kind, 'text');
   assert.ok(q.hint, 'question has a hint');
+  assert.match(q.hint, new RegExp(`${q.letter_count} حروف`), 'hint states the letter count');
   assert.equal(q.tolerance, null);
-  assert.ok(q.answer.split('|').length >= 10, 'several accepted answer variants are stored');
 }
+assert.ok(q2s[0].answer.split('|').every((a) => a.replace(/[\u064B-\u065F\u0670\u0640]/g, '').length === 4), 'all accepted answers for q1 are 4 letters');
+assert.ok(q2s[1].answer.split('|').every((a) => a.replace(/[\u064B-\u065F\u0670\u0640]/g, '').length === 7), 'all accepted answers for q2 are 7 letters');
+assert.ok(!t2.body.includes(q2s[0].answer) && !t2.body.includes(q2s[1].answer), 'secret answer key lists are not in the body');
 
-// --- Task 3 content, no Lab and no graded questions (ack-only reading completion).
+// --- Task 3 content: card grids, no photos, no Lab and no graded questions.
 assert.equal(t3.kind, 'question');
 assert.equal(t3.points, 10);
 assert.equal(t3.main_answer, false);
@@ -92,7 +103,7 @@ for (const needle of [
   'الطلمبات (Pumps)',
   'محركات الاحتراق الداخلي (Internal Combustion Engines)',
   'استصلاح الأراضي والمساحة (Land Reclamation & Surveying)',
-  'AutoCAD',
+  'التصميم باستخدام AutoCAD',
   'مهندس ري الموقع (Site Irrigation Engineer)',
   'مهندس المكتب الفني (Technical Office Engineer)',
   'مهندس المساحة (Surveying Engineer)',
@@ -103,32 +114,24 @@ for (const needle of [
   'تخصصك الأساسي',
   'مجالات إضافية ممكنة',
   'ليست ضمانًا لوظيفة',
-  '/labs/water-irrigation-surface.jpg',
-  '/labs/water-irrigation-sprinkler.jpg',
-  '/labs/water-irrigation-drip.jpg',
-  '/labs/water-drainage.jpg',
-  '/labs/water-pump-station.jpg',
-  '/labs/engine-diesel.jpg',
-  '/labs/water-surveying.jpg',
-  '/labs/water-autocad.jpg',
-  '/labs/water-career-site.jpg',
-  '/labs/water-career-office.jpg',
-  '/labs/water-career-survey.jpg',
-  '/labs/water-career-softscape.jpg',
-  '/labs/water-career-hardscape.jpg',
-  '/labs/water-career-landscape.jpg',
-  '/labs/water-career-hydroponics.jpg',
-  '/labs/water-career-aquaponics.jpg',
+  ':::cards',
+  'مسار أساسي',
+  'مسار إضافي',
 ]) assert.ok(t3.body.includes(needle), `task 3 body mentions ${needle}`);
+assert.ok(!t3.body.includes('/labs/'), 'task 3 uses no photos');
+assert.ok(!/!\[[^\]]*\]\(/.test(t3.body), 'task 3 has no markdown images');
+const cardLines = t3.body.split('\n').filter((l) => l.startsWith('- ') && l.includes('|'));
+assert.equal(cardLines.length, 15, '8 subject cards + 2 core career cards + 5 additional career cards');
 
 const t3Questions = (await db.query(
-  `select q.id, q.prompt, q.placeholder, q.kind, a.answer, a.tolerance
+  `select q.id, q.prompt, q.placeholder, q.kind, q.letter_count, a.answer, a.tolerance
      from task_questions q join task_question_answers a on a.question_id = q.id
     where q.task_id = $1 order by q.position, q.id`, [t3.id],
 )).rows;
 assert.equal(t3Questions.length, 1, 'task 3 has only the ack row');
 assert.equal(t3Questions[0].kind, 'ack');
 assert.equal(t3Questions[0].placeholder, 'content_done', 'Room.jsx renders this as a reading-complete button, not a question');
+assert.equal(t3Questions[0].letter_count, null);
 assert.equal(t3Questions[0].answer, 'ack');
 assert.equal(t3Questions[0].tolerance, null);
 assert.equal((await db.query(`select count(*)::int n from task_questions where task_id = $1 and kind <> 'ack'`, [t3.id])).rows[0].n, 0, 'task 3 has no graded questions');
@@ -148,10 +151,10 @@ const ask = (u, qid, answer) => asUser(db, U(u), async () => (await db.query(
   'select submit_question($1, $2) as v', [qid, answer],
 )).rows[0].v);
 const join = (u) => asUser(db, U(u), () => db.query('select join_room($1)', [room.id]));
-await assert.rejects(ask(5, q1, 'ضخ المياه'), /join required/);
+await assert.rejects(ask(5, q1, 'الضخ'), /join required/);
 let anonError;
 try {
-  await asAnon(db, () => db.query('select submit_question($1, $2)', [q1, 'ضخ المياه']));
+  await asAnon(db, () => db.query('select submit_question($1, $2)', [q1, 'الضخ']));
 } catch (error) { anonError = error; }
 assert.equal(anonError?.code, '42501', 'anon cannot submit task questions');
 
@@ -169,11 +172,32 @@ assert.equal(t1QuestionDone.correct, true);
 assert.equal(t1QuestionDone.task_completed, true);
 assert.equal(t1QuestionDone.points, 20, 'task 1 keeps its 20 XP');
 
-const t2First = await ask(1, q1, 'رفع الماء ودفعه من المصدر إلى الحقل أو شبكة الري');
+// Letter-count condition: an answer with the wrong letter count is rejected before matching
+// and does not consume an attempt or complete the question.
+const shortQ1 = await ask(1, q1, 'ضخ');
+assert.equal(shortQ1.correct, false);
+assert.equal(shortQ1.length_mismatch, true);
+assert.equal(shortQ1.expected_length, 4);
+assert.equal((await db.query('select count(*)::int n from question_attempts where user_id = $1 and question_id = $2', [U(1), q1])).rows[0].n, 0, 'length mismatch does not consume an attempt');
+assert.equal((await db.query('select count(*)::int n from question_completions where user_id = $1 and question_id = $2', [U(1), q1])).rows[0].n, 0);
+const longQ1 = await ask(1, q1, 'الضخ.');
+assert.equal(longQ1.correct, false);
+assert.equal(longQ1.length_mismatch, true, 'punctuation makes the letter count wrong and is rejected');
+assert.equal((await db.query('select count(*)::int n from question_attempts where user_id = $1 and question_id = $2', [U(1), q1])).rows[0].n, 0);
+
+const t2First = await ask(1, q1, 'الضخ');
 assert.equal(t2First.correct, true);
 assert.equal(t2First.task_completed, false, 'task 2 needs both questions');
 assert.equal(t2First.remaining, 1);
-const t2Second = await ask(1, q2, 'الطلمبة الطاردة المركزية تُركّب على سطح الأرض خارج الماء، بينما الطلمبة الغاطسة تُغمر داخل الماء في البئر أو الخزان.');
+
+const shortQ2 = await ask(1, q2, 'غاطسة');
+assert.equal(shortQ2.correct, false);
+assert.equal(shortQ2.length_mismatch, true);
+assert.equal(shortQ2.expected_length, 7);
+const wrongQ2 = await ask(1, q2, 'الطلمبة');
+assert.equal(wrongQ2.correct, false, 'right letter count but wrong word is rejected');
+assert.equal(wrongQ2.length_mismatch, undefined);
+const t2Second = await ask(1, q2, 'الغاطسة');
 assert.equal(t2Second.correct, true);
 assert.equal(t2Second.task_completed, true);
 assert.equal(t2Second.points, 15);
@@ -201,22 +225,25 @@ const repeatAck = await ask(1, qack, '');
 assert.equal(repeatAck.already, true, 'repeat ack does not double-award');
 assert.equal((await db.query('select xp from profiles where id = $1', [U(1)])).rows[0].xp, xpAfterT3);
 
-// --- Other learners: wrong answers rejected, alternative accepted phrasings work.
+// --- Other learners: orthographic variants accepted; only matching letters complete.
 await join(2);
-assert.equal((await ask(2, q1, 'توليد الكهرباء')).correct, false);
-const altQ1 = await ask(2, q1, 'ضخ المياه');
-assert.equal(altQ1.correct, true);
-assert.equal((await ask(2, q2, 'الطلمبة الغاطسة على السطح والطاردة المركزية داخل الماء')).correct, false);
-const altQ2 = await ask(2, q2, 'الطاردة المركزية على السطح والغاطسة داخل الماء');
-assert.equal(altQ2.correct, true);
-assert.equal(altQ2.task_completed, true);
-assert.equal(altQ2.points, 15);
+assert.equal((await ask(2, q1, 'الدفع')).length_mismatch, true, '5 letters rejected for a 4-letter answer');
+assert.equal((await ask(2, q1, 'الضّخ')).correct, true, 'diacritics are ignored by the letter count and match');
+assert.equal((await ask(2, q2, 'الغاطسه')).correct, true, 'ta marbuta/ha variant normalizes and has 7 letters');
+const q2DoneBy2 = await ask(2, q2, 'الغاطسه');
+assert.equal(q2DoneBy2.already, true);
 const room2 = (await db.query(`select completed_at from room_joins where user_id = $1 and room_id = $2`, [U(2), room.id])).rows[0];
 assert.equal(room2.completed_at, null, 'task 2 alone does not complete the room');
+const cc2 = (await db.query(`select count(*)::int n from question_completions where user_id = $1 and question_id in ($2, $3)`, [U(2), q1, q2])).rows[0].n;
+assert.equal(cc2, 2, 'both short answers are recorded as completed');
 
 await join(3);
-assert.equal((await ask(3, q1, 'تحويل الطاقة الميكانيكية إلى طاقة هيدروليكية')).correct, true);
-assert.equal((await ask(3, q2, 'الطلمبة الطاردة المركزية على سطح الأرض والطلمبة الغاطسة داخل الماء')).correct, true);
+assert.equal((await ask(3, q1, 'الضخ')).correct, true);
+assert.equal((await ask(3, q2, 'الغاطسة')).correct, true);
+const task2_3 = await asUser(db, U(3), async () => (await db.query(
+  `select completed_at from task_completions where user_id = $1 and task_id = $2`, [U(3), t2.id],
+)).rows[0]);
+assert.ok(task2_3.completed_at, 'both short answers complete task 2');
 
 // --- Idempotency: re-running 051 leaves ids, counts, answer keys and task 1 untouched.
 const sql051 = await readFile(path.join(MIGRATIONS_DIR, '051_irrigation_pumps_and_careers.sql'), 'utf8');
@@ -226,12 +253,23 @@ const afterRerun = await loadTasks();
 assert.equal(afterRerun.length, 3, '051 rerun does not duplicate tasks');
 assert.deepEqual(afterRerun.map((t) => t.id), beforeRerun.map((t) => t.id), 'task ids stay the same');
 assert.deepEqual(afterRerun.map((t) => t.position), [1, 2, 3]);
-const t1Before = { ...beforeRerun[0] }; const t1After = { ...afterRerun[0] };
-assert.deepEqual(t1After, t1Before, 'task 1 row is unchanged by 051 (including rerun)');
+assert.deepEqual({ ...afterRerun[0] }, { ...beforeRerun[0] }, 'task 1 row is unchanged by 051 (including rerun)');
 assert.equal((await db.query(`select count(*)::int n from task_questions where task_id = $1`, [t2.id])).rows[0].n, 2, 'task 2 still has two questions');
 assert.equal((await db.query(`select count(*)::int n from task_questions where task_id = $1`, [t3.id])).rows[0].n, 1, 'task 3 still has one ack row');
 assert.equal((await db.query(`select count(*)::int n from task_question_answers where question_id in ($1, $2, $3)`, [q1, q2, qack])).rows[0].n, 3, 'no duplicate answer rows');
+const rerunQs = (await db.query(
+  `select id, prompt, placeholder, letter_count from task_questions where task_id = $1 order by position`, [t2.id],
+)).rows;
+assert.equal(rerunQs[0].letter_count, 4);
+assert.equal(rerunQs[1].letter_count, 7);
+assert.equal(rerunQs[0].placeholder, '____');
+assert.equal(rerunQs[1].placeholder, '_______');
 assert.equal((await db.query(`select count(*)::int n from task_completions where user_id = $1 and task_id = $2`, [U(1), t3.id])).rows[0].n, 1, 'rerun keeps completions');
+assert.equal((await db.query('select xp from profiles where id = $1', [U(1)])).rows[0].xp, xpAfterT3, 'rerun changes no XP');
+// Letter-count gate still active after rerun.
+await assert.rejects(ask(4, q1, 'الضخ'), /join required/);
+await join(4);
+assert.equal((await ask(4, q1, 'ضخ')).length_mismatch, true, 'letter-count gate still rejects after rerun');
 
 // --- Upgrade path: a database stopped at 050 gets tasks 2 and 3 without changing task 1.
 {
@@ -268,5 +306,5 @@ assert.equal((await db.query(`select count(*)::int n from task_completions where
   await closeDb(db2);
 }
 
-console.log('ok   051 irrigation tasks 2 & 3: pumps + careers, verified answers, reading ack, room completion, idempotent');
+console.log('ok   051 irrigation tasks 2 & 3: pumps + short letter-count answers, cards without photos, reading ack, room completion, idempotent');
 await closeDb(db);

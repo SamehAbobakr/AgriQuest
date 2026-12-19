@@ -4,6 +4,8 @@ import { youtubeEmbed } from '../lib/youtube';
 // عارض نصوص غنية مبسّط للمهام (بدون HTML خام). الصيغ المدعومة:
 // ## عنوان قسم   ### عنوان فرعي   **عريض**   `كود قصير`   [نص](رابط)
 // ![وصف](رابط "تعليق")  صورة (عدة صور متتالية تظهر كمعرض بجانب بعضها)
+// :::cards ... :::  شبكة بطاقات: كل سطر بداخلها  - أيقونة | العنوان | الوصف
+//                   أو  - أيقونة | العنوان | وسم | الوصف   (بدون صور)
 // | عمود | عمود |  جداول    - قائمة نقطية    1. قائمة مرقمة    > صندوق ملاحظة    ---  فاصل
 // ``` كتلة كود ```    @[video](رابط يوتيوب)  فيديو
 // أي نص عادي لا يحتوي هذه العلامات يظهر كما هو تمامًا بسطر جديد لكل سطر.
@@ -35,7 +37,9 @@ const isSep = (line) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test
 const isTableStart = (lines, i) => lines[i].trim().startsWith('|') && i + 1 < lines.length && isSep(lines[i + 1]);
 const IMG = /^!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)\s*$/;
 const VID = /^@\[video\]\(([^)\s]+)\)\s*$/;
-const isSpecial = (lines, i) => /^#{2,3}\s+/.test(lines[i]) || IMG.test(lines[i]) || VID.test(lines[i]) || /^```/.test(lines[i])
+const CARDS_OPEN = /^:::cards\s*$/;
+const CARDS_CLOSE = /^:::\s*$/;
+const isSpecial = (lines, i) => /^#{2,3}\s+/.test(lines[i]) || IMG.test(lines[i]) || CARDS_OPEN.test(lines[i]) || VID.test(lines[i]) || /^```/.test(lines[i])
   || /^>\s?/.test(lines[i]) || /^-\s+/.test(lines[i]) || /^\d+[.)]\s+/.test(lines[i]) || /^-{3,}\s*$/.test(lines[i]) || isTableStart(lines, i);
 
 function ImageBlock({ alt, src, caption }) {
@@ -87,6 +91,24 @@ function parse(text) {
       blocks.push(imgs.length === 1
         ? <ImageBlock key={k++} alt={imgs[0][1]} src={imgs[0][2]} caption={imgs[0][3]} />
         : <div key={k++} className="rt-gallery" style={{ '--n': Math.min(imgs.length, 3) }}>{imgs.map((x, n) => <ImageBlock key={n} alt={x[1]} src={x[2]} caption={x[3]} />)}</div>);
+      continue;
+    }
+    if (CARDS_OPEN.test(line)) {
+      rich = true; const cards = []; i += 1;
+      while (i < lines.length && !CARDS_CLOSE.test(lines[i])) {
+        const parts = lines[i].trim().replace(/^-\s+/, '').split('|').map((s) => s.trim());
+        if (lines[i].trim().startsWith('-') && parts.length === 3 && parts.every(Boolean)) cards.push({ ico: parts[0], title: parts[1], tag: '', text: parts[2] });
+        else if (lines[i].trim().startsWith('-') && parts.length === 4 && parts.every(Boolean)) cards.push({ ico: parts[0], title: parts[1], tag: parts[2], text: parts[3] });
+        i += 1;
+      }
+      i += 1;
+      blocks.push(<div key={k++} className="rt-cards">{cards.map((c, n) => (
+        <div key={n} className="rt-card">
+          <span className="rt-card-ico" aria-hidden>{c.ico}</span>
+          <h5 className="rt-card-t">{inline(c.title, `ct${k}-${n}`)}</h5>
+          {c.tag && <span className={`rt-card-tag${/إضافي/.test(c.tag) ? ' extra' : ''}`}>{inline(c.tag, `cg${k}-${n}`)}</span>}
+          <p className="rt-card-p">{inline(c.text, `cp${k}-${n}`)}</p>
+        </div>))}</div>);
       continue;
     }
     if (isTableStart(lines, i)) {

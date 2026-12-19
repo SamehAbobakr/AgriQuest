@@ -15,10 +15,10 @@ describe('Privacy page image credits', () => {
     const { container } = render(<Privacy />);
     const text = container.textContent;
     for (const name of [
-      'MIR ABU KALAM', 'KishanMalaviyaatCHETAK ELECTRICALS', 'Mar11', 'Le plombier du désert',
-      'Vraj Acharya, WELL Labs', 'Cvstr', 'Narek75', 'Bryghtknyght',
+      'MIR ABU KALAM', 'KishanMalaviyaatCHETAK ELECTRICALS', 'Mar11', 'Le plombier du désert', 'Acroterion',
     ]) expect(text).toContain(name);
     expect(text).toContain('هندسة نظم المياه والري');
     expect(text).toContain('public/labs/CREDITS.md');
+    expect(text).not.toContain('Vraj Acharya');
   });
 });

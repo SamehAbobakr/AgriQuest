@@ -11,6 +11,9 @@ import { Bars, Ring, Thumb } from '../components/ui';
 import { youtubeEmbed, parseLinks } from '../lib/youtube';
 import { levelName } from '../lib/plural';
 
+// Number of letters the same way submit_question counts them: no spaces, tashkeel or tatweel.
+const countLetters = (v) => [...String(v || '').replace(/[\s\u064B-\u065F\u0670\u0640]/g, '')].length;
+
 export default function Room() {
   const { slug } = useParams(); const { user } = useAuth();
   return <RoomView key={`${slug}:${user?.id || 'guest'}`} />;
@@ -46,7 +49,7 @@ function RoomView() {
       supabase.from('task_completions').select('task_id'),
       supabase.from('saved_rooms').select('room_id').eq('room_id', r.id).maybeSingle(),
       ids.length
-        ? supabase.from('task_questions').select('id,task_id,position,prompt,hint,placeholder,kind').in('task_id', ids).order('position')
+        ? supabase.from('task_questions').select('id,task_id,position,prompt,hint,placeholder,kind,letter_count').in('task_id', ids).order('position')
         : Promise.resolve({ data: [] }),
       user ? supabase.from('question_completions').select('question_id,answer') : Promise.resolve({ data: [] }),
       user ? supabase.rpc('my_answers', { p_room: r.id }) : Promise.resolve({ data: null }),
@@ -97,7 +100,7 @@ function RoomView() {
     const { data, error } = await supabase.rpc('submit_question', { p_question: q.id, p_answer: q.kind === 'ack' ? '' : (qans[q.id] || '') });
     setQbusy(null);
     if (error) return setQfb((s) => ({ ...s, [q.id]: { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } }));
-    let text = 'إجابة غير صحيحة، حاول مرة أخرى';
+    let text = data.length_mismatch ? `عدد الحروف غير مطابق — المطلوب ${data.expected_length} أحرف` : 'إجابة غير صحيحة، حاول مرة أخرى';
     if (data.correct) {
       if (data.task_completed) text = verdict(data);
       else if (data.needs_main) text = 'إجابة صحيحة — بقي الجزء العملي أو العلم لتكتمل المهمة';
@@ -297,16 +300,21 @@ function RoomView() {
                   <div className={`qs-h${n === total ? ' all' : ''}`}><h4>أجب عن الأسئلة التالية</h4><i className="qs-line" aria-hidden /><span className="chip"><bdi>{n}/{total}</bdi></span></div>
                   {list.map((q, qi) => { const sv = solved(q); const f = qfb[q.id]; const isAck = q.kind === 'ack'; const hk = `q${q.id}`;
                     const ph = !joined ? 'انضم إلى الغرفة أولا' : isAck ? (q.placeholder || 'لا إجابة مطلوبة') : (q.placeholder || (q.kind === 'flag' ? 'AQ{________________}' : '________'));
-                    return (<form key={q.id} className={`q-item ${sv ? 'solved' : ''}`} onSubmit={(e) => { e.preventDefault(); if (!sv) submitQuestion(t, q); }}>
+                    const lc = Number.isInteger(q.letter_count) && q.letter_count > 0 ? q.letter_count : null;
+                    const letters = lc ? countLetters(qans[q.id]) : 0;
+                    const lenOk = !lc || letters === lc;
+                    const lenMsg = lenOk ? '' : `عدد الحروف غير مطابق — المطلوب ${lc} أحرف (المكتوب ${letters})`;
+                    return (<form key={q.id} className={`q-item ${sv ? 'solved' : ''}`} onSubmit={(e) => { e.preventDefault(); if (sv) return; if (!lenOk) { setQfb((s) => ({ ...s, [q.id]: { ok: false, text: lenMsg } })); return; } submitQuestion(t, q); }}>
                       <div className="q-text"><RichText text={q.prompt} /></div>
                       <div className="q-row">
                         <input className={`q-input ${sv ? 'solved' : ''}${isAck ? ' ack' : ''}`} dir={q.kind === 'text' || isAck ? 'auto' : 'ltr'} inputMode={q.kind === 'number' ? 'decimal' : undefined} autoComplete="off" aria-label={isAck ? `السؤال ${qi + 1}: لا إجابة مطلوبة` : `إجابة السؤال ${qi + 1}`}
                           disabled={!joined || sv} readOnly={isAck} placeholder={ph}
                           value={isAck ? '' : (sv ? (qdone[q.id] || '') : (qans[q.id] || ''))} onChange={(e) => setQans((o) => ({ ...o, [q.id]: e.target.value }))} required={!sv && !isAck} />
                         {sv ? <span className="btn solved-btn q-btn" role="status"><Check size={18} aria-hidden /> إجابة صحيحة</span>
-                          : <button className="btn check-btn q-btn" disabled={!joined || qbusy === q.id}>{qbusy === q.id ? 'جار الفحص…' : 'تحقق'}</button>}
+                          : <button className="btn check-btn q-btn" disabled={!joined || qbusy === q.id || !lenOk} title={!lenOk ? lenMsg : undefined}>{qbusy === q.id ? 'جار الفحص…' : 'تحقق'}</button>}
                         {!sv && q.hint && <button type="button" className="btn hint-btn" aria-label="تلميح" title="تلميح" aria-expanded={!!hintOn[hk]} onClick={() => setHintOn((o) => ({ ...o, [hk]: !o[hk] }))}><Lightbulb size={18} aria-hidden /></button>}
                       </div>
+                      {lc != null && !sv && <p className={`q-len${lenOk ? ' ok' : ''}`}>عدد الحروف: <bdi>{letters}/{lc}</bdi></p>}
                       {!sv && q.hint && hintOn[hk] && <p className="hint-text">{q.hint}</p>}
                       {f && (!f.ok || /شارة|أكملت/.test(f.text)) && <p role="status" className={`fb ${f.ok ? 'good' : 'bad'}`}>{f.text}</p>}
                     </form>); })}

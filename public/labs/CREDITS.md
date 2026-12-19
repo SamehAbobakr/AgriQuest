@@ -43,22 +43,5 @@
 - water-pump-station.jpg — "Station de pompage pour irrigation en agriculture" — Le plombier du désert — CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — https://commons.wikimedia.org/wiki/File:Station_de_pompage_pour_irrigation_en_agriculture.jpg (resized from the original)
 - water-pump-station-diagram.svg — رسم توضيحي أصلي من إعداد AgriQuest لمكونات محطة رفع مياه زراعية (ليس صورة فوتوغرافية)
 
-# صور مهمة «ماذا يدرس مهندس نظم المياه والري وأين يعمل؟» (صور حقيقية بترخيص مفتوح)
-
-- water-irrigation-surface.jpg — "Flooded paddy field Raichur Karnataka India monsoon irrigation July 2025" — Vraj Acharya, WELL Labs — CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — https://commons.wikimedia.org/wiki/File:Flooded_paddy_field_Raichur_Karnataka_India_monsoon_irrigation_July_2025.jpg (resized from the original)
-- water-irrigation-sprinkler.jpg — "Irrigation through sprinkler" — Abhay iari — CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — https://commons.wikimedia.org/wiki/File:Irrigation_through_sprinkler.jpg (resized from the original)
-- water-irrigation-drip.jpg — "Drip irrigation work in a farm 1" — abhiriksh — CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) — https://commons.wikimedia.org/wiki/File:Drip_irrigation_work_in_a_farm_1.jpg (resized from the original)
-- water-drainage.jpg — "Drainage ditch at Lowes farm - geograph.org.uk - 331399" — Gordon Brown — CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/) — https://commons.wikimedia.org/wiki/File:Drainage_ditch_at_Lowes_farm_-_geograph.org.uk_-_331399.jpg (resized from the original)
-- water-surveying.jpg — "Total station overlooking a residential development" — Cvstr — CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — https://commons.wikimedia.org/wiki/File:Total_station_overlooking_a_residential_development.jpg (resized from the original)
-- water-autocad.jpg — "Sample AUTOCAD drawing" — Benazir Kachchhi — Public domain — https://commons.wikimedia.org/wiki/File:Sample_AUTOCAD_drawing.jpg (resized from the original)
-- water-career-site.jpg — "Irrigation Pipe Installation (52801191895)" — Oregon Department of Transportation — CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/) — https://commons.wikimedia.org/wiki/File:Irrigation_Pipe_Installation_(52801191895).jpg (resized from the original)
-- water-career-office.jpg — "Construction drawing autocad" — Mtpanchal — CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — https://commons.wikimedia.org/wiki/File:Construction_drawing_autocad.jpg (resized from the original)
-- water-career-survey.jpg — "Land Surveyor" — Random Guy of the Century — CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) — https://commons.wikimedia.org/wiki/File:Land_Surveyor.jpg (resized from the original)
-- water-career-softscape.jpg — "Ornamental Flower Beds, Botanic Gardens in Churchtown - geograph.org.uk - 6219662" — Chris Heaton — CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/) — https://commons.wikimedia.org/wiki/File:Ornamental_Flower_Beds,_Botanic_Gardens_in_Churchtown_-_geograph.org.uk_-_6219662.jpg (resized from the original)
-- water-career-hardscape.jpg — "Tazza Fountain, Italian Garden, Hyde Park-7098167195" — Garry Knight — CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/) — https://commons.wikimedia.org/wiki/File:Tazza_Fountain,_Italian_Garden,_Hyde_Park-7098167195.jpg (resized from the original)
-- water-career-landscape.jpg — "Path through Landscape, Chanticleer Gardens, Pennsylvania, USA" — Francis Helminski — CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — https://commons.wikimedia.org/wiki/File:Path_through_Landscape,_Chanticleer_Gardens,_Pennsylvania,_USA.jpg (resized from the original)
-- water-career-hydroponics.jpg — "Hydroponic Greenhouse in Armenia" — Narek75 — CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — https://commons.wikimedia.org/wiki/File:Hydroponic_Greenhouse_in_Armenia.jpg (resized from the original)
-- water-career-aquaponics.jpg — "CDC South Aquaponics Raft Tank 1 2010-07-17" — Bryghtknyght — CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) — https://commons.wikimedia.org/wiki/File:CDC_South_Aquaponics_Raft_Tank_1_2010-07-17.jpg (resized from the original)
-
 # صور أخرى
 - `public/auth-farm.jpg` — "20150827-NRCS-LSC-0366" (USDA NRCS, Public Domain / Flickr) — https://live.staticflickr.com/702/23235232651_7d08d558b5_b.jpg
