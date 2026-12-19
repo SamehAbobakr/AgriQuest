@@ -1,6 +1,21 @@
+import { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
+import { groupCredits } from '../lib/imageCredit';
+
+// أصحاب الصور المذكورون يدويا في الفقرات أدناه؛ أي مصدر جديد في المحتوى يُضاف تلقائيا من image_credits().
+const KNOWN = ['Bhaskaranaidu', 'Aathavan jaffna', 'Jessephu', 'IPPA photographer', 'Yahuzaishat', 'Thomas Fehring', 'Ctechmarketing', 'Li7618u',
+  'Nikitha Jotheswari', 'MIR ABU KALAM', 'ABHIJEET', 'Spiritualfade', 'Deccantrap', 'KishanMalaviyaatCHETAK ELECTRICALS', 'Mar11',
+  'Le plombier du désert', 'Acroterion', 'MarkusHagenlocher', 'Tommi Nummelin', 'Flickr', 'Wikimedia', 'USAID in Africa'];
+
 const MAIL = 'samehmimo987@gmail.com';
 
 export default function Privacy() {
+  const [extra, setExtra] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    Promise.resolve(supabase.rpc('image_credits')).then(({ data, error }) => { if (alive && !error) setExtra(groupCredits(data, KNOWN)); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
   return (
     <article className="card" style={{ maxWidth: 720, margin: '32px auto', lineHeight: 1.9 }}>
       <h1>سياسة الخصوصية</h1>
@@ -22,6 +37,8 @@ export default function Privacy() {
       <h2>مصادر الصور</h2>
       <p>صور المانجو ومصنع العصائر من ويكيميديا كومنز: <bdi>Bhaskaranaidu</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Aathavan jaffna</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Jessephu</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>IPPA photographer</bdi> (<bdi>CC BY 4.0</bdi>)، و<bdi>Yahuzaishat</bdi> (<bdi>CC BY 4.0</bdi>)، و<bdi>Thomas Fehring</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>Ctechmarketing</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Li7618u</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Nikitha Jotheswari</bdi> (<bdi>CC BY-SA 4.0</bdi>). التفاصيل الكاملة في <bdi>public/labs/CREDITS.md</bdi>.</p>
       <p>صور غرفة هندسة نظم المياه والري من ويكيميديا كومنز: <bdi>MIR ABU KALAM</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>ABHIJEET</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Spiritualfade</bdi> (ملكية عامة)، و<bdi>Deccantrap</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>KishanMalaviyaatCHETAK ELECTRICALS</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>Mar11</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>Le plombier du désert</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>Acroterion</bdi> (<bdi>CC BY-SA 4.0</bdi>). التفاصيل الكاملة في <bdi>public/labs/CREDITS.md</bdi>.</p>
+      <p>صور غرفة الجرار والمحرك من ويكيميديا كومنز: <bdi>Acroterion</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>MarkusHagenlocher</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Tommi Nummelin</bdi> (<bdi>CC BY-SA 3.0</bdi>)، وصور «قرص القابض» و«ناقل حركة Farmall F-20» و«Ford 8N» (<bdi>CC BY-SA</bdi>). ومن Flickr: «Kubota B2530» (<bdi>CC BY-ND</bdi>)، و«1968 John Deere 5020»، و«Fordson tractor engine»، و«Tractor ploughing potato field» (<bdi>CC BY</bdi>). التفاصيل الكاملة في <bdi>public/labs/CREDITS.md</bdi>.</p>
+      {extra.map((g) => (<p key={g.source}>صور أخرى في المحتوى من {g.source}: {g.items.map((x, i) => (<span key={x.author + x.license}>{i > 0 && '، '}<bdi>{x.author}</bdi>{x.license && <> (<bdi>{x.license}</bdi>)</>}{x.labels.length > 0 && <> — {x.labels.join('، ')}</>}</span>))}.</p>))}
     </article>
   );
 }

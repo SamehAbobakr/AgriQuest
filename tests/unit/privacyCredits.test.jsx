@@ -1,8 +1,12 @@
-import { describe, it, expect } from 'vitest';
-import { render } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen } from '@testing-library/react';
+
+const rpc = vi.hoisted(() => vi.fn());
+vi.mock('../../src/lib/supabase', () => ({ supabase: { rpc } }));
 import Privacy from '../../src/pages/Privacy.jsx';
 
 describe('Privacy page image credits', () => {
+  beforeEach(() => { rpc.mockResolvedValue({ data: [], error: null }); });
   it('does not credit the removed factory hero image (USAID in Africa)', () => {
     const { container } = render(<Privacy />);
     const text = container.textContent;
@@ -30,5 +34,16 @@ describe('Privacy page image credits', () => {
     expect(text).toContain('هندسة نظم المياه والري');
     expect(text).toContain('public/labs/CREDITS.md');
     expect(text).not.toContain('Vraj Acharya');
+  });
+
+  it('adds credits found in room content automatically, without repeating the known ones', async () => {
+    rpc.mockResolvedValue({ data: [
+      { src: '/labs/x.jpg', label: 'جرار حديث', credit: 'Jane Doe، رخصة CC BY 4.0، ويكيميديا كومنز' },
+      { src: '/labs/y.jpg', label: 'طلمبة', credit: 'Mar11، CC BY-SA 4.0، ويكيميديا كومنز' },
+    ], error: null });
+    const { container } = render(<Privacy />);
+    expect(await screen.findByText('Jane Doe')).toBeTruthy();
+    expect(container.textContent).toContain('جرار حديث');
+    expect(container.textContent.match(/Mar11/g)).toHaveLength(1);
   });
 });
