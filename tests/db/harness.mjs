@@ -62,6 +62,9 @@ begin
     values ('fixture-food', 'هندسة تصنيع المنتجات الزراعية', false, 'easy', 'open', 2) returning id into p2;
   insert into rooms(path_id, slug, title, description, difficulty, est_minutes, completion_points, published, position)
     values (p2, 'agri-eng-food-processing', 'هندسة تصنيع المنتجات الزراعية', 'fixture', 'easy', 30, 20, true, 3);
+  -- Target room for 058 (discover-path missions). Synthetic test fixture only.
+  insert into rooms(slug, title, description, difficulty, est_minutes, completion_points, published, position)
+    values ('fixture-discover-path', 'اكتشف مسارك التعليمي', 'fixture', 'easy', 20, 20, true, 4);
   -- Target paths for 044 (computer fundamentals shared module). Synthetic test fixtures only.
   insert into paths(slug, name_ar, published, difficulty, access_status, position)
     values ('agriculture-level-1', 'أساسيات الزراعة 1', true, 'easy', 'open', 3),

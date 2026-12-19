@@ -8,6 +8,7 @@ import TractorLab from './TractorLab';
 import EngineLab from './EngineLab';
 import FactoryTourLab from './FactoryTourLab';
 import WaterCards from './WaterCards';
+import PathFinderLab from './PathFinderLab';
 
 function ImageMatch({ cfg, val, set }) {
   return (<div className="lab-grid">{cfg.items.map((it, i) => (
@@ -172,4 +173,10 @@ export const WIDGETS = {
     out: (v) => ({ firsts: v.firsts || {} }),
     canSend: (v) => v.phase === 'won',
     done: (c, v) => ({ ...v, phase: 'won', reveal: null, _done: true }) },
+  // اختبار ميول بلا إجابة صحيحة: يُرسل بعد عرض النتيجة، ويظل قابلًا للإعادة حتى بعد إنجاز المهمة.
+  pathfinder: { C: PathFinderLab, init: (c) => ({ phase: 'welcome', idx: 0, answers: Array((c?.questions || []).length).fill(null) }),
+    out: (v) => ({ answers: v.answers || [] }),
+    canSend: (v) => v.phase === 'results' && (v.answers || []).length > 0 && v.answers.every((a) => Number.isInteger(a)),
+    sendLabel: 'سجّل النتيجة وأكمل المهمة', doneLabel: 'تم تسجيل نتيجتك', replayable: true,
+    done: (c, v) => ({ ...v, _done: true }) },
 };

@@ -31,9 +31,10 @@ const loadQuestions = async () => (await db.query(
 )).rows;
 
 const all = await loadQuestions();
-assert.equal(all.length, 12, 'all existing questions remain present (no question was removed)');
+// 12 questions existed at 054 (9 non-ack + 3 ack); 058 adds one ack question (intro mission of «اكتشف مسارك التعليمي»).
+assert.equal(all.length, 13, 'all existing questions remain present (no question was removed)');
 assert.equal(all.filter((q) => q.kind !== 'ack').length, 9, 'all 9 non-ack questions remain');
-assert.equal(all.filter((q) => q.kind === 'ack').length, 3, 'all 3 ack questions remain');
+assert.equal(all.filter((q) => q.kind === 'ack').length, 4, 'all 3 earlier ack questions remain, plus the 058 intro ack');
 
 // --- Every stored answer is a single canonical answer and every non-ack question has its count.
 for (const q of all) {
@@ -78,7 +79,7 @@ assert.deepEqual(power.filter((q) => q.kind === 'number').map((q) => q.letter_co
 const anonView = await asAnon(db, async () => (await db.query(
   'select id, letter_count, letter_counts from task_questions',
 )).rows);
-assert.equal(anonView.length, 12, 'anon can read question letter counts for published rooms');
+assert.equal(anonView.length, 13, 'anon can read question letter counts for published rooms (12 + the 058 intro ack)');
 assert.ok(anonView.every((q) => 'letter_counts' in q), 'letter_counts is publicly selectable alongside other question fields');
 const leaked = await asUser(db, U(1), async () => (await db.query('select question_id from task_question_answers')).rows);
 assert.equal(leaked.length, 0, 'secret answer key remains hidden');

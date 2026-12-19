@@ -4,7 +4,8 @@ import { seedFixture, U } from './fixture.mjs';
 
 // 050: irrigation room = one task, a timed card game ('watercards') + flag + one content question.
 // This test exercises 050 on its own (up to 050); migration 051 adds tasks 2 and 3 afterwards.
-const db = await createAppDb({ only: (await migrationFiles()).filter((f) => !f.startsWith('051_')) });
+// 058 (another room's missions) is also left out: this test re-runs 050 below, and 050 re-creates the older lab_type list.
+const db = await createAppDb({ only: (await migrationFiles()).filter((f) => !f.startsWith('051_') && !f.startsWith('058_')) });
 await seedFixture(db);
 
 const room = (await db.query(`select id, description, completion_points from rooms where slug = 'agri-eng-water-irrigation'`)).rows[0];

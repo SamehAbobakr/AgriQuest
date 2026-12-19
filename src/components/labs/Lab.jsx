@@ -12,11 +12,11 @@ export default function LabConsole({ task, solved, val, set, res, busy, onSend }
   return (<div className="lab-box">
     <div className="lh">{LAB_TYPES[task.lab_type]} <span className="chip">{task.points} XP</span></div>
     <div className="lbody">
-      {solved && <div className="note-ok" role="status"><strong>✓ تم حل هذا المختبر.</strong> أُدخل العلم في خانة الإجابة بالمهمة.</div>}
-      <fieldset className="lab-fs" disabled={solved}><W.C cfg={task.lab_config} val={solved ? W.done?.(task.lab_config, val) ?? val : val} set={set} taskId={task.id} /></fieldset>
+      {solved && <div className="note-ok" role="status">{task.lab_config?.flag ? <><strong>✓ تم حل هذا المختبر.</strong> أُدخل العلم في خانة الإجابة بالمهمة.</> : <strong>✓ تم إنجاز هذا المختبر.</strong>}</div>}
+      <fieldset className="lab-fs" disabled={solved && !W.replayable}><W.C cfg={task.lab_config} val={solved ? W.done?.(task.lab_config, val) ?? val : val} set={set} taskId={task.id} /></fieldset>
       {task.hint && <details style={{ marginTop: 12 }}><summary>💡 تلميح للإجابة</summary><p className="muted">{task.hint}</p></details>}
       <div className="row" style={{ marginTop: 16 }}>
-        {solved ? <span className="btn solved-btn"><Check size={16} aria-hidden /> إجابة صحيحة</span> : <button className="btn" onClick={() => onSend(task, W.out(val))} disabled={busy || (W.canSend && !W.canSend(val))}>{busy ? 'جار التحقق…' : 'تحقق من الإجابة'}</button>}
+        {solved ? <span className="btn solved-btn"><Check size={16} aria-hidden /> {W.doneLabel || 'إجابة صحيحة'}</span> : <button className="btn" onClick={() => onSend(task, W.out(val))} disabled={busy || (W.canSend && !W.canSend(val))}>{busy ? 'جار التحقق…' : W.sendLabel || 'تحقق من الإجابة'}</button>}
       </div>
       {res && <p role="status" className={`fb ${res.ok ? 'good' : 'bad'}`}>{res.text}</p>}
       {res?.flag && <FlagBox flag={res.flag} />}
