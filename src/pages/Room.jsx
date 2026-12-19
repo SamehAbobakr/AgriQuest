@@ -185,7 +185,6 @@ function RoomView() {
   const pct = tasks.length ? Math.min(100, Math.round((doneHere / tasks.length) * 100)) : 0;
   const labsOpen = tasks.filter((t) => t.kind === 'lab' && labTabs.includes(t.id));
   const lab = tasks.find((t) => t.id === active);
-  const idx = tasks.findIndex((t) => t.id === active);
   const allDone = tasks.length > 0 && doneHere === tasks.length;
 
   const embed = youtubeEmbed(room.video_url);
@@ -255,9 +254,6 @@ function RoomView() {
         <div className="console-b">
           {!joined && <div className="banner"><Info size={18} aria-hidden /> انضم إلى الغرفة لتفتح مهامها ومختبراتها.</div>}
           {joined && lab && (<>
-            <div className="cbox"><span className="eyebrow">المهمة {idx + 1} · مختبر تفاعلي</span><h3>{lab.title}</h3>
-              <p className="ok" style={{ margin: '4px 0 0', fontFamily: 'var(--mono)', fontSize: '.8rem' }}>● {done.has(lab.id) ? 'أنجزت' : 'قيد التنفيذ'}</p></div>
-            <div className="banner"><Info size={18} aria-hidden /> أنجز نقاط التحقق بالترتيب، وتحفظ إجاباتك أثناء تنقلك بين المهام.</div>
             <Suspense fallback={<p className="page-loading" role="status" aria-live="polite">جارٍ تحميل المختبر…</p>}><LabConsole task={lab} solved={done.has(lab.id)} val={labVals[lab.id]} set={(v) => setLabVals((s) => ({ ...s, [lab.id]: v }))} res={labRes[lab.id]} busy={busy === lab.id} onSend={submitLab} /></Suspense>
           </>)}
           {joined && !lab && (<>
