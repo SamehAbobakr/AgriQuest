@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { youtubeEmbed } from '../lib/youtube';
 import ZoomImage from './ZoomImage';
+import { stripCredit } from '../lib/imageCredit';
 
 // عارض نصوص غنية مبسّط للمهام (بدون HTML خام). الصيغ المدعومة:
 // ## عنوان قسم   ### عنوان فرعي   **عريض**   `كود قصير`   [نص](رابط)
@@ -45,9 +46,9 @@ const isSpecial = (lines, i) => /^#{2,3}\s+/.test(lines[i]) || IMG.test(lines[i]
 
 function ImageBlock({ alt, src, caption }) {
   if (!safeSrc(src)) return null;
-  const label = caption || alt || '';
+  const label = stripCredit(caption) || stripCredit(alt);
   return (<figure className="rt-fig">
-    <ZoomImage src={src} alt={label} caption={caption || alt} loading="lazy" />
+    <ZoomImage src={src} alt={label} caption={label} loading="lazy" />
     {label && <figcaption>{label}</figcaption>}
   </figure>);
 }

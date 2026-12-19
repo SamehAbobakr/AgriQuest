@@ -114,6 +114,7 @@ export function Layout() {
           <div className="pop">
             <div className="who"><bdi>{profile?.username}</bdi></div>
             <Link to={profile?.username ? `/u/${profile.username}` : '/dashboard'} onClick={closeMenu}><UserRound size={16} aria-hidden /> ملفي الشخصي</Link>
+            <Link to={profile?.username ? `/u/${profile.username}/badges` : '/dashboard'} onClick={closeMenu}><Award size={16} aria-hidden /> الشارات</Link>
             <Link to="/dashboard?tab=saved" onClick={closeMenu}><Bookmark size={16} aria-hidden /> الغرف المحفوظة</Link>
             <button type="button" className="pop-toggle" role="switch" aria-checked={theme === 'dark'} onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}>
               <Moon size={16} aria-hidden /> الوضع الداكن <span className="sw" aria-hidden="true" />

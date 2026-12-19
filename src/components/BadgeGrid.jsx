@@ -1,14 +1,15 @@
-import { Award, Building2, CalendarCheck, Flag, Flame, Footprints, Map as MapIcon, Medal, Mountain, ShieldCheck, Star, Trophy, Zap } from 'lucide-react';
-const ICONS = { Award, Building2, CalendarCheck, Flag, Flame, Footprints, Map: MapIcon, Medal, Mountain, ShieldCheck, Star, Trophy, Zap };
-export const ICON_NAMES = Object.keys(ICONS);
-const RARITY = { common: 'عادية', rare: 'نادرة', epic: 'ملحمية', legendary: 'أسطورية' };
+import { ICON_NAMES, RARITY } from '../lib/badgeIcons';
+import BadgeEmblem from './BadgeEmblem';
+
+export { ICON_NAMES };
+// شبكة مصغّرة للشارات (تُستخدم في الملف الشخصي)؛ الصفحة الكاملة في pages/Badges.jsx
 export default function BadgeGrid({ badges }) {
   if (!badges?.length) return <p className="muted">لا توجد شارات بعد.</p>;
-  return (<ul className="badges list">{badges.map((b) => { const Icon = ICONS[b.icon] || Award; const got = !!b.awarded_at;
-    return (<li key={b.slug} className={`badge ${b.rarity} ${got ? 'got' : 'lock'}`}>
-      <Icon size={28} aria-hidden /><strong>{b.name}</strong><small className="muted">{b.description}</small>
-      <span className="chip">{RARITY[b.rarity]}</span>
-      {got ? <small className="ok">حصلت عليها {new Date(b.awarded_at).toLocaleDateString('ar-EG')}</small>
-        : <><span className="mini" aria-hidden><span style={{ width: `${Math.round((b.value / b.threshold) * 100)}%` }} /></span><small className="muted">{b.value} / {b.threshold} (غير مكتسبة بعد)</small></>}
+  return (<ul className="badges-mini list">{badges.map((b) => { const got = !!b.awarded_at;
+    return (<li key={b.slug} className={`bm ${got ? 'got' : 'lock'}`} title={`${b.name} — ${b.description || ''}`}>
+      <BadgeEmblem badge={b} earned={got} size={84} />
+      <strong>{b.name}</strong>
+      <small className="muted">{got ? `حصلت عليها ${new Date(b.awarded_at).toLocaleDateString('ar-EG')}` : `${b.value} / ${b.threshold}`}</small>
+      <span className={`rar ${b.rarity}`}>{RARITY[b.rarity]}</span>
     </li>); })}</ul>);
 }

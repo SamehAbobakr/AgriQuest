@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import ImageLightbox from './ImageLightbox';
+import { stripCredit } from '../lib/imageCredit';
 
 // صورة قابلة للتكبير بالنقر أو بلوحة المفاتيح (Enter / Space).
-export default function ZoomImage({ src, alt = '', caption, className = '', ...rest }) {
+export default function ZoomImage({ src, alt: rawAlt = '', caption, className = '', ...rest }) {
   const [open, setOpen] = useState(false);
-  const label = caption || alt || '';
+  const alt = stripCredit(rawAlt); // سطر المصدر/الترخيص يظهر في صفحة الخصوصية لا تحت الصورة
+  const label = stripCredit(caption) || alt;
   const zoomLabel = label ? `تكبير الصورة: ${label}` : 'تكبير الصورة';
   const show = () => setOpen(true);
   return (<>

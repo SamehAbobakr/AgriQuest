@@ -107,7 +107,7 @@ export default function Profile() {
             <div><strong><bdi>{streak.best}</bdi></strong><small className="muted">أطول سلسلة</small></div>
             <div><strong><bdi>{streak.total}</bdi></strong><small className="muted">إجمالي أيام التعلم</small></div></div>
           <Heatmap data={hmData} /></section>}
-        <section className="panel"><h2>الشارات</h2>{Array.isArray(badges) ? <BadgeGrid badges={badges} /> : <p className="muted">جار التحميل…</p>}</section>
+        <section className="panel"><div className="panel-h"><h2>الشارات</h2><Link className="see-all" to={`/u/${p.username}/badges`}>عرض كل الشارات ←</Link></div>{Array.isArray(badges) ? <BadgeGrid badges={badges.slice(0, 8)} /> : <p className="muted">جار التحميل…</p>}</section>
         {own && Array.isArray(certs) && certs.length > 0 && <section className="panel"><h2>شهاداتي</h2><ul className="list">{certs.map((c) => (
           <li key={c.code} className="card row"><span>{c.path_name} — <bdi>{c.code}</bdi>{c.revoked && <span className="err"> (ملغاة)</span>}</span>
             <span className="row" style={{ gap: 8, flexWrap: 'wrap' }}><Link className="btn ghost sm" to={`/verify/${c.code}`}>عرض الشهادة</Link>

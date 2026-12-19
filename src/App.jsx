@@ -11,6 +11,7 @@ const Dashboard = lazyRetry(() => import('./pages/Dashboard'));
 const Admin = lazyRetry(() => import('./pages/admin/Admin'));
 const Privacy = lazyRetry(() => import('./pages/Privacy'));
 const Profile = lazyRetry(() => import('./pages/Profile'));
+const Badges = lazyRetry(() => import('./pages/Badges'));
 const Leaderboard = lazyRetry(() => import('./pages/Leaderboard'));
 const Verify = lazyRetry(() => import('./pages/Verify'));
 const PathDetail = lazyRetry(() => import('./pages/PathDetail'));
@@ -24,6 +25,7 @@ export default function App() {
     <Route path="/leaderboard" element={<Leaderboard />} />
     <Route path="/privacy" element={<Privacy />} />
     <Route path="/u/:username" element={<Profile />} />
+    <Route path="/u/:username/badges" element={<Badges />} />
     <Route path="/rooms/:slug" element={<Room />} />
     <Route path="/dashboard" element={<Protected><ErrorBoundary><Dashboard /></ErrorBoundary></Protected>} />
     <Route path="/admin" element={<Protected><Admin /></Protected>} />
