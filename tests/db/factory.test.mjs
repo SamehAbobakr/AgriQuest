@@ -17,15 +17,17 @@ const task = (await db.query(
 assert.ok(task, 'factory task was created by 042');
 assert.equal(task.lab_type, 'factory');
 assert.equal(task.lab_config.flag, true, 'flag input is shown under the task');
-// 045/048: the hero image has no caption underneath and no image-source note inside the task body;
-// the source attribution lives in the Privacy page and public/labs/CREDITS.md instead.
+// 045/048/052: the old hero image (which showed a woman) and its caption/source note are removed
+// from the factory task body. The source attribution for the used photos lives in the Privacy page
+// and public/labs/CREDITS.md instead.
 {
   const body = task.body || '';
-  assert.ok(!body.includes('![محطة معالجة'), 'hero caption is removed from under the image');
-  assert.ok(body.includes('![](/labs/factory-hero.jpg)'), 'hero image renders without a figcaption');
+  assert.ok(!body.includes('![محطة معالجة'), 'hero caption is removed from the task body');
+  assert.ok(!body.includes('/labs/factory-hero.jpg'), 'old factory hero image is removed from the task body by 052');
   assert.ok(!body.includes('مصدر الصورة'), 'image-source note is removed from the task body');
   assert.ok(!body.includes('USAID in Africa'), 'hero image-source attribution is not repeated inside the task');
   assert.ok(!body.includes('محطة معالجة مانجو'), 'hero image-source text is not repeated inside the task');
+  assert.ok(body.includes('## من الشحنة إلى العبوة'), 'the rest of the factory task content stays intact');
 }
 
 // A database that ran the earlier 045 with the credit line is cleaned by 048.
@@ -42,6 +44,12 @@ assert.equal(task.lab_config.flag, true, 'flag input is shown under the task');
   await db.exec(cleanup);
   const again = (await db.query('select body from tasks where id = $1', [task.id])).rows[0].body;
   assert.equal(again, cleaned, '048 is idempotent');
+  // 052 removes the hero image altogether (the old asset showed a woman).
+  const removeHero = await readFile(path.join(MIGRATIONS_DIR, '052_food_processing_careers_cards.sql'), 'utf8');
+  await db.exec(removeHero);
+  const noHero = (await db.query('select body from tasks where id = $1', [task.id])).rows[0].body;
+  assert.ok(!noHero.includes('factory-hero.jpg'), '052 removes the old factory hero image');
+  assert.ok(noHero.includes('باقي الشرح.'), '052 keeps the rest of the task body');
 }
 
 const room = (await db.query(`select id from rooms where slug = 'agri-eng-food-processing'`)).rows[0];

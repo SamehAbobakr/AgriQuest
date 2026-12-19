@@ -26,7 +26,6 @@
 - factory-extraction.jpg — "Juice extractor test facility - at JBT plant in Florida 2017" — Thomas Fehring — CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — https://commons.wikimedia.org/wiki/File:Juice_extractor_test_facility_-_at_JBT_plant_in_Florida_2017.jpg (resized from the original)
 - factory-thermal.jpg — "C-Tech Innovation Ohmic Heater integrated with fruit juice pasteurisation equipment" — Ctechmarketing — CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) — https://commons.wikimedia.org/wiki/File:C-Tech_Innovation_Ohmic_Heater_integrated_with_fruit_juice_pasteurisation_equipment.jpg
 - factory-packaging.png — "3000-5000BPH Automatic Water Bottling Line" — Li7618u — CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) — https://commons.wikimedia.org/wiki/File:3000-5000BPH_Automatic_Water_Bottling_Line.png (resized from the original)
-- factory-hero.jpg — "AOM Mango Processing Plant - Mali Value Chains (17069833380)" — USAID in Africa (USAID West Africa Trade Hub) — Public domain — https://commons.wikimedia.org/wiki/File:AOM_Mango_Processing_Plant_-_Mali_Value_Chains_(17069833380).jpg (cropped from the original)
 - factory-juice.jpg — "Mango pulp juice" — Nikitha Jotheswari — CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — https://commons.wikimedia.org/wiki/File:Mango_pulp_juice.jpg (resized from the original)
 
 # صور غرفة «هندسة نظم المياه والري» — مصادر المياه (صور حقيقية بترخيص مفتوح)

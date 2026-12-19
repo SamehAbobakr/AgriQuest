@@ -1,14 +1,24 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import Privacy from '../../src/pages/Privacy.jsx';
 
 describe('Privacy page image credits', () => {
-  it('lists the factory hero image source (USAID in Africa) on the privacy page', () => {
-    render(<Privacy />);
-    expect(screen.getByRole('heading', { name: 'مصادر الصور' })).toBeInTheDocument();
-    expect(screen.getByText(/محطة معالجة المانجو ضمن سلسلة قيمة المانجو في مالي/)).toBeInTheDocument();
-    expect(screen.getByText(/مصدر الصورة/)).toBeInTheDocument();
-    expect(screen.getAllByText(/USAID in Africa/).length).toBeGreaterThan(0);
+  it('does not credit the removed factory hero image (USAID in Africa)', () => {
+    const { container } = render(<Privacy />);
+    const text = container.textContent;
+    expect(container.querySelector('h2')).toBeTruthy();
+    expect(text).not.toContain('USAID in Africa');
+    expect(text).not.toContain('محطة معالجة المانجو');
+    expect(text).not.toContain('مصدر الصورة');
+  });
+
+  it('keeps credits for the remaining factory photos on the privacy page', () => {
+    const { container } = render(<Privacy />);
+    const text = container.textContent;
+    for (const name of ['IPPA photographer', 'Yahuzaishat', 'Thomas Fehring', 'Ctechmarketing', 'Li7618u', 'Nikitha Jotheswari']) {
+      expect(text).toContain(name);
+    }
+    expect(text).toContain('مصادر الصور');
   });
 
   it('lists the irrigation/water room photo sources on the privacy page', () => {

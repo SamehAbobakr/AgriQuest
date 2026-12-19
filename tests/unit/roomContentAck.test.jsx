@@ -32,7 +32,7 @@ const ROOM = {
   ],
 };
 
-const state = { completed: false };
+const state = { completed: false, placeholder: 'content_done' };
 
 function mockFrom(table) {
   const q = {
@@ -45,7 +45,7 @@ function mockFrom(table) {
     }),
     then: (resolve, reject) => Promise.resolve({
       data: table === 'task_questions'
-        ? [{ id: 'qa', task_id: 't3', position: 1, prompt: ACK_PROMPT, hint: null, placeholder: 'content_done', kind: 'ack' }]
+        ? [{ id: 'qa', task_id: 't3', position: 1, prompt: ACK_PROMPT, hint: null, placeholder: state.placeholder, kind: 'ack' }]
         : table === 'task_completions'
           ? (state.completed ? [{ task_id: 't3' }] : [])
           : table === 'question_completions'
@@ -60,6 +60,7 @@ function mockFrom(table) {
 describe('Room reading-only task completion', () => {
   beforeEach(() => {
     state.completed = false;
+    state.placeholder = 'content_done';
     auth.useAuth.mockReturnValue({ user: { id: 'u1' }, refreshProfile: vi.fn() });
     sb.from.mockImplementation(mockFrom);
     sb.rpc.mockImplementation((fn) => {
@@ -95,5 +96,36 @@ describe('Room reading-only task completion', () => {
     await waitFor(() => expect(sb.rpc).toHaveBeenCalledWith('submit_question', { p_question: 'qa', p_answer: '' }));
     await waitFor(() => expect(within(task).getByText('تمت المهمة')).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: 'أنهيت قراءة المهمة' })).toBeNull();
+  });
+
+  it('renders the finish_task placeholder as a single «إنهاء المهمة» button and shows the completed state', async () => {
+    state.placeholder = 'finish_task';
+    const { container, unmount } = render(
+      <MemoryRouter initialEntries={['/rooms/water-room']}>
+        <Routes><Route path="/rooms/:slug" element={<Room />} /></Routes>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(container.querySelectorAll('.task')).toHaveLength(1));
+    const task = container.querySelector('.task');
+    expect(within(task).queryByText('أجب عن الأسئلة التالية')).toBeNull();
+    expect(within(task).queryByRole('button', { name: 'أنهيت قراءة المهمة' })).toBeNull();
+    const button = within(task).getByRole('button', { name: 'إنهاء المهمة' });
+    expect(button).toBeEnabled();
+    fireEvent.click(button);
+    await waitFor(() => expect(sb.rpc).toHaveBeenCalledWith('submit_question', { p_question: 'qa', p_answer: '' }));
+    await waitFor(() => expect(within(task).getByText('تمت المهمة')).toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: 'إنهاء المهمة' })).toBeNull();
+    unmount();
+
+    // Already completed on load: shows the completed state without a finish button.
+    state.completed = true;
+    const again = render(
+      <MemoryRouter initialEntries={['/rooms/water-room']}>
+        <Routes><Route path="/rooms/:slug" element={<Room />} /></Routes>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(again.container.querySelectorAll('.task')).toHaveLength(1));
+    expect(within(again.container.querySelector('.task')).getByText('تمت المهمة')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'إنهاء المهمة' })).toBeNull();
   });
 });

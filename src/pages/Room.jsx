@@ -269,7 +269,7 @@ function RoomView() {
           // my_answers يرجع العلم فور قبوله، حتى لو باقي أسئلة المهمة
           const mainOk = ok || mine[t.id] !== undefined;
           const solved = (q) => ok || qdone[q.id] !== undefined;
-          const contentAck = list.length === 1 && list[0].kind === 'ack' && list[0].placeholder === 'content_done' ? list[0] : null;
+          const contentAck = list.length === 1 && list[0].kind === 'ack' && ['content_done', 'finish_task'].includes(list[0].placeholder) ? list[0] : null;
           const total = list.length + (hasMain ? 1 : 0);
           const n = list.filter(solved).length + (hasMain && mainOk ? 1 : 0);
           const isFlag = t.kind !== 'question';
@@ -291,7 +291,7 @@ function RoomView() {
                   <p>{contentAck.prompt}</p>
                   {solved(contentAck)
                     ? <span className="btn solved-btn q-btn" role="status"><Check size={18} aria-hidden /> تمت المهمة</span>
-                    : <button type="button" className="btn check-btn q-btn" disabled={!joined || qbusy === contentAck.id} onClick={() => submitQuestion(t, contentAck)}>{!joined ? 'انضم إلى الغرفة لإكمال المهمة' : qbusy === contentAck.id ? 'جارٍ الحفظ…' : 'أنهيت قراءة المهمة'}</button>}
+                    : <button type="button" className="btn check-btn q-btn" disabled={!joined || qbusy === contentAck.id} onClick={() => submitQuestion(t, contentAck)}>{!joined ? 'انضم إلى الغرفة لإكمال المهمة' : qbusy === contentAck.id ? 'جارٍ الحفظ…' : contentAck.placeholder === 'finish_task' ? 'إنهاء المهمة' : 'أنهيت قراءة المهمة'}</button>}
                   {!joined && <span className="muted">اقرأ المهمة براحتك، وانضم إلى الغرفة لتأكيد إكمالها.</span>}
                   {qfb[contentAck.id] && !qfb[contentAck.id].ok && <p role="status" className="fb bad">{qfb[contentAck.id].text}</p>}
                 </section>
