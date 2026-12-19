@@ -50,7 +50,7 @@ function RoomView() {
       supabase.from('task_completions').select('task_id'),
       supabase.from('saved_rooms').select('room_id').eq('room_id', r.id).maybeSingle(),
       ids.length
-        ? supabase.from('task_questions').select('id,task_id,position,prompt,hint,placeholder,kind,letter_count').in('task_id', ids).order('position')
+        ? supabase.from('task_questions').select('id,task_id,position,prompt,hint,placeholder,kind,letter_count,letter_counts').in('task_id', ids).order('position')
         : Promise.resolve({ data: [] }),
       user ? supabase.from('question_completions').select('question_id,answer') : Promise.resolve({ data: [] }),
       user ? supabase.rpc('my_answers', { p_room: r.id }) : Promise.resolve({ data: null }),
@@ -101,7 +101,10 @@ function RoomView() {
     const { data, error } = await supabase.rpc('submit_question', { p_question: q.id, p_answer: q.kind === 'ack' ? '' : (qans[q.id] || '') });
     setQbusy(null);
     if (error) return setQfb((s) => ({ ...s, [q.id]: { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } }));
-    let text = data.length_mismatch ? `عدد الحروف غير مطابق — المطلوب ${data.expected_length} أحرف` : 'إجابة غير صحيحة، حاول مرة أخرى';
+    const mismatchText = Array.isArray(data.expected_lengths) && data.expected_lengths.length > 1
+      ? `عدد الحروف غير مطابق — المسموح ${data.expected_lengths.join('، ')} حرفًا`
+      : `عدد الحروف غير مطابق — المطلوب ${data.expected_length ?? data.expected_lengths?.[0] ?? q.letter_count} أحرف`;
+    let text = data.length_mismatch ? mismatchText : 'إجابة غير صحيحة، حاول مرة أخرى';
     if (data.correct) {
       if (data.task_completed) text = verdict(data);
       else if (data.needs_main) text = 'إجابة صحيحة — بقي الجزء العملي أو العلم لتكتمل المهمة';
@@ -301,10 +304,17 @@ function RoomView() {
                   <div className={`qs-h${n === total ? ' all' : ''}`}><h4>أجب عن الأسئلة التالية</h4><i className="qs-line" aria-hidden /><span className="chip"><bdi>{n}/{total}</bdi></span></div>
                   {list.map((q, qi) => { const sv = solved(q); const f = qfb[q.id]; const isAck = q.kind === 'ack'; const hk = `q${q.id}`;
                     const ph = !joined ? 'انضم إلى الغرفة أولا' : isAck ? (q.placeholder || 'لا إجابة مطلوبة') : (q.placeholder || (q.kind === 'flag' ? 'AQ{________________}' : '________'));
-                    const lc = Number.isInteger(q.letter_count) && q.letter_count > 0 ? q.letter_count : null;
-                    const letters = lc ? countLetters(qans[q.id]) : 0;
-                    const lenOk = !lc || letters === lc;
-                    const lenMsg = lenOk ? '' : `عدد الحروف غير مطابق — المطلوب ${lc} أحرف (المكتوب ${letters})`;
+                    const lcs = Array.isArray(q.letter_counts)
+                      ? [...new Set(q.letter_counts.filter((x) => Number.isInteger(x) && x > 0))].sort((a, b) => a - b)
+                      : [];
+                    const counts = lcs.length ? lcs : (Number.isInteger(q.letter_count) && q.letter_count > 0 ? [q.letter_count] : []);
+                    const single = counts.length === 1 ? counts[0] : null;
+                    const shownAnswer = sv ? (qdone[q.id] || '') : (qans[q.id] || '');
+                    const letters = counts.length ? countLetters(shownAnswer) : 0;
+                    const lenOk = !counts.length || sv || counts.includes(letters);
+                    const lenMsg = lenOk ? '' : single != null
+                      ? `عدد الحروف غير مطابق — المطلوب ${single} أحرف (المكتوب ${letters})`
+                      : `عدد الحروف غير مطابق — المسموح ${counts.join('، ')} حرفًا (المكتوب ${letters})`;
                     return (<form key={q.id} className={`q-item ${sv ? 'solved' : ''}`} onSubmit={(e) => { e.preventDefault(); if (sv) return; if (!lenOk) { setQfb((s) => ({ ...s, [q.id]: { ok: false, text: lenMsg } })); return; } submitQuestion(t, q); }}>
                       <div className="q-text"><RichText text={q.prompt} /></div>
                       <div className="q-row">
@@ -315,7 +325,9 @@ function RoomView() {
                           : <button className="btn check-btn q-btn" disabled={!joined || qbusy === q.id || !lenOk} title={!lenOk ? lenMsg : undefined}>{qbusy === q.id ? 'جار الفحص…' : 'تحقق'}</button>}
                         {!sv && q.hint && <button type="button" className="btn hint-btn" aria-label="تلميح" title="تلميح" aria-expanded={!!hintOn[hk]} onClick={() => setHintOn((o) => ({ ...o, [hk]: !o[hk] }))}><Lightbulb size={18} aria-hidden /></button>}
                       </div>
-                      {lc != null && !sv && <p className={`q-len${lenOk ? ' ok' : ''}`}>عدد الحروف: <bdi>{letters}/{lc}</bdi></p>}
+                      {counts.length > 0 && (single != null
+                        ? <p className={`q-len${lenOk ? ' ok' : ''}`}>عدد الحروف: <bdi>{letters}/{single}</bdi></p>
+                        : <p className={`q-len${lenOk ? ' ok' : ''}`}>عدد الحروف: <bdi>{letters}</bdi> — المسموح: <bdi>{counts.join('، ')}</bdi></p>)}
                       {!sv && q.hint && hintOn[hk] && <p className="hint-text">{q.hint}</p>}
                       {f && (!f.ok || /شارة|أكملت/.test(f.text)) && <p role="status" className={`fb ${f.ok ? 'good' : 'bad'}`}>{f.text}</p>}
                     </form>); })}

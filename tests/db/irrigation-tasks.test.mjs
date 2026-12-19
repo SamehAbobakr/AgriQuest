@@ -42,10 +42,11 @@ assert.equal(t1Answer.answer, 'AQ{water_source_rush}');
 assert.equal(t1Answer.lab_key.rounds.r1.answer, 'surface');
 assert.equal(t1.lab_config.flag, true);
 assert.equal(t1.lab_config.rounds.length, 8);
-const t1Questions = (await db.query(`select id, prompt, kind, letter_count from task_questions where task_id = $1 order by position`, [t1.id])).rows;
+const t1Questions = (await db.query(`select id, prompt, kind, letter_count, letter_counts from task_questions where task_id = $1 order by position`, [t1.id])).rows;
 assert.equal(t1Questions.length, 1, 'task 1 keeps its single content question');
 assert.equal(t1Questions[0].kind, 'text');
-assert.equal(t1Questions[0].letter_count, null, 'task 1 question has no letter-count condition');
+assert.equal(t1Questions[0].letter_count, null, 'task 1 has several accepted answer lengths so single letter_count is null');
+assert.deepEqual(t1Questions[0].letter_counts, [4, 5, 6, 7, 8, 9, 11], 'task 1 question follows the letter-count standard with all accepted lengths');
 
 // --- Task 2 content and questions.
 assert.equal(t2.kind, 'question');
@@ -124,7 +125,7 @@ const cardLines = t3.body.split('\n').filter((l) => l.startsWith('- ') && l.incl
 assert.equal(cardLines.length, 15, '8 subject cards + 2 core career cards + 5 additional career cards');
 
 const t3Questions = (await db.query(
-  `select q.id, q.prompt, q.placeholder, q.kind, q.letter_count, a.answer, a.tolerance
+  `select q.id, q.prompt, q.placeholder, q.kind, q.letter_count, q.letter_counts, a.answer, a.tolerance
      from task_questions q join task_question_answers a on a.question_id = q.id
     where q.task_id = $1 order by q.position, q.id`, [t3.id],
 )).rows;
@@ -132,6 +133,7 @@ assert.equal(t3Questions.length, 1, 'task 3 has only the ack row');
 assert.equal(t3Questions[0].kind, 'ack');
 assert.equal(t3Questions[0].placeholder, 'content_done', 'Room.jsx renders this as a reading-complete button, not a question');
 assert.equal(t3Questions[0].letter_count, null);
+assert.equal(t3Questions[0].letter_counts, null, 'ack questions are exempt from letter-count');
 assert.equal(t3Questions[0].answer, 'ack');
 assert.equal(t3Questions[0].tolerance, null);
 assert.equal((await db.query(`select count(*)::int n from task_questions where task_id = $1 and kind <> 'ack'`, [t3.id])).rows[0].n, 0, 'task 3 has no graded questions');
@@ -258,10 +260,12 @@ assert.equal((await db.query(`select count(*)::int n from task_questions where t
 assert.equal((await db.query(`select count(*)::int n from task_questions where task_id = $1`, [t3.id])).rows[0].n, 1, 'task 3 still has one ack row');
 assert.equal((await db.query(`select count(*)::int n from task_question_answers where question_id in ($1, $2, $3)`, [q1, q2, qack])).rows[0].n, 3, 'no duplicate answer rows');
 const rerunQs = (await db.query(
-  `select id, prompt, placeholder, letter_count from task_questions where task_id = $1 order by position`, [t2.id],
+  `select id, prompt, placeholder, letter_count, letter_counts from task_questions where task_id = $1 order by position`, [t2.id],
 )).rows;
 assert.equal(rerunQs[0].letter_count, 4);
 assert.equal(rerunQs[1].letter_count, 7);
+assert.deepEqual(rerunQs[0].letter_counts, [4]);
+assert.deepEqual(rerunQs[1].letter_counts, [7]);
 assert.equal(rerunQs[0].placeholder, '____');
 assert.equal(rerunQs[1].placeholder, '_______');
 assert.equal((await db.query(`select count(*)::int n from task_completions where user_id = $1 and task_id = $2`, [U(1), t3.id])).rows[0].n, 1, 'rerun keeps completions');
@@ -273,7 +277,11 @@ assert.equal((await ask(4, q1, 'ضخ')).length_mismatch, true, 'letter-count gat
 
 // --- Upgrade path: a database stopped at 050 gets tasks 2 and 3 without changing task 1.
 {
-  const files = (await migrationFiles()).filter((f) => f !== '051_irrigation_pumps_and_careers.sql');
+  const files = (await migrationFiles()).filter((f) => ![
+    '051_irrigation_pumps_and_careers.sql',
+    '052_food_processing_careers_cards.sql',
+    '053_question_letter_counts_standard.sql',
+  ].includes(f));
   const db2 = await createAppDb({ only: files });
   const before = (await db2.query(
     `select t.id, t.position, t.title, t.body, t.kind, t.points, t.hint, t.main_answer, t.lab_type, t.lab_config,

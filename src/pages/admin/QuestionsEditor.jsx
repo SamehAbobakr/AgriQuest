@@ -4,6 +4,21 @@ import { supabase } from '../../lib/supabase';
 const KINDS = [{ value: 'text', label: 'نص (كلمة أو جملة قصيرة)' }, { value: 'number', label: 'رقم (مع نطاق مقبول)' }, { value: 'flag', label: 'Flag (مطابقة حرفية)' }, { value: 'ack', label: 'بدون إجابة (تأكيد فقط)' }];
 const tmp = () => `new-${Math.random().toString(36).slice(2, 9)}`;
 const blankQuestion = () => ({ id: tmp(), isNew: true, prompt: '', hint: '', placeholder: '', kind: 'text', answer: '', tolerance: '' });
+const AR_NORM = { 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا', 'ى': 'ي', 'ة': 'ه' };
+
+// نفس طريقة عدّ الحروف في قاعدة البيانات (_norm_ar): تجاهل المسافات والتشكيل والتطويل
+// وتوحيد الهمزات والألف المقصورة والتاء المربوطة.
+export function countAnswerLetters(value) {
+  const clean = String(value ?? '').replace(/[\s\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱىة]/g, (c) => AR_NORM[c]);
+  return [...clean].length;
+}
+
+// عدد الحروف المقبولة لسؤال: كل البدائل المفصولة بـ | بعد التطبيع، بدون تكرار ومرتبة.
+export function answerLetterCounts(answer) {
+  return [...new Set(
+    String(answer ?? '').split('|').map((alt) => countAnswerLetters(alt.toLowerCase())).filter((n) => n > 0),
+  )].sort((a, b) => a - b);
+}
 
 export async function loadQuestions(taskId) {
   const { data: qs } = await supabase.from('task_questions').select('*').eq('task_id', taskId).order('position');
@@ -19,6 +34,7 @@ export function validateQuestions(list) {
     const q = list[i]; const n = `السؤال ${i + 1}`;
     if (!String(q.prompt).trim()) return `${n}: اكتب نص السؤال`;
     if (q.kind !== 'ack' && !String(q.answer).trim()) return `${n}: اكتب الإجابة الصحيحة`;
+    if (q.kind !== 'ack' && answerLetterCounts(q.answer).length === 0) return `${n}: اكتب إجابة صحيحة صالحة`;
     if (q.kind === 'number') {
       if (Number.isNaN(Number(String(q.answer).replace(',', '.')))) return `${n}: الإجابة يجب أن تكون رقما`;
       if (q.tolerance !== '' && q.tolerance != null && Number.isNaN(Number(q.tolerance))) return `${n}: النطاق المقبول رقم`;
@@ -52,7 +68,9 @@ export default function QuestionsEditor({ value, onChange }) {
   return (<fieldset className="rows qe">
     <legend>أسئلة المهمة (كل سؤال بخانة إجابة مستقلة)</legend>
     {list.length === 0 && <p className="muted">لا توجد أسئلة. أضف أسئلة ليجيب عنها المتعلم بعد قراءة الشرح، أو اترك المهمة بإجابة واحدة كالمعتاد.</p>}
-    {list.map((q, i) => (<div key={q.id} className="card row-edit qe-item">
+    {list.map((q, i) => {
+      const counts = q.kind === 'ack' ? [] : answerLetterCounts(q.answer);
+      return (<div key={q.id} className="card row-edit qe-item">
       <div className="row"><strong>السؤال {i + 1}</strong>
         <span className="acts">
           <button type="button" className="btn ghost sm" aria-label="تحريك للأعلى" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={14} aria-hidden /></button>
@@ -65,10 +83,11 @@ export default function QuestionsEditor({ value, onChange }) {
         {q.kind === 'number' && <label>النطاق المقبول ±<input type="number" step="any" min="0" value={q.tolerance} onChange={(e) => up(i, { tolerance: e.target.value })} /></label>}
         <label>نص داخل الخانة (اختياري)<input dir="auto" value={q.placeholder} onChange={(e) => up(i, { placeholder: e.target.value })} placeholder="مثال: ______ أو ___{________}" /></label>
       </div>
+      {q.kind !== 'ack' && <p className="muted qe-len">عدد الحروف: <bdi>{counts.length ? counts.join('، ') : '—'}</bdi> <small>(يُحسب تلقائيًا من الإجابة الصحيحة ويُطبّق على كل الأسئلة)</small></p>}
       {q.kind === 'text' && <small className="muted">لقبول أكثر من صياغة افصل بينها بـ | مثل: عمود المرفق|crankshaft. لا يفرق الفحص بين الحروف الكبيرة والصغيرة ولا بين أ وا وة وه.</small>}
       {q.kind === 'flag' && <small className="muted">صيغة العلم الموحدة في المنصة: AQ{'{...}'} — المقارنة حرفية.</small>}
       <label>تلميح مجاني (اختياري)<textarea rows={2} dir="auto" value={q.hint} onChange={(e) => up(i, { hint: e.target.value })} /></label>
-    </div>))}
+    </div>); })}
     <button type="button" className="btn ghost" onClick={() => onChange([...list, blankQuestion()])}><Plus size={16} aria-hidden /> إضافة سؤال</button>
     <small className="muted">الإجابات الصحيحة تحفظ في جدول سري ولا تصل للمتعلمين. تكتمل المهمة بعد حل كل الأسئلة (وإنجاز الجزء الرئيسي إن وجد).</small>
   </fieldset>);

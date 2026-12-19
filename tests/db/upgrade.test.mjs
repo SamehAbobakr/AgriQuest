@@ -55,7 +55,8 @@ const one = async (db, sql, params) => (await db.query(sql, params)).rows[0];
 console.log('Booting database at the 001..034 baseline and seeding fixture...');
 const pre = (await migrationFiles()).filter((f) => !NEW_MIGRATIONS.includes(f)
   && f !== '049_irrigation_water_sources.sql' && f !== '050_irrigation_card_challenge.sql'
-  && f !== '051_irrigation_pumps_and_careers.sql' && f !== '052_food_processing_careers_cards.sql');
+  && f !== '051_irrigation_pumps_and_careers.sql' && f !== '052_food_processing_careers_cards.sql'
+  && f !== '053_question_letter_counts_standard.sql');
 assert.equal(pre.length, 1, 'expected the single squashed 001..034 baseline file');
 assert.match(pre[0], /^000_baseline_/, 'baseline file name');
 const db = await createAppDb({ only: pre });
