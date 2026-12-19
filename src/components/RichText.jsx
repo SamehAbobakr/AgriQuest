@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { youtubeEmbed } from '../lib/youtube';
+import ZoomImage from './ZoomImage';
 
 // عارض نصوص غنية مبسّط للمهام (بدون HTML خام). الصيغ المدعومة:
 // ## عنوان قسم   ### عنوان فرعي   **عريض**   `كود قصير`   [نص](رابط)
@@ -20,7 +21,7 @@ function inline(text, base) {
     const key = `${base}-${i++}`;
     if (m[1] != null) out.push(<strong key={key}>{m[1]}</strong>);
     else if (m[2] != null) out.push(<code key={key} className="rt-code-i" dir="ltr">{m[2]}</code>);
-    else if (m[3] != null) { if (safeSrc(m[4])) out.push(<img key={key} className="rt-inline-img" src={m[4]} alt={m[3]} loading="lazy" />); }
+    else if (m[3] != null) { if (safeSrc(m[4])) out.push(<ZoomImage key={key} className="rt-inline-img" src={m[4]} alt={m[3]} loading="lazy" />); }
     else {
       out.push(safeHref(m[6])
         ? <a key={key} href={m[6]} target="_blank" rel="noopener noreferrer">{m[5]}</a>
@@ -44,9 +45,10 @@ const isSpecial = (lines, i) => /^#{2,3}\s+/.test(lines[i]) || IMG.test(lines[i]
 
 function ImageBlock({ alt, src, caption }) {
   if (!safeSrc(src)) return null;
+  const label = caption || alt || '';
   return (<figure className="rt-fig">
-    <img src={src} alt={alt || caption || ''} loading="lazy" />
-    {(caption || alt) && <figcaption>{caption || alt}</figcaption>}
+    <ZoomImage src={src} alt={label} caption={caption || alt} loading="lazy" />
+    {label && <figcaption>{label}</figcaption>}
   </figure>);
 }
 

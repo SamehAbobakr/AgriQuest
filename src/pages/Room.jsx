@@ -7,6 +7,7 @@ import { invalidateLeaderboard } from '../lib/queries';
 import lazyRetry from '../lib/lazyRetry';
 const LabConsole = lazyRetry(() => import('../components/labs/Lab'));
 import RichText from '../components/RichText';
+import ZoomImage from '../components/ZoomImage';
 import { Bars, Ring, Thumb } from '../components/ui';
 import { youtubeEmbed, parseLinks } from '../lib/youtube';
 import { levelName } from '../lib/plural';
@@ -282,7 +283,7 @@ function RoomView() {
             <div className={`task-wrap${isOpen ? ' open' : ''}`}><div><div className="task-b">
               {t.kind === 'lab' && <div className="task-top"><button className="btn" disabled={!joined} onClick={() => toLab(t)}>{joined ? <FlaskConical size={16} aria-hidden /> : <Lock size={16} aria-hidden />} {joined ? 'افتح المختبر' : 'انضم لفتح المختبر'}</button></div>}
               {t.body && <RichText text={t.body} />}
-              {t.image_url && <img className="task-img" src={t.image_url} alt="" loading="lazy" />}
+              {t.image_url && <ZoomImage className="task-img" src={t.image_url} alt="" loading="lazy" />}
               {parseLinks(t.links).length > 0 && <ul className="task-links">{parseLinks(t.links).map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} aria-hidden /> <bdi>{l.title}</bdi></a></li>)}</ul>}
               {t.kind === 'lab' && labRes[t.id]?.ok && labRes[t.id].explanation && <div className="note-ok"><strong>الشرح:</strong> {labRes[t.id].explanation}</div>}
               {contentAck && (

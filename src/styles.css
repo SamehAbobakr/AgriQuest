@@ -948,7 +948,7 @@ img.avatar{object-fit:cover}
 .rt>.rt-h:first-child{margin-top:2px}
 .rt-h2{margin:14px 0 4px;font-size:.96rem;font-weight:700;color:var(--lime2)}
 .rt-fig{margin:12px 0;border:1px solid var(--bd);border-radius:12px;overflow:hidden;background:#0e1420}
-.rt-fig img{display:block;width:100%;aspect-ratio:16/10;max-height:380px;object-fit:cover}
+.rt-fig img{display:block;width:auto;height:auto;max-width:100%;max-height:min(72vh,640px);aspect-ratio:auto;object-fit:contain;margin-inline:auto;cursor:zoom-in}
 .rt-fig figcaption{padding:7px 12px;font-size:.76rem;line-height:1.65;color:var(--tx2);background:var(--elev);border-top:1px solid var(--bd)}
 .rt-tbl-wrap{margin:12px 0;border:1px solid var(--bd);border-radius:10px;overflow-x:auto;background:var(--elev);-webkit-overflow-scrolling:touch}
 .rt-tbl{width:100%;min-width:460px;border-collapse:collapse;font-size:.9rem;line-height:1.75}
@@ -957,7 +957,7 @@ img.avatar{object-fit:cover}
 .rt-tbl tbody th{color:var(--tx);font-weight:700}
 .rt-tbl tbody tr:nth-child(even){background:rgba(255,255,255,.028)}
 .rt-tbl tbody tr:last-child th,.rt-tbl tbody tr:last-child td{border-bottom:0}
-.rt-inline-img{display:block;width:76px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#0e1420}
+.rt-inline-img{display:block;width:76px;height:54px;object-fit:contain;border-radius:6px;border:1px solid var(--line);background:#0e1420;cursor:zoom-in}
 .rt-note{margin:12px 0;padding:10px 14px;border-inline-start:3px solid var(--lime);border-radius:8px;background:rgba(163,234,42,.09);line-height:1.85;font-size:.92rem;color:var(--tx)}
 .rt-note p{margin:.3em 0}
 .rt-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
@@ -1444,8 +1444,19 @@ html[data-theme=light] .reset-warn{background:rgba(207,51,64,.06)}
 
 /* معرض صور + كود + فيديو + قائمة مرقمة داخل شرح المهمة */
 .rt-gallery{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:12px;margin:12px 0}
-.rt-gallery .rt-fig{margin:0}.rt-gallery .rt-fig img{aspect-ratio:4/3}
+.rt-gallery .rt-fig{margin:0}.rt-gallery .rt-fig img{aspect-ratio:auto;max-height:min(42vh,320px);margin-inline:auto}
 .rt-fig img{height:auto}
+.rt-fig img:focus-visible,.rt-inline-img:focus-visible,.task-img:focus-visible{outline:2px solid var(--lime)}
+.rt-fig img:focus-visible{outline-offset:-2px}
+.rt-inline-img:focus-visible,.task-img:focus-visible{outline-offset:2px}
+.task-img{cursor:zoom-in}
+.img-lb{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:clamp(14px,4vw,42px);background:rgba(4,8,16,.9);backdrop-filter:blur(5px);direction:rtl}
+.img-lb-in{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;max-height:100%;min-height:0}
+.img-lb-in img{display:block;width:auto;height:auto;max-width:min(94vw,1400px);max-height:calc(100dvh - 112px);object-fit:contain;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0e1420;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.img-lb-in figcaption{max-width:min(92vw,920px);font-size:.86rem;line-height:1.7;color:#dbe7f5;text-align:center}
+.img-lb-close{position:absolute;top:max(12px,env(safe-area-inset-top));inset-inline-end:14px;z-index:1;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:rgba(15,23,38,.84);color:#fff;font:inherit;cursor:pointer}
+.img-lb-close:hover,.img-lb-close:focus-visible{border-color:var(--lime);background:rgba(163,234,42,.22);color:var(--lime2)}
+@media (max-width:640px){.img-lb{padding:12px}.img-lb-in img{max-height:calc(100dvh - 118px)}}
 .rt-code{margin:12px 0;padding:14px 16px;background:#0b1220;border:1px solid var(--bd);border-radius:10px;overflow-x:auto;font-family:var(--mono);font-size:.86rem;line-height:1.7;color:#d7e3f4;text-align:left}
 .rt-code code{font-family:inherit;white-space:pre}
 .rt-code-i{font-family:var(--mono);font-size:.86em;padding:1px 7px;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid var(--bd);unicode-bidi:isolate}
