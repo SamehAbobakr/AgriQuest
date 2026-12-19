@@ -64,8 +64,25 @@ function TableBlock({ rows }) {
   </div>);
 }
 
+// الشرح هادئ بلا أيقونات: نحذف رموز الإيموجي من النص (خارج الأكواد) ولا نعرض أيقونة البطاقات.
+// يبقى الحقل الأول في سطر البطاقة (الأيقونة) كما هو لأن المحلل يتوقعه، لكنه لا يُرسم.
+// نطاقات الإيموجي والرموز التصويرية، ثم محدِّدات الشكل/الوصل (FE0F وغيرها) كبدائل منفصلة لتفادي تحذير الـ lint.
+const ICON_RANGES = '[\\u{1F000}-\\u{1FAFF}\\u{2300}-\\u{23FF}\\u{2600}-\\u{2712}\\u{2715}-\\u{2716}\\u{2719}-\\u{27BF}\\u{2B00}-\\u{2BFF}]';
+const ICON_RUN = new RegExp(`[ \\t]*(?:${ICON_RANGES}|\\u{FE0F}|\\u{200D}|\\u{20E3})+[ \\t]*`, 'gu');
+const CARD_LINE = /^\s*-\s+[^|]+\|/;
+const clean = (t) => t.replace(ICON_RUN, ' ').replace(/[ \t]+$/, '');
+export function stripIcons(text) {
+  return String(text).split(/(```[\s\S]*?```)/).map((part, i) => {
+    if (i % 2) return part;
+    return part.split('\n').map((line) => {
+      if (CARD_LINE.test(line)) { const k = line.indexOf('|'); return line.slice(0, k) + clean(line.slice(k)); }
+      return clean(line).replace(/^ +(?=\S)/, (m) => (/^\s/.test(line) ? m : ''));
+    }).join('\n');
+  }).join('');
+}
+
 function parse(text) {
-  const lines = String(text).replace(/\r\n?/g, '\n').split('\n');
+  const lines = stripIcons(String(text)).replace(/\r\n?/g, '\n').split('\n');
   const blocks = []; let i = 0; let k = 0; let rich = false;
   while (i < lines.length) {
     const line = lines[i];
@@ -107,7 +124,6 @@ function parse(text) {
       i += 1;
       blocks.push(<div key={k++} className="rt-cards">{cards.map((c, n) => (
         <div key={n} className="rt-card">
-          <span className="rt-card-ico" aria-hidden>{c.ico}</span>
           <h5 className="rt-card-t">{inline(c.title, `ct${k}-${n}`)}</h5>
           {c.tag && <span className={`rt-card-tag${/إضافي/.test(c.tag) ? ' extra' : ''}`}>{inline(c.tag, `cg${k}-${n}`)}</span>}
           <p className="rt-card-p">{inline(c.text, `cp${k}-${n}`)}</p>

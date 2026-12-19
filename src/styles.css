@@ -1661,3 +1661,16 @@ html[data-theme=light] header.top .hstat:hover,html[data-theme=light] header.top
 .see-all{font-weight:600;font-size:.95rem}
 .badges-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px;margin-top:10px}
 .bm{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}.bm strong{font-size:.95rem;line-height:1.3}.bm small{font-size:.78rem}
+
+/* ============ level popup (hex code + names, two columns) ============ */
+.stats-pop.lv-pop{width:min(740px,94vw);background:#131313;border:1px solid #2a2a2a;color:#fff;gap:0;padding:16px 18px;border-radius:8px}
+.lv-pop p{margin:0}.lv-h{font-weight:700;margin-bottom:14px!important}.lv-pts{font-weight:700;margin-bottom:14px!important}
+.lv-txt{margin-bottom:14px!important;line-height:1.7}
+.lv-g{color:#2fc41f;font-weight:600}.lv-h .lv-g{font-weight:700}
+.lv-list{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;column-gap:0;font-size:.93rem}
+.lv-list li{padding:6px 2px 4px;border-bottom:2px solid #3a3a3a;white-space:nowrap}
+.lv-list li:nth-child(-n+11){padding-inline-end:12px;border-inline-end:1px solid #3a3a3a}
+.lv-list li:nth-child(n+12){padding-inline-start:12px}
+.lv-list li:nth-child(11),.lv-list li:last-child{border-bottom:0}
+@media (max-width:640px){.lv-list{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none!important}.lv-list li,.lv-list li:nth-child(-n+11),.lv-list li:nth-child(n+12){border-inline-end:0;padding-inline:2px}.lv-list li:nth-child(11){border-bottom:2px solid #3a3a3a}}
+html[data-theme=light] .stats-pop.lv-pop{box-shadow:0 16px 40px rgba(0,0,0,.3)}

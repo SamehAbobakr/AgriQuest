@@ -18,6 +18,7 @@ function weekOf(cal) {
     return { key, label: WD[d.getUTCDay()], on: active.has(key), today: key === cal.today, future: key > cal.today }; });
 }
 
+const hexOf = (n) => `0x${Number(n).toString(16).toUpperCase()}`;
 function StatsMenu({ profile, cal, levels }) {
   const [open, setOpen] = useState(null); const box = useRef(null); // null | 'level' | 'streak'
   useEffect(() => {
@@ -29,21 +30,21 @@ function StatsMenu({ profile, cal, levels }) {
   }, [open]);
   const st = { cur: 0, best: 0, total: 0, ...(cal?.streak || {}) }; const week = weekOf(cal);
   const cur = levels.find((l) => l.level === profile?.level); const next = levels.find((l) => l.level === (profile?.level ?? 0) + 1);
-  const xp = profile?.xp ?? 0; const pct = next && cur ? Math.min(100, Math.round(((xp - cur.min_xp) / (next.min_xp - cur.min_xp)) * 100)) : 100;
-  const lvl = profile?.level ?? 1; const lvlName = cur?.name_ar || `المستوى ${lvl}`; const top = levels.length ? levels[levels.length - 1].level : lvl;
+  const xp = profile?.xp ?? 0;
+  const lvl = profile?.level ?? 1; const lvlName = cur?.name_ar || `المستوى ${lvl}`;
   const toggle = (name) => setOpen((o) => (o === name ? null : name));
   return (<div className="stats-menu" ref={box}>
     <button className="hstat" aria-haspopup="dialog" aria-expanded={open === 'level'} title="مستواي" onClick={() => toggle('level')}><Award size={24} aria-hidden /><span>{lvlName}</span></button>
     <button className="hstat" aria-haspopup="dialog" aria-expanded={open === 'streak'} title="سلسلة الأيام" onClick={() => toggle('streak')}><Flame size={24} aria-hidden /><bdi>{st.cur}</bdi></button>
-    {open === 'level' && <div className="stats-pop" role="dialog" aria-label="مستواي">
-      <h2>مستواي</h2>
-      <div className="sp-hero"><Award size={64} aria-hidden /><strong>{lvlName}</strong>{levels.length > 0 && <span>المستوى <bdi>{lvl}</bdi> من <bdi>{top}</bdi></span>}</div>
-      <div className="sp-xp"><div className="sp-xp-h"><span><Gem size={15} aria-hidden /> نقاط الخبرة</span><span><bdi>{xp}</bdi> XP</span></div>
-        {cur && <div className="bar-wrap" role="img" aria-label={`التقدم للمستوى التالي ${pct}%`}><div className="fill" style={{ width: `${pct}%` }} /><span>{next ? `${next.min_xp - xp} XP للمستوى «${next.name_ar}»` : 'أعلى مستوى'}</span></div>}</div>
-      {levels.length > 0 && <ol className="sp-levels" aria-label="كل المستويات" style={{ gridTemplateRows: `repeat(${Math.ceil(levels.length / 2)}, auto)` }}>{levels.map((l) => (
-        <li key={l.level} title={`يبدأ من ${l.min_xp} XP`} className={l.level < lvl ? 'done' : l.level === lvl ? 'cur' : ''} aria-current={l.level === lvl ? 'true' : undefined}>
-          <span className="n">{l.level < lvl ? <Check size={13} aria-hidden /> : l.level}</span><b>{l.name_ar}</b></li>))}</ol>}
-      <Link className="btn ghost" to="/dashboard" onClick={() => setOpen(null)}>عرض لوحتي</Link>
+    {open === 'level' && <div className="stats-pop lv-pop" role="dialog" aria-label="مستواي">
+      <p className="lv-h"><span>المستوى <bdi>{lvl}</bdi></span> <bdi className="lv-g">[{hexOf(lvl)}][{String(cur?.name_ar || '').toUpperCase()}]</bdi></p>
+      <p className="lv-pts"><bdi>{xp}{next ? `/${next.min_xp}` : ''}</bdi> نقطة</p>
+      <p className="lv-txt">تُكتسب المستويات بإكمال الغرف. تحصل على عدد معيّن من النقاط عن كل سؤال تنجزه.</p>
+      {levels.length > 0 && <>
+        <p className="lv-txt">يوجد <bdi>{levels.length}</bdi> مستوى يمكن الوصول إليه:</p>
+        <ol className="lv-list" aria-label="كل المستويات" style={{ gridTemplateRows: `repeat(${Math.ceil(levels.length / 2)}, auto)` }}>{levels.map((l) => (
+          <li key={l.level} aria-current={l.level === lvl ? 'true' : undefined}>
+            <bdi className="lv-g">{hexOf(l.level)} [{l.name_ar}]</bdi> <bdi>≥ {Number(l.min_xp).toLocaleString('en-US')}</bdi> نقطة</li>))}</ol></>}
     </div>}
     {open === 'streak' && <div className="stats-pop" role="dialog" aria-label="سلسلة أيامي">
       <h2>سلسلة الأيام</h2>

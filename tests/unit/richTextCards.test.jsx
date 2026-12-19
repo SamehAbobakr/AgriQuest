@@ -13,13 +13,14 @@ const BODY = `## المواد
 نص عادي بعده.`;
 
 describe('RichText icon cards block', () => {
-  it('renders :::cards lines as a card grid with icon, title, optional tag and text', () => {
+  it('renders :::cards lines as a calm card grid (title, optional tag and text) without icons', () => {
     const { container } = render(<RichText text={BODY} />);
     const grid = container.querySelector('.rt-cards');
     expect(grid).toBeTruthy();
     const cards = container.querySelectorAll('.rt-card');
     expect(cards).toHaveLength(3);
-    expect(cards[0].querySelector('.rt-card-ico').textContent).toBe('💧');
+    expect(container.querySelector('.rt-card-ico')).toBeNull();
+    expect(container.textContent).not.toMatch(/[💧🏗🐟]/u);
     expect(cards[0].querySelector('.rt-card-t').textContent).toBe('الري السطحي (Surface Irrigation)');
     expect(cards[0].querySelector('.rt-card-p').textContent).toContain('وصف قصير للمادة.');
     expect(cards[0].querySelector('.rt-card-tag')).toBeNull();
@@ -40,5 +41,12 @@ describe('RichText icon cards block', () => {
     const { container } = render(<RichText text={':::cards\n:::'} />);
     expect(container.querySelector('.rt-cards')).toBeTruthy();
     expect(container.querySelectorAll('.rt-card')).toHaveLength(0);
+  });
+
+  it('removes emoji icons from headings and paragraphs but keeps code untouched', () => {
+    const { container } = render(<RichText text={'## من أين تأتي المياه؟ 💧\n\nنص ⏱️ عادي ✅ هنا.\n\n```\nprint("💧")\n```'} />);
+    expect(container.querySelector('.rt-h').textContent).toBe('من أين تأتي المياه؟');
+    expect(container.textContent).toContain('نص عادي هنا.');
+    expect(container.querySelector('pre').textContent).toContain('💧');
   });
 });
