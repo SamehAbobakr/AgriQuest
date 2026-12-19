@@ -14,6 +14,17 @@ import { levelName } from '../lib/plural';
 
 // Number of letters the same way submit_question counts them: no spaces, tashkeel or tatweel.
 const countLetters = (v) => [...String(v || '').replace(/[\s\u064B-\u065F\u0670\u0640]/g, '')].length;
+// Keep at most `max` counted letters (spaces/tashkeel/tatweel are not counted, same as above).
+const limitLetters = (v, max) => {
+  const s = String(v ?? '');
+  if (!(max > 0) || countLetters(s) <= max) return s;
+  let kept = 0; let out = '';
+  for (const ch of s) {
+    if (/[\s\u064B-\u065F\u0670\u0640]/.test(ch)) out += ch;
+    else if (kept < max) { out += ch; kept += 1; }
+  }
+  return out;
+};
 
 export default function Room() {
   const { slug } = useParams(); const { user } = useAuth();
@@ -101,9 +112,7 @@ function RoomView() {
     const { data, error } = await supabase.rpc('submit_question', { p_question: q.id, p_answer: q.kind === 'ack' ? '' : (qans[q.id] || '') });
     setQbusy(null);
     if (error) return setQfb((s) => ({ ...s, [q.id]: { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } }));
-    const mismatchText = Array.isArray(data.expected_lengths) && data.expected_lengths.length > 1
-      ? `عدد الحروف غير مطابق — المسموح ${data.expected_lengths.join('، ')} حرفًا`
-      : `عدد الحروف غير مطابق — المطلوب ${data.expected_length ?? data.expected_lengths?.[0] ?? q.letter_count} أحرف`;
+    const mismatchText = `عدد الحروف غير مطابق — المطلوب ${data.expected_length ?? data.expected_lengths?.[0] ?? q.letter_count} أحرف`;
     let text = data.length_mismatch ? mismatchText : 'إجابة غير صحيحة، حاول مرة أخرى';
     if (data.correct) {
       if (data.task_completed) text = verdict(data);
@@ -305,29 +314,25 @@ function RoomView() {
                   {list.map((q, qi) => { const sv = solved(q); const f = qfb[q.id]; const isAck = q.kind === 'ack'; const hk = `q${q.id}`;
                     const ph = !joined ? 'انضم إلى الغرفة أولا' : isAck ? (q.placeholder || 'لا إجابة مطلوبة') : (q.placeholder || (q.kind === 'flag' ? 'AQ{________________}' : '________'));
                     const lcs = Array.isArray(q.letter_counts)
-                      ? [...new Set(q.letter_counts.filter((x) => Number.isInteger(x) && x > 0))].sort((a, b) => a - b)
+                      ? q.letter_counts.filter((x) => Number.isInteger(x) && x > 0)
                       : [];
-                    const counts = lcs.length ? lcs : (Number.isInteger(q.letter_count) && q.letter_count > 0 ? [q.letter_count] : []);
-                    const single = counts.length === 1 ? counts[0] : null;
+                    const maxLetters = Number.isInteger(q.letter_count) && q.letter_count > 0
+                      ? q.letter_count
+                      : (lcs.length ? Math.min(...lcs) : null);
                     const shownAnswer = sv ? (qdone[q.id] || '') : (qans[q.id] || '');
-                    const letters = counts.length ? countLetters(shownAnswer) : 0;
-                    const lenOk = !counts.length || sv || counts.includes(letters);
-                    const lenMsg = lenOk ? '' : single != null
-                      ? `عدد الحروف غير مطابق — المطلوب ${single} أحرف (المكتوب ${letters})`
-                      : `عدد الحروف غير مطابق — المسموح ${counts.join('، ')} حرفًا (المكتوب ${letters})`;
+                    const letters = maxLetters ? countLetters(shownAnswer) : 0;
+                    const lenOk = !maxLetters || sv || letters === maxLetters;
+                    const lenMsg = lenOk ? '' : `عدد الحروف غير مطابق — المطلوب ${maxLetters} أحرف (المكتوب ${letters})`;
                     return (<form key={q.id} className={`q-item ${sv ? 'solved' : ''}`} onSubmit={(e) => { e.preventDefault(); if (sv) return; if (!lenOk) { setQfb((s) => ({ ...s, [q.id]: { ok: false, text: lenMsg } })); return; } submitQuestion(t, q); }}>
                       <div className="q-text"><RichText text={q.prompt} /></div>
                       <div className="q-row">
                         <input className={`q-input ${sv ? 'solved' : ''}${isAck ? ' ack' : ''}`} dir={q.kind === 'text' || isAck ? 'auto' : 'ltr'} inputMode={q.kind === 'number' ? 'decimal' : undefined} autoComplete="off" aria-label={isAck ? `السؤال ${qi + 1}: لا إجابة مطلوبة` : `إجابة السؤال ${qi + 1}`}
                           disabled={!joined || sv} readOnly={isAck} placeholder={ph}
-                          value={isAck ? '' : (sv ? (qdone[q.id] || '') : (qans[q.id] || ''))} onChange={(e) => setQans((o) => ({ ...o, [q.id]: e.target.value }))} required={!sv && !isAck} />
+                          value={isAck ? '' : (sv ? (qdone[q.id] || '') : (qans[q.id] || ''))} onChange={(e) => { const v = isAck ? '' : (maxLetters ? limitLetters(e.target.value, maxLetters) : e.target.value); setQans((o) => ({ ...o, [q.id]: v })); }} required={!sv && !isAck} />
                         {sv ? <span className="btn solved-btn q-btn" role="status"><Check size={18} aria-hidden /> إجابة صحيحة</span>
                           : <button className="btn check-btn q-btn" disabled={!joined || qbusy === q.id || !lenOk} title={!lenOk ? lenMsg : undefined}>{qbusy === q.id ? 'جار الفحص…' : 'تحقق'}</button>}
                         {!sv && q.hint && <button type="button" className="btn hint-btn" aria-label="تلميح" title="تلميح" aria-expanded={!!hintOn[hk]} onClick={() => setHintOn((o) => ({ ...o, [hk]: !o[hk] }))}><Lightbulb size={18} aria-hidden /></button>}
                       </div>
-                      {counts.length > 0 && (single != null
-                        ? <p className={`q-len${lenOk ? ' ok' : ''}`}>عدد الحروف: <bdi>{letters}/{single}</bdi></p>
-                        : <p className={`q-len${lenOk ? ' ok' : ''}`}>عدد الحروف: <bdi>{letters}</bdi> — المسموح: <bdi>{counts.join('، ')}</bdi></p>)}
                       {!sv && q.hint && hintOn[hk] && <p className="hint-text">{q.hint}</p>}
                       {f && (!f.ok || /شارة|أكملت/.test(f.text)) && <p role="status" className={`fb ${f.ok ? 'good' : 'bad'}`}>{f.text}</p>}
                     </form>); })}

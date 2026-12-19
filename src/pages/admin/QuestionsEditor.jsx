@@ -13,11 +13,9 @@ export function countAnswerLetters(value) {
   return [...clean].length;
 }
 
-// عدد الحروف المقبولة لسؤال: كل البدائل المفصولة بـ | بعد التطبيع، بدون تكرار ومرتبة.
-export function answerLetterCounts(answer) {
-  return [...new Set(
-    String(answer ?? '').split('|').map((alt) => countAnswerLetters(alt.toLowerCase())).filter((n) => n > 0),
-  )].sort((a, b) => a - b);
+// السؤال يقبل إجابة واحدة فقط: عدد حروفها بعد التطبيع نفسه المستخدم في قاعدة البيانات.
+export function answerLetterCount(answer) {
+  return countAnswerLetters(String(answer ?? '').toLowerCase());
 }
 
 export async function loadQuestions(taskId) {
@@ -34,7 +32,8 @@ export function validateQuestions(list) {
     const q = list[i]; const n = `السؤال ${i + 1}`;
     if (!String(q.prompt).trim()) return `${n}: اكتب نص السؤال`;
     if (q.kind !== 'ack' && !String(q.answer).trim()) return `${n}: اكتب الإجابة الصحيحة`;
-    if (q.kind !== 'ack' && answerLetterCounts(q.answer).length === 0) return `${n}: اكتب إجابة صحيحة صالحة`;
+    if (q.kind !== 'ack' && String(q.answer).includes('|')) return `${n}: كل سؤال يقبل إجابة واحدة فقط — اكتب إجابة واحدة بدون |`;
+    if (q.kind !== 'ack' && answerLetterCount(q.answer) === 0) return `${n}: اكتب إجابة صحيحة صالحة`;
     if (q.kind === 'number') {
       if (Number.isNaN(Number(String(q.answer).replace(',', '.')))) return `${n}: الإجابة يجب أن تكون رقما`;
       if (q.tolerance !== '' && q.tolerance != null && Number.isNaN(Number(q.tolerance))) return `${n}: النطاق المقبول رقم`;
@@ -69,7 +68,7 @@ export default function QuestionsEditor({ value, onChange }) {
     <legend>أسئلة المهمة (كل سؤال بخانة إجابة مستقلة)</legend>
     {list.length === 0 && <p className="muted">لا توجد أسئلة. أضف أسئلة ليجيب عنها المتعلم بعد قراءة الشرح، أو اترك المهمة بإجابة واحدة كالمعتاد.</p>}
     {list.map((q, i) => {
-      const counts = q.kind === 'ack' ? [] : answerLetterCounts(q.answer);
+      const letters = q.kind === 'ack' ? 0 : answerLetterCount(q.answer);
       return (<div key={q.id} className="card row-edit qe-item">
       <div className="row"><strong>السؤال {i + 1}</strong>
         <span className="acts">
@@ -83,8 +82,8 @@ export default function QuestionsEditor({ value, onChange }) {
         {q.kind === 'number' && <label>النطاق المقبول ±<input type="number" step="any" min="0" value={q.tolerance} onChange={(e) => up(i, { tolerance: e.target.value })} /></label>}
         <label>نص داخل الخانة (اختياري)<input dir="auto" value={q.placeholder} onChange={(e) => up(i, { placeholder: e.target.value })} placeholder="مثال: ______ أو ___{________}" /></label>
       </div>
-      {q.kind !== 'ack' && <p className="muted qe-len">عدد الحروف: <bdi>{counts.length ? counts.join('، ') : '—'}</bdi> <small>(يُحسب تلقائيًا من الإجابة الصحيحة ويُطبّق على كل الأسئلة)</small></p>}
-      {q.kind === 'text' && <small className="muted">لقبول أكثر من صياغة افصل بينها بـ | مثل: عمود المرفق|crankshaft. لا يفرق الفحص بين الحروف الكبيرة والصغيرة ولا بين أ وا وة وه.</small>}
+      {q.kind !== 'ack' && <p className="muted qe-len">عدد الحروف: <bdi>{letters > 0 ? letters : '—'}</bdi> <small>(إجابة واحدة فقط، يُحسب تلقائيًا ويُحدَّد به طول خانة الإجابة)</small></p>}
+      {q.kind === 'text' && <small className="muted">كل سؤال يقبل إجابة واحدة فقط. لا يفرق الفحص بين الحروف الكبيرة والصغيرة ولا بين أ وا وة وه ولا بين الحركات والمسافات.</small>}
       {q.kind === 'flag' && <small className="muted">صيغة العلم الموحدة في المنصة: AQ{'{...}'} — المقارنة حرفية.</small>}
       <label>تلميح مجاني (اختياري)<textarea rows={2} dir="auto" value={q.hint} onChange={(e) => up(i, { hint: e.target.value })} /></label>
     </div>); })}

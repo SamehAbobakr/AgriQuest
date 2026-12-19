@@ -42,11 +42,16 @@ assert.equal(t1Answer.answer, 'AQ{water_source_rush}');
 assert.equal(t1Answer.lab_key.rounds.r1.answer, 'surface');
 assert.equal(t1.lab_config.flag, true);
 assert.equal(t1.lab_config.rounds.length, 8);
-const t1Questions = (await db.query(`select id, prompt, kind, letter_count, letter_counts from task_questions where task_id = $1 order by position`, [t1.id])).rows;
+const t1Questions = (await db.query(
+  `select q.id, q.prompt, q.kind, q.letter_count, q.letter_counts, a.answer
+     from task_questions q join task_question_answers a on a.question_id = q.id
+    where q.task_id = $1 order by q.position, q.id`, [t1.id],
+)).rows;
 assert.equal(t1Questions.length, 1, 'task 1 keeps its single content question');
 assert.equal(t1Questions[0].kind, 'text');
-assert.equal(t1Questions[0].letter_count, null, 'task 1 has several accepted answer lengths so single letter_count is null');
-assert.deepEqual(t1Questions[0].letter_counts, [4, 5, 6, 7, 8, 9, 11], 'task 1 question follows the letter-count standard with all accepted lengths');
+assert.equal(t1Questions[0].answer, 'طلمبة', 'task 1 keeps one canonical answer after 054');
+assert.equal(t1Questions[0].letter_count, 5, 'task 1 question letter count is derived from its single answer');
+assert.deepEqual(t1Questions[0].letter_counts, [5], 'task 1 question allows only that one length');
 
 // --- Task 2 content and questions.
 assert.equal(t2.kind, 'question');
@@ -86,9 +91,9 @@ for (const q of q2s) {
   assert.match(q.hint, new RegExp(`${q.letter_count} حروف`), 'hint states the letter count');
   assert.equal(q.tolerance, null);
 }
-assert.ok(q2s[0].answer.split('|').every((a) => a.replace(/[\u064B-\u065F\u0670\u0640]/g, '').length === 4), 'all accepted answers for q1 are 4 letters');
-assert.ok(q2s[1].answer.split('|').every((a) => a.replace(/[\u064B-\u065F\u0670\u0640]/g, '').length === 7), 'all accepted answers for q2 are 7 letters');
-assert.ok(!t2.body.includes(q2s[0].answer) && !t2.body.includes(q2s[1].answer), 'secret answer key lists are not in the body');
+assert.ok(!q2s[0].answer.includes('|') && q2s[0].answer.replace(/[\u064B-\u065F\u0670\u0640]/g, '').length === 4, 'q1 stores one 4-letter answer');
+assert.ok(!q2s[1].answer.includes('|') && q2s[1].answer.replace(/[\u064B-\u065F\u0670\u0640]/g, '').length === 7, 'q2 stores one 7-letter answer');
+assert.ok(!t2.body.includes('الضخ|الضّخ') && !t2.body.includes('الغاطسة|الغاطسه'), 'secret multi-answer key list is not in the body');
 
 // --- Task 3 content: card grids, no photos, no Lab and no graded questions.
 assert.equal(t3.kind, 'question');
@@ -266,6 +271,10 @@ assert.equal(rerunQs[0].letter_count, 4);
 assert.equal(rerunQs[1].letter_count, 7);
 assert.deepEqual(rerunQs[0].letter_counts, [4]);
 assert.deepEqual(rerunQs[1].letter_counts, [7]);
+const rerunKeys = (await db.query(
+  `select answer from task_question_answers where question_id in ($1, $2) order by question_id`, [q1, q2],
+)).rows;
+assert.ok(rerunKeys.every((r) => !r.answer.includes('|')), 'rerunning 051 still stores single answers (trigger normalizes)');
 assert.equal(rerunQs[0].placeholder, '____');
 assert.equal(rerunQs[1].placeholder, '_______');
 assert.equal((await db.query(`select count(*)::int n from task_completions where user_id = $1 and task_id = $2`, [U(1), t3.id])).rows[0].n, 1, 'rerun keeps completions');
@@ -281,6 +290,7 @@ assert.equal((await ask(4, q1, 'ضخ')).length_mismatch, true, 'letter-count gat
     '051_irrigation_pumps_and_careers.sql',
     '052_food_processing_careers_cards.sql',
     '053_question_letter_counts_standard.sql',
+    '054_single_answer_and_letter_limit.sql',
   ].includes(f));
   const db2 = await createAppDb({ only: files });
   const before = (await db2.query(
