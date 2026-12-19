@@ -188,6 +188,9 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(-
 @media (prefers-reduced-motion:reduce){.task-wrap{transition:none}}
 .task-b .story-title{text-align:center;color:var(--lime2);font-size:1.6rem;margin:0 0 6px;font-weight:700}
 .task-b p{margin:.6em 0}.task-top{display:flex;justify-content:flex-end;margin-bottom:6px}
+.task-ack{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:22px;padding-top:16px;border-top:1px dashed var(--line)}
+.task-ack p{margin:0;flex:1 1 240px;color:var(--tx2);line-height:1.8}
+.task-ack .muted{font-size:.86rem}
 .task-b form{margin-top:14px}.task-b input{flex:1;min-width:0}
 .fb{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:9px 12px;border-radius:6px;border:1px solid;font-weight:500}.fb.good{color:var(--lime2);border-color:var(--ok);background:rgba(55,163,38,.12)}.fb.bad{color:var(--err);border-color:var(--err);background:rgba(255,91,103,.1)}
 .note-ok{border-inline-start:3px solid var(--lime);padding:8px 12px;background:var(--elev);border-radius:6px;margin-top:10px}

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createAppDb, closeDb, migrationFiles, MIGRATIONS_DIR, asUser, asAnon } from './harness.mjs';
 import { seedFixture, U } from './fixture.mjs';
 
-const db = await createAppDb({ only: (await migrationFiles()).filter((f) => !f.startsWith('049_') && !f.startsWith('050_')) });
+const db = await createAppDb({ only: (await migrationFiles()).filter((f) => !f.startsWith('049_') && !f.startsWith('050_') && !f.startsWith('051_')) });
 await seedFixture(db);
 
 const sql049 = await readFile(path.join(MIGRATIONS_DIR, '049_irrigation_water_sources.sql'), 'utf8');
@@ -112,7 +112,7 @@ assert.equal(Number(roomState.ledger), 40, 'two tasks (10 + 10) and room complet
 // Upgrade path: an existing single-question task (the old 049) is repurposed to task 2,
 // and the new image-hotspot task is added as task 1.
 {
-  const db2 = await createAppDb({ only: (await migrationFiles()).filter((f) => !f.startsWith('049_') && !f.startsWith('050_')) });
+  const db2 = await createAppDb({ only: (await migrationFiles()).filter((f) => !f.startsWith('049_') && !f.startsWith('050_') && !f.startsWith('051_')) });
   await seedFixture(db2);
   const room2 = (await db2.query(
     `insert into rooms(path_id, slug, title, description, difficulty, est_minutes, completion_points, position, published)

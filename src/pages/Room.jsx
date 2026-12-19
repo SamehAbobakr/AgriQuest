@@ -265,6 +265,7 @@ function RoomView() {
           // my_answers يرجع العلم فور قبوله، حتى لو باقي أسئلة المهمة
           const mainOk = ok || mine[t.id] !== undefined;
           const solved = (q) => ok || qdone[q.id] !== undefined;
+          const contentAck = list.length === 1 && list[0].kind === 'ack' && list[0].placeholder === 'content_done' ? list[0] : null;
           const total = list.length + (hasMain ? 1 : 0);
           const n = list.filter(solved).length + (hasMain && mainOk ? 1 : 0);
           const isFlag = t.kind !== 'question';
@@ -281,7 +282,17 @@ function RoomView() {
               {t.image_url && <img className="task-img" src={t.image_url} alt="" loading="lazy" />}
               {parseLinks(t.links).length > 0 && <ul className="task-links">{parseLinks(t.links).map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} aria-hidden /> <bdi>{l.title}</bdi></a></li>)}</ul>}
               {t.kind === 'lab' && labRes[t.id]?.ok && labRes[t.id].explanation && <div className="note-ok"><strong>الشرح:</strong> {labRes[t.id].explanation}</div>}
-              {total > 0 && (
+              {contentAck && (
+                <section className="task-ack" aria-label="إكمال المهمة">
+                  <p>{contentAck.prompt}</p>
+                  {solved(contentAck)
+                    ? <span className="btn solved-btn q-btn" role="status"><Check size={18} aria-hidden /> تمت المهمة</span>
+                    : <button type="button" className="btn check-btn q-btn" disabled={!joined || qbusy === contentAck.id} onClick={() => submitQuestion(t, contentAck)}>{!joined ? 'انضم إلى الغرفة لإكمال المهمة' : qbusy === contentAck.id ? 'جارٍ الحفظ…' : 'أنهيت قراءة المهمة'}</button>}
+                  {!joined && <span className="muted">اقرأ المهمة براحتك، وانضم إلى الغرفة لتأكيد إكمالها.</span>}
+                  {qfb[contentAck.id] && !qfb[contentAck.id].ok && <p role="status" className="fb bad">{qfb[contentAck.id].text}</p>}
+                </section>
+              )}
+              {total > 0 && !contentAck && (
                 <section className="qs" aria-label="أسئلة المهمة">
                   <div className={`qs-h${n === total ? ' all' : ''}`}><h4>أجب عن الأسئلة التالية</h4><i className="qs-line" aria-hidden /><span className="chip"><bdi>{n}/{total}</bdi></span></div>
                   {list.map((q, qi) => { const sv = solved(q); const f = qfb[q.id]; const isAck = q.kind === 'ack'; const hk = `q${q.id}`;

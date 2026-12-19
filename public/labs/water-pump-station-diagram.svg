@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-labelledby="title desc">
+  <title id="title">مخطط مبسط لمحطة رفع مياه زراعية</title>
+  <desc id="desc">رسم توضيحي يبين مصدر المياه وماسورة السحب والطلمبة والمحرك وماسورة الطرد وشبكة الري.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4f9f0"/>
+      <stop offset="1" stop-color="#e7f1e1"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cc4f2"/>
+      <stop offset="1" stop-color="#2f7fc1"/>
+    </linearGradient>
+    <linearGradient id="pipe" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fc7df"/>
+      <stop offset="0.5" stop-color="#4f93bd"/>
+      <stop offset="1" stop-color="#2f6488"/>
+    </linearGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e5f4d8"/>
+      <stop offset="1" stop-color="#cbe6b9"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#1f6fa8"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#17321f" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="675" rx="26" fill="url(#bg)"/>
+  <g opacity="0.35" stroke="#b7d2ad" stroke-width="1">
+    <path d="M0 120 H1200 M0 240 H1200 M0 360 H1200 M0 480 H1200 M0 600 H1200"/>
+    <path d="M120 0 V675 M240 0 V675 M360 0 V675 M480 0 V675 M600 0 V675 M720 0 V675 M840 0 V675 M960 0 V675 M1080 0 V675"/>
+  </g>
+
+  <text x="600" y="55" text-anchor="middle" direction="rtl" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="30" font-weight="700" fill="#1b2a22">مخطط مبسط لمحطة رفع مياه زراعية</text>
+  <text x="600" y="86" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="17" fill="#4b6352">Agricultural Pumping Station — Simple Schematic</text>
+
+  <!-- 1) Water source -->
+  <g filter="url(#shadow)">
+    <rect x="55" y="365" width="230" height="205" rx="22" fill="#dcebf5" stroke="#6aa7cd" stroke-width="3"/>
+    <rect x="73" y="425" width="194" height="127" rx="14" fill="url(#water)"/>
+    <path d="M88 463 C110 448 132 478 154 463 C176 448 198 478 220 463 C242 448 252 463 258 461" fill="none" stroke="#e9f7ff" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+    <path d="M88 500 C110 485 132 515 154 500 C176 485 198 515 220 500 C242 485 252 500 258 498" fill="none" stroke="#c9eaff" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+    <circle cx="115" cy="418" r="17" fill="#2f7fc1"/>
+    <text x="115" y="425" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="18" font-weight="700" fill="#fff">1</text>
+    <text x="170" y="400" text-anchor="middle" direction="rtl" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="24" font-weight="700" fill="#163b52">مصدر المياه</text>
+    <text x="170" y="582" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="16" fill="#2d5772">Water Source</text>
+  </g>
+
+  <!-- 2) Suction pipe -->
+  <path d="M285 468 H455" fill="none" stroke="url(#pipe)" stroke-width="28" stroke-linecap="round"/>
+  <path d="M285 468 H455" fill="none" stroke="#d7edf9" stroke-width="7" stroke-linecap="round" opacity="0.55"/>
+  <path d="M305 468 H430" fill="none" stroke="#1f6fa8" stroke-width="5" marker-end="url(#arrow)" opacity="0.95"/>
+  <circle cx="367" cy="410" r="17" fill="#2f7fc1"/>
+  <text x="367" y="417" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="18" font-weight="700" fill="#fff">2</text>
+  <text x="367" y="385" text-anchor="middle" direction="rtl" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="21" font-weight="700" fill="#163b52">ماسورة السحب</text>
+  <text x="367" y="525" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="15" fill="#2d5772">Suction Pipe</text>
+
+  <!-- 3) Pump -->
+  <g filter="url(#shadow)">
+    <circle cx="555" cy="468" r="78" fill="#1f7a3a" stroke="#14532d" stroke-width="5"/>
+    <circle cx="555" cy="468" r="54" fill="#2f9b4c" stroke="#a3ea2a" stroke-width="4"/>
+    <path d="M555 468 C555 432 590 432 590 468 C590 496 570 508 555 490 C540 472 548 448 568 446" fill="none" stroke="#eaf8dc" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="555" cy="468" r="9" fill="#eaf8dc"/>
+    <circle cx="612" cy="401" r="18" fill="#2f7fc1"/>
+    <text x="612" y="408" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="18" font-weight="700" fill="#fff">3</text>
+  </g>
+  <text x="555" y="585" text-anchor="middle" direction="rtl" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="24" font-weight="700" fill="#14532d">الطلمبة</text>
+  <text x="555" y="609" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="16" fill="#2d5772">Pump</text>
+
+  <!-- 4) Motor / Engine -->
+  <g filter="url(#shadow)">
+    <rect x="700" y="420" width="185" height="96" rx="16" fill="#f2f6f9" stroke="#7d98a8" stroke-width="3"/>
+    <rect x="720" y="442" width="90" height="52" rx="8" fill="#d8e2ea" stroke="#94a9b7" stroke-width="2"/>
+    <path d="M730 455 H800 M730 467 H800 M730 479 H800" stroke="#7d98a8" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="848" cy="468" r="24" fill="#e3ebf0" stroke="#7d98a8" stroke-width="3"/>
+    <path d="M848 452 V484 M832 468 H864" stroke="#7d98a8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M633 468 H700" stroke="#455a64" stroke-width="13" stroke-linecap="round"/>
+    <circle cx="700" cy="400" r="18" fill="#2f7fc1"/>
+    <text x="700" y="407" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="18" font-weight="700" fill="#fff">4</text>
+  </g>
+  <text x="792" y="558" text-anchor="middle" direction="rtl" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="24" font-weight="700" fill="#163b52">المحرك</text>
+  <text x="792" y="582" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="16" fill="#2d5772">Motor / Engine</text>
+
+  <!-- 5) Discharge pipe -->
+  <path d="M555 390 V235 H1030 V360" fill="none" stroke="url(#pipe)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M555 390 V235 H1030 V360" fill="none" stroke="#d7edf9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <path d="M610 235 H900" fill="none" stroke="#1f6fa8" stroke-width="5" marker-end="url(#arrow)" opacity="0.95"/>
+  <path d="M1030 255 V330" fill="none" stroke="#1f6fa8" stroke-width="5" marker-end="url(#arrow)" opacity="0.95"/>
+  <circle cx="700" cy="180" r="18" fill="#2f7fc1"/>
+  <text x="700" y="187" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="18" font-weight="700" fill="#fff">5</text>
+  <text x="780" y="172" text-anchor="middle" direction="rtl" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="24" font-weight="700" fill="#163b52">ماسورة الطرد</text>
+  <text x="780" y="198" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="16" fill="#2d5772">Discharge Pipe</text>
+
+  <!-- Irrigation field -->
+  <g filter="url(#shadow)">
+    <rect x="885" y="348" width="265" height="222" rx="22" fill="url(#field)" stroke="#79b765" stroke-width="3"/>
+    <g stroke="#5e9f4a" stroke-width="4" stroke-linecap="round" opacity="0.8">
+      <path d="M915 410 H1120 M915 448 H1120 M915 486 H1120 M915 524 H1120"/>
+    </g>
+    <g fill="#2f8f46">
+      <circle cx="930" cy="394" r="9"/><circle cx="970" cy="394" r="9"/><circle cx="1010" cy="394" r="9"/><circle cx="1050" cy="394" r="9"/><circle cx="1090" cy="394" r="9"/>
+      <circle cx="950" cy="430" r="9"/><circle cx="990" cy="430" r="9"/><circle cx="1030" cy="430" r="9"/><circle cx="1070" cy="430" r="9"/>
+      <circle cx="930" cy="466" r="9"/><circle cx="970" cy="466" r="9"/><circle cx="1010" cy="466" r="9"/><circle cx="1050" cy="466" r="9"/><circle cx="1090" cy="466" r="9"/>
+      <circle cx="950" cy="502" r="9"/><circle cx="990" cy="502" r="9"/><circle cx="1030" cy="502" r="9"/><circle cx="1070" cy="502" r="9"/>
+      <circle cx="930" cy="538" r="9"/><circle cx="970" cy="538" r="9"/><circle cx="1010" cy="538" r="9"/><circle cx="1050" cy="538" r="9"/><circle cx="1090" cy="538" r="9"/>
+    </g>
+    <text x="1018" y="596" text-anchor="middle" direction="rtl" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="21" font-weight="700" fill="#1f5a2c">شبكة الري / الحقل</text>
+    <text x="1018" y="620" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="15" fill="#2d5772">Irrigation Network / Field</text>
+  </g>
+
+  <!-- Flow caption -->
+  <rect x="300" y="625" width="560" height="34" rx="17" fill="#ffffff" fill-opacity="0.8" stroke="#c5dcc0"/>
+  <text x="580" y="648" text-anchor="middle" direction="rtl" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="16" font-weight="600" fill="#31513a">اتجاه المياه: المصدر ← ماسورة السحب ← الطلمبة ← ماسورة الطرد ← الحقل</text>
+</svg>

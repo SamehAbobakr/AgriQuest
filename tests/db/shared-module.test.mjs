@@ -156,7 +156,8 @@ const ROOM_SLUGS = [
 const db = await createAppDb({
   // 049 adds a published room to agri-eng-level-1; this suite asserts that path's room list
   // before/without the irrigation content, so leave 049 to its own test.
-  only: (await migrationFiles()).filter((f) => f !== '049_irrigation_water_sources.sql' && f !== '050_irrigation_card_challenge.sql'),
+  only: (await migrationFiles()).filter((f) => f !== '049_irrigation_water_sources.sql'
+    && f !== '050_irrigation_card_challenge.sql' && f !== '051_irrigation_pumps_and_careers.sql'),
 });
 await seedFixture(db);
 

@@ -10,4 +10,15 @@ describe('Privacy page image credits', () => {
     expect(screen.getByText(/مصدر الصورة/)).toBeInTheDocument();
     expect(screen.getAllByText(/USAID in Africa/).length).toBeGreaterThan(0);
   });
+
+  it('lists the irrigation/water room photo sources on the privacy page', () => {
+    const { container } = render(<Privacy />);
+    const text = container.textContent;
+    for (const name of [
+      'MIR ABU KALAM', 'KishanMalaviyaatCHETAK ELECTRICALS', 'Mar11', 'Le plombier du désert',
+      'Vraj Acharya, WELL Labs', 'Cvstr', 'Narek75', 'Bryghtknyght',
+    ]) expect(text).toContain(name);
+    expect(text).toContain('هندسة نظم المياه والري');
+    expect(text).toContain('public/labs/CREDITS.md');
+  });
 });
