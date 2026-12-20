@@ -1,0 +1,12 @@
+/* Room "join" card — the first thing under the progress bar for visitors who have not joined the room.
+   Same look as the reference: blue card, text on one side, lime button on the other (mirrored for RTL). */
+.join-bar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:15px 0 33px;padding:20px;border-radius:8px;background:#273654;color:#fff}
+.jb-text{min-width:0;display:flex;flex-direction:column;gap:6px}
+.jb-text p{margin:0;font-size:1rem;line-height:1.7}
+.jb-text .jb-note{font-size:.88rem;color:#c9d6ef}
+.jb-text .jb-note a{color:var(--lime-ink);text-decoration:underline}
+.join-bar .btn{flex:none;font-weight:500;white-space:nowrap;line-height:1.2}
+@media (max-width:640px){
+  .join-bar{flex-direction:column;align-items:stretch;gap:14px;padding:16px;margin:10px 0 24px}
+  .join-bar .btn{width:100%}
+}

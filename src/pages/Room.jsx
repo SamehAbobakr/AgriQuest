@@ -10,6 +10,7 @@ import RichText from '../components/RichText';
 import ZoomImage from '../components/ZoomImage';
 import { Bars, Ring, Thumb } from '../components/ui';
 import { youtubeEmbed, parseLinks } from '../lib/youtube';
+import '../room-join.css';
 import { levelName } from '../lib/plural';
 
 // Number of letters the same way submit_question counts them: no spaces, tashkeel or tatweel.
@@ -145,12 +146,6 @@ function RoomView() {
     setSaveBusy(false);
     if (error && error.code !== '23505') { setSaved(was); setErr('تعذر حفظ الغرفة'); }
   }
-  function toggleLab() {
-    if (labOpen) { closeLab(); return; }
-    const t = lab || tasks.find((x) => x.kind === 'lab');
-    if (t) { addLabTab(t.id); setActive(t.id); }
-    setLabOpen(true); showSplit();
-  }
   function closeLab() { if (document.fullscreenElement) document.exitFullscreen(); setLabOpen(false); }
   function closeTab(id) {
     const next = labTabs.filter((x) => x !== id);
@@ -183,6 +178,7 @@ function RoomView() {
   // `done` holds completions from every room, so count only this room's tasks.
   const doneHere = tasks.filter((t) => done.has(t.id)).length;
   const pct = tasks.length ? Math.min(100, Math.round((doneHere / tasks.length) * 100)) : 0;
+  const shownPct = joined ? pct : 0; // the bar is visible to everyone, it stays at 0% until the learner joins
   const labsOpen = tasks.filter((t) => t.kind === 'lab' && labTabs.includes(t.id));
   const lab = tasks.find((t) => t.id === active);
   const allDone = tasks.length > 0 && doneHere === tasks.length;
@@ -199,19 +195,14 @@ function RoomView() {
           {room.description && <p>{room.description}</p>}
           <span className="meta"><Bars level={room.difficulty} /><span className={`tag ${room.difficulty}`}>{DIFFICULTY[room.difficulty]}</span><span><Clock size={14} aria-hidden /> {fmtMinutes(room.est_minutes)}</span>{tasks.length > 0 && <span><FlaskConical size={14} aria-hidden /> <bdi>{tasks.length}</bdi> مهمة</span>}</span>
           <div className="rh-actions">
-            {!user && <Link className="btn" to="/login" state={{ from: `/rooms/${slug}` }}>سجل الدخول للانضمام</Link>}
-            {user && !joined && <button className="btn" onClick={join} disabled={!!st?.unavailable || st?.missing?.length > 0}>انضم إلى الغرفة</button>}
             {!user && <Link className="btn ghost" to="/login" state={{ from: `/rooms/${slug}` }}><Bookmark size={16} aria-hidden /> حفظ الغرفة</Link>}
             {user && <button type="button" className={`btn ghost ${saved ? 'saved' : ''}`} aria-pressed={saved} disabled={saveBusy} onClick={toggleSave}><Bookmark size={16} aria-hidden fill={saved ? 'currentColor' : 'none'} /> {saved ? 'تم الحفظ' : 'حفظ الغرفة'}</button>}
-            {joined && <button type="button" className={`btn ${labOpen ? 'ghost' : 'blue'}`} aria-pressed={labOpen} onClick={toggleLab}>{labOpen ? <X size={16} aria-hidden /> : <FlaskConical size={16} aria-hidden />} {labOpen ? 'إغلاق المختبر' : 'عرض المختبر'}</button>}
           </div>
-          {!joined && st?.unavailable && <p className="note" role="note">هذه الغرفة غير متاحة مؤقتا.</p>}
-          {!joined && st?.missing?.length > 0 && <p className="note" role="note">أكمل أولا: {st.missing.map((m, i) => <span key={m.id}>{i > 0 && '، '}<Link to={`/rooms/${m.slug}`}>{m.title}</Link></span>)}</p>}
           {err && <p className="err" role="alert">{err}</p>}
         </div>
       </div>
     </div>
-    {joined && <div className="rh-progress" role="progressbar" aria-label="تقدم الغرفة" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: `${pct}%` }} /><span>تقدم الغرفة: <bdi>{pct}%</bdi></span></div>}
+    <div className="rh-progress" role="progressbar" aria-label="تقدم الغرفة" aria-valuemin={0} aria-valuemax={100} aria-valuenow={shownPct}><i style={{ width: `${shownPct}%` }} /><span>تقدم الغرفة: <bdi>{shownPct}%</bdi></span></div>
   </header>);
 
   const videoCard = embed && (<section className="video-card" aria-label="فيديو الغرفة">
@@ -269,9 +260,18 @@ function RoomView() {
       </aside>}
       {labOpen && <div className="gutter" role="separator" aria-orientation="vertical" aria-label="تغيير عرض اللوحتين" aria-valuenow={split} tabIndex={0} onPointerDown={drag} onKeyDown={gkey} />}
       <section className="pane-content" aria-label="التعليمات والمهام">
+        {!joined && (<div className="join-bar" role="region" aria-label="الانضمام إلى الغرفة">
+          <div className="jb-text">
+            <p>{user ? 'للوصول إلى المحتوى والإجابة عن الأسئلة وفتح المختبرات، يجب عليك الانضمام إلى هذه الغرفة!' : 'للوصول إلى المحتوى والإجابة عن الأسئلة وفتح المختبرات، سجّل الدخول ثم انضم إلى هذه الغرفة!'}</p>
+            {st?.unavailable && <p className="jb-note" role="note">هذه الغرفة غير متاحة مؤقتا.</p>}
+            {st?.missing?.length > 0 && <p className="jb-note" role="note">أكمل أولا: {st.missing.map((m, i) => <span key={m.id}>{i > 0 && '، '}<Link to={`/rooms/${m.slug}`}>{m.title}</Link></span>)}</p>}
+          </div>
+          {user
+            ? <button type="button" className="btn" onClick={join} disabled={!!st?.unavailable || st?.missing?.length > 0}>انضم إلى الغرفة</button>
+            : <Link className="btn" to="/login" state={{ from: `/rooms/${slug}` }}>سجّل الدخول للانضمام</Link>}
+        </div>)}
         {videoCard}
         {siblings}
-        {!joined && !st?.unavailable && <div className="banner"><Info size={18} aria-hidden /> {user ? 'اقرأ المهام براحتك، وانضم إلى الغرفة لتجيب وتفتح المختبر.' : 'سجل الدخول ثم انضم إلى الغرفة لتجيب وتفتح المختبر.'}</div>}
         {tasks.map((t, i) => {
           const isOpen = open === t.id; const ok = done.has(t.id);
           const list = qs[t.id] || [];

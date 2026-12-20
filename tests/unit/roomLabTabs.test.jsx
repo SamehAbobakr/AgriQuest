@@ -118,10 +118,12 @@ describe('Room lab tabs and minimize button', () => {
     fireEvent.click(footMinus());
     expect(container.querySelector('.pane-lab')).toBeNull();
     expect(container.querySelectorAll('.lab-tab-wrap')).toHaveLength(0);
-    expect(screen.getByRole('button', { name: /عرض المختبر/ })).toBeInTheDocument();
+    // The room header has no «عرض المختبر» button any more: a lab is opened only from its own task.
+    expect(screen.queryByRole('button', { name: /عرض المختبر/ })).toBeNull();
+    expect(container.querySelector('.rh-actions')).not.toHaveTextContent('المختبر');
 
-    // Reopening from the hero button starts again with a lab tab.
-    fireEvent.click(screen.getByRole('button', { name: /عرض المختبر/ }));
+    // Reopening goes through the task's own «افتح المختبر» button and starts again with a lab tab.
+    fireEvent.click(within(container.querySelectorAll('.task')[0]).getByRole('button', { name: /افتح المختبر/ }));
     await waitFor(() => expect(container.querySelector('.pane-lab')).toBeTruthy());
     expect(container.querySelectorAll('.lab-tab-wrap')).toHaveLength(1);
     expect(activeTab(container)).toHaveTextContent('المختبر الأول');
