@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { onRequestGet as sitemap } from '../../functions/sitemap.xml.js';
-import { onRequestGet as robots } from '../../functions/robots.txt.js';
+import { onRequestGet as sitemap, onRequestHead as sitemapHead } from '../../functions/sitemap.xml.js';
+import { onRequestGet as robots, onRequestHead as robotsHead } from '../../functions/robots.txt.js';
 
 const ENV = { SUPABASE_URL: 'https://project.supabase.co/', SUPABASE_ANON_KEY: 'anon-key' };
 const SITE = 'https://agriquest.pages.dev';
@@ -33,10 +33,13 @@ describe('GET /sitemap.xml', () => {
     expect(res.headers.get('Cache-Control')).toContain('public, max-age=3600');
     const xml = await res.text();
     expect(xml).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
-    for (const loc of ['/', '/?tab=rooms', '/?tab=modules', '/paths', '/leaderboard', '/verify', '/privacy',
+    for (const loc of ['/', '/paths', '/leaderboard', '/verify', '/privacy',
       '/paths/agri-basics', '/paths/food-industry', '/rooms/smart-irrigation', '/rooms/mango-grading']) {
-      expect(xml).toContain(`<loc>${SITE}${loc.replace(/&/g, '&amp;')}</loc>`);
+      expect(xml).toContain(`<loc>${SITE}${loc}</loc>`);
     }
+    // Query-parameter tab views are client-side state on the home page, not independent pages.
+    expect(xml).not.toContain('?tab=');
+    expect(xml).not.toMatch(/<loc>[^<]*\?/);
     expect(xml).toContain('<lastmod>2026-12-18</lastmod>');
     expect(xml).toContain('<lastmod>2026-11-02</lastmod>');
     expect(xml).toContain('<priority>1.0</priority>');
@@ -98,6 +101,23 @@ describe('GET /sitemap.xml', () => {
     expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 
+  it('handles HEAD explicitly so Pages never serves the HTML fallback instead of XML', async () => {
+    globalThis.fetch = mockFetch({ rooms: [{ slug: 'smart-irrigation', updated_at: '2026-12-18' }], paths: [{ slug: 'agri-basics' }] });
+    const res = await sitemapHead({ env: ENV });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toBe('application/xml; charset=utf-8');
+    expect(res.headers.get('Cache-Control')).toContain('public, max-age=3600');
+    expect(await res.text()).toBe('');
+
+    globalThis.fetch = vi.fn(async () => { throw new Error('offline'); });
+    const down = await sitemapHead({ env: ENV });
+    expect(down.status).toBe(503);
+    expect(down.headers.get('Content-Type')).toBe('application/xml; charset=utf-8');
+    expect(down.headers.get('Cache-Control')).toBe('no-store');
+    expect(down.headers.get('Retry-After')).toBe('600');
+    expect(await down.text()).toBe('');
+  });
+
   it('always uses the production base URL even when reached from another host', async () => {
     globalThis.fetch = mockFetch();
     const res = await sitemap({ request: new Request('https://preview.agriquest.pages.dev/sitemap.xml'), env: ENV });
@@ -117,5 +137,13 @@ describe('GET /robots.txt', () => {
     expect(body).toContain('Allow: /');
     for (const dis of ['/login', '/u/', '/dashboard', '/admin', '/api/']) expect(body).toContain(`Disallow: ${dis}`);
     expect(body).toContain(`Sitemap: ${SITE}/sitemap.xml`);
+  });
+
+  it('handles HEAD for robots.txt with the same headers and an empty body', async () => {
+    const res = await robotsHead();
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toBe('text/plain; charset=utf-8');
+    expect(res.headers.get('Cache-Control')).toContain('public, max-age=3600');
+    expect(await res.text()).toBe('');
   });
 });

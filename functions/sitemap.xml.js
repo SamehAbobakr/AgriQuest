@@ -1,7 +1,9 @@
-// Cloudflare Pages Function: GET /sitemap.xml
-// Lists only public pages: the Learn tabs, published paths, published rooms and public utility pages.
-// Login, profile (/u/:username), dashboard/admin and any unpublished row are never included.
-// The base URL is the production origin https://agriquest.pages.dev.
+// Cloudflare Pages Function: GET + HEAD /sitemap.xml
+// Lists only public pages: home, published paths, published rooms and public utility pages.
+// Login, profile (/u/:username), dashboard/admin, query-parameter tab URLs (/?tab=...) and any unpublished
+// row are never included. The base URL is the production origin https://agriquest.pages.dev.
+// HEAD is handled explicitly: without onRequestHead, Cloudflare Pages falls back to the SPA rewrite and answers
+// HEAD with index.html (text/html), which makes crawlers / Search Console reject the sitemap as "Couldn't fetch".
 // If Supabase is unreachable or returns an error, the function answers 503 + Retry-After (never a 200 with a
 // silently incomplete sitemap), so crawlers keep the last good copy and retry later.
 const SITE = 'https://agriquest.pages.dev';
@@ -24,7 +26,7 @@ async function published(env, table, query) {
   return rows;
 }
 
-export async function onRequestGet({ env }) {
+async function buildSitemap(env) {
   try {
     const [rooms, paths] = await Promise.all([
       published(env, 'rooms', 'select=slug,updated_at&published=eq.true&order=updated_at.desc&limit=1000'),
@@ -38,8 +40,6 @@ export async function onRequestGet({ env }) {
     };
 
     add('/', { changefreq: 'daily', priority: '1.0' });
-    add('/?tab=rooms', { changefreq: 'daily', priority: '0.9' });
-    add('/?tab=modules', { changefreq: 'weekly', priority: '0.8' });
     add('/paths', { changefreq: 'daily', priority: '0.9' });
     for (const p of paths) {
       const seg = slugSegment(p?.slug);
@@ -74,4 +74,13 @@ export async function onRequestGet({ env }) {
       },
     });
   }
+}
+
+export async function onRequestGet({ env }) {
+  return buildSitemap(env);
+}
+
+export async function onRequestHead({ env }) {
+  const res = await buildSitemap(env);
+  return new Response(null, { status: res.status, headers: res.headers });
 }
