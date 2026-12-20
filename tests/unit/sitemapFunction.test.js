@@ -33,7 +33,7 @@ describe('GET /sitemap.xml', () => {
     expect(res.headers.get('Cache-Control')).toContain('public, max-age=3600');
     const xml = await res.text();
     expect(xml).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
-    for (const loc of ['/', '/paths', '/leaderboard', '/verify', '/privacy',
+    for (const loc of ['/', '/learn', '/paths', '/leaderboard', '/verify', '/privacy',
       '/paths/agri-basics', '/paths/food-industry', '/rooms/smart-irrigation', '/rooms/mango-grading']) {
       expect(xml).toContain(`<loc>${SITE}${loc}</loc>`);
     }

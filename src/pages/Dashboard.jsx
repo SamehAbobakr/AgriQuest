@@ -189,7 +189,7 @@ export default function Dashboard() {
   const heroLabel = (inProgRoom || recentIncomplete) ? 'تابع من حيث توقفت' : availRoom ? 'ابدأ التعلم' : (completedRooms > 0 ? 'راجع غرفك' : 'استكشف المسارات');
 
   const steps = [
-    ['انضم إلى أول غرفة', myJoins.length > 0, '/?tab=rooms'],
+    ['انضم إلى أول غرفة', myJoins.length > 0, '/learn?tab=rooms'],
     ['أكمل أول غرفة', completedRooms > 0, roomHref],
     ['احصل على أول شارة', earned > 0, '/paths'],
     ['حافظ على سلسلة 3 أيام', streak.best >= 3, roomHref],
@@ -267,7 +267,7 @@ export default function Dashboard() {
         </div>
 
         {learnTab === 'current' && (!paths || !overview || joins === null ? <p className="muted">جار التحميل…</p>
-          : !curPath ? <p className="muted dash-empty">لا توجد مسارات منشورة بعد. <Link className="dash-link" to="/?tab=rooms">استعرض الغرف</Link></p>
+          : !curPath ? <p className="muted dash-empty">لا توجد مسارات منشورة بعد. <Link className="dash-link" to="/learn?tab=rooms">استعرض الغرف</Link></p>
             : <>
               <div className="dash-pathhead">
                 <h3>{levelName(curPath.name_ar)}</h3>
@@ -285,7 +285,7 @@ export default function Dashboard() {
             </>)}
 
         {learnTab === 'recent' && (joins === null ? <p className="muted">جار التحميل…</p>
-          : myJoins.length === 0 ? <p className="muted dash-empty">لم تنضم إلى أي غرفة بعد. <Link className="dash-link" to="/?tab=rooms">استعرض الغرف</Link></p>
+          : myJoins.length === 0 ? <p className="muted dash-empty">لم تنضم إلى أي غرفة بعد. <Link className="dash-link" to="/learn?tab=rooms">استعرض الغرف</Link></p>
             : <ul className="dash-list">{myJoins.map((j) => (
               <LearnRow key={j.rooms.id} room={j.rooms} state={stateOf(j.rooms)} pct={pctOf(j.rooms)}
                 extra={<span><CalendarDays size={13} aria-hidden /> {new Date(j.joined_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' })}</span>} />
@@ -338,7 +338,7 @@ export default function Dashboard() {
                 </span>
               </Link>
             ))}</div>}
-        <div className="dash-more"><Link to="/?tab=rooms">عرض كل الغرف</Link></div>
+        <div className="dash-more"><Link to="/learn?tab=rooms">عرض كل الغرف</Link></div>
       </section>
     </div>
 

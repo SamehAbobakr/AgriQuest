@@ -1,6 +1,6 @@
 // Cloudflare Pages Function: GET + HEAD /sitemap.xml
-// Lists only public pages: home, published paths, published rooms and public utility pages.
-// Login, profile (/u/:username), dashboard/admin, query-parameter tab URLs (/?tab=...) and any unpublished
+// Lists only public pages: home, Learn (/learn), published paths, published rooms and public utility pages.
+// Login, profile (/u/:username), dashboard/admin, query-parameter tab URLs (/learn?tab=...) and any unpublished
 // row are never included. The base URL is the production origin https://agriquest.pages.dev.
 // HEAD is handled explicitly: without onRequestHead, Cloudflare Pages falls back to the SPA rewrite and answers
 // HEAD with index.html (text/html), which makes crawlers / Search Console reject the sitemap as "Couldn't fetch".
@@ -40,6 +40,7 @@ async function buildSitemap(env) {
     };
 
     add('/', { changefreq: 'daily', priority: '1.0' });
+    add('/learn', { changefreq: 'daily', priority: '0.9' });
     add('/paths', { changefreq: 'daily', priority: '0.9' });
     for (const p of paths) {
       const seg = slugSegment(p?.slug);

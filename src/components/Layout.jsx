@@ -100,7 +100,7 @@ export function Layout() {
       </Link>
       <nav className="main-nav" aria-label="التنقل الرئيسي">
         {user && <NavLink to="/dashboard"><LayoutDashboard size={26} aria-hidden />لوحتي</NavLink>}
-        <NavLink to="/" end><BookOpen size={26} aria-hidden />تعلم</NavLink>
+        <NavLink to="/learn"><BookOpen size={26} aria-hidden />تعلم</NavLink>
         <NavLink to="/paths"><MapIcon size={26} aria-hidden />المسارات</NavLink>
         <NavLink to="/leaderboard"><Trophy size={26} aria-hidden />المتصدرون</NavLink>
         <NavLink to="/verify"><ShieldCheck size={26} aria-hidden />تحقق</NavLink>

@@ -148,7 +148,7 @@ export default function Notifications() {
               })}
             </ul>
           )}
-          <div className="notif-foot"><Link to="/?tab=rooms" onClick={() => setOpen(false)}>عرض كل الغرف</Link></div>
+          <div className="notif-foot"><Link to="/learn?tab=rooms" onClick={() => setOpen(false)}>عرض كل الغرف</Link></div>
         </div>
       )}
     </div>

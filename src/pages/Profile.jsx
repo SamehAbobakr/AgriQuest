@@ -118,7 +118,7 @@ export default function Profile() {
             <Link to={`/rooms/${x.rooms.slug}`} className="card room"><Thumb src={x.rooms.cover_url} seed={x.rooms.slug} /><div className="body"><h3>{x.rooms.title}</h3></div></Link>
             <button type="button" className="unsave" onClick={() => unsave(x.room_id)} aria-label={`إزالة ${x.rooms.title} من المحفوظات`} title="إزالة من المحفوظات"><Bookmark size={16} fill="currentColor" aria-hidden /></button></div>))}</div></section>}
         {own && <section className="panel"><h2>غرفي</h2>
-          {joins === null ? <p className="muted">جار التحميل…</p> : myJoins.length === 0 && <p className="muted">لم تنضم إلى أي غرفة بعد. <Link to="/">استعرض الغرف</Link></p>}
+          {joins === null ? <p className="muted">جار التحميل…</p> : myJoins.length === 0 && <p className="muted">لم تنضم إلى أي غرفة بعد. <Link to="/learn?tab=rooms">استعرض الغرف</Link></p>}
           <div className="grid">{myJoins.map((j) => (
             <Link key={j.rooms.slug} to={`/rooms/${j.rooms.slug}`} className="card room"><Thumb src={j.rooms.cover_url} seed={j.rooms.slug} />
               <div className="body"><h3>{j.rooms.title}</h3><span className={j.completed_at ? 'ok' : 'muted'}>{j.completed_at ? 'مكتملة' : 'قيد التنفيذ'}</span></div></Link>))}</div></section>}
