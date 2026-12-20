@@ -5,7 +5,7 @@ vi.mock('../../src/lib/supabase', () => ({ supabase: { from: sb.from, rpc: sb.rp
 
 import { clearCache } from '../../src/lib/dataCache.js';
 import {
-  getLevels, getRoadmapPaths, getRoomsCatalog, getLeaderboard, invalidateLeaderboard, TTL,
+  getLevels, getRoadmapPaths, getRoomsCatalog, getRoomReleases, getLeaderboard, invalidateLeaderboard, TTL,
 } from '../../src/lib/queries.js';
 
 // Minimal PostgREST-like builder: every method returns `this` and the object is awaitable.
@@ -41,6 +41,21 @@ describe('queries', () => {
     expect(sb.from).toHaveBeenCalledWith('rooms');
     expect(b.eq).toHaveBeenCalledWith('published', true);
     expect(b.order).toHaveBeenCalledWith('position');
+  });
+
+  it('getRoomReleases selects the latest published room releases for the notifications bell', async () => {
+    const b = builder({ data: [{ id: 'r1', published_at: '2026-01-01T00:00:00Z' }], error: null });
+    b.limit = vi.fn(() => b);
+    sb.from.mockReturnValue(b);
+    const res = await getRoomReleases();
+    expect(sb.from).toHaveBeenCalledWith('rooms');
+    expect(b.select.mock.calls[0][0]).toContain('published_at');
+    expect(b.eq).toHaveBeenCalledWith('published', true);
+    expect(b.order.mock.calls[0][0]).toBe('published_at');
+    expect(b.order.mock.calls[0][1]).toMatchObject({ ascending: false, nullsFirst: false });
+    expect(b.limit).toHaveBeenCalledWith(20);
+    expect(res.data).toHaveLength(1);
+    expect(TTL.RELEASES).toBeLessThan(TTL.CONTENT);
   });
 
   it('getRoadmapPaths selects the roadmap columns and published paths only', async () => {

@@ -1,16 +1,21 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Clock, Boxes, Map as MapIcon, Layers, Route, Trophy } from 'lucide-react';
 import { fmtMinutes } from '../lib/supabase';
 import { getRoomsCatalog } from '../lib/queries';
 import { Bars, HeroArt, Thumb } from '../components/ui';
 import { Roadmap, useRoadmapData } from './Paths';
+import lazyRetry from '../lib/lazyRetry';
+
+// الموديولات تبويب داخل «تعلم» (مثل صفحة Learn المرجعية) بدل رابط منفصل في الشريط العلوي.
+const Modules = lazyRetry(() => import('./Modules'));
 
 export default function Landing() {
   const [rooms, setRooms] = useState(null); const [err, setErr] = useState('');
   const [sp, setSp] = useSearchParams();
-  const tab = sp.get('tab') === 'rooms' ? 'rooms' : 'roadmap';
-  const setTab = (k) => setSp(k === 'rooms' ? { tab: 'rooms' } : {}, { replace: true });
+  const rawTab = sp.get('tab');
+  const tab = rawTab === 'rooms' || rawTab === 'modules' ? rawTab : 'roadmap';
+  const setTab = (k) => setSp(k === 'roadmap' ? {} : { tab: k }, { replace: true });
   const rm = useRoadmapData();
   useEffect(() => {
     let alive = true;
@@ -31,7 +36,7 @@ export default function Landing() {
     <div className="subtabs bleed" style={{ marginTop: 0 }}><div className="wrap" role="tablist">
       {TABS.map(([k, l, I]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><I size={18} aria-hidden />{l}</button>)}
       <Link to="/paths"><Route size={18} aria-hidden />المسارات</Link>
-      <Link to="/modules"><Boxes size={18} aria-hidden />الموديولات</Link>
+      <button role="tab" aria-selected={tab === 'modules'} className={tab === 'modules' ? 'on' : ''} onClick={() => setTab('modules')}><Boxes size={18} aria-hidden />الموديولات</button>
       <Link to="/leaderboard"><Trophy size={18} aria-hidden />المتصدرون</Link>
     </div></div>
     {tab === 'roadmap' && <>
@@ -50,5 +55,9 @@ export default function Landing() {
           <div className="body"><h3>{r.title}</h3><p className="muted">{r.description}</p>
             <span className="meta"><Bars level={r.difficulty} /><Clock size={14} aria-hidden /> {fmtMinutes(r.est_minutes)}</span></div>
         </Link>))}</div></div>}
+    {tab === 'modules' && <div style={{ marginTop: 28 }}>
+      <Suspense fallback={<p className="page-loading" role="status" aria-live="polite">جار التحميل…</p>}>
+        <Modules />
+      </Suspense></div>}
   </>);
 }

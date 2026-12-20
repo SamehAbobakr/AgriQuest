@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary';
 import { Layout, Protected } from './components/Layout';
 import Landing from './pages/Landing';
@@ -15,12 +15,12 @@ const Badges = lazyRetry(() => import('./pages/Badges'));
 const Leaderboard = lazyRetry(() => import('./pages/Leaderboard'));
 const Verify = lazyRetry(() => import('./pages/Verify'));
 const PathDetail = lazyRetry(() => import('./pages/PathDetail'));
-const Modules = lazyRetry(() => import('./pages/Modules'));
 export default function App() {
   return (<Routes><Route element={<Layout />}>
     <Route path="/" element={<Landing />} /><Route path="/login" element={<Auth />} />
     <Route path="/paths" element={<Paths />} /><Route path="/paths/:slug" element={<PathDetail />} />
-    <Route path="/modules" element={<Modules />} />
+    {/* الموديولات أصبحت تبويبًا داخل «تعلم» */}
+    <Route path="/modules" element={<Navigate to="/?tab=modules" replace />} />
     <Route path="/verify" element={<Verify />} /><Route path="/verify/:code" element={<Verify />} />
     <Route path="/leaderboard" element={<Leaderboard />} />
     <Route path="/privacy" element={<Privacy />} />

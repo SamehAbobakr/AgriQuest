@@ -9,6 +9,7 @@ import { cachedQuery, invalidateCache } from './dataCache';
 export const TTL = {
   STATIC: 5 * 60_000, // levels, domains, specializations: almost never change
   CONTENT: 60_000, // published paths / modules / rooms / certificate settings
+  RELEASES: 20_000, // room-release notifications: polled every 30s by the header bell
   LEADERBOARD: 10_000, // per-user short TTL; the server-side cache is refreshed at most every 30s
 };
 
@@ -38,6 +39,17 @@ export const getSpecializations = () =>
 export const getRoomsCatalog = () =>
   cachedQuery('rooms:catalog', TTL.CONTENT, () =>
     supabase.from('rooms').select(ROOM_CATALOG_COLS).eq('published', true).order('position'));
+
+// Latest released (published) rooms for the header notifications bell. published_at is set by the
+// rooms trigger from migration 059; older rows fall back to created_at.
+export const getRoomReleases = () =>
+  cachedQuery('rooms:releases', TTL.RELEASES, () =>
+    supabase.from('rooms')
+      .select('id,slug,title,description,cover_url,difficulty,est_minutes,published_at,created_at')
+      .eq('published', true)
+      .order('published_at', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
+      .limit(20));
 
 export const getModulePaths = () =>
   cachedQuery('modules:paths', TTL.CONTENT, () =>

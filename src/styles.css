@@ -1770,3 +1770,53 @@ html[data-theme=light] .stats-pop.lv-pop{box-shadow:0 16px 40px rgba(0,0,0,.3)}
 .pf-rv-q b{color:var(--pf-glow)}
 .pf-rv-a{display:flex;align-items:flex-start;gap:8px;color:#f1f5f9;font-weight:700;line-height:1.6}
 .pf-rv-l{flex:none;padding:2px 6px;border-radius:4px;background:rgba(59,130,246,.2);color:var(--pf-sky);border:1px solid rgba(59,130,246,.35);font-size:10px}
+
+/* ============ Header notifications: bell + TryHackMe-style dropdown ============ */
+.hbell{position:relative;display:inline-grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:10px;background:none;color:#f4f6fb;cursor:pointer;transition:background .15s;flex:none}
+.hbell:hover,.hbell[aria-expanded=true]{background:rgba(255,255,255,.08)}
+.hbell svg{width:26px;height:26px}
+.hbell-badge{position:absolute;top:1px;inset-inline-end:1px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:var(--red);color:#fff;font-size:.7rem;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px #1c2538}
+.notif-wrap{position:relative;flex:none}
+.notif-pop{position:absolute;inset-inline-end:0;top:calc(100% + 16px);width:min(420px,92vw);max-height:min(480px,calc(100dvh - var(--hdr) - 24px));display:flex;flex-direction:column;overflow:hidden;background:var(--elev);color:var(--tx);border:1px solid var(--bd);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.55);direction:rtl;z-index:70}
+.notif-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 12px;border-block-end:1px solid var(--bd);flex:none}
+.notif-head h2{margin:0;font-size:1.06rem;font-weight:700;color:var(--tx);line-height:1.4}
+.notif-head button{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:4px 7px;border-radius:6px;color:var(--tx2);font:inherit;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.notif-head button:hover:not(:disabled){color:var(--tx);background:var(--bg2)}
+.notif-head button:disabled{opacity:.45;cursor:default}
+.notif-list{list-style:none;margin:0;padding:0;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.notif-list li+li{border-block-start:1px solid var(--bd)}
+.notif-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;color:var(--tx);transition:background .15s}
+.notif-item:hover{background:var(--bg2)}
+.notif-ico{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:var(--bg);color:var(--tx2)}
+.notif-item.unread .notif-ico{color:var(--lime2);border-color:rgba(163,234,42,.45);background:rgba(163,234,42,.08)}
+.notif-dot{position:absolute;top:-1px;inset-inline-start:-1px;width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 2px var(--elev)}
+.notif-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.notif-title{font-size:.94rem;font-weight:700;line-height:1.55;color:var(--tx)}
+.notif-item:not(.unread) .notif-title{font-weight:500;color:var(--tx2)}
+.notif-title .notif-link{color:#6ea8ff;text-decoration:underline;text-underline-offset:2px}
+.notif-txt time{font-size:.8rem;color:var(--tx2)}
+.notif-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:36px 20px;text-align:center;color:var(--tx2)}
+.notif-empty svg{color:var(--tx2);opacity:.65}
+.notif-empty p{margin:0;font-size:.92rem}
+.notif-empty small{font-size:.8rem;opacity:.85}
+.notif-foot{display:flex;justify-content:center;padding:10px 14px;border-block-start:1px solid var(--bd);background:var(--bg2);flex:none}
+.notif-foot a{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;font-weight:600;color:var(--lime-ink)}
+.notif-foot a:hover{text-decoration:underline}
+/* The app header stays dark in light theme, so the dropdown re-declares the light popup palette. */
+html[data-theme=light] header.top .notif-pop{--bg:#eef3ea;--bg2:#ffffff;--elev:#f6f9f3;--tx:#12212e;--tx2:#56677a;--bd:#d9e3d6;--line:#c7d3c3;--lime-ink:#356f10;--lime2:#3a7d14;background:#f6f9f3;color:#12212e;box-shadow:0 18px 50px rgba(18,33,46,.18)}
+html[data-theme=light] .notif-title .notif-link{color:#1f5fc9}
+html[data-theme=light] .notif-ico{background:#eef3ea}
+html[data-theme=light] .notif-item.unread .notif-ico{background:rgba(163,234,42,.16)}
+@media (min-width:901px){
+  .hbell{width:46px;height:46px}
+  .hbell svg{width:28px;height:28px}
+}
+@media (max-width:900px){
+  .hbell{width:40px;height:40px}
+  .hbell svg{width:22px;height:22px}
+}
+@media (max-width:640px){
+  .notif-pop{position:fixed;inset-inline:12px;top:calc(var(--hdr) + 8px);width:auto;max-height:calc(100dvh - var(--hdr) - 84px)}
+  .notif-head button{min-height:36px}
+  .notif-item{padding:13px 14px}
+}

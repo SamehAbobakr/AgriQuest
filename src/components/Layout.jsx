@@ -1,9 +1,10 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
-import { Award, BookOpen, Bookmark, Boxes, Check, Flame, Gem, LayoutDashboard, LogOut, Map as MapIcon, Moon, Settings2, ShieldCheck, Sprout, Trophy, UserRound } from 'lucide-react';
+import { Award, BookOpen, Bookmark, Check, Flame, LayoutDashboard, LogOut, Map as MapIcon, Moon, Settings2, ShieldCheck, Sprout, Trophy, UserRound } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { getLevels } from '../lib/queries';
 import { useAuth } from '../context/AuthContext';
+import Notifications from './Notifications';
 
 const THEME_KEY = 'aq-theme';
 function readTheme() { try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } }
@@ -101,12 +102,13 @@ export function Layout() {
         {user && <NavLink to="/dashboard"><LayoutDashboard size={26} aria-hidden />لوحتي</NavLink>}
         <NavLink to="/" end><BookOpen size={26} aria-hidden />تعلم</NavLink>
         <NavLink to="/paths"><MapIcon size={26} aria-hidden />المسارات</NavLink>
-        <NavLink to="/modules"><Boxes size={26} aria-hidden />الموديولات</NavLink>
         <NavLink to="/leaderboard"><Trophy size={26} aria-hidden />المتصدرون</NavLink>
         <NavLink to="/verify"><ShieldCheck size={26} aria-hidden />تحقق</NavLink>
         {profile?.role === 'admin' && <NavLink to="/admin"><Settings2 size={26} aria-hidden />الإدارة</NavLink>}
       </nav>
       <div className="grow" />
+      <Notifications />
+      <span className="hsep" aria-hidden />
       {user ? (<>
         <StatsMenu profile={profile} cal={cal} levels={levels} />
         <span className="hsep" aria-hidden />
