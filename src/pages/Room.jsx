@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, FlaskConical, Info, Lightbulb, Lock, Maximize2, Minimize2, Minus, Sprout, Trophy, Video, X } from 'lucide-react';
+import { ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, FlaskConical, Info, Lightbulb, Lock, Maximize2, Minimize2, Minus, Sprout, Trophy, Users, Video, X } from 'lucide-react';
 import { supabase, DIFFICULTY, fmtMinutes } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { invalidateLeaderboard } from '../lib/queries';
@@ -41,7 +41,7 @@ function RoomView() {
   const [labTabs, setLabTabs] = useState([]);
   const box = useRef(null); const consoleEl = useRef(null);
   const loadSeq = useRef(0); const dragCleanup = useRef(null);
-  const [mine, setMine] = useState({}); const [saved, setSaved] = useState(false); const [saveBusy, setSaveBusy] = useState(false);
+  const [joinCount, setJoinCount] = useState(null); const [mine, setMine] = useState({}); const [saved, setSaved] = useState(false); const [saveBusy, setSaveBusy] = useState(false);
   const [qs, setQs] = useState({}); const [qdone, setQdone] = useState({}); const [qans, setQans] = useState({}); const [qfb, setQfb] = useState({}); const [qbusy, setQbusy] = useState(null);
   const [hintOn, setHintOn] = useState({});
 
@@ -56,7 +56,7 @@ function RoomView() {
     const list = (r.tasks || []).slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
     const ids = list.map((x) => x.id);
     // 2) Everything that depends only on the room id / current user runs in parallel (was 4 sequential waves).
-    const [stRes, jRes, cRes, svRes, qRes, qcRes, mRes] = await Promise.all([
+    const [stRes, jRes, cRes, svRes, qRes, qcRes, mRes, jcRes] = await Promise.all([
       supabase.rpc('room_status', { p_room: r.id }),
       supabase.from('room_joins').select('*').eq('room_id', r.id).maybeSingle(),
       supabase.from('task_completions').select('task_id'),
@@ -66,12 +66,13 @@ function RoomView() {
         : Promise.resolve({ data: [] }),
       user ? supabase.from('question_completions').select('question_id,answer') : Promise.resolve({ data: [] }),
       user ? supabase.rpc('my_answers', { p_room: r.id }) : Promise.resolve({ data: null }),
+      supabase.rpc('room_join_count', { p_room: r.id }),
     ]);
     if (seq !== loadSeq.current) return;
     const d = new Set((cRes.data || []).map((x) => x.task_id));
     const g = {}; (qRes.data || []).forEach((q) => { (g[q.task_id] ||= []).push(q); });
     setQs(g); setQdone(Object.fromEntries((qcRes.data || []).map((x) => [x.question_id, x.answer || ''])));
-    setSt(stRes.data ?? null); setJoined(jRes.data || null); setSaved(!!svRes.data); setTasks(list); setDone(d);
+    setJoinCount(jcRes?.error || jcRes?.data == null ? null : Number(jcRes.data)); setSt(stRes.data ?? null); setJoined(jRes.data || null); setSaved(!!svRes.data); setTasks(list); setDone(d);
     if (mRes?.data) setMine((o) => ({ ...o, ...mRes.data }));
     if (list.some((x) => x.kind === 'lab')) {
       const { labInit } = await import('../components/labs/Lab');
@@ -193,7 +194,7 @@ function RoomView() {
         <div className="rh-text">
           <h1>{room.title}</h1>
           {room.description && <p>{room.description}</p>}
-          <span className="meta"><Bars level={room.difficulty} /><span className={`tag ${room.difficulty}`}>{DIFFICULTY[room.difficulty]}</span><span><Clock size={14} aria-hidden /> {fmtMinutes(room.est_minutes)}</span>{tasks.length > 0 && <span><FlaskConical size={14} aria-hidden /> <bdi>{tasks.length}</bdi> مهمة</span>}</span>
+          <span className="meta"><Bars level={room.difficulty} /><span className={`tag ${room.difficulty}`}>{DIFFICULTY[room.difficulty]}</span><span><Clock size={14} aria-hidden /> {fmtMinutes(room.est_minutes)}</span>{tasks.length > 0 && <span><FlaskConical size={14} aria-hidden /> <bdi>{tasks.length}</bdi> مهمة</span>}{joinCount !== null && <span className="rh-joined" title="عدد المنضمين"><Users size={16} aria-hidden /> <bdi>{joinCount.toLocaleString('en-US')}</bdi><span className="sr-only"> منضم</span></span>}</span>
           <div className="rh-actions">
             {!user && <Link className="btn ghost" to="/login" state={{ from: `/rooms/${slug}` }}><Bookmark size={16} aria-hidden /> حفظ الغرفة</Link>}
             {user && <button type="button" className={`btn ghost ${saved ? 'saved' : ''}`} aria-pressed={saved} disabled={saveBusy} onClick={toggleSave}><Bookmark size={16} aria-hidden fill={saved ? 'currentColor' : 'none'} /> {saved ? 'تم الحفظ' : 'حفظ الغرفة'}</button>}
