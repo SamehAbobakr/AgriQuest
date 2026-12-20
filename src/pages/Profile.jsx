@@ -3,6 +3,7 @@ import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { Bookmark, CalendarDays, CheckCircle2, Circle, Crown, Flame, Gem, Info, Linkedin, Sprout } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { getLevels } from '../lib/queries';
+import { rankName } from '../lib/ranks';
 import { linkedInAddUrl } from '../lib/linkedin';
 import { useAuth } from '../context/AuthContext';
 import Heatmap from '../components/Heatmap';
@@ -63,6 +64,7 @@ export default function Profile() {
 
   const name = person.username || person.full_name || '';
   const cur = levels.find((l) => l.level === person.level); const next = levels.find((l) => l.level === person.level + 1);
+  const curRank = rankName(person.level, cur?.name_ar || ''); const nextRank = next ? rankName(next.level, next.name_ar) : '';
   const pct = next && cur ? Math.min(100, Math.round(((person.xp - cur.min_xp) / (next.min_xp - cur.min_xp)) * 100)) : 100;
   const streak = { cur: 0, best: 0, total: 0, ...(cal?.streak || {}) }; const days = Array.isArray(cal?.days) ? cal.days : [];
   const hmData = cal ? { ...cal, days, streak } : null; const myJoins = joins || [];
@@ -83,11 +85,11 @@ export default function Profile() {
       <aside className="p-side">
         <div className="ava-big">{person.avatar_url ? <img src={person.avatar_url} alt="" decoding="async" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} /> : name[0]?.toUpperCase()}<Crown className="crown" size={70} strokeWidth={1.6} aria-hidden /></div>
         <h1><bdi>{name}</bdi></h1>
-        <div className="sub"><span><Sprout size={15} aria-hidden /> المستوى {person.level}: {cur?.name_ar || '—'}</span>{person.created_at && <span><CalendarDays size={15} aria-hidden /> انضم في {new Date(person.created_at).toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' })}</span>}</div>
+        <div className="sub"><span><Sprout size={15} aria-hidden /> المستوى {person.level}: {curRank}</span>{person.created_at && <span><CalendarDays size={15} aria-hidden /> انضم في {new Date(person.created_at).toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' })}</span>}</div>
         <ProfileLinks links={person.links} />
         <FollowBox key={person.id} id={person.id} />
         {own && <button type="button" className="btn ghost" aria-expanded={editing} aria-controls="profile-edit" onClick={() => setEditing((v) => !v)}>{editing ? 'إغلاق التعديل' : 'تعديل الملف والصورة'}</button>}
-        <div className="bar-wrap" role="img" aria-label={`التقدم للمستوى التالي ${pct}%`}><div className="fill" style={{ width: `${pct}%` }} /><span>{next ? `${next.min_xp - person.xp} XP للمستوى «${next.name_ar}»` : 'أعلى مستوى'}</span></div>
+        <div className="bar-wrap" role="img" aria-label={`التقدم للمستوى التالي ${pct}%`}><div className="fill" style={{ width: `${pct}%` }} /><span>{next ? `${next.min_xp - person.xp} XP للمستوى «${nextRank}»` : 'أعلى مستوى'}</span></div>
         {own && <div className="p-actions"><Link className="btn blue" to="/dashboard">تابع التعلم</Link><Link className="btn ghost" to="/leaderboard">ترتيبي</Link></div>}
         {own && <div className="ready"><div className="rb"><i style={{ width: `${ready}%` }} /></div><div className="in">
           <h3>رحلتك {ready}% مكتملة</h3>
@@ -96,7 +98,7 @@ export default function Profile() {
       <div style={{ minWidth: 0 }}>
         <div className="stat-strip">
           <div><strong><bdi>{person.xp}</bdi></strong><span><Gem size={13} aria-hidden /> نقاط الخبرة</span></div>
-          <div><strong>{cur?.name_ar || '—'}</strong><span>المستوى الحالي</span></div>
+          <div><strong>{curRank}</strong><span>المستوى الحالي</span></div>
           <div><strong><bdi>{streak.best}</bdi></strong><span>أطول سلسلة أيام</span></div>
           <div><strong><bdi>{earned}</bdi></strong><span>الشارات المكتسبة</span></div>
         </div>

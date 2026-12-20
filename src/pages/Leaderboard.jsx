@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowUp, Crown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getLevels, getLeaderboard } from '../lib/queries';
+import { rankName } from '../lib/ranks';
 
 const PERIODS = { weekly: 'الأسبوع', monthly: 'الشهر', overall: 'الإجمالي' };
 
@@ -25,7 +26,7 @@ export default function Leaderboard() {
   const [period, setPeriod] = useState('weekly'); const [data, setData] = useState(null); const [names, setNames] = useState({}); const [err, setErr] = useState('');
   useEffect(() => {
     let alive = true;
-    getLevels().then(({ data: l }) => { if (alive) setNames(Object.fromEntries((l || []).map((x) => [x.level, x.name_ar]))); });
+    getLevels().then(({ data: l }) => { if (alive) setNames(Object.fromEntries((l || []).map((x) => [x.level, rankName(x.level, x.name_ar)]))); });
     return () => { alive = false; };
   }, []);
   useEffect(() => {

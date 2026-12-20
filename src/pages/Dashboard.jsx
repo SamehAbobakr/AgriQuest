@@ -8,6 +8,7 @@ import { supabase, DIFFICULTY, fmtMinutes } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { Bars, Thumb } from '../components/ui';
 import { levelName } from '../lib/plural';
+import { rankName } from '../lib/ranks';
 import { getLevels, getPublishedPaths, getRoomsCatalog, getLeaderboard } from '../lib/queries';
 
 const DAY = 86400000;
@@ -350,7 +351,7 @@ export default function Dashboard() {
           <span className="dash-me-ava">{profile.avatar_url ? <img src={profile.avatar_url} alt="" /> : initial}</span>
           <div>
             <b><bdi>{name}</bdi></b>
-            <small>المستوى <bdi>{lvlNum}</bdi>: {curLevel?.name_ar || '—'}</small>
+            <small>المستوى <bdi>{lvlNum}</bdi>: {rankName(lvlNum, curLevel?.name_ar || '')}</small>
           </div>
         </div>
         <div className="dash-xp">
