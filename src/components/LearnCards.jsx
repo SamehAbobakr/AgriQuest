@@ -34,7 +34,7 @@ export function BrowseToolbar({ q, setQ, diff, setDiff, status, setStatus, place
 export function LearnCard({ to, cover, seed, title, desc, diff, kind, foot, user, pct = 0, done = false }) {
   return (<Link to={to} className="lc-card">
     <span className="lc-cover">
-      <Thumb src={cover} seed={seed} className="lc-cover-img" />
+      <Thumb src={cover} seed={seed} className="lc-cover-img" sizes="(max-width: 640px) 100vw, 360px" />
       {done ? <span className="lc-state donecheck" role="img" aria-label="مكتمل"><Check size={18} aria-hidden /></span>
         : user && pct > 0 ? <span className="lc-state" role="img" aria-label={`أنجزت ${pct}%`}><Ring pct={pct} size={44} /></span> : null}
     </span>

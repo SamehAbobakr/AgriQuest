@@ -17,7 +17,9 @@
     "analyze": "vite build --mode analyze",
     "loadtest": "node scripts/loadtest.mjs",
     "loadtest:supabase": "node scripts/loadtest.mjs --supabase",
-    "loadtest:k6": "k6 run load-tests/smoke.js"
+    "loadtest:k6": "k6 run load-tests/smoke.js",
+    "images:optimize": "node scripts/optimize-images.mjs",
+    "images:check": "node scripts/optimize-images.mjs --check"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
@@ -40,6 +42,7 @@
     "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
     "rollup-plugin-visualizer": "^7.3.0",
+    "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "vite": "^6.4.6",
     "vitest": "^5.1.2"

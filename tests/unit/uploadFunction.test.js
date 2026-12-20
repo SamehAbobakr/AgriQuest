@@ -77,7 +77,7 @@ describe('POST /api/upload', () => {
     const putKey = env.MEDIA.put.mock.calls[0][0];
     expect(putKey).toMatch(/^avatars\/u1\/[0-9a-f-]{36}\.png$/);
     expect(url).toBe(`https://media.example.com/${putKey}`);
-    expect(env.MEDIA.put.mock.calls[0][2]).toEqual({ httpMetadata: { contentType: 'image/png' } });
+    expect(env.MEDIA.put.mock.calls[0][2]).toEqual({ httpMetadata: { contentType: 'image/png', cacheControl: 'public, max-age=31536000, immutable' } });
 
     // Pruning is scoped to this user's prefix (never global avatars/), and keeps the 3 newest.
     expect(env.MEDIA.list).toHaveBeenCalledTimes(1);

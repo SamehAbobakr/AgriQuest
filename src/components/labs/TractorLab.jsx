@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import ResponsiveImage from '../ResponsiveImage';
 
 // «رحلة القوة داخل الجرار»: جولة استكشافية بصور حقيقية + ترتيب مسار القوة + سؤال العلم + سؤال نظري بعد الحروف.
 const TRACTORS = [
@@ -157,7 +158,7 @@ export default function TractorLab({ cfg, val, set }) {
       {TRACTORS.map((t) => (
         <button type="button" key={t.id} className={`tlab-pick${val.tractor === t.id ? ' on' : ''}`}
           aria-pressed={val.tractor === t.id} onClick={() => chooseTractor(t.id)}>
-          <img src={t.img} alt={t.alt} loading="lazy" />
+          <ResponsiveImage src={t.img} alt={t.alt} loading="lazy" sizes="(max-width: 900px) 60vw, 220px" />
           <span><b>{t.name}</b><small>{t.note}</small></span>
         </button>
       ))}
@@ -166,7 +167,7 @@ export default function TractorLab({ cfg, val, set }) {
     {readyForScene && (<>
       <h4 className="tlab-title"><span className="tlab-badge">2</span> اضغط واكتشف أجزاء الجرار <bdi className="tlab-count">{parts.length}/{PARTS.length}</bdi></h4>
       <div className="tlab-photo">
-        <img src={tractor.img} alt={tractor.alt} draggable={false} />
+        <ResponsiveImage src={tractor.img} alt={tractor.alt} draggable={false} sizes="(max-width: 900px) 100vw, 760px" />
         {PARTS.map((p, i) => {
           const [x, y] = tractor.pins[p.id];
           const seen = found(p.id);
@@ -176,7 +177,7 @@ export default function TractorLab({ cfg, val, set }) {
         })}
       </div>
       {activePart && (<div className="tlab-info" role="status">
-        <img src={activePart.img} alt={activePart.alt} loading="lazy" />
+        <ResponsiveImage src={activePart.img} alt={activePart.alt} loading="lazy" sizes="(max-width: 900px) 100vw, 240px" />
         <div>
           <strong>{activePart.name}</strong>
           <p>{activePart.info}</p>
@@ -203,7 +204,7 @@ export default function TractorLab({ cfg, val, set }) {
     {orderDone && (<>
       <h4 className="tlab-title"><span className="tlab-badge">4</span> لحظة التشغيل: الجرار في الحقل</h4>
       <div className="tlab-run">
-        <img src="/labs/tractor-plow.jpg" alt="صورة حقيقية لجرار زراعي يحرث حقلًا ومحراث خلفه" loading="lazy" />
+        <ResponsiveImage src="/labs/tractor-plow.jpg" alt="صورة حقيقية لجرار زراعي يحرث حقلًا ومحراث خلفه" loading="lazy" sizes="(max-width: 900px) 100vw, 760px" />
         <span className="tlab-run-badge" aria-hidden>● القدرة تنتقل من المحرك إلى العجلات</span>
       </div>
     </>)}

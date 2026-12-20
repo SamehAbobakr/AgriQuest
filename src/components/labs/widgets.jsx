@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ResponsiveImage from '../ResponsiveImage';
 import { Cog, X } from 'lucide-react';
 import { evalFormula } from '../../lib/labs';
 import SolarPump from './SolarPump';
@@ -13,7 +14,7 @@ import PathFinderLab from './PathFinderLab';
 function ImageMatch({ cfg, val, set }) {
   return (<div className="lab-grid">{cfg.items.map((it, i) => (
     <div key={it.id} className="lab-item">
-      {it.image_url && <img src={it.image_url} alt={it.alt || ''} />}
+      {it.image_url && <ResponsiveImage src={it.image_url} alt={it.alt || ''} sizes="(max-width: 640px) 50vw, 180px" />}
       <label>الصورة {i + 1}: اختر الإجابة
         <select value={val[it.id] || ''} onChange={(e) => set({ ...val, [it.id]: e.target.value })}>
           <option value="">—</option>{cfg.options.map((o) => <option key={o.id} value={o.id}>{o.text}</option>)}
@@ -48,7 +49,7 @@ function Scene({ cfg, val, set }) {
   const open = (p) => { setAct(p); if (!found.includes(p.id)) set({ ...val, found: [...found, p.id] }); };
   return (<div>
     <p className="muted">اضغط على النقاط واكتشف أجزاء المكان: <bdi>{found.length}/{cfg.spots.length}</bdi></p>
-    <div className="scene"><img src={cfg.image_url} alt="صوبة زراعية من الداخل" />
+    <div className="scene"><ResponsiveImage src={cfg.image_url} alt="صوبة زراعية من الداخل" sizes="(max-width: 900px) 100vw, 720px" />
       {cfg.spots.map((p, i) => <button type="button" key={p.id} className={found.includes(p.id) ? 'seen' : ''} style={{ left: `${p.x}%`, top: `${p.y}%` }} aria-label={`اكتشف النقطة ${i + 1}`} onClick={() => open(p)}>{found.includes(p.id) ? '✓' : i + 1}</button>)}
     </div>
     <div className="note-ok" role="status">{act ? <><strong>{act.name}:</strong> {act.info}</> : 'ابدأ بأي نقطة.'}</div></div>);
@@ -79,7 +80,7 @@ function Diagnosis({ cfg, val, set }) {
   const pick = (k, list, title) => list?.length > 0 && (<fieldset className="opts"><legend>{title}</legend>
     {list.map((o) => <label key={o.id} className="inline"><input type="radio" name={k} checked={val[k] === o.id} onChange={() => set({ ...val, [k]: o.id })} />{o.text}</label>)}</fieldset>);
   return (<div>
-    {cfg.image_url && <img className="cover" src={cfg.image_url} alt="" />}
+    {cfg.image_url && <ResponsiveImage className="cover" src={cfg.image_url} alt="" sizes="(max-width: 900px) 100vw, 720px" />}
     {cfg.symptoms?.length > 0 && <><h4>الأعراض</h4><ul>{cfg.symptoms.map((s) => <li key={s.id}>{s.text}</li>)}</ul></>}
     {cfg.measurements?.length > 0 && <><h4>القياسات</h4><table className="tbl"><tbody>{cfg.measurements.map((m) => <tr key={m.id}><td>{m.label}</td><td><bdi>{m.value}</bdi></td></tr>)}</tbody></table></>}
     {pick('diagnosis', cfg.diagnoses, 'ما التشخيص الأرجح؟')}{pick('fix', cfg.fixes, 'ما الإجراء المناسب؟')}</div>);
@@ -106,7 +107,7 @@ function Hotspots({ cfg, val, set }) {
     <fieldset className="opts"><legend>اختر المطلوب ثم اضغط على مكانه في الصورة (أو استخدم الأسهم)</legend>
       {cfg.prompts.map((p) => <label key={p.id} className="inline"><input type="radio" name="hs" checked={act === p.id} onChange={() => setAct(p.id)} />{p.text}{val[p.id] && ' ✓'}</label>)}</fieldset>
     <div className="hs-wrap" tabIndex={0} onClick={click} onKeyDown={key} role="application" aria-label="الصورة التفاعلية">
-      <img src={cfg.image_url} alt="" draggable={false} />
+      <ResponsiveImage src={cfg.image_url} alt="" draggable={false} sizes="(max-width: 900px) 100vw, 720px" />
       {cfg.prompts.map((p, i) => val[p.id] && <span key={p.id} className={`pin ${act === p.id ? 'on' : ''}`} style={{ left: `${val[p.id].x}%`, top: `${val[p.id].y}%` }}>{i + 1}</span>)}
     </div></div>);
 }

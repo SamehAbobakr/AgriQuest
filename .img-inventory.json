@@ -1,0 +1,207 @@
+[
+ {
+  "path": "public/modules/computer-fundamentals.jpg",
+  "bytes": 551658,
+  "dim": "1344x756"
+ },
+ {
+  "path": "public/labs/water-bore-well-pump.jpg",
+  "bytes": 550328,
+  "dim": "1200x1350"
+ },
+ {
+  "path": "public/labs/tractor-medium.jpg",
+  "bytes": 506454,
+  "dim": "1649x1149"
+ },
+ {
+  "path": "public/labs/factory-washing.jpg",
+  "bytes": 505361,
+  "dim": "960x1600"
+ },
+ {
+  "path": "public/labs/tractor-gearbox.jpg",
+  "bytes": 437753,
+  "dim": "1280x853"
+ },
+ {
+  "path": "public/labs/tractor-pto.jpg",
+  "bytes": 415846,
+  "dim": "1280x799"
+ },
+ {
+  "path": "public/auth-farm.jpg",
+  "bytes": 404890,
+  "dim": "804x1024"
+ },
+ {
+  "path": "public/labs/mango-rotten.jpg",
+  "bytes": 383242,
+  "dim": "1280x1707"
+ },
+ {
+  "path": "public/labs/engine-diesel.jpg",
+  "bytes": 362723,
+  "dim": "1280x821"
+ },
+ {
+  "path": "public/labs/water-canal-bangladesh.jpg",
+  "bytes": 345627,
+  "dim": "960x720"
+ },
+ {
+  "path": "public/labs/livestock-poultry.jpg",
+  "bytes": 301460,
+  "dim": "1024x680"
+ },
+ {
+  "path": "public/labs/tractor-large.jpg",
+  "bytes": 298691,
+  "dim": "1024x716"
+ },
+ {
+  "path": "public/labs/tractor-small.jpg",
+  "bytes": 293944,
+  "dim": "1024x683"
+ },
+ {
+  "path": "public/og-certificate.png",
+  "bytes": 293518,
+  "dim": "1200x630"
+ },
+ {
+  "path": "public/labs/livestock-cows.jpg",
+  "bytes": 290921,
+  "dim": "1024x678"
+ },
+ {
+  "path": "public/labs/factory-juice.jpg",
+  "bytes": 286384,
+  "dim": "960x1280"
+ },
+ {
+  "path": "public/labs/livestock-sheep.jpg",
+  "bytes": 279206,
+  "dim": "1024x614"
+ },
+ {
+  "path": "public/labs/factory-peeling.jpg",
+  "bytes": 277354,
+  "dim": "960x781"
+ },
+ {
+  "path": "public/labs/mango-unripe.jpg",
+  "bytes": 261876,
+  "dim": "1280x1707"
+ },
+ {
+  "path": "public/labs/livestock-goats.jpg",
+  "bytes": 255168,
+  "dim": "1024x768"
+ },
+ {
+  "path": "public/labs/mango-fruits.jpg",
+  "bytes": 252024,
+  "dim": "1280x960"
+ },
+ {
+  "path": "public/labs/tractor-plow.jpg",
+  "bytes": 242028,
+  "dim": "1024x683"
+ },
+ {
+  "path": "public/labs/tractor-engine.jpg",
+  "bytes": 197978,
+  "dim": "1024x768"
+ },
+ {
+  "path": "public/labs/factory-extraction.jpg",
+  "bytes": 193168,
+  "dim": "960x720"
+ },
+ {
+  "path": "public/labs/water-pump-station.jpg",
+  "bytes": 180077,
+  "dim": "1200x541"
+ },
+ {
+  "path": "public/labs/factory-packaging.png",
+  "bytes": 179569,
+  "dim": "960x291"
+ },
+ {
+  "path": "public/labs/tractor-wheels.jpg",
+  "bytes": 165649,
+  "dim": "800x780"
+ },
+ {
+  "path": "public/labs/water-rain-tank-rajasthan.jpg",
+  "bytes": 151415,
+  "dim": "1200x900"
+ },
+ {
+  "path": "public/labs/water-pump-centrifugal.jpg",
+  "bytes": 142157,
+  "dim": "1200x831"
+ },
+ {
+  "path": "public/labs/engine-cutaway.jpg",
+  "bytes": 132912,
+  "dim": "620x1180"
+ },
+ {
+  "path": "public/labs/factory-thermal.jpg",
+  "bytes": 125368,
+  "dim": "800x783"
+ },
+ {
+  "path": "public/labs/water-pump-submersible.jpg",
+  "bytes": 106740,
+  "dim": "720x1200"
+ },
+ {
+  "path": "public/labs/tractor-clutch.jpg",
+  "bytes": 75065,
+  "dim": "640x480"
+ },
+ {
+  "path": "public/labs/water-sabarmati-reservoir.jpg",
+  "bytes": 69934,
+  "dim": "1200x900"
+ },
+ {
+  "path": "public/labs/engine-connecting-rod.jpg",
+  "bytes": 48183,
+  "dim": "420x696"
+ },
+ {
+  "path": "public/labs/engine-crankshaft.jpg",
+  "bytes": 46427,
+  "dim": "420x653"
+ },
+ {
+  "path": "public/labs/engine-cylinder.jpg",
+  "bytes": 43280,
+  "dim": "420x588"
+ },
+ {
+  "path": "public/labs/greenhouse.svg",
+  "bytes": 38492,
+  "dim": ""
+ },
+ {
+  "path": "public/labs/engine-piston.jpg",
+  "bytes": 37588,
+  "dim": "420x569"
+ },
+ {
+  "path": "public/labs/water-pump-station-diagram.svg",
+  "bytes": 9551,
+  "dim": ""
+ },
+ {
+  "path": "public/room-banner.svg",
+  "bytes": 5898,
+  "dim": ""
+ }
+]

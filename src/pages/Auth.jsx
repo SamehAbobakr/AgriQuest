@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, Eye, EyeOff, Sprout } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
+import ResponsiveImage from '../components/ResponsiveImage';
 
 function GoogleIcon() {
   return (<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden focusable="false">
@@ -106,7 +107,7 @@ export default function Auth() {
     </section>
 
     <aside className="auth-visual" aria-label="عن AgriQuest">
-      <img src="/auth-farm.jpg" alt="" />
+      <ResponsiveImage src="/auth-farm.jpg" alt="" priority sizes="(max-width: 900px) 100vw, 460px" />
       <div className="auth-visual-shade" aria-hidden="true" />
       <div className="auth-visual-body">
         <span className="auth-kicker">AgriQuest · تعلّم هندسة الزراعة</span>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ResponsiveImage from '../ResponsiveImage';
 
 // «وراء أبواب مزارع الإنتاج الحيواني»: صور حقيقية من مزارع + لعبة «وصّل بالمناسب».
 // المتعلم يسحب اسم المنشأة ويضعه على الصورة الحقيقية المناسبة (أو يضغط الاسم ثم الصورة).
@@ -104,7 +105,7 @@ export default function LivestockBarn({ val, set }) {
             else { setWrong(null); setMsg('اختر اسم منشأة من الأعلى أولًا ثم اضغط على الصورة.'); }
           }}
           aria-label={ok ? `${p.place} — إجابة صحيحة، اضغط لعرض مكونات المنشأة` : p.alt}>
-          <img src={p.img} alt={p.alt} loading="lazy" draggable={false} />
+          <ResponsiveImage src={p.img} alt={p.alt} loading="lazy" draggable={false} sizes="(max-width: 640px) 50vw, 300px" />
           <span className="lb-tag">{ok ? <><span aria-hidden>{p.emoji}</span> {p.place} ✓</> : bad ? '✗ مش المنشأة المناسبة' : sel ? 'ضع هنا' : '—'}</span>
         </button>);
       })}

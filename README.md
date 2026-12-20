@@ -145,7 +145,10 @@ npm run test:db        # اختبارات قاعدة البيانات والتر
 npm run test:all       # الاثنان معا
 npm run analyze        # تقرير حجم الحزم → artifacts/bundle-stats.html
 npm run loadtest:k6    # k6 smoke (يتطلب تثبيت k6)
+npm run images:optimize   # تحسين صور جديدة/معدلة (WebP + AVIF + بديل محسّن) وتحديث manifest
+npm run images:check      # التأكد أن كل الصور المحلية محسّنة وكل نسخها موجودة
 ```
+- تحسين الصور: كل الصور المحلية تُقدَّم بـ `<picture>` (AVIF ← WebP ← الرابط الأصلي المحسّن) مع `srcset`/`sizes` و`width`/`height` وLazy Loading، والصور المهمة أول الصفحة بأولوية تحميل، مع بديل تلقائي للأغلفة الفاشلة. راجع `docs/IMAGE_OPTIMIZATION.md`. رفع R2 يُحفظ بـ Cache-Control لسنة (أسماء UUID ثابتة) ويُحوَّل تلقائيًا إلى WebP بحد 1920px قبل الرفع.
 - تحسينات الواجهة: طبقة كاش ذاكرة (`src/lib/dataCache.js` و`src/lib/queries.js`) بمدد 5 دقائق للبيانات الثابتة، 60 ثانية للمحتوى، 10 ثوانٍ للمتصدرين حسب المستخدم، مع منع الطلبات المكررة المتزامنة، وعدم تخزين بيانات تقدم المتعلم أو أي خطأ. تسجيل الخروج ينظف الكاش.
 - صفحة الغرفة تحمّل الغرفة والمهام في طلب واحد ثم الباقي على التوازي، و`AuthContext` يجلب الملف الشخصي مرة واحدة، وخطوط Google تُحمَّل بدون حجب الرسم، و`public/_headers` تضيف تخزينًا طويلًا للملفات ذات البصمة ورؤوس حماية.
 - اختبارات الحمل: 10 سيناريوهات k6 في `load-tests/` + `load-tests/smoke.js` + تشغيل تدريجي 10 → 50 → 100 → 200 → 500 → 1000 مستخدم افتراضي مع إيقاف تلقائي عند أول فشل في الحدود (`node load-tests/run-progressive.mjs`). راجع `load-tests/README.md` و`docs/LOAD_TESTING.md`. سيناريو الكتابة `09-submissions.js` وسكربتات `load-tests/sql/` للبيانات الاصطناعية فقط (Staging) وليست للإنتاج.

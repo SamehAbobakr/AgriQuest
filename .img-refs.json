@@ -1,0 +1,352 @@
+{
+ "/labs/CREDITS.md": [
+  "src/pages/Privacy.jsx",
+  "tests/db/factory.test.mjs",
+  "tests/unit/privacyCredits.test.jsx"
+ ],
+ "/labs/CREDITS.md.": [
+  "supabase/migrations/045_juice_factory_hero_cleanup.sql",
+  "supabase/migrations/048_remove_factory_credit_from_task.sql"
+ ],
+ "/labs/FactoryTourLab.jsx": [
+  "tests/unit/factoryTour.test.jsx"
+ ],
+ "/labs/Lab": [
+  "src/pages/Room.jsx",
+  "tests/unit/roomContentAck.test.jsx",
+  "tests/unit/roomLabTabs.test.jsx",
+  "tests/unit/roomLetterCount.test.jsx"
+ ],
+ "/labs/PathFinderLab.jsx": [
+  "tests/unit/pathfinderLab.test.jsx"
+ ],
+ "/labs/a.jpg": [
+  "tests/db/image-credits.test.mjs",
+  "tests/unit/richTextImageCredit.test.jsx"
+ ],
+ "/labs/b.jpg": [
+  "tests/db/image-credits.test.mjs"
+ ],
+ "/labs/c.jpg": [
+  "tests/db/image-credits.test.mjs"
+ ],
+ "/labs/d.jpg": [
+  "tests/db/image-credits.test.mjs"
+ ],
+ "/labs/e.jpg": [
+  "tests/db/image-credits.test.mjs"
+ ],
+ "/labs/engine-connecting-rod.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/EngineLab.jsx",
+  "supabase/migrations/000_baseline_001_034.sql"
+ ],
+ "/labs/engine-crankshaft.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/EngineLab.jsx",
+  "supabase/migrations/000_baseline_001_034.sql"
+ ],
+ "/labs/engine-cutaway.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/EngineLab.jsx"
+ ],
+ "/labs/engine-cylinder.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/EngineLab.jsx",
+  "supabase/migrations/000_baseline_001_034.sql"
+ ],
+ "/labs/engine-diesel.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/000_baseline_001_034.sql"
+ ],
+ "/labs/engine-piston.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/EngineLab.jsx",
+  "supabase/migrations/000_baseline_001_034.sql",
+  "tests/unit/zoomImage.test.jsx"
+ ],
+ "/labs/factory-extraction.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/042_juice_factory_tour.sql",
+  "tests/unit/factoryTour.test.jsx"
+ ],
+ "/labs/factory-hero": [
+  "supabase/migrations/045_juice_factory_hero_cleanup.sql",
+  "supabase/migrations/048_remove_factory_credit_from_task.sql",
+  "supabase/migrations/052_food_processing_careers_cards.sql"
+ ],
+ "/labs/factory-hero.jpg": [
+  "supabase/migrations/042_juice_factory_tour.sql",
+  "supabase/migrations/045_juice_factory_hero_cleanup.sql",
+  "supabase/migrations/048_remove_factory_credit_from_task.sql",
+  "supabase/migrations/052_food_processing_careers_cards.sql",
+  "tests/db/conclusion.test.mjs",
+  "tests/db/factory.test.mjs"
+ ],
+ "/labs/factory-juice.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/042_juice_factory_tour.sql"
+ ],
+ "/labs/factory-packaging.png": [
+  ".img-inventory.json",
+  "supabase/migrations/042_juice_factory_tour.sql",
+  "tests/unit/factoryTour.test.jsx"
+ ],
+ "/labs/factory-peeling.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/042_juice_factory_tour.sql",
+  "tests/unit/factoryTour.test.jsx"
+ ],
+ "/labs/factory-thermal.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/042_juice_factory_tour.sql",
+  "tests/unit/factoryTour.test.jsx"
+ ],
+ "/labs/factory-washing.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/042_juice_factory_tour.sql",
+  "tests/unit/factoryTour.test.jsx"
+ ],
+ "/labs/greenhouse.svg": [
+  ".img-inventory.json",
+  "supabase/migrations/000_baseline_001_034.sql"
+ ],
+ "/labs/livestock-cows.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/LivestockBarn.jsx"
+ ],
+ "/labs/livestock-goats.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/LivestockBarn.jsx"
+ ],
+ "/labs/livestock-poultry.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/LivestockBarn.jsx"
+ ],
+ "/labs/livestock-sheep.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/LivestockBarn.jsx"
+ ],
+ "/labs/mango-fruits": [
+  "supabase/migrations/041_mango_task_cleanup.sql"
+ ],
+ "/labs/mango-fruits.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/038_mango_receiving_mission.sql"
+ ],
+ "/labs/mango-rotten": [
+  "supabase/migrations/041_mango_task_cleanup.sql"
+ ],
+ "/labs/mango-rotten.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/038_mango_receiving_mission.sql"
+ ],
+ "/labs/mango-unripe": [
+  "supabase/migrations/041_mango_task_cleanup.sql"
+ ],
+ "/labs/mango-unripe.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/038_mango_receiving_mission.sql"
+ ],
+ "/labs/tractor-clutch.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/TractorLab.jsx",
+  "supabase/migrations/000_baseline_001_034.sql"
+ ],
+ "/labs/tractor-engine.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/TractorLab.jsx",
+  "supabase/migrations/000_baseline_001_034.sql",
+  "tests/unit/zoomImage.test.jsx"
+ ],
+ "/labs/tractor-gearbox.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/TractorLab.jsx",
+  "supabase/migrations/000_baseline_001_034.sql"
+ ],
+ "/labs/tractor-large.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/TractorLab.jsx"
+ ],
+ "/labs/tractor-medium.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/TractorLab.jsx"
+ ],
+ "/labs/tractor-plow.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/TractorLab.jsx"
+ ],
+ "/labs/tractor-pto.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/000_baseline_001_034.sql"
+ ],
+ "/labs/tractor-small.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/TractorLab.jsx"
+ ],
+ "/labs/tractor-wheels.jpg": [
+  ".img-inventory.json",
+  "src/components/labs/TractorLab.jsx"
+ ],
+ "/labs/water-bore-well-pump.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/049_irrigation_water_sources.sql",
+  "supabase/migrations/050_irrigation_card_challenge.sql",
+  "tests/db/irrigation.test.mjs"
+ ],
+ "/labs/water-canal-bangladesh.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/049_irrigation_water_sources.sql",
+  "supabase/migrations/050_irrigation_card_challenge.sql"
+ ],
+ "/labs/water-pump-centrifugal.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/051_irrigation_pumps_and_careers.sql",
+  "tests/db/irrigation-tasks.test.mjs"
+ ],
+ "/labs/water-pump-station-diagram.svg": [
+  ".img-inventory.json",
+  "supabase/migrations/051_irrigation_pumps_and_careers.sql",
+  "tests/db/irrigation-tasks.test.mjs",
+  "tests/unit/zoomImage.test.jsx"
+ ],
+ "/labs/water-pump-station.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/051_irrigation_pumps_and_careers.sql",
+  "tests/db/irrigation-tasks.test.mjs",
+  "tests/unit/zoomImage.test.jsx"
+ ],
+ "/labs/water-pump-submersible.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/051_irrigation_pumps_and_careers.sql",
+  "tests/db/irrigation-tasks.test.mjs",
+  "tests/unit/zoomImage.test.jsx"
+ ],
+ "/labs/water-rain-tank-rajasthan.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/049_irrigation_water_sources.sql",
+  "supabase/migrations/050_irrigation_card_challenge.sql"
+ ],
+ "/labs/water-sabarmati-reservoir.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/049_irrigation_water_sources.sql",
+  "supabase/migrations/050_irrigation_card_challenge.sql"
+ ],
+ "/labs/widgets.jsx": [
+  "tests/unit/factoryTour.test.jsx",
+  "tests/unit/pathfinderLab.test.jsx"
+ ],
+ "/labs/x.jpg": [
+  "tests/unit/privacyCredits.test.jsx"
+ ],
+ "/labs/y.jpg": [
+  "tests/unit/privacyCredits.test.jsx"
+ ],
+ "/modules/computer-fundamentals.jpg": [
+  ".img-inventory.json",
+  "supabase/migrations/044_computer_fundamentals_module.sql",
+  "tests/db/shared-module.test.mjs",
+  "tests/unit/pathDetailSharedModule.test.jsx"
+ ],
+ "/modules/first.png": [
+  "tests/unit/pathDetailSharedModule.test.jsx"
+ ],
+ "/modules/rooms": [
+  "docs/PERFORMANCE_REPORT.md"
+ ],
+ "/modules/tasks": [
+  "load-tests/lib/discover.js"
+ ],
+ "auth-farm.jpg": [
+  ".img-inventory.json",
+  "public/labs/CREDITS.md",
+  "src/pages/Auth.jsx"
+ ],
+ "https://cdn.example.test/avatars/${n}.png": [
+  "tests/db/fixture.mjs"
+ ],
+ "https://cdn.example.test/cert.png": [
+  "tests/db/fixture.mjs"
+ ],
+ "https://cdn.example/a.webp": [
+  "tests/unit/leaderboard.test.jsx"
+ ],
+ "https://commons.wikimedia.org/wiki/File:3000-5000BPH_Automatic_Water_Bottling_Line.png": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://commons.wikimedia.org/wiki/File:AGCO_Sisu_Power_49_AWI_diesel_engine_cutaway.JPG": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://commons.wikimedia.org/wiki/File:Bore_well_water_pump_Chinawal.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://commons.wikimedia.org/wiki/File:C-Tech_Innovation_Ohmic_Heater_integrated_with_fruit_juice_pasteurisation_equipment.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://commons.wikimedia.org/wiki/File:Centrifugal_monoblock_pump.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://commons.wikimedia.org/wiki/File:Irrigation_canal_in_middle_of_paddy_field_in_Bangladesh.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://commons.wikimedia.org/wiki/File:Juice_extractor_test_facility_-_at_JBT_plant_in_Florida_2017.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://commons.wikimedia.org/wiki/File:Mango_pulp_juice.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://commons.wikimedia.org/wiki/File:Oliver_Super_77_diesel_engine_detail_MD1.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://commons.wikimedia.org/wiki/File:Peeling_off_Mango.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://commons.wikimedia.org/wiki/File:Rainwater_harvesting_tank,_India.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://commons.wikimedia.org/wiki/File:Sabarmati_Irrigation_Project_Reservoir.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://commons.wikimedia.org/wiki/File:Station_de_pompage_pour_irrigation_en_agriculture.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://commons.wikimedia.org/wiki/File:Submersible_pump_0.75HP.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://commons.wikimedia.org/wiki/File:Zapfwelle.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://live.staticflickr.com/1307/846849296_9b9155579d_b.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://live.staticflickr.com/2938/14771382682_5c1a424535_b.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://live.staticflickr.com/5588/14436125071_70ebf91729_b.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://live.staticflickr.com/65535/52152987493_2d70762234_b.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://live.staticflickr.com/702/23235232651_7d08d558b5_b.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://upload.wikimedia.org/wikipedia/commons/1/1a/Farmall_F-20_tractor_transmission_VA1.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://upload.wikimedia.org/wikipedia/commons/a/af/Clutch_disc.JPG": [
+  "public/labs/CREDITS.md"
+ ],
+ "https://upload.wikimedia.org/wikipedia/commons/b/b0/Ford_8N_tractor%2C_side_view.jpg": [
+  "public/labs/CREDITS.md"
+ ],
+ "og-certificate.png": [
+  ".img-inventory.json",
+  "README.md",
+  "functions/verify/[code].js"
+ ],
+ "room-banner.svg": [
+  ".img-inventory.json",
+  "src/styles.css"
+ ]
+}

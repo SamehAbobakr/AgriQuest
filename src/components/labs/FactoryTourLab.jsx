@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ResponsiveImage from '../ResponsiveImage';
 import { Check, Droplets, Eye, Factory, Filter, Flame, Package, RotateCcw, Route, Scissors, Search, Wrench, X } from 'lucide-react';
 
 // «جولة داخل مصنع العصائر»: ثلاثة أنماط داخل نفس اللاب:
@@ -162,7 +163,7 @@ export default function FactoryTourLab({ cfg, val, set }) {
               {activeStation ? (
                 <section className="fac-detail" aria-label={`تفاصيل ${activeStation.name}`}>
                   <div className={`fac-photo${activeStation.fit === 'contain' ? ' contain' : ''}`}>
-                    <img src={activeStation.image_url} alt={`معدة حقيقية: ${activeStation.name} (${activeStation.en})`} loading="lazy" />
+                    <ResponsiveImage src={activeStation.image_url} alt={`معدة حقيقية: ${activeStation.name} (${activeStation.en})`} loading="lazy" sizes="(max-width: 900px) 100vw, 720px" />
                   </div>
                   <div className="fac-meta">
                     <div className="fac-name">

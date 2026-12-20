@@ -1,0 +1,1022 @@
+{
+ "/auth-farm.jpg": {
+  "url": "/auth-farm.jpg",
+  "w": 804,
+  "h": 1024,
+  "widths": [
+   320,
+   480,
+   640,
+   804
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   804
+  ],
+  "originalBytes": 404890,
+  "optimizedBytes": 170725,
+  "webpBytes": 438852,
+  "avifBytes": 232090,
+  "originalHash": "294e1bf117618828697f471b2a12152540dc111229c126e0f1d5a088a1354c3a",
+  "optimizedHash": "50d652199f186b5bc58bdcd523c49a435d0705e635af31aa1a9769f81dbd718e",
+  "signature": "2d044c3f3811d20bc2f8c104ddba4c12a9c0f927989fb83b60f8adf686a74b4d",
+  "updatedAt": "2026-12-20T11:17:20.412Z"
+ },
+ "/labs/engine-connecting-rod.jpg": {
+  "url": "/labs/engine-connecting-rod.jpg",
+  "w": 420,
+  "h": 696,
+  "widths": [
+   320,
+   420
+  ],
+  "avif": [
+   320,
+   420
+  ],
+  "originalBytes": 48183,
+  "optimizedBytes": 27933,
+  "webpBytes": 32642,
+  "avifBytes": 24575,
+  "originalHash": "8e72e79d2fb864ad9245e2231a81f7d5b7b6e60420dbee42535e754f7d48378e",
+  "optimizedHash": "8f561b2e6ff89984e3b4596b89d87167204f07b058926e0535fb937f2448813e",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:40.945Z"
+ },
+ "/labs/engine-crankshaft.jpg": {
+  "url": "/labs/engine-crankshaft.jpg",
+  "w": 420,
+  "h": 653,
+  "widths": [
+   320,
+   420
+  ],
+  "avif": [
+   320,
+   420
+  ],
+  "originalBytes": 46427,
+  "optimizedBytes": 26497,
+  "webpBytes": 31944,
+  "avifBytes": 24482,
+  "originalHash": "ba4152c7bfa3ce7877b7e9642ca48fd089f2763b53744dffc85b72a5c31ad1d8",
+  "optimizedHash": "823f20f01f94c0ef016e157e82332b92713780afb9de375a0701a28d905694ec",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:40.898Z"
+ },
+ "/labs/engine-cutaway.jpg": {
+  "url": "/labs/engine-cutaway.jpg",
+  "w": 620,
+  "h": 1180,
+  "widths": [
+   320,
+   480,
+   620
+  ],
+  "avif": [
+   320,
+   480,
+   620
+  ],
+  "originalBytes": 132912,
+  "optimizedBytes": 75265,
+  "webpBytes": 114966,
+  "avifBytes": 78086,
+  "originalHash": "285c5c8f6694c874b80f8fe528492466c31fd39975d3fc72c7ffd9da9edf1e8e",
+  "optimizedHash": "a22633c1a28c8c93e4eb3426671b46516c49df1d840ac34ec2e140f29b008e9f",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:42.057Z"
+ },
+ "/labs/engine-cylinder.jpg": {
+  "url": "/labs/engine-cylinder.jpg",
+  "w": 420,
+  "h": 588,
+  "widths": [
+   320,
+   420
+  ],
+  "avif": [
+   320,
+   420
+  ],
+  "originalBytes": 43280,
+  "optimizedBytes": 25700,
+  "webpBytes": 29190,
+  "avifBytes": 19543,
+  "originalHash": "6468673e0166d09afcf250613dd7b92f60a2b7c51ccd83c58b1880838580bf6a",
+  "optimizedHash": "7a4db59033d911e1814b539d62c0f669e0879a428375b725bedc24817956ac55",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:40.847Z"
+ },
+ "/labs/engine-diesel.jpg": {
+  "url": "/labs/engine-diesel.jpg",
+  "w": 1280,
+  "h": 821,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "originalBytes": 362723,
+  "optimizedBytes": 188892,
+  "webpBytes": 716950,
+  "avifBytes": 404174,
+  "originalHash": "de0ab9fd065e6566a8c1f36621ba71a6f150ed1d1d37a382960de40d58f0b95c",
+  "optimizedHash": "2b606e389766dd09c55a83a8a9dcec6371ace1c763d744059c1b84c11ab056b2",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:47.232Z"
+ },
+ "/labs/engine-piston.jpg": {
+  "url": "/labs/engine-piston.jpg",
+  "w": 420,
+  "h": 569,
+  "widths": [
+   320,
+   420
+  ],
+  "avif": [
+   320,
+   420
+  ],
+  "originalBytes": 37588,
+  "optimizedBytes": 21537,
+  "webpBytes": 23058,
+  "avifBytes": 17192,
+  "originalHash": "10773da95d6c054c00cf274baac7168f19bed91806043e284f6a13a2e3330c89",
+  "optimizedHash": "e651935f3a9f920d6b919846818f225cde7880dc4fd333706ef05d46f2321f3d",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:41.366Z"
+ },
+ "/labs/factory-extraction.jpg": {
+  "url": "/labs/factory-extraction.jpg",
+  "w": 960,
+  "h": 720,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960
+  ],
+  "originalBytes": 193168,
+  "optimizedBytes": 103677,
+  "webpBytes": 269120,
+  "avifBytes": 156439,
+  "originalHash": "d610caca2180472e59c44049f0cae0de3d5395390cde20bf45207a09a452c41a",
+  "optimizedHash": "b94f3996cf5261351ce2b4a86aa8f815eea3c7d34bfebbaf6993022cb4c93afa",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:44.319Z"
+ },
+ "/labs/factory-juice.jpg": {
+  "url": "/labs/factory-juice.jpg",
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960
+  ],
+  "originalBytes": 286384,
+  "optimizedBytes": 152875,
+  "webpBytes": 410378,
+  "avifBytes": 255874,
+  "originalHash": "d5ebe95df1eb84fcd27524a6eadf0b3bdc42bc1d919e47edf58b20947ee19534",
+  "optimizedHash": "c26552ecbd93fec0123a9a03235ead7f43078f65acfe9177d1475d57b1d47962",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:45.853Z"
+ },
+ "/labs/factory-packaging.png": {
+  "url": "/labs/factory-packaging.png",
+  "w": 960,
+  "h": 291,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960
+  ],
+  "originalBytes": 179569,
+  "optimizedBytes": 65260,
+  "webpBytes": 53756,
+  "avifBytes": 38201,
+  "originalHash": "8b36bbd2485e4cee7905d554febe5bf38f9a6721c2dab1c93e221de90a5cc8c1",
+  "optimizedHash": "63f05a0555ab4d8af280e0f7eaa8bdbda6fc226e303c33bbf4f8a6170f25c41a",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:44.477Z"
+ },
+ "/labs/factory-peeling.jpg": {
+  "url": "/labs/factory-peeling.jpg",
+  "w": 960,
+  "h": 781,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960
+  ],
+  "originalBytes": 277354,
+  "optimizedBytes": 144666,
+  "webpBytes": 431506,
+  "avifBytes": 255982,
+  "originalHash": "86d967fcc91489f40abc20d6dceed07d2558ab1e2fec103ea03ec38c654e8f09",
+  "optimizedHash": "3ae0b9210a575671d4d1934870a94b4c3c82db618781e2d29612dc08abcb8e33",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:48.752Z"
+ },
+ "/labs/factory-thermal.jpg": {
+  "url": "/labs/factory-thermal.jpg",
+  "w": 800,
+  "h": 783,
+  "widths": [
+   320,
+   480,
+   640,
+   800
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800
+  ],
+  "originalBytes": 125368,
+  "optimizedBytes": 67351,
+  "webpBytes": 140244,
+  "avifBytes": 88790,
+  "originalHash": "225360c8416d38da52903441236838c75526d2dc7fa853d93e675af99fbd5901",
+  "optimizedHash": "5282708cd892d373ea3746d7c2ee9031282b1ccd4288cc30a9607e5c3fbbbd4c",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:46.935Z"
+ },
+ "/labs/factory-washing.jpg": {
+  "url": "/labs/factory-washing.jpg",
+  "w": 768,
+  "h": 1280,
+  "widths": [
+   320,
+   480,
+   640,
+   768
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   768
+  ],
+  "originalBytes": 505361,
+  "optimizedBytes": 151461,
+  "webpBytes": 452768,
+  "avifBytes": 216322,
+  "originalHash": "01d4692f6a97d5f208e4457c1002b8a3f1d1e78891ac94b5882fe9d668659b16",
+  "optimizedHash": "f467ebd044625f602145a68a3f62973118fbfe2ac82e5234ba2e875d8feac0ad",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:49.561Z"
+ },
+ "/labs/livestock-cows.jpg": {
+  "url": "/labs/livestock-cows.jpg",
+  "w": 1024,
+  "h": 678,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1024
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1024
+  ],
+  "originalBytes": 290921,
+  "optimizedBytes": 132964,
+  "webpBytes": 532784,
+  "avifBytes": 290725,
+  "originalHash": "09327e17c395e1f3e20954142669e9b420c7fb4ef557009e7d71097f88f911db",
+  "optimizedHash": "9e7263ec999d84fd0340fc9d1f1d78bbccfba6700e14a57d56440c15cab856c7",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:51.517Z"
+ },
+ "/labs/livestock-goats.jpg": {
+  "url": "/labs/livestock-goats.jpg",
+  "w": 1024,
+  "h": 768,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1024
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1024
+  ],
+  "originalBytes": 255168,
+  "optimizedBytes": 96993,
+  "webpBytes": 322262,
+  "avifBytes": 202451,
+  "originalHash": "fdb347f1c39c4d41fc8e29e46c9256aace61b0d118e976f0ab4f29a827a737ea",
+  "optimizedHash": "99899e2b5031ee0bcaa938456e8363f8939b3e8b4ecba157aa31cbb3a928f9d9",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:51.527Z"
+ },
+ "/labs/livestock-poultry.jpg": {
+  "url": "/labs/livestock-poultry.jpg",
+  "w": 1024,
+  "h": 680,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1024
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1024
+  ],
+  "originalBytes": 301460,
+  "optimizedBytes": 127136,
+  "webpBytes": 511424,
+  "avifBytes": 273663,
+  "originalHash": "c5833b17ac6205f393e16a582d1797522a874d4dcc6b3e62016d53fa95e9a44c",
+  "optimizedHash": "13b613e48e0a48f7591eeac46cc452952ec9ab02159c3f6b06040471b67c5a5a",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:54.821Z"
+ },
+ "/labs/livestock-sheep.jpg": {
+  "url": "/labs/livestock-sheep.jpg",
+  "w": 1024,
+  "h": 614,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1024
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1024
+  ],
+  "originalBytes": 279206,
+  "optimizedBytes": 122748,
+  "webpBytes": 463286,
+  "avifBytes": 230844,
+  "originalHash": "937ccacfb824b437eb9bfa9c18597eadf6204233370588e42d08921e9f13b2da",
+  "optimizedHash": "05bee7e84b8c55c5c5f07a058f89ed2de5195393311fc9998787cff6b53dd0db",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:54.342Z"
+ },
+ "/labs/mango-fruits.jpg": {
+  "url": "/labs/mango-fruits.jpg",
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "originalBytes": 252024,
+  "optimizedBytes": 115811,
+  "webpBytes": 335154,
+  "avifBytes": 252949,
+  "originalHash": "e1b6e73b25c2e5f56d2ee5b13100a727b761eb005a31316860aa0ee5b9c06e20",
+  "optimizedHash": "14338810a94cc3fa736fca0fd2280435a1553deb9e13e760fa43caa814389c43",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:57.618Z"
+ },
+ "/labs/mango-rotten.jpg": {
+  "url": "/labs/mango-rotten.jpg",
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960
+  ],
+  "originalBytes": 383242,
+  "optimizedBytes": 108614,
+  "webpBytes": 273784,
+  "avifBytes": 184343,
+  "originalHash": "1ae78d9e01a838c02f6dd72441c44755be909db4574a002b184c366369efbd98",
+  "optimizedHash": "80bdfc5f7dae9cddbcdcc104589837026154381467689eb28162725131cf5b8d",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:56.309Z"
+ },
+ "/labs/mango-unripe.jpg": {
+  "url": "/labs/mango-unripe.jpg",
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960
+  ],
+  "originalBytes": 261876,
+  "optimizedBytes": 69960,
+  "webpBytes": 141888,
+  "avifBytes": 100678,
+  "originalHash": "b6b7fb3039149cb724bcbf9f28ad4842adfc65bfd461b2824d27478e46d97864",
+  "optimizedHash": "fffd37ce88f2dd2cabd804b25b7d441e4106b32a4935c82d9e418055bd96d235",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:58.262Z"
+ },
+ "/labs/tractor-clutch.jpg": {
+  "url": "/labs/tractor-clutch.jpg",
+  "w": 640,
+  "h": 480,
+  "widths": [
+   320,
+   480,
+   640
+  ],
+  "avif": [
+   320,
+   480,
+   640
+  ],
+  "originalBytes": 75065,
+  "optimizedBytes": 22102,
+  "webpBytes": 31640,
+  "avifBytes": 24460,
+  "originalHash": "86bd3bf4f4148e8c253b601f025c2174d859d866108e4f163ab410d149c5e4b7",
+  "optimizedHash": "02bb7884fbc6b3821faaaada8de97a05def5c1617149b05130d29f30ff6452e6",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:16:56.390Z"
+ },
+ "/labs/tractor-engine.jpg": {
+  "url": "/labs/tractor-engine.jpg",
+  "w": 1024,
+  "h": 768,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1024
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1024
+  ],
+  "originalBytes": 197978,
+  "optimizedBytes": 115116,
+  "webpBytes": 399180,
+  "avifBytes": 231560,
+  "originalHash": "df7e35a4a5051d43f1becf5b16c53fc3a1dc780becf7be3e0947e6e108d4a2a3",
+  "optimizedHash": "888cf0b51ad0c45e2b59df65dbb331b2ec74f2aa7c59bf3233f41d72b15607f8",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:17:00.675Z"
+ },
+ "/labs/tractor-gearbox.jpg": {
+  "url": "/labs/tractor-gearbox.jpg",
+  "w": 1280,
+  "h": 853,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "originalBytes": 437753,
+  "optimizedBytes": 269841,
+  "webpBytes": 1133148,
+  "avifBytes": 592521,
+  "originalHash": "765d7784d47face387922f70498f5788fa213363720c218de372eb7d3dfef4cf",
+  "optimizedHash": "ccb24d3e8608e820e7ef8c96b4037a74bfc88c279315cc06a37bbe10277d9c99",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:17:04.904Z"
+ },
+ "/labs/tractor-large.jpg": {
+  "url": "/labs/tractor-large.jpg",
+  "w": 1024,
+  "h": 716,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1024
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1024
+  ],
+  "originalBytes": 298691,
+  "optimizedBytes": 182296,
+  "webpBytes": 701598,
+  "avifBytes": 403130,
+  "originalHash": "66a7dc13b586b13060a14d310a31d0c24e746357387cc9037a5dd87729b92712",
+  "optimizedHash": "c7ac89e6444c599bfb9eebcc2df68a335062ae4d519b5c124526efc58a128aff",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:17:03.329Z"
+ },
+ "/labs/tractor-medium.jpg": {
+  "url": "/labs/tractor-medium.jpg",
+  "w": 1280,
+  "h": 892,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "originalBytes": 506454,
+  "optimizedBytes": 216550,
+  "webpBytes": 870862,
+  "avifBytes": 468837,
+  "originalHash": "a76b6bca06bbcd44850e5de105842e8351960bb62f7e7e641d876c8b5abd5826",
+  "optimizedHash": "a7a4478da7ea375b5c8ded2f3479c06c40d1b8ac7e0741d5d9eb3e3848018c73",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:17:06.801Z"
+ },
+ "/labs/tractor-plow.jpg": {
+  "url": "/labs/tractor-plow.jpg",
+  "w": 1024,
+  "h": 683,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1024
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1024
+  ],
+  "originalBytes": 242028,
+  "optimizedBytes": 141272,
+  "webpBytes": 544342,
+  "avifBytes": 284695,
+  "originalHash": "6f77e6ed6dc1d9453d2c58c5fdcb7692c46b211ff79ebbf11a82f8051ddc31a5",
+  "optimizedHash": "280dc7e11726c5c339d712664db74df027122685fc2023fd503c984a1001e637",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:17:06.002Z"
+ },
+ "/labs/tractor-pto.jpg": {
+  "url": "/labs/tractor-pto.jpg",
+  "w": 1280,
+  "h": 799,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "originalBytes": 415846,
+  "optimizedBytes": 219322,
+  "webpBytes": 885026,
+  "avifBytes": 503992,
+  "originalHash": "4cc585434a35c31ab99504b5baba42382edbae39cc298c9c8d019e0488ecdc67",
+  "optimizedHash": "5805249f0dc51bfe522f89c3b480640a0e8f627eacb04f3bec935bb6127b709f",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:17:11.136Z"
+ },
+ "/labs/tractor-small.jpg": {
+  "url": "/labs/tractor-small.jpg",
+  "w": 1024,
+  "h": 683,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1024
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1024
+  ],
+  "originalBytes": 293944,
+  "optimizedBytes": 185066,
+  "webpBytes": 756654,
+  "avifBytes": 404076,
+  "originalHash": "f82dd633053aa818b2cc234e800a245f91dbdf9ea238e8f3a4cc4b94e8264deb",
+  "optimizedHash": "317873ba0e86a9919e4f80c9396d5a33342dbae05671edb15dcf8eb3fd2b29d0",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:17:11.200Z"
+ },
+ "/labs/tractor-wheels.jpg": {
+  "url": "/labs/tractor-wheels.jpg",
+  "w": 800,
+  "h": 780,
+  "widths": [
+   320,
+   480,
+   640,
+   800
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800
+  ],
+  "originalBytes": 165649,
+  "optimizedBytes": 103391,
+  "webpBytes": 256270,
+  "avifBytes": 147110,
+  "originalHash": "5280dbf38ceeab88991e37618c90a569247d41cf72aba8c2f7d611f3f5ac66a4",
+  "optimizedHash": "3ed93edb3e1ac7ab25586b0b51573dde97d3ca79ae6c992086b16dadda340e3f",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:17:09.691Z"
+ },
+ "/labs/water-bore-well-pump.jpg": {
+  "url": "/labs/water-bore-well-pump.jpg",
+  "w": 1138,
+  "h": 1280,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1138
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1138
+  ],
+  "originalBytes": 550328,
+  "optimizedBytes": 330328,
+  "webpBytes": 1219904,
+  "avifBytes": 641676,
+  "originalHash": "7bcf2a9c4685b198dd34e1ec39cbdc96522007e6f83e446f51c0d6a2d4787569",
+  "optimizedHash": "7d4ca3bf6edaf297f8fc87829b766c42efa27549cc19dacb0a016d3a683f2e08",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:17:15.507Z"
+ },
+ "/labs/water-canal-bangladesh.jpg": {
+  "url": "/labs/water-canal-bangladesh.jpg",
+  "w": 960,
+  "h": 720,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960
+  ],
+  "originalBytes": 345627,
+  "optimizedBytes": 172159,
+  "webpBytes": 574090,
+  "avifBytes": 290481,
+  "originalHash": "6af0091da06cca4d38c5871a471eb1b020928b3b2df201bcdeb09f11d1a9b88d",
+  "optimizedHash": "b759e8e4ee1fa11309784f4757a47dd022ec5b8b91b18dad794aefe5e284c0f4",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:17:15.674Z"
+ },
+ "/labs/water-pump-centrifugal.jpg": {
+  "url": "/labs/water-pump-centrifugal.jpg",
+  "w": 1200,
+  "h": 831,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200
+  ],
+  "originalBytes": 142157,
+  "optimizedBytes": 81368,
+  "webpBytes": 194748,
+  "avifBytes": 120916,
+  "originalHash": "a443ccc4b729c0ce1ea5b8b675b85d509bb959946a45af254d62332080f2ae95",
+  "optimizedHash": "5f523c80ec3f1f94da8bc6fcc6824391a20dc20598a15c342ab87ffdd92cbebe",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:17:15.586Z"
+ },
+ "/labs/water-pump-station.jpg": {
+  "url": "/labs/water-pump-station.jpg",
+  "w": 1200,
+  "h": 541,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200
+  ],
+  "originalBytes": 180077,
+  "optimizedBytes": 118540,
+  "webpBytes": 348408,
+  "avifBytes": 199629,
+  "originalHash": "83f57e55228bd50dc26465c376ebbb1eaf7506a59784536c2ec2f617f912eb09",
+  "optimizedHash": "c49d3e57f16b808e417d48c83d59e567206d7cdcb01ee2c590c3b4564e30c39c",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:17:15.549Z"
+ },
+ "/labs/water-pump-submersible.jpg": {
+  "url": "/labs/water-pump-submersible.jpg",
+  "w": 720,
+  "h": 1200,
+  "widths": [
+   320,
+   480,
+   640,
+   720
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   720
+  ],
+  "originalBytes": 106740,
+  "optimizedBytes": 58676,
+  "webpBytes": 101010,
+  "avifBytes": 83799,
+  "originalHash": "a2438fece31dd6048bcbd5ffff18af76969e1bf87449b953d599f296a3d526cd",
+  "optimizedHash": "a70d3e9a1095fcbed797043b14a7ab898399d6ba814220a7bfe96ca1ff430123",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:17:17.949Z"
+ },
+ "/labs/water-rain-tank-rajasthan.jpg": {
+  "url": "/labs/water-rain-tank-rajasthan.jpg",
+  "w": 1200,
+  "h": 900,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200
+  ],
+  "originalBytes": 151415,
+  "optimizedBytes": 122427,
+  "webpBytes": 323898,
+  "avifBytes": 233287,
+  "originalHash": "46ce01f75b74a50befa4e56727bc0cf1018b69a45ff5d95b620dcd6bcde8bd2c",
+  "optimizedHash": "2198b7cfbeaf58a4bbf2199d1cd31d66010c41d05d475b8098b008b8a5d0e8c1",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:17:19.186Z"
+ },
+ "/labs/water-sabarmati-reservoir.jpg": {
+  "url": "/labs/water-sabarmati-reservoir.jpg",
+  "w": 1200,
+  "h": 900,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200
+  ],
+  "originalBytes": 69934,
+  "optimizedBytes": 52541,
+  "webpBytes": 124128,
+  "avifBytes": 91092,
+  "originalHash": "f9af95908adc88f0823b2f4b85584f503d36bbe65698a6a501ca06e11d42eff8",
+  "optimizedHash": "782d8d98270351b3efef9339fa34f66283e1718f65334006f12a15b51e107576",
+  "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
+  "updatedAt": "2026-12-20T11:17:18.625Z"
+ },
+ "/modules/computer-fundamentals.jpg": {
+  "url": "/modules/computer-fundamentals.jpg",
+  "w": 1200,
+  "h": 675,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200
+  ],
+  "originalBytes": 551658,
+  "optimizedBytes": 52218,
+  "webpBytes": 86874,
+  "avifBytes": 57499,
+  "originalHash": "8303bc4b4fc7566ab5c0b37efaf4c096623778328da916f1518050625e944246",
+  "optimizedHash": "d4535dce0fd5a78c2077433247730997132b812b3439ed5fd233d23039c86026",
+  "signature": "a2b67166ba03451a7dc7c304ccd477f98a0605a3075e0537fc2fedca52a162b5",
+  "updatedAt": "2026-12-20T11:17:18.361Z"
+ },
+ "/og-certificate.png": {
+  "url": "/og-certificate.png",
+  "w": 1200,
+  "h": 630,
+  "widths": [],
+  "avif": [],
+  "originalBytes": 293518,
+  "optimizedBytes": 92021,
+  "webpBytes": 0,
+  "avifBytes": 0,
+  "originalHash": "0fd74c718a5e693258ec6e611665765764ca8b4d946b7f5ff3d0ed8cd915f914",
+  "optimizedHash": "c0aa0b97b8b7529e6696c10a7ce02aeaac9b1d71c181b642ce85961840a8a438",
+  "signature": "4ee358781216f48417d74381bf26a60745ec0eb7f788510153873e815e2d8b9f",
+  "updatedAt": "2026-12-20T11:17:18.931Z"
+ }
+}
