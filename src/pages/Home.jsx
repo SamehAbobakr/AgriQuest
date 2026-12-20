@@ -33,10 +33,15 @@ const FEATURES = [
 // the home page (`/?tab=rooms`, `/?tab=modules`, `/?tab=roadmap`) are forwarded to `/learn` with the tab kept.
 export default function Home() {
   const loc = useLocation();
+  const { user, ready } = useAuth();
   const tab = new URLSearchParams(loc.search).get('tab');
   if (loc.pathname === '/' && (tab === 'rooms' || tab === 'modules' || tab === 'roadmap')) {
     return <Navigate to={`/learn${loc.search}`} replace />;
   }
+  // Signed-in learners go straight to their dashboard instead of the public intro page.
+  // Wait for the session check first so visitors who are signed in never see a flash of the public page.
+  if (!ready) return <p className="page-loading" role="status" aria-live="polite">جار التحميل…</p>;
+  if (user) return <Navigate to="/dashboard" replace />;
   return <HomePage />;
 }
 
