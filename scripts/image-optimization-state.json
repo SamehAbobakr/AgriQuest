@@ -298,7 +298,7 @@
  "/labs/factory-washing.jpg": {
   "url": "/labs/factory-washing.jpg",
   "w": 768,
-  "h": 1280,
+  "h": 580,
   "widths": [
    320,
    480,
@@ -311,14 +311,14 @@
    640,
    768
   ],
-  "originalBytes": 505361,
-  "optimizedBytes": 151461,
-  "webpBytes": 452768,
-  "avifBytes": 216322,
-  "originalHash": "01d4692f6a97d5f208e4457c1002b8a3f1d1e78891ac94b5882fe9d668659b16",
-  "optimizedHash": "f467ebd044625f602145a68a3f62973118fbfe2ac82e5234ba2e875d8feac0ad",
+  "originalBytes": 174373,
+  "optimizedBytes": 77727,
+  "webpBytes": 213170,
+  "avifBytes": 114468,
+  "originalHash": "a587144f2671d32335c90b9b530c8e5a3ee021510b0d5f4a97243b83724ff6ef",
+  "optimizedHash": "9bfd76ae97ae6de1384eae65fb1f9806332906ace170aca6a4e3723b44981d11",
   "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
-  "updatedAt": "2026-12-20T11:16:49.561Z"
+  "updatedAt": "2026-12-23T16:29:47.095Z"
  },
  "/labs/livestock-cows.jpg": {
   "url": "/labs/livestock-cows.jpg",
