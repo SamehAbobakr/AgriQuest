@@ -18,10 +18,11 @@ const ACCESS = [{ value: 'open', label: 'متاح' }, { value: 'unavailable', la
 const REC = { easy: 20, medium: 40, hard: 80, insane: 150 };
 
 // same-named items (e.g. two «الأساسيات») are told apart by their parent
-const specLabel = (r) => `${r.domains?.name_ar ? `${r.domains.name_ar} › ` : ''}${r.name_ar}${r.is_foundation ? ' (أساسيات)' : ''}`;
-const pathFull = (r) => `${r.specializations?.domains?.name_ar ? `${r.specializations.domains.name_ar} › ` : ''}${r.specializations?.name_ar ? `${r.specializations.name_ar} › ` : ''}${r.name_ar}`;
-const SPEC_SEL = 'id,name_ar,is_foundation,domains(name_ar)';
-const PATH_SEL = 'id,name_ar,specializations(name_ar,domains(name_ar))';
+const DRAFT = (r) => (r.published === false ? ' (مسودة)' : '');
+const specLabel = (r) => `${r.domains?.name_ar ? `${r.domains.name_ar} › ` : ''}${r.name_ar}${r.is_foundation ? ' (أساسيات)' : ''}${DRAFT(r)}`;
+const pathFull = (r) => `${r.specializations?.domains?.name_ar ? `${r.specializations.domains.name_ar} › ` : ''}${r.specializations?.name_ar ? `${r.specializations.name_ar} › ` : ''}${r.name_ar}${DRAFT(r)}`;
+const SPEC_SEL = 'id,name_ar,is_foundation,published,domains(name_ar)';
+const PATH_SEL = 'id,name_ar,published,specializations(name_ar,domains(name_ar))';
 
 
 function RecalcButton() {
@@ -81,11 +82,13 @@ const COND = [['rooms_joined', 'عدد الغرف المنضم إليها'], ['r
   ['hard_rooms_completed', 'غرف صعبة/مجنونة مكتملة'], ['paths_completed', 'مسارات مكتملة'], ['streak_days', 'أطول سلسلة أيام متتالية'], ['active_days', 'إجمالي أيام النشاط'], ['level_reached', 'الوصول إلى مستوى'], ['xp_reached', 'الوصول إلى XP'],
   ['task_completed', 'إكمال مهمة محددة (اكتب عنوانها في «عنوان المهمة المطلوبة»)']].map(([value, label]) => ({ value, label }));
 const SECTIONS = {
-  domains: { title: 'المجالات', table: 'domains', label: (r) => `${r.name_ar} (${r.slug})`, defaults: { position: 0 }, fields: [slug, { key: 'name_ar', label: 'الاسم', required: true }, pos] },
-  specializations: { title: 'التخصصات', table: 'specializations', order: 'name_ar', select: '*,domains(name_ar)', label: specLabel, defaults: { is_foundation: false },
-    fields: [{ key: 'domain_id', label: 'المجال', type: 'select', required: true, optionsFrom: { table: 'domains', label: (r) => `${r.name_ar} (${r.slug})`, order: 'position' } }, slug, { key: 'name_ar', label: 'الاسم', required: true },
-      { key: 'is_foundation', label: 'مجموعة أساسيات', type: 'checkbox', help: 'فعلها ليظهر هذا التخصص تحت المجال مباشرة كـ«الأساسيات». التخصصات العادية تظهر بعدها في قائمة الاختيار.' }] },
-  paths: { title: 'المسارات', table: 'paths', select: '*,specializations(name_ar,domains(name_ar))', label: (r) => `${pathFull(r)}${r.published ? '' : ' (مسودة)'}`, defaults: { position: 0, published: false, difficulty: 'easy', access_status: 'open' },
+  domains: { title: 'المجالات', table: 'domains', label: (r) => `${r.name_ar} (${r.slug})${DRAFT(r)}`, defaults: { position: 0, published: false },
+    fields: [slug, { key: 'name_ar', label: 'الاسم', required: true }, pos, { key: 'published', label: 'منشور', type: 'checkbox', help: 'إلغاء النشر يخفي المجال ومساراتِه عن المتعلمين دون حذف أي شيء.' }] },
+  specializations: { title: 'التخصصات', table: 'specializations', order: 'name_ar', select: '*,domains(name_ar)', label: specLabel, defaults: { is_foundation: false, published: false },
+    fields: [{ key: 'domain_id', label: 'المجال', type: 'select', required: true, optionsFrom: { table: 'domains', label: (r) => `${r.name_ar} (${r.slug})${DRAFT(r)}`, order: 'position' } }, slug, { key: 'name_ar', label: 'الاسم', required: true },
+      { key: 'is_foundation', label: 'مجموعة أساسيات', type: 'checkbox', help: 'فعلها ليظهر هذا التخصص تحت المجال مباشرة كـ«الأساسيات». التخصصات العادية تظهر بعدها في قائمة الاختيار.' },
+      { key: 'published', label: 'منشور', type: 'checkbox', help: 'إلغاء النشر يخفي التخصص ومساراتِه عن المتعلمين دون حذف أي شيء.' }] },
+  paths: { title: 'المسارات', table: 'paths', select: '*,specializations(name_ar,domains(name_ar))', label: pathFull, defaults: { position: 0, published: false, difficulty: 'easy', access_status: 'open' },
     fields: [{ key: 'specialization_id', label: 'التخصص', type: 'select', required: true, optionsFrom: { table: 'specializations', select: SPEC_SEL, label: specLabel, order: 'name_ar' } }, slug,
       { key: 'name_ar', label: 'الاسم', required: true }, { key: 'description', label: 'الوصف', type: 'textarea' }, { key: 'cover_url', label: 'الغلاف', type: 'image' },
       { key: 'certificate_url', label: 'صورة بطاقة الشهادة في خريطة المسارات', type: 'image', help: 'تظهر كصورة مصغرة في بطاقة «شهادة: ...» بخريطة المسارات فقط. لا تغيّر شكل الشهادة نفسها ولا معاينتها في صفحة المسار — تصميم الشهادة يتحكم فيه قسم «تصميم الشهادة». اتركها فارغة لأيقونة الدرع.' },

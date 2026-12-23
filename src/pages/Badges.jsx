@@ -4,6 +4,7 @@ import { ArrowRight, ChevronDown } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { RARITY } from '../lib/badgeIcons';
 import BadgeEmblem from '../components/BadgeEmblem';
+import PageLoader from '../components/PageLoader';
 
 const fmtPct = (n) => `${Number(n).toLocaleString('ar-EG', { maximumFractionDigits: 1 })}٪`;
 
@@ -48,7 +49,7 @@ export default function Badges() {
   }, [shown]);
   const earned = list.filter((b) => b.awarded_at).length;
 
-  if (p === undefined) return <p className="muted">جار التحميل…</p>;
+  if (p === undefined) return <PageLoader />;
   if (!p) return <p className="err">لا يوجد مستخدم بهذا الاسم.</p>;
 
   return (<div className="bd-page">

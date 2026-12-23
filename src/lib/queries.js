@@ -15,26 +15,54 @@ export const TTL = {
 
 // Columns of the published-room catalogue shared by the landing page rooms tab and the dashboard.
 const ROOM_CATALOG_COLS = 'id,slug,title,description,cover_url,difficulty,est_minutes,path_id,position,created_at,published';
+// Publication is inherited down the catalogue tree: a path is public only when its specialization and
+// that specialization's domain are published too. Admin reads bypass RLS, so filter explicitly as well.
+const PATH_PARENT_COLS = 'specializations(id,published,domain_id,domains(id,published))';
+
+const specIsPublic = (sp) => !!sp
+  && sp.published !== false
+  && (!sp.domain_id || (!!sp.domains && sp.domains.published !== false));
+const pathIsPublic = (p) => !p?.specializations || specIsPublic(p.specializations);
 
 export const getLevels = () =>
   cachedQuery('levels', TTL.STATIC, () => supabase.from('levels').select('*').order('level'));
 
 export const getPublishedPaths = () =>
-  cachedQuery('paths:published', TTL.CONTENT, () =>
-    supabase.from('paths').select('id,slug,name_ar,description,cover_url,difficulty,position,published').eq('published', true).order('position'));
+  cachedQuery('paths:published', TTL.CONTENT, async () => {
+    const res = await supabase.from('paths')
+      .select(`id,slug,name_ar,description,cover_url,difficulty,position,published,${PATH_PARENT_COLS}`)
+      .eq('published', true).order('position');
+    if (res.error || !Array.isArray(res.data)) return res;
+    return { ...res, data: res.data.filter(pathIsPublic).map(({ specializations: _sp, ...p }) => p) };
+  });
 
 export const getRoadmapPaths = () =>
-  cachedQuery('paths:roadmap', TTL.CONTENT, () =>
-    supabase.from('paths')
-      .select('id,slug,name_ar,description,cover_url,certificate_url,difficulty,access_status,position,specializations(id,name_ar,is_foundation,domains(id,name_ar,position))')
-      .eq('published', true).order('position'));
+  cachedQuery('paths:roadmap', TTL.CONTENT, async () => {
+    const res = await supabase.from('paths')
+      .select('id,slug,name_ar,description,cover_url,certificate_url,difficulty,access_status,position,specializations(id,name_ar,is_foundation,published,domain_id,domains(id,name_ar,position,published))')
+      .eq('published', true).order('position');
+    if (res.error || !Array.isArray(res.data)) return res;
+    return { ...res, data: res.data.filter(pathIsPublic) };
+  });
 
 export const getDomains = () =>
-  cachedQuery('domains', TTL.STATIC, () => supabase.from('domains').select('id,name_ar,position'));
+  cachedQuery('domains', TTL.STATIC, () =>
+    supabase.from('domains').select('id,name_ar,position').eq('published', true));
 
 export const getSpecializations = () =>
-  cachedQuery('specializations', TTL.STATIC, () =>
-    supabase.from('specializations').select('id,name_ar,is_foundation,domains(id,name_ar,position)'));
+  cachedQuery('specializations', TTL.STATIC, async () => {
+    const res = await supabase.from('specializations')
+      .select('id,name_ar,is_foundation,published,domain_id,domains(id,name_ar,position,published)')
+      .eq('published', true);
+    if (res.error || !Array.isArray(res.data)) return res;
+    return {
+      ...res,
+      data: res.data.filter(specIsPublic).map(({ published: _p, domain_id: _d, domains, ...sp }) => ({
+        ...sp,
+        ...(domains ? { domains: { id: domains.id, name_ar: domains.name_ar, position: domains.position } } : {}),
+      })),
+    };
+  });
 
 export const getRoomsCatalog = () =>
   cachedQuery('rooms:catalog', TTL.CONTENT, () =>
@@ -52,8 +80,11 @@ export const getRoomReleases = () =>
       .limit(20));
 
 export const getModulePaths = () =>
-  cachedQuery('modules:paths', TTL.CONTENT, () =>
-    supabase.from('paths').select('id,slug,name_ar,position').eq('published', true));
+  cachedQuery('modules:paths', TTL.CONTENT, async () => {
+    const res = await supabase.from('paths').select(`id,slug,name_ar,position,${PATH_PARENT_COLS}`).eq('published', true);
+    if (res.error || !Array.isArray(res.data)) return res;
+    return { ...res, data: res.data.filter(pathIsPublic).map(({ specializations: _sp, ...p }) => p) };
+  });
 
 export const getPublishedModules = () =>
   cachedQuery('modules:published', TTL.CONTENT, () =>

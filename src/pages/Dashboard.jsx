@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { supabase, DIFFICULTY, fmtMinutes } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
+import PageLoader from '../components/PageLoader';
 import { Bars, Thumb } from '../components/ui';
 import { levelName } from '../lib/plural';
 import { rankName } from '../lib/ranks';
@@ -230,7 +231,7 @@ export default function Dashboard() {
     <p className="muted">إن كان السبب «لا يوجد صف»، نفذ في SQL Editor:</p>
     <pre dir="ltr" style={{ whiteSpace: 'pre-wrap', fontSize: '.8rem' }}>{`insert into profiles(id, username) values ('${user?.id}', 'user_${String(user?.id).slice(0, 8)}') on conflict do nothing;`}</pre>
     <div className="row" style={{ justifyContent: 'flex-start' }}><button className="btn" onClick={refreshProfile}>إعادة المحاولة</button><button className="btn ghost" onClick={signOut}>تسجيل الخروج</button></div></div>);
-  if (!profile) return <p className="muted">جار التحميل…</p>;
+  if (!profile) return <PageLoader />;
 
   const lvlNum = profile.level ?? 1;
   const curLevel = levels.find((l) => l.level === lvlNum);

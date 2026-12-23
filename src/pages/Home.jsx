@@ -11,6 +11,7 @@ import SiteFooter from '../components/SiteFooter';
 import { useAuth } from '../context/AuthContext';
 import { modulesLabel, roomsLabel, levelName } from '../lib/plural';
 import { DIFFS } from '../components/LearnCards';
+import PageLoader from '../components/PageLoader';
 
 const DIFF_LABEL = { easy: 'سهل', medium: 'متوسط', hard: 'صعب', insane: 'مجنون' };
 const diffLabel = (d) => DIFF_LABEL[d] || DIFF_LABEL.easy;
@@ -40,7 +41,7 @@ export default function Home() {
   }
   // Signed-in learners go straight to their dashboard instead of the public intro page.
   // Wait for the session check first so visitors who are signed in never see a flash of the public page.
-  if (!ready) return <p className="page-loading" role="status" aria-live="polite">جار التحميل…</p>;
+  if (!ready) return <PageLoader />;
   if (user) return <Navigate to="/dashboard" replace />;
   return <HomePage />;
 }

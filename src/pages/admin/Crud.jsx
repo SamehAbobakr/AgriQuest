@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { uploadImage } from '../../lib/upload';
+import { invalidateCache } from '../../lib/dataCache';
 import RichEditor from './RichEditor';
 import QuestionsEditor from './QuestionsEditor';
+
+const PUBLISH_MIGRATION_MSG = 'عمود النشر غير متاح بعد. نفّذ ملف supabase/migrations/060_publish_domains_specializations.sql في Supabase SQL Editor أولا.';
+const isMissingPublishedColumn = (er) => er?.code === '42703' && /published/i.test(er?.message || '');
 
 export function ImageField({ value, onChange }) {
   const [state, setState] = useState('');
@@ -20,6 +24,8 @@ const blank = (fields, d) => Object.fromEntries(fields.map((f) => [f.key, d?.[f.
 export default function Crud({ table, fields, pk = 'id', order = 'position', label, defaults, scope, extraLoad, extraSave, onFieldChange, noDelete, toolbar, filter, select = '*' }) {
   const [rows, setRows] = useState(null); const [opts, setOpts] = useState({}); const [scopeVal, setScopeVal] = useState('');
   const [form, setForm] = useState(null); const [editing, setEditing] = useState(null); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
+  const [pubBusy, setPubBusy] = useState(null);
+  const hasPublished = fields.some((f) => f.key === 'published' && !f.virtual);
 
   useEffect(() => {
     const srcs = [...fields.filter((f) => f.optionsFrom), ...(scope ? [scope] : [])];
@@ -63,14 +69,32 @@ export default function Crud({ table, fields, pk = 'id', order = 'position', lab
       const q = editing ? supabase.from(table).update(payload).eq(pk, editing[pk]) : supabase.from(table).insert(payload);
       const { data, error } = await q.select().single(); if (error) throw error;
       if (extraSave) await extraSave(data, form);
-      setForm(null); await load();
+      setForm(null); invalidateCache(); await load();
     } catch (er) {
-      setMsg(er.code === '23505' ? 'القيمة مكررة (غالبا الـ slug أو الرقم)' : er.message?.includes('cycle') ? 'هذا المتطلب يسبب حلقة مغلقة بين الغرف' : er.message);
+      setMsg(isMissingPublishedColumn(er) ? PUBLISH_MIGRATION_MSG : er.code === '23505' ? 'القيمة مكررة (غالبا الـ slug أو الرقم)' : er.message?.includes('cycle') ? 'هذا المتطلب يسبب حلقة مغلقة بين الغرف' : er.message);
     } finally { setBusy(false); }
   }
   async function remove(row) {
     if (!window.confirm('حذف نهائي؟ سيحذف كل ما يرتبط به.')) return;
-    const { error } = await supabase.from(table).delete().eq(pk, row[pk]); if (error) setMsg('تعذر الحذف'); else load();
+    const { error } = await supabase.from(table).delete().eq(pk, row[pk]);
+    if (error) setMsg('تعذر الحذف'); else { invalidateCache(); load(); }
+  }
+  async function togglePublished(row) {
+    const next = !row.published;
+    setMsg(''); setPubBusy(row[pk]);
+    try {
+      const { error } = await supabase.from(table).update({ published: next }).eq(pk, row[pk]);
+      if (error) {
+        setMsg(isMissingPublishedColumn(error) ? PUBLISH_MIGRATION_MSG : 'تعذر تحديث حالة النشر');
+        return;
+      }
+      invalidateCache();
+      setRows((list) => (list || []).map((x) => (x[pk] === row[pk] ? { ...x, published: next } : x)));
+    } catch {
+      setMsg('تعذر تحديث حالة النشر');
+    } finally {
+      setPubBusy(null);
+    }
   }
   function control(f) {
     const v = form[f.key]; const c = { id: `f-${f.key}`, required: f.required, disabled: f.lockOnEdit && !!editing };
@@ -80,7 +104,7 @@ export default function Crud({ table, fields, pk = 'id', order = 'position', lab
       case 'rich': return <RichEditor id={c.id} value={v} onChange={(x) => setF(f.key, x)} />;
       case 'questions': return <QuestionsEditor value={v} onChange={(x) => setF(f.key, x)} />;
       case 'select': return <select {...c} value={v ?? ''} onChange={on}><option value="">—</option>{(f.options || opts[f.key] || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>;
-      case 'checkbox': return <input type="checkbox" checked={!!v} onChange={(e) => setF(f.key, e.target.checked)} />;
+      case 'checkbox': return <input {...c} type="checkbox" checked={!!v} onChange={(e) => setF(f.key, e.target.checked)} />;
       case 'multi': return <div className="checks">{(opts[f.key] || []).filter((o) => o.value !== editing?.id).map((o) => (
         <label key={o.value} className="inline"><input type="checkbox" checked={v.includes(o.value)} onChange={(e) => setF(f.key, e.target.checked ? [...v, o.value] : v.filter((x) => x !== o.value))} />{o.label}</label>))}</div>;
       case 'image': return <ImageField value={v} onChange={(x) => setF(f.key, x)} />;
@@ -98,8 +122,10 @@ export default function Crud({ table, fields, pk = 'id', order = 'position', lab
     {rows?.length === 0 && <p className="muted">لا توجد عناصر بعد. اضغط «إضافة» للبدء.</p>}
     <ul className="list">{rows?.map((r) => (<li key={r[pk]} className="card row">
       <span>{label(r)}</span>
-      <span className="acts"><button className="btn ghost" onClick={() => open(r)}>تعديل</button>
-        {!noDelete && <button className="btn ghost danger" onClick={() => remove(r)}>حذف</button>}</span></li>))}</ul>
+      <span className="acts">
+        {hasPublished && <button type="button" className="btn ghost pub-toggle" disabled={pubBusy === r[pk]} onClick={() => togglePublished(r)} title={`${r.published ? 'إلغاء نشر' : 'نشر'}: ${label(r)}`}>{pubBusy === r[pk] ? 'جارٍ…' : r.published ? 'إلغاء النشر' : 'نشر'}</button>}
+        <button type="button" className="btn ghost" onClick={() => open(r)}>تعديل</button>
+        {!noDelete && <button type="button" className="btn ghost danger" onClick={() => remove(r)}>حذف</button>}</span></li>))}</ul>
     {form && (<form className="card form" onSubmit={save}>
       <h3>{editing ? 'تعديل' : 'إضافة'}</h3>
       {fields.map((f) => (<div key={f.key} className="field"><label htmlFor={`f-${f.key}`}>{f.label}</label>{control(f)}{f.help && <small className="muted">{f.help}</small>}</div>))}

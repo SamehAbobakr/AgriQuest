@@ -150,6 +150,51 @@ describe('Room single-answer letter limit', () => {
     expect(task.textContent).not.toContain('عدد الحروف');
   });
 
+  it('sizes the placeholder dashes from the answer letter count and keeps custom hint text', async () => {
+    state.question = { ...QUESTION, placeholder: '________', letter_count: 3, letter_counts: [3] };
+    let view = await renderRoom();
+    let task = view.container.querySelector('.task');
+    expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', '___');
+    view.unmount();
+
+    state.question = { ...QUESTION, placeholder: '', letter_count: 5, letter_counts: [5] };
+    view = await renderRoom();
+    task = view.container.querySelector('.task');
+    expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', '_____');
+    view.unmount();
+
+    state.question = { ...QUESTION, placeholder: 'اكتب الاسم بالإنجليزية', letter_count: 3, letter_counts: [3] };
+    view = await renderRoom();
+    task = view.container.querySelector('.task');
+    expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', 'اكتب الاسم بالإنجليزية');
+  });
+
+  it('formats typed and saved answers to upper/lower case per the correct answer', async () => {
+    state.question = { ...QUESTION, answer_case: 'upper', placeholder: '', letter_count: 3, letter_counts: [3] };
+    let view = await renderRoom();
+    let task = view.container.querySelector('.task');
+    let input = within(task).getByLabelText('إجابة السؤال 1');
+    fireEvent.change(input, { target: { value: 'ssd' } });
+    expect(input).toHaveValue('SSD');
+    expect(within(task).getByRole('button', { name: 'تحقق' })).toBeEnabled();
+    view.unmount();
+
+    state.question = { ...QUESTION, answer_case: 'lower', letter_count: 3, letter_counts: [3] };
+    view = await renderRoom();
+    task = view.container.querySelector('.task');
+    input = within(task).getByLabelText('إجابة السؤال 1');
+    fireEvent.change(input, { target: { value: 'SSD' } });
+    expect(input).toHaveValue('ssd');
+    view.unmount();
+
+    state.solved = true;
+    state.savedAnswer = 'Ssd';
+    state.question = { ...QUESTION, answer_case: 'upper', letter_count: 3, letter_counts: [3] };
+    view = await renderRoom();
+    task = view.container.querySelector('.task');
+    expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveValue('SSD');
+  });
+
   it('derives the single cap from letter_counts when letter_count is absent and shows the server mismatch message', async () => {
     state.question = {
       ...QUESTION, id: 'q2', prompt: 'ما اسم الطلمبة التي تُغمر داخل الماء في البئر أو الخزان؟',

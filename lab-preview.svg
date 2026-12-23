@@ -1,0 +1,46 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="760" height="540" viewBox="0 0 760 540">
+<defs>
+<pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#dbece0"/></pattern>
+<linearGradient id="green" x2="1" y2="1"><stop stop-color="#348658"/><stop offset="1" stop-color="#175637"/></linearGradient>
+</defs>
+<rect width="760" height="540" rx="24" fill="#edf4ef"/>
+<rect x="22" y="20" width="716" height="500" rx="20" fill="white" stroke="#d5e5d9"/>
+<path d="M42 20H718Q738 20 738 40V112H22V40Q22 20 42 20" fill="url(#dots)"/>
+<rect x="658" y="39" width="52" height="52" rx="16" fill="url(#green)"/>
+<g stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M679 51h12m-10 0v12l-10 17q-2 4 3 4h22q5 0 3-4l-10-17V51m-13 23h18"/></g>
+<g font-family="Arial, sans-serif" text-anchor="start" direction="rtl">
+<text x="643" y="54" font-size="13" font-weight="bold" fill="#26764a">مختبر AgriQuest</text>
+<text x="643" y="86" font-size="26" font-weight="bold" fill="#18382b">تجربة الري بالطاقة الشمسية</text>
+<rect x="42" y="48" width="85" height="30" rx="15" fill="#eff8f1" stroke="#c9e3d0"/>
+<text x="85" y="68" text-anchor="middle" direction="ltr" font-size="14" font-weight="bold" fill="#23683f">50 XP</text>
+<path d="M22 112H738V151H22Z" fill="#f4f9f5"/>
+<circle cx="705" cy="132" r="7" fill="#dceee1"/><circle cx="705" cy="132" r="4" fill="#3a975e"/>
+<text x="690" y="138" font-size="14" fill="#486354">المختبر جاهز للتجربة</text>
+<text x="708" y="186" font-size="17" font-weight="bold" fill="#18382b">حرّك الشمس ثم شغّل المضخة</text>
+</g>
+<rect x="46" y="199" width="668" height="178" rx="12" fill="#d9edf6"/>
+<circle cx="575" cy="232" r="20" fill="#ffc95c"/>
+<path d="M46 300Q180 260 320 296T570 284T714 295V326H46Z" fill="#9bb581"/>
+<path d="M46 316Q240 295 410 310T714 300V377H46Z" fill="#b08258"/>
+<g fill="#537f36" stroke="#537f36" stroke-width="3">
+<path d="M94 347v-24m0 12q-15-13-18-8 2 12 18 12m0-6q13-15 19-10-3 12-19 15"/>
+<path d="M153 347v-24m0 12q-15-13-18-8 2 12 18 12m0-6q13-15 19-10-3 12-19 15"/>
+<path d="M212 347v-24m0 12q-15-13-18-8 2 12 18 12m0-6q13-15 19-10-3 12-19 15"/>
+</g>
+<path d="M88 351H361V329H444" fill="none" stroke="#596e71" stroke-width="8" stroke-linejoin="round"/>
+<path d="M88 351H361V329H444" fill="none" stroke="#52b5d9" stroke-width="3" stroke-dasharray="8 5"/>
+<rect x="388" y="309" width="65" height="29" rx="12" fill="#277c80"/>
+<path d="M476 325V287M565 325V287" stroke="#657774" stroke-width="7"/>
+<path d="M475 257H591L572 302H456Z" fill="#96a8ae"/>
+<path d="M480 261H585L570 296H464Z" fill="#244e83"/>
+<g stroke="#8fb7e5" stroke-width="1.5"><path d="M507 261l-16 35m43-35-16 35m43-35-16 35m-75-23h110m-115 12h110"/></g>
+<g font-family="Arial, sans-serif" direction="rtl" text-anchor="start">
+<text x="708" y="408" font-size="15" fill="#486354">وقت اليوم</text>
+<rect x="48" y="423" width="658" height="5" rx="3" fill="#d6e6db"/>
+<rect x="380" y="423" width="326" height="5" rx="3" fill="#25784d"/>
+<circle cx="380" cy="426" r="9" fill="#25784d" stroke="white" stroke-width="2"/>
+<rect x="514" y="454" width="192" height="42" rx="10" fill="#25784d"/>
+<text x="610" y="481" text-anchor="middle" font-size="16" font-weight="bold" fill="white">شغّل المضخة</text>
+</g>
+</svg>
+

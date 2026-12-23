@@ -1,26 +1,41 @@
-import { Check } from 'lucide-react';
+import { Check, FlaskConical, Sparkles, Lightbulb, Trophy } from 'lucide-react';
 import { WIDGETS } from './widgets';
 import { LAB_TYPES } from '../../lib/labs';
 import FlagBox from '../FlagBox';
+import './lab-studio.css';
 
 export const labInit = (task) => WIDGETS[task.lab_type]?.init(task.lab_config);
 
-// The interactive part of a lab. Lives in the right-hand console; state is owned by the Room page.
 export default function LabConsole({ task, solved, val, set, res, busy, onSend }) {
   const W = WIDGETS[task.lab_type];
-  if (!W) return <p className="err">نوع اللاب غير مدعوم.</p>;
-  return (<div className="lab-box">
-    <div className="lh">{LAB_TYPES[task.lab_type]} <span className="chip">{task.points} XP</span></div>
-    <div className="lbody">
-      {solved && <div className="note-ok" role="status">{task.lab_config?.flag ? <><strong>✓ تم حل هذا المختبر.</strong> أُدخل العلم في خانة الإجابة بالمهمة.</> : <strong>✓ تم إنجاز هذا المختبر.</strong>}</div>}
-      <fieldset className="lab-fs" disabled={solved && !W.replayable}><W.C cfg={task.lab_config} val={solved ? W.done?.(task.lab_config, val) ?? val : val} set={set} taskId={task.id} /></fieldset>
-      {task.hint && <details style={{ marginTop: 12 }}><summary>💡 تلميح للإجابة</summary><p className="muted">{task.hint}</p></details>}
-      <div className="row" style={{ marginTop: 16 }}>
-        {solved ? <span className="btn solved-btn"><Check size={16} aria-hidden /> {W.doneLabel || 'إجابة صحيحة'}</span> : <button className="btn" onClick={() => onSend(task, W.out(val))} disabled={busy || (W.canSend && !W.canSend(val))}>{busy ? 'جار التحقق…' : W.sendLabel || 'تحقق من الإجابة'}</button>}
+  if (!W) return <p className="err">نوع المختبر غير مدعوم.</p>;
+  return (
+    <section className="lab-box lab-studio" dir="rtl" aria-label="المختبر التفاعلي">
+      <header className="studio-header">
+        <div className="studio-mark" aria-hidden="true"><FlaskConical size={25} strokeWidth={1.7} /></div>
+        <div className="studio-heading">
+          <span className="studio-kicker"><Sparkles size={13} aria-hidden /> مختبر AgriQuest</span>
+          <h2>{LAB_TYPES[task.lab_type]}</h2>
+        </div>
+        <span className="studio-xp"><Trophy size={15} aria-hidden /> <bdi>{task.points} XP</bdi></span>
+      </header>
+      <div className="studio-status" role="status">
+        <span className={'studio-dot' + (solved ? ' complete' : '')} />
+        {solved ? 'المختبر مكتمل' : 'المختبر جاهز للتجربة'}
       </div>
-      {res && <p role="status" className={`fb ${res.ok ? 'good' : 'bad'}`}>{res.text}</p>}
-      {res?.flag && <FlagBox flag={res.flag} />}
-      {res?.ok && res.explanation && <div className="note-ok" role="status"><strong>الشرح:</strong> {res.explanation}</div>}
-    </div>
-  </div>);
+      <div className="lbody studio-body">
+        {solved && <div className="note-ok" role="status"><strong><Check size={17} aria-hidden /> تم حل هذا المختبر.</strong> {task.lab_config?.flag ? 'أدخل العلم في خانة الإجابة بالمهمة.' : ''}</div>}
+        <fieldset className="lab-fs" disabled={solved && !W.replayable}>
+          <W.C cfg={task.lab_config} val={solved ? W.done?.(task.lab_config, val) ?? val : val} set={set} taskId={task.id} />
+        </fieldset>
+        {task.hint && <details className="studio-hint"><summary><Lightbulb size={17} aria-hidden /> تلميح للإجابة</summary><p>{task.hint}</p></details>}
+        <div className="studio-actions">
+          {solved ? <span className="btn solved-btn"><Check size={16} aria-hidden /> {W.doneLabel || 'إجابة صحيحة'}</span> : <button className="btn" onClick={() => onSend(task, W.out(val))} disabled={busy || (W.canSend && !W.canSend(val))}>{busy ? 'جار التحقق…' : W.sendLabel || 'تحقق من الإجابة'}</button>}
+        </div>
+        {res && <p role="status" className={`fb ${res.ok ? 'good' : 'bad'}`}>{res.text}</p>}
+        {res?.flag && <FlagBox flag={res.flag} />}
+        {res?.ok && res.explanation && <div className="note-ok" role="status"><strong>الشرح:</strong> {res.explanation}</div>}
+      </div>
+    </section>
+  );
 }

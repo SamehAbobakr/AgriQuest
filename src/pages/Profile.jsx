@@ -6,6 +6,7 @@ import { getLevels } from '../lib/queries';
 import { rankName } from '../lib/ranks';
 import { linkedInAddUrl } from '../lib/linkedin';
 import { useAuth } from '../context/AuthContext';
+import PageLoader from '../components/PageLoader';
 import Heatmap from '../components/Heatmap';
 import BadgeGrid from '../components/BadgeGrid';
 import { FollowBox, ProfileEditor, ProfileLinks } from '../components/Social';
@@ -59,7 +60,7 @@ export default function Profile() {
     await supabase.from('saved_rooms').delete().eq('room_id', id);
   }
 
-  if (p === undefined) return <p className="muted">جار التحميل…</p>;
+  if (p === undefined) return <PageLoader />;
   if (!p) return <p className="err">لا يوجد مستخدم بهذا الاسم.</p>;
 
   const name = person.username || person.full_name || '';

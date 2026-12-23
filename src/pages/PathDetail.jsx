@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { Bars, Thumb } from '../components/ui';
 import { certificateSvg, fmtHoursAr } from '../lib/certSvg';
 import { useCertSettings } from '../lib/certSettings';
+import PageLoader from '../components/PageLoader';
 import SessionPlanner from '../components/SessionPlanner';
 import LinkedInButtons from '../components/LinkedInButtons';
 import { modulesLabel, roomsLabel, levelName } from '../lib/plural';
@@ -114,7 +115,7 @@ export default function PathDetail() {
     if (rest.length) mods.push({ id: OTHER, slug: `${slug}-${OTHER}`, title: mods.length ? 'غرف أخرى' : 'غرف المسار', desc: '', cover: null, upcoming: 0, rooms: rest });
     return mods;
   }, [data, slug]);
-  if (data === undefined) return <p className="muted">جار التحميل…</p>;
+  if (data === undefined) return <PageLoader />;
   if (!data) return (<><p className="err" role="alert">لم نجد هذا المسار أو أنه غير منشور.</p><Link to="/paths" className="btn ghost">العودة إلى المسارات</Link></>);
 
   const { rooms } = data; const path = { ...data.path, name: levelName(data.path.name) }; const total = rooms.length; const done = rooms.filter((r) => r.state === 'completed').length;

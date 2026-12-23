@@ -5,7 +5,8 @@ vi.mock('../../src/lib/supabase', () => ({ supabase: { from: sb.from, rpc: sb.rp
 
 import { clearCache } from '../../src/lib/dataCache.js';
 import {
-  getLevels, getRoadmapPaths, getRoomsCatalog, getRoomReleases, getLeaderboard, invalidateLeaderboard, TTL,
+  getLevels, getRoadmapPaths, getPublishedPaths, getModulePaths,
+  getDomains, getSpecializations, getRoomsCatalog, getRoomReleases, getLeaderboard, invalidateLeaderboard, TTL,
 } from '../../src/lib/queries.js';
 
 // Minimal PostgREST-like builder: every method returns `this` and the object is awaitable.
@@ -86,5 +87,62 @@ describe('queries', () => {
     invalidateLeaderboard();
     await getLeaderboard('weekly', 50, 'u1');
     expect(sb.rpc).toHaveBeenCalledTimes(3);
+  });
+
+  it('getDomains only selects published domains', async () => {
+    const b = builder({ data: [], error: null });
+    sb.from.mockReturnValue(b);
+    await getDomains();
+    expect(sb.from).toHaveBeenCalledWith('domains');
+    expect(b.eq).toHaveBeenCalledWith('published', true);
+  });
+
+  it('getSpecializations hides drafts and specializations under unpublished domains', async () => {
+    const b = builder({
+      data: [
+        { id: 's1', name_ar: 'أ', is_foundation: true, published: true, domain_id: 'd1', domains: { id: 'd1', name_ar: 'مجال 1', position: 1, published: true } },
+        { id: 's2', name_ar: 'ب', is_foundation: false, published: false, domain_id: 'd1', domains: { id: 'd1', name_ar: 'مجال 1', position: 1, published: true } },
+        { id: 's3', name_ar: 'ج', is_foundation: false, published: true, domain_id: 'd2', domains: { id: 'd2', name_ar: 'مجال 2', position: 2, published: false } },
+        { id: 's4', name_ar: 'د', is_foundation: false, published: true, domain_id: null, domains: null },
+      ],
+      error: null,
+    });
+    sb.from.mockReturnValue(b);
+    const res = await getSpecializations();
+    expect(sb.from).toHaveBeenCalledWith('specializations');
+    expect(b.eq).toHaveBeenCalledWith('published', true);
+    expect(res.data.map((s) => s.id)).toEqual(['s1', 's4']);
+    expect(res.data[0]).toEqual({ id: 's1', name_ar: 'أ', is_foundation: true, domains: { id: 'd1', name_ar: 'مجال 1', position: 1 } });
+  });
+
+  it('path queries hide paths under unpublished specializations or domains', async () => {
+    const paths = [
+      { id: 'p1', slug: 'a', specializations: { id: 's1', published: true, domain_id: 'd1', domains: { id: 'd1', published: true } } },
+      { id: 'p2', slug: 'b', specializations: { id: 's2', published: false, domain_id: 'd1', domains: { id: 'd1', published: true } } },
+      { id: 'p3', slug: 'c', specializations: { id: 's3', published: true, domain_id: 'd2', domains: { id: 'd2', published: false } } },
+      { id: 'p4', slug: 'd', specializations: null },
+      { id: 'p5', slug: 'e', specializations: { id: 's5', published: true, domain_id: null, domains: null } },
+    ];
+    sb.from.mockReturnValue(builder({ data: paths, error: null }));
+    const roadmap = await getRoadmapPaths();
+    expect(roadmap.data.map((p) => p.id)).toEqual(['p1', 'p4', 'p5']);
+  });
+
+  it('getPublishedPaths and getModulePaths strip the helper embed and keep public paths only', async () => {
+    const paths = [
+      { id: 'p1', slug: 'a', specializations: { id: 's1', published: true, domain_id: 'd1', domains: { id: 'd1', published: true } } },
+      { id: 'p2', slug: 'b', specializations: { id: 's2', published: false, domain_id: 'd1', domains: { id: 'd1', published: true } } },
+      { id: 'p3', slug: 'c', specializations: { id: 's3', published: true, domain_id: 'd2', domains: { id: 'd2', published: false } } },
+      { id: 'p4', slug: 'd', specializations: null },
+    ];
+    sb.from.mockReturnValue(builder({ data: paths, error: null }));
+    const published = await getPublishedPaths();
+    expect(published.data.map((p) => p.id)).toEqual(['p1', 'p4']);
+    expect(published.data[0]).not.toHaveProperty('specializations');
+    clearCache();
+    sb.from.mockReturnValue(builder({ data: paths, error: null }));
+    const modulePaths = await getModulePaths();
+    expect(modulePaths.data.map((p) => p.id)).toEqual(['p1', 'p4']);
+    expect(modulePaths.data[0]).not.toHaveProperty('specializations');
   });
 });

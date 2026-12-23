@@ -4,6 +4,7 @@ import { Award, BookOpen, Bookmark, LayoutDashboard, LogOut, Map as MapIcon, Moo
 import { useAuth } from '../context/AuthContext';
 import Notifications from './Notifications';
 import HeaderStats from './HeaderStats';
+import PageLoader from './PageLoader';
 
 const THEME_KEY = 'aq-theme';
 function readTheme() { try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } }
@@ -64,11 +65,11 @@ export function Layout() {
         </details></>)
         : <Link className="btn" to="/login">دخول / تسجيل</Link>}
     </div></header>}
-    <main className={full || bare ? 'full' : 'wrap'}><Suspense fallback={<p className="page-loading" role="status" aria-live="polite">جارٍ التحميل…</p>}><Outlet /></Suspense></main>
+    <main className={full || bare ? 'full' : 'wrap'}><Suspense fallback={<PageLoader />}><Outlet /></Suspense></main>
   </>);
 }
 export function Protected({ children }) {
   const { user, ready } = useAuth(); const loc = useLocation();
-  if (!ready) return <p className="muted wrap">جار التحميل…</p>;
+  if (!ready) return <PageLoader />;
   return user ? children : <Navigate to="/login" state={{ from: loc.pathname }} replace />;
 }

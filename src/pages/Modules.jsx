@@ -5,6 +5,7 @@ import { getModulePaths, getPublishedModules, getModuleRooms } from '../lib/quer
 import { useAuth } from '../context/AuthContext';
 import { BrowseToolbar, DIFFS, LearnCard, normAr } from '../components/LearnCards';
 import { roomsLabel, levelName } from '../lib/plural';
+import PageLoader from '../components/PageLoader';
 
 const RANK = { easy: 1, medium: 2, hard: 3, insane: 4 };
 
@@ -66,7 +67,7 @@ export default function Modules() {
     </header>
     <BrowseToolbar q={q} setQ={setQ} diff={diff} setDiff={setDiff} status={status} setStatus={setStatus} placeholder="ابحث في الموديولات..." searchLabel="ابحث في الموديولات" />
     {err && <p className="err" role="alert">{err}</p>}
-    {!mods && !err && <p className="muted">جار التحميل…</p>}
+    {!mods && !err && <PageLoader />}
     {mods && (shown.length === 0
       ? <div className="lc-empty">
         <p>{list.length === 0 ? 'لا توجد موديولات منشورة بعد.' : 'لا توجد موديولات مطابقة للبحث أو الفلاتر الحالية.'}</p>

@@ -6,6 +6,7 @@ import { getRoomsCatalog } from '../lib/queries';
 import { Bars, HeroArt, Thumb } from '../components/ui';
 import { Roadmap, useRoadmapData } from './Paths';
 import lazyRetry from '../lib/lazyRetry';
+import PageLoader from '../components/PageLoader';
 
 // الموديولات تبويب داخل «تعلم» (مثل صفحة Learn المرجعية) بدل رابط منفصل في الشريط العلوي.
 const Modules = lazyRetry(() => import('./Modules'));
@@ -56,7 +57,7 @@ export default function Landing() {
             <span className="meta"><Bars level={r.difficulty} /><Clock size={14} aria-hidden /> {fmtMinutes(r.est_minutes)}</span></div>
         </Link>))}</div></div>}
     {tab === 'modules' && <div style={{ marginTop: 28 }}>
-      <Suspense fallback={<p className="page-loading" role="status" aria-live="polite">جار التحميل…</p>}>
+      <Suspense fallback={<PageLoader />}>
         <Modules />
       </Suspense></div>}
   </>);

@@ -1,10 +1,11 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, FlaskConical, Info, Lightbulb, Lock, Maximize2, Minimize2, Minus, Sprout, Trophy, Users, Video, X } from 'lucide-react';
+import { ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, FlaskConical, Info, Lightbulb, Lock, Maximize2, Minimize2, Minus, Sprout, Trophy, Video, X } from 'lucide-react';
 import { supabase, DIFFICULTY, fmtMinutes } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { invalidateLeaderboard } from '../lib/queries';
 import lazyRetry from '../lib/lazyRetry';
+import PageLoader from '../components/PageLoader';
 const LabConsole = lazyRetry(() => import('../components/labs/Lab'));
 import RichText from '../components/RichText';
 import ZoomImage from '../components/ZoomImage';
@@ -26,6 +27,13 @@ const limitLetters = (v, max) => {
   }
   return out;
 };
+// Render typed letters in the same case as the correct answer (upper/lower); Arabic/mixed stays as typed.
+const formatCase = (v, mode) => {
+  const s = String(v ?? '');
+  if (mode === 'upper') return s.toUpperCase();
+  if (mode === 'lower') return s.toLowerCase();
+  return s;
+};
 
 export default function Room() {
   const { slug } = useParams(); const { user } = useAuth();
@@ -41,7 +49,7 @@ function RoomView() {
   const [labTabs, setLabTabs] = useState([]);
   const box = useRef(null); const consoleEl = useRef(null);
   const loadSeq = useRef(0); const dragCleanup = useRef(null);
-  const [joinCount, setJoinCount] = useState(null); const [mine, setMine] = useState({}); const [saved, setSaved] = useState(false); const [saveBusy, setSaveBusy] = useState(false);
+  const [mine, setMine] = useState({}); const [saved, setSaved] = useState(false); const [saveBusy, setSaveBusy] = useState(false);
   const [qs, setQs] = useState({}); const [qdone, setQdone] = useState({}); const [qans, setQans] = useState({}); const [qfb, setQfb] = useState({}); const [qbusy, setQbusy] = useState(null);
   const [hintOn, setHintOn] = useState({});
 
@@ -49,30 +57,29 @@ function RoomView() {
     const seq = ++loadSeq.current;
     // 1) Room + its tasks (embedded, filtered by RLS to the published room) in one round trip.
     const { data: r } = await supabase.from('rooms')
-      .select('*, paths(slug,name_ar), tasks(id,position,title,body,kind,points,hint,image_url,links,lab_type,lab_config,main_answer)')
+      .select('*, paths(slug,name_ar), tasks(id,position,title,body,kind,points,hint,image_url,links,lab_type,lab_config,main_answer,answer_case)')
       .eq('slug', slug).maybeSingle();
     if (seq !== loadSeq.current) return;
     setRoom(r || false); if (!r) return;
     const list = (r.tasks || []).slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
     const ids = list.map((x) => x.id);
     // 2) Everything that depends only on the room id / current user runs in parallel (was 4 sequential waves).
-    const [stRes, jRes, cRes, svRes, qRes, qcRes, mRes, jcRes] = await Promise.all([
+    const [stRes, jRes, cRes, svRes, qRes, qcRes, mRes] = await Promise.all([
       supabase.rpc('room_status', { p_room: r.id }),
       supabase.from('room_joins').select('*').eq('room_id', r.id).maybeSingle(),
       supabase.from('task_completions').select('task_id'),
       supabase.from('saved_rooms').select('room_id').eq('room_id', r.id).maybeSingle(),
       ids.length
-        ? supabase.from('task_questions').select('id,task_id,position,prompt,hint,placeholder,kind,letter_count,letter_counts').in('task_id', ids).order('position')
+        ? supabase.from('task_questions').select('id,task_id,position,prompt,hint,placeholder,kind,letter_count,letter_counts,answer_case').in('task_id', ids).order('position')
         : Promise.resolve({ data: [] }),
       user ? supabase.from('question_completions').select('question_id,answer') : Promise.resolve({ data: [] }),
       user ? supabase.rpc('my_answers', { p_room: r.id }) : Promise.resolve({ data: null }),
-      supabase.rpc('room_join_count', { p_room: r.id }),
     ]);
     if (seq !== loadSeq.current) return;
     const d = new Set((cRes.data || []).map((x) => x.task_id));
     const g = {}; (qRes.data || []).forEach((q) => { (g[q.task_id] ||= []).push(q); });
     setQs(g); setQdone(Object.fromEntries((qcRes.data || []).map((x) => [x.question_id, x.answer || ''])));
-    setJoinCount(jcRes?.error || jcRes?.data == null ? null : Number(jcRes.data)); setSt(stRes.data ?? null); setJoined(jRes.data || null); setSaved(!!svRes.data); setTasks(list); setDone(d);
+    setSt(stRes.data ?? null); setJoined(jRes.data || null); setSaved(!!svRes.data); setTasks(list); setDone(d);
     if (mRes?.data) setMine((o) => ({ ...o, ...mRes.data }));
     if (list.some((x) => x.kind === 'lab')) {
       const { labInit } = await import('../components/labs/Lab');
@@ -174,7 +181,7 @@ function RoomView() {
   const gkey = (e) => { if (e.key === 'ArrowLeft') setSplit((s) => Math.max(28, s - 3)); if (e.key === 'ArrowRight') setSplit((s) => Math.min(65, s + 3)); };
   const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : consoleEl.current?.requestFullscreen?.());
 
-  if (room === null) return <p className="muted wrap" style={{ paddingTop: 24 }}>جار التحميل…</p>;
+  if (room === null) return <PageLoader />;
   if (room === false) return <p className="err wrap" style={{ paddingTop: 24 }}>الغرفة غير موجودة.</p>;
   // `done` holds completions from every room, so count only this room's tasks.
   const doneHere = tasks.filter((t) => done.has(t.id)).length;
@@ -194,7 +201,7 @@ function RoomView() {
         <div className="rh-text">
           <h1>{room.title}</h1>
           {room.description && <p>{room.description}</p>}
-          <span className="meta"><Bars level={room.difficulty} /><span className={`tag ${room.difficulty}`}>{DIFFICULTY[room.difficulty]}</span><span><Clock size={14} aria-hidden /> {fmtMinutes(room.est_minutes)}</span>{tasks.length > 0 && <span><FlaskConical size={14} aria-hidden /> <bdi>{tasks.length}</bdi> مهمة</span>}{joinCount !== null && <span className="rh-joined" title="عدد المنضمين"><Users size={16} aria-hidden /> <bdi>{joinCount.toLocaleString('en-US')}</bdi><span className="sr-only"> منضم</span></span>}</span>
+          <span className="meta"><Bars level={room.difficulty} /><span className={`tag ${room.difficulty}`}>{DIFFICULTY[room.difficulty]}</span><span><Clock size={14} aria-hidden /> {fmtMinutes(room.est_minutes)}</span>{tasks.length > 0 && <span><FlaskConical size={14} aria-hidden /> <bdi>{tasks.length}</bdi> مهمة</span>}</span>
           <div className="rh-actions">
             {!user && <Link className="btn ghost" to="/login" state={{ from: `/rooms/${slug}` }}><Bookmark size={16} aria-hidden /> حفظ الغرفة</Link>}
             {user && <button type="button" className={`btn ghost ${saved ? 'saved' : ''}`} aria-pressed={saved} disabled={saveBusy} onClick={toggleSave}><Bookmark size={16} aria-hidden fill={saved ? 'currentColor' : 'none'} /> {saved ? 'تم الحفظ' : 'حفظ الغرفة'}</button>}
@@ -311,14 +318,22 @@ function RoomView() {
                 <section className="qs" aria-label="أسئلة المهمة">
                   <div className={`qs-h${n === total ? ' all' : ''}`}><h4>أجب عن الأسئلة التالية</h4><i className="qs-line" aria-hidden /><span className="chip"><bdi>{n}/{total}</bdi></span></div>
                   {list.map((q, qi) => { const sv = solved(q); const f = qfb[q.id]; const isAck = q.kind === 'ack'; const hk = `q${q.id}`;
-                    const ph = !joined ? 'انضم إلى الغرفة أولا' : isAck ? (q.placeholder || 'لا إجابة مطلوبة') : (q.placeholder || (q.kind === 'flag' ? 'AQ{________________}' : '________'));
                     const lcs = Array.isArray(q.letter_counts)
                       ? q.letter_counts.filter((x) => Number.isInteger(x) && x > 0)
                       : [];
                     const maxLetters = Number.isInteger(q.letter_count) && q.letter_count > 0
                       ? q.letter_count
                       : (lcs.length ? Math.min(...lcs) : null);
-                    const shownAnswer = sv ? (qdone[q.id] || '') : (qans[q.id] || '');
+                    // Placeholder mask always matches the answer letter count (8 fixed dashes was random).
+                    const givenPh = String(q.placeholder || '').trim();
+                    const maskOnly = /^[_\-‐‑‒–—]+$/.test(givenPh);
+                    const autoMask = q.kind === 'flag'
+                      ? (maxLetters && maxLetters > 4 ? `AQ{${'_'.repeat(maxLetters - 4)}}` : 'AQ{________________}')
+                      : (maxLetters ? '_'.repeat(maxLetters) : '________');
+                    const qPh = isAck ? (givenPh || 'لا إجابة مطلوبة') : (givenPh && !maskOnly ? givenPh : autoMask);
+                    const ph = !joined ? 'انضم إلى الغرفة أولا' : qPh;
+                    const ansCase = q.answer_case === 'upper' || q.answer_case === 'lower' ? q.answer_case : '';
+                    const shownAnswer = sv ? formatCase(qdone[q.id] || '', ansCase) : (qans[q.id] || '');
                     const letters = maxLetters ? countLetters(shownAnswer) : 0;
                     const lenOk = !maxLetters || sv || letters === maxLetters;
                     const lenMsg = lenOk ? '' : `عدد الحروف غير مطابق — المطلوب ${maxLetters} أحرف (المكتوب ${letters})`;
@@ -327,7 +342,7 @@ function RoomView() {
                       <div className="q-row">
                         <input className={`q-input ${sv ? 'solved' : ''}${isAck ? ' ack' : ''}`} dir={q.kind === 'text' || isAck ? 'auto' : 'ltr'} inputMode={q.kind === 'number' ? 'decimal' : undefined} autoComplete="off" aria-label={isAck ? `السؤال ${qi + 1}: لا إجابة مطلوبة` : `إجابة السؤال ${qi + 1}`}
                           disabled={!joined || sv} readOnly={isAck} placeholder={ph}
-                          value={isAck ? '' : (sv ? (qdone[q.id] || '') : (qans[q.id] || ''))} onChange={(e) => { const v = isAck ? '' : (maxLetters ? limitLetters(e.target.value, maxLetters) : e.target.value); setQans((o) => ({ ...o, [q.id]: v })); }} required={!sv && !isAck} />
+                          value={isAck ? '' : shownAnswer} onChange={(e) => { const raw = isAck ? '' : formatCase(e.target.value, ansCase); const v = maxLetters ? limitLetters(raw, maxLetters) : raw; setQans((o) => ({ ...o, [q.id]: v })); }} required={!sv && !isAck} />
                         {sv ? <span className="btn solved-btn q-btn" role="status"><Check size={18} aria-hidden /> إجابة صحيحة</span>
                           : <button className="btn check-btn q-btn" disabled={!joined || qbusy === q.id || !lenOk} title={!lenOk ? lenMsg : undefined}>{qbusy === q.id ? 'جار الفحص…' : 'تحقق'}</button>}
                         {!sv && q.hint && <button type="button" className="btn hint-btn" aria-label="تلميح" title="تلميح" aria-expanded={!!hintOn[hk]} onClick={() => setHintOn((o) => ({ ...o, [hk]: !o[hk] }))}><Lightbulb size={18} aria-hidden /></button>}
@@ -338,7 +353,7 @@ function RoomView() {
                   {hasMain && (<form className={`q-item ${mainOk ? 'solved' : ''}`} onSubmit={(e) => { e.preventDefault(); if (!mainOk) submit(t); }}>
                     <div className="q-text"><p>{t.kind === 'lab' ? 'حل السؤال العملي في المختبر، ما العلم الذي ظهر لك؟' : isFlag ? 'ما العلم الذي وجدته؟' : 'ما إجابة المهمة؟'}</p></div>
                     <div className="q-row">
-                      <input className={`q-input ${mainOk ? 'solved' : ''}`} dir={isFlag ? 'ltr' : 'auto'} autoComplete="off" aria-label={isFlag ? 'إجابة العلم' : 'إجابة المهمة'} disabled={!joined || mainOk} placeholder={!joined ? 'انضم إلى الغرفة أولا' : isFlag ? 'AQ{________________}' : '________'} value={mainOk ? (mine[t.id] ?? '') : (ans[t.id] || '')} onChange={(e) => setAns((o) => ({ ...o, [t.id]: e.target.value }))} required={!mainOk} />
+                      <input className={`q-input ${mainOk ? 'solved' : ''}`} dir={isFlag ? 'ltr' : 'auto'} autoComplete="off" aria-label={isFlag ? 'إجابة العلم' : 'إجابة المهمة'} disabled={!joined || mainOk} placeholder={!joined ? 'انضم إلى الغرفة أولا' : isFlag ? 'AQ{________________}' : '________'} value={mainOk ? formatCase(mine[t.id] ?? '', isFlag ? '' : t.answer_case) : formatCase(ans[t.id] || '', isFlag ? '' : t.answer_case)} onChange={(e) => setAns((o) => ({ ...o, [t.id]: isFlag ? e.target.value : formatCase(e.target.value, t.answer_case) }))} required={!mainOk} />
                       {mainOk ? <span className="btn solved-btn q-btn" role="status"><Check size={18} aria-hidden /> إجابة صحيحة</span> : <button className="btn check-btn q-btn" disabled={!joined}>تحقق</button>}
                       {!mainOk && t.kind !== 'lab' && t.hint && <button type="button" className="btn hint-btn" aria-label="تلميح" title="تلميح" aria-expanded={!!hintOn[`t${t.id}`]} onClick={() => setHintOn((o) => ({ ...o, [`t${t.id}`]: !o[`t${t.id}`] }))}><Lightbulb size={18} aria-hidden /></button>}
                     </div>
