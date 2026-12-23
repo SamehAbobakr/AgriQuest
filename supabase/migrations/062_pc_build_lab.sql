@@ -140,19 +140,30 @@ begin
     || jsonb_build_object('explanation', null);
 end $$;
 
+-- يركّب الاختبار داخل المهمة 2 الموجودة: العنوان والنص والأسئلة والنقاط كما هي.
 do $$
-declare r uuid; t uuid;
+declare r uuid; t tasks; n int;
 begin
   select id into r from rooms where slug = 'cf-computer-components';
   if r is null then raise exception '062: الغرفة cf-computer-components غير موجودة'; end if;
-  select id into t from tasks where room_id = r and lab_type = 'pcbuild';
-  if t is null then
-    if exists(select 1 from tasks where room_id = r and position = 2) then
-      raise exception '062: توجد مهمة بالفعل في الترتيب 2، غيّر ترتيبها أولًا';
-    end if;
-    insert into tasks(room_id, title, body, hint, kind, lab_type, lab_config, points, position)
-    values (r, 'اختبار: ركّب الكمبيوتر', 'ركّب كل قطعة في مكانها الصحيح على اللوحة الأم.',
-      'المعالج يُركّب قبل مروحة التبريد.', 'lab', 'pcbuild', '{"board": "/labs/pc/board.webp", "zones": [{"id": "z1", "label": "سوكيت المعالج", "x": 54, "y": 32}, {"id": "z2", "label": "فوق المعالج", "x": 54, "y": 11}, {"id": "z3", "label": "فتحات الذاكرة", "x": 83, "y": 27}, {"id": "z4", "label": "فتحة M.2", "x": 73, "y": 72}, {"id": "z5", "label": "فتحة PCIe x16", "x": 34, "y": 62}, {"id": "z6", "label": "موصل الطاقة 24 سنًا", "x": 94, "y": 49}], "parts": [{"id": "gpu", "name": "كارت الشاشة", "en": "GPU", "image": "/labs/pc/gpu.webp"}, {"id": "psu", "name": "كابل مزود الطاقة", "en": "PSU cable"}, {"id": "cpu", "name": "المعالج", "en": "CPU"}, {"id": "ssd", "name": "قرص التخزين", "en": "NVMe SSD"}, {"id": "cooler", "name": "مروحة التبريد", "en": "CPU cooler", "image": "/labs/pc/fan.webp"}, {"id": "ram", "name": "الذاكرة العشوائية", "en": "RAM", "image": "/labs/pc/ram.webp"}]}'::jsonb, 50, 2) returning id into t;
-    insert into task_answers(task_id, answer, lab_key) values (t, '', '{"placements": {"z1": "cpu", "z2": "cooler", "z3": "ram", "z4": "ssd", "z5": "gpu", "z6": "psu"}}'::jsonb);
+
+  -- لو نسخة سابقة من الملف أنشأت مهمة اختبار منفصلة، احذفها وأعد الترتيب
+  delete from tasks where room_id = r and lab_type = 'pcbuild' and title = 'اختبار: ركّب الكمبيوتر';
+  if found then
+    update tasks set position = position - 1 where room_id = r and position > 2;
   end if;
+
+  select count(*) into n from tasks where room_id = r and position = 2;
+  if n <> 1 then raise exception '062: المتوقع مهمة واحدة في الترتيب 2، الموجود %', n; end if;
+  select * into t from tasks where room_id = r and position = 2;
+  if t.kind = 'lab' and t.lab_type <> 'pcbuild' then
+    raise exception '062: المهمة 2 فيها مختبر آخر (%)', t.lab_type;
+  end if;
+
+  update tasks set kind = 'lab', lab_type = 'pcbuild', lab_config = '{"board": "/labs/pc/board.webp", "zones": [{"id": "z1", "label": "سوكيت المعالج", "x": 54, "y": 32}, {"id": "z2", "label": "فوق المعالج", "x": 54, "y": 11}, {"id": "z3", "label": "فتحات الذاكرة", "x": 83, "y": 27}, {"id": "z4", "label": "فتحة M.2", "x": 73, "y": 72}, {"id": "z5", "label": "فتحة PCIe x16", "x": 34, "y": 62}, {"id": "z6", "label": "موصل الطاقة 24 سنًا", "x": 94, "y": 49}], "parts": [{"id": "gpu", "name": "كارت الشاشة", "en": "GPU", "image": "/labs/pc/gpu.webp"}, {"id": "psu", "name": "كابل مزود الطاقة", "en": "PSU cable"}, {"id": "cpu", "name": "المعالج", "en": "CPU"}, {"id": "ssd", "name": "قرص التخزين", "en": "NVMe SSD"}, {"id": "cooler", "name": "مروحة التبريد", "en": "CPU cooler", "image": "/labs/pc/fan.webp"}, {"id": "ram", "name": "الذاكرة العشوائية", "en": "RAM", "image": "/labs/pc/ram.webp"}]}'::jsonb,
+    hint = coalesce(nullif(hint, ''), 'المعالج يُركّب قبل مروحة التبريد.')
+  where id = t.id;
+
+  insert into task_answers(task_id, answer, lab_key) values (t.id, '', '{"placements": {"z1": "cpu", "z2": "cooler", "z3": "ram", "z4": "ssd", "z5": "gpu", "z6": "psu"}}'::jsonb)
+  on conflict (task_id) do update set lab_key = excluded.lab_key;
 end $$;

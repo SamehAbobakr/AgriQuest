@@ -109,7 +109,12 @@ const GRAIN_CFG = {
   options: [{ id: 'a', text: 'تجاهل' }, { id: 'b', text: 'فحص' }],
 };
 
+const PC_CFG = { board: '/labs/pc/board.webp',
+  zones: [['z1','سوكيت المعالج',54,32],['z2','فوق المعالج',54,11],['z3','فتحات الذاكرة',83,27],['z4','فتحة M.2',73,72],['z5','فتحة PCIe x16',34,62],['z6','موصل الطاقة',94,49]].map(([id,label,x,y]) => ({id,label,x,y})),
+  parts: [['gpu','كارت الشاشة','GPU','gpu'],['psu','كابل الطاقة','PSU'],['cpu','المعالج','CPU'],['ssd','قرص التخزين','SSD'],['cooler','مروحة التبريد','Cooler','fan'],['ram','الذاكرة','RAM','ram']].map(([id,name,en,f]) => ({id,name,en,image: f && `/labs/pc/${f}.webp`})) };
+
 const LABS = {
+  pcbuild: { type: 'pcbuild', title: 'تجميع الكمبيوتر', points: 50, cfg: PC_CFG },
   tractor: { type: 'tractor', title: 'رحلة القوة داخل الجرار', points: 20, cfg: TRACTOR_CFG },
   engine: { type: 'engine', title: 'داخل محرك الجرار', points: 20, cfg: ENGINE_CFG },
   factory: { type: 'factory', title: 'جولة داخل مصنع العصائر', points: 25, cfg: FACTORY_CFG },

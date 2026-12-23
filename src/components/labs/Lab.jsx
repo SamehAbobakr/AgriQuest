@@ -10,7 +10,7 @@ export default function LabConsole({ task, solved, val, set, res, busy, onSend }
   const W = WIDGETS[task.lab_type];
   if (!W) return <p className="err">نوع المختبر غير مدعوم.</p>;
   return (
-    <section className="lab-box lab-studio" dir="rtl" aria-label="المختبر التفاعلي">
+    <section className={'lab-box lab-studio' + (task.lab_type === 'pcbuild' ? ' lab-pcb' : '')} dir="rtl" aria-label="المختبر التفاعلي">
       <header className="studio-header">
         <div className="studio-mark" aria-hidden="true"><FlaskConical size={22} strokeWidth={1.8} /></div>
         <div className="studio-heading">
