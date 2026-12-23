@@ -1,4 +1,4 @@
-import { Check, FlaskConical, Sparkles, Lightbulb, Trophy } from 'lucide-react';
+import { Check, FlaskConical, Lightbulb, Trophy } from 'lucide-react';
 import { WIDGETS } from './widgets';
 import { LAB_TYPES } from '../../lib/labs';
 import FlagBox from '../FlagBox';
@@ -12,17 +12,16 @@ export default function LabConsole({ task, solved, val, set, res, busy, onSend }
   return (
     <section className="lab-box lab-studio" dir="rtl" aria-label="المختبر التفاعلي">
       <header className="studio-header">
-        <div className="studio-mark" aria-hidden="true"><FlaskConical size={25} strokeWidth={1.7} /></div>
+        <div className="studio-mark" aria-hidden="true"><FlaskConical size={22} strokeWidth={1.8} /></div>
         <div className="studio-heading">
-          <span className="studio-kicker"><Sparkles size={13} aria-hidden /> مختبر AgriQuest</span>
           <h2>{LAB_TYPES[task.lab_type]}</h2>
+          <div className="studio-status" role="status">
+            <span className={'studio-dot' + (solved ? ' complete' : '')} aria-hidden="true" />
+            {solved ? 'المختبر مكتمل' : 'المختبر جاهز للتجربة'}
+          </div>
         </div>
         <span className="studio-xp"><Trophy size={15} aria-hidden /> <bdi>{task.points} XP</bdi></span>
       </header>
-      <div className="studio-status" role="status">
-        <span className={'studio-dot' + (solved ? ' complete' : '')} />
-        {solved ? 'المختبر مكتمل' : 'المختبر جاهز للتجربة'}
-      </div>
       <div className="lbody studio-body">
         {solved && <div className="note-ok" role="status"><strong><Check size={17} aria-hidden /> تم حل هذا المختبر.</strong> {task.lab_config?.flag ? 'أدخل العلم في خانة الإجابة بالمهمة.' : ''}</div>}
         <fieldset className="lab-fs" disabled={solved && !W.replayable}>

@@ -105,7 +105,7 @@ export default function LivestockBarn({ val, set }) {
             else { setWrong(null); setMsg('اختر اسم منشأة من الأعلى أولًا ثم اضغط على الصورة.'); }
           }}
           aria-label={ok ? `${p.place} — إجابة صحيحة، اضغط لعرض مكونات المنشأة` : p.alt}>
-          <ResponsiveImage src={p.img} alt={p.alt} loading="lazy" draggable={false} sizes="(max-width: 640px) 50vw, 300px" />
+          <ResponsiveImage src={p.img} alt={p.alt} loading="lazy" draggable={false} sizes="(max-width: 900px) 100vw, 420px" />
           <span className="lb-tag">{ok ? <><span aria-hidden>{p.emoji}</span> {p.place} ✓</> : bad ? '✗ مش المنشأة المناسبة' : sel ? 'ضع هنا' : '—'}</span>
         </button>);
       })}

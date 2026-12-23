@@ -244,10 +244,12 @@ function RoomView() {
           </div>}
           <div className="console-h">
             <span className="eye"><Sprout size={22} aria-hidden /></span>
-            <div style={{ flex: 1, minWidth: 0 }}><h2>{lab ? lab.title : room.title}</h2><small>FIELD · OPERATIONS · CENTRE</small></div>
+            <div className="console-title"><h2>{lab ? lab.title : room.title}</h2>{lab && <small>{room.title}</small>}</div>
             {joined && <span className={`status ${allDone ? 'done' : ''}`}><i />{allDone ? 'اكتملت الغرفة' : 'تحد نشط'}</span>}
-            <button className="btn ghost sm" onClick={closeLab} aria-label="إغلاق المختبر"><X size={16} aria-hidden /> <span>إغلاق</span></button>
-            <button className="btn ghost sm" onClick={toggleFull} aria-label={full ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}>{full ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />} <span>{full ? 'إنهاء' : 'ملء الشاشة'}</span></button>
+            <div className="console-acts">
+              <button type="button" className="console-ic full" onClick={toggleFull} aria-label={full ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'} title={full ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}>{full ? <Minimize2 size={17} aria-hidden /> : <Maximize2 size={17} aria-hidden />}</button>
+              <button type="button" className="console-ic" onClick={closeLab} aria-label="إغلاق المختبر" title="إغلاق المختبر"><X size={18} aria-hidden /></button>
+            </div>
           </div>
         </div>
         <div className="console-b">

@@ -146,7 +146,7 @@ export default function EngineLab({ cfg, val, set }) {
     <p className="muted" style={{ margin: 0 }}>هذه صورة حقيقية لمحرك ديزل لجرار زراعي مقطوع جزئيًا (Cutaway) ليظهر ما بداخله. اضغط على النقاط المرقّمة واكتشف الأجزاء الأربعة: صورة مقربة لكل جزء واسمه ووظيفته.</p>
     <div className="eng-lab">
       <div className="tlab-photo eng-cut">
-        <ResponsiveImage src={CUTAWAY} alt={CUTAWAY_ALT} draggable={false} sizes="(max-width: 900px) 100vw, 330px" />
+        <ResponsiveImage src={CUTAWAY} alt={CUTAWAY_ALT} draggable={false} sizes="(max-width: 900px) 100vw, 420px" />
         {PARTS.map((p, i) => {
           const seen = found(p.id);
           return (<button type="button" key={p.id} className={`tlab-pin${seen ? ' seen' : ''}${active === p.id ? ' on' : ''}`}
@@ -156,7 +156,7 @@ export default function EngineLab({ cfg, val, set }) {
       </div>
       <div className="eng-side" ref={sideRef}>
         {activePart ? (<div className="tlab-info eng-info" role="status">
-          <ResponsiveImage src={activePart.img} alt={activePart.alt} loading="lazy" sizes="(max-width: 900px) 100vw, 240px" />
+          <ResponsiveImage src={activePart.img} alt={activePart.alt} loading="lazy" sizes="(max-width: 900px) 100vw, 480px" />
           <div>
             <strong>{activePart.name} <small className="eng-en" dir="ltr">{activePart.en}</small></strong>
             <p>{activePart.info}</p>

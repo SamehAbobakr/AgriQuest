@@ -158,7 +158,7 @@ export default function TractorLab({ cfg, val, set }) {
       {TRACTORS.map((t) => (
         <button type="button" key={t.id} className={`tlab-pick${val.tractor === t.id ? ' on' : ''}`}
           aria-pressed={val.tractor === t.id} onClick={() => chooseTractor(t.id)}>
-          <ResponsiveImage src={t.img} alt={t.alt} loading="lazy" sizes="(max-width: 900px) 60vw, 220px" />
+          <ResponsiveImage src={t.img} alt={t.alt} loading="lazy" sizes="(max-width: 900px) 100vw, 360px" />
           <span><b>{t.name}</b><small>{t.note}</small></span>
         </button>
       ))}
@@ -177,7 +177,7 @@ export default function TractorLab({ cfg, val, set }) {
         })}
       </div>
       {activePart && (<div className="tlab-info" role="status">
-        <ResponsiveImage src={activePart.img} alt={activePart.alt} loading="lazy" sizes="(max-width: 900px) 100vw, 240px" />
+        <ResponsiveImage src={activePart.img} alt={activePart.alt} loading="lazy" sizes="(max-width: 900px) 100vw, 480px" />
         <div>
           <strong>{activePart.name}</strong>
           <p>{activePart.info}</p>

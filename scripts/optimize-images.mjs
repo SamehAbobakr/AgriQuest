@@ -31,7 +31,7 @@ const CHECK = process.argv.includes('--check');
 
 // Raster sources to process. `maxWidth`/`maxHeight` cap the largest served copy (keeps text/detail legible).
 const RULES = [
-  { dir: 'public/labs', maxWidth: 1280, maxHeight: 1280, quality: 72, webpQuality: 72, avifQuality: 50, variants: true },
+  { dir: 'public/labs', maxWidth: 1280, maxHeight: 1280, quality: 85, webpQuality: 84, avifQuality: 66, variants: true },
   { dir: 'public/modules', maxWidth: 1200, maxHeight: 1200, quality: 74, webpQuality: 74, avifQuality: 52, variants: true },
   { files: ['public/auth-farm.jpg'], maxWidth: 1000, maxHeight: 1200, quality: 72, webpQuality: 72, avifQuality: 50, variants: true },
   // Social preview: optimized PNG kept at the same URL, no responsive variants (crawlers read og:image directly).

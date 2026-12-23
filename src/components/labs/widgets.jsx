@@ -14,7 +14,7 @@ import PathFinderLab from './PathFinderLab';
 function ImageMatch({ cfg, val, set }) {
   return (<div className="lab-grid">{cfg.items.map((it, i) => (
     <div key={it.id} className="lab-item">
-      {it.image_url && <ResponsiveImage src={it.image_url} alt={it.alt || ''} sizes="(max-width: 640px) 50vw, 180px" />}
+      {it.image_url && <ResponsiveImage src={it.image_url} alt={it.alt || ''} sizes="(max-width: 640px) 100vw, 360px" />}
       <label>الصورة {i + 1}: اختر الإجابة
         <select value={val[it.id] || ''} onChange={(e) => set({ ...val, [it.id]: e.target.value })}>
           <option value="">—</option>{cfg.options.map((o) => <option key={o.id} value={o.id}>{o.text}</option>)}

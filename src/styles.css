@@ -2158,3 +2158,17 @@ html[data-theme=light] .home-card:hover{box-shadow:0 14px 30px rgba(18,33,46,.12
 @media (max-width:380px){
   .stats-pop.sp-pop,.stats-pop.cap-pop{padding:16px 14px}
 }
+
+/* Lab panel header */
+.console-h{flex-wrap:nowrap;gap:12px;padding:10px 14px}
+.console-title{flex:1;min-width:0}
+.console-title h2,.console-title small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.console-h .console-title h2{font-size:1.05rem;line-height:1.5}
+.console-h .console-title small{display:block;font-family:inherit;letter-spacing:0;font-size:.78rem}
+.console-h .status{flex:none;white-space:nowrap}
+.console-acts{display:flex;gap:6px;flex:none}
+.console-ic{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--tx);cursor:pointer}
+.console-ic:hover{border-color:var(--lime);color:var(--lime-ink)}
+@media (max-width:900px){.console-h .console-ic.full{display:none}.console-h .console-title small{display:none}}
+@media (min-width:901px) and (max-width:1250px){.console-h .status,.console-h .eye{display:none}}
+.lab-tabs:has(> :only-child){display:none}

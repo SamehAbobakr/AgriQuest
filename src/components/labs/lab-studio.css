@@ -25,62 +25,43 @@
   overflow: hidden;
   min-width: 0;
 }
+.lab-studio { container: lab / inline-size; flex: none; }
 .lab-studio .studio-header {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 20px;
-  background-color: #fff;
-  background-image: radial-gradient(#dbece0 1px, transparent 1px);
-  background-size: 15px 15px;
-  border-bottom: 1px solid var(--bd);
+  gap: 14px;
+  padding: 18px 20px;
+  background: #123d2b;
+  border-bottom: 3px solid #a8d65c;
 }
 .studio-mark {
   display: grid;
   place-items: center;
   flex: none;
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  color: #fff;
-  background: linear-gradient(145deg, #348658, #175637);
-  box-shadow: 0 4px 12px #267a4d35;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  color: #123d2b;
+  background: #a8d65c;
 }
 .studio-heading { min-width: 0; flex: 1; }
-.studio-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: #26764a;
-  font-size: .78rem;
-  font-weight: 700;
-}
-.studio-heading h2 { margin: 2px 0 0; font-size: clamp(1.15rem, 2vw, 1.55rem); color: var(--tx); }
+.studio-heading h2 { margin: 0; font-size: 1.3rem; line-height: 1.4; color: #fff; }
+.studio-status { display: flex; align-items: center; gap: 8px; color: #cfe3d6; font-size: .82rem; }
+.studio-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e9b949; }
+.studio-dot.complete { background: #a8d65c; }
 .studio-xp {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
-  border: 1px solid #c9e3d0;
+  gap: 6px;
+  flex: none;
+  padding: 5px 12px;
+  border: 1px solid #ffffff33;
   border-radius: 100px;
-  background: #eff8f1;
-  color: #23683f;
-  font-size: .82rem;
+  color: #fff;
+  font-size: .84rem;
   font-weight: 700;
   white-space: nowrap;
 }
-.studio-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 20px;
-  background: #f4f9f5;
-  border-bottom: 1px solid var(--bd);
-  color: var(--tx2);
-  font-size: .8rem;
-  font-weight: 600;
-}
-.studio-dot { width: 9px; height: 9px; border-radius: 50%; background: #3a975e; box-shadow: 0 0 0 3px #dceee1; }
 .lab-studio .studio-body { padding: 20px; }
 .lab-studio .studio-actions {
   display: flex;
@@ -107,11 +88,46 @@
 .lab-studio .tlab-path, .lab-studio .eng-anim { background: #f4f8f5; }
 .lab-studio .eng-lbl { fill: #284837; }
 .lab-studio .flag-code { color: var(--lime-ink); }
-@media (max-width: 600px) {
-  .lab-studio { border-radius: 14px; }
-  .lab-studio .studio-header { padding: 14px 12px; gap: 9px; flex-wrap: wrap; }
-  .studio-mark { width: 42px; height: 42px; border-radius: 12px; }
-  .lab-studio .studio-status { padding: 8px 12px; }
+
+/* Images keep their frame: the width/height attributes must not stretch them. */
+.lab-studio img { max-width: 100%; height: auto; }
+.lab-studio .scene img, .lab-studio .hs-wrap img { width: 100%; }
+
+/* Choice rows: control beside the text on every screen. */
+.lab-studio .opts { min-width: 0; }
+.lab-studio .opts label, .lab-studio .recv-opt {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--tx);
+  cursor: pointer;
+}
+.lab-studio .opts label:has(input:checked), .lab-studio .recv-opt:has(input:checked) { border-color: #25784d; background: var(--elev); }
+.lab-studio .opts input, .lab-studio .recv-opt input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; }
+
+/* Sized by the lab panel itself, not by the browser window. */
+@container lab (min-width: 600px) {
+  .lab-studio .recv-opts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container lab (max-width: 560px) {
+  .lab-studio .studio-header { padding: 12px; gap: 10px; }
+  .studio-mark { display: none; }
+  .studio-heading h2 { font-size: 1.08rem; }
   .lab-studio .studio-body { padding: 12px; }
   .lab-studio .studio-actions > .btn { width: 100%; }
+  .lab-studio .tlab-pick { grid-template-columns: minmax(0, 1fr); }
+  .lab-studio .fac-layout { grid-template-columns: minmax(0, 1fr); }
+  /* The station map already lists every station, so the side list is redundant here. */
+  .lab-studio .fac-list, .lab-studio .fac-key { display: none; }
+  .lab-studio .fac-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .lab-studio { border-radius: 14px; }
 }
