@@ -10,6 +10,7 @@ import EngineLab from './EngineLab';
 import FactoryTourLab from './FactoryTourLab';
 import WaterCards from './WaterCards';
 import PathFinderLab from './PathFinderLab';
+import PcBuildLab from './PcBuildLab';
 
 function ImageMatch({ cfg, val, set }) {
   return (<div className="lab-grid">{cfg.items.map((it, i) => (
@@ -141,6 +142,9 @@ function Receiving({ cfg, val, set }) {
 
 // init: starting state; out: state -> response sent to submit_lab
 export const WIDGETS = {
+  pcbuild: { C: PcBuildLab, init: () => ({ placed: {}, order: [] }), out: (v) => v,
+    canSend: (v) => Object.keys(v.placed || {}).length === 6,
+    done: () => ({ placed: { z1: 'cpu', z2: 'cooler', z3: 'ram', z4: 'ssd', z5: 'gpu', z6: 'psu' }, order: [] }) },
   image_match: { C: ImageMatch, init: () => ({}), out: (v) => v },
   drag_drop: { C: DragDrop, init: () => ({}), out: (v) => v },
   multiple_choice: { C: MultipleChoice, init: () => ({ selected: [] }), out: (v) => v,
