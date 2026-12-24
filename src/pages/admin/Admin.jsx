@@ -211,6 +211,66 @@ function Ledger() {
     <tbody>{rows.map((r) => (<tr key={r.id}><td>{new Date(r.created_at).toLocaleString('ar-EG')}</td><td dir="ltr">{r.profiles?.username}</td><td>{r.rooms?.title ?? '—'}</td><td>{r.reason === 'task' ? 'مهمة' : 'إكمال غرفة'}</td><td>{r.points}</td></tr>))}</tbody></table></div>);
 }
 
+function Ratings() {
+  const [rep, setRep] = useState(null); const [msg, setMsg] = useState('');
+  function load() {
+    setMsg('');
+    supabase.rpc('room_ratings_report').then(({ data, error }) => {
+      if (error) {
+        setMsg(/could not find the function|does not exist|schema cache/i.test(error.message)
+          ? 'قسم التقييمات غير مفعّل بعد. نفّذ ملف supabase/migrations/066_room_ratings_reset_progress.sql في Supabase SQL Editor أولا.'
+          : error.message.includes('forbidden') ? 'هذا القسم للمشرفين فقط.' : 'تعذر تحميل تقييمات الغرف.');
+        return;
+      }
+      setRep(data || { summary: [], ratings: [] });
+    });
+  }
+  useEffect(() => { load(); }, []);
+  if (!rep && !msg) return <PageLoader compact text="جار التحميل…" />;
+  if (msg && !rep) return <p className="err" role="alert">{msg}</p>;
+  const summary = rep.summary || []; const ratings = rep.ratings || [];
+  return (<section className="rate-admin">
+    <div className="rate-admin-head">
+      <div><h2>تقييمات الغرف</h2><p className="muted">تقييم المتعلمين للغرف من 1 إلى 10 بعد إكمال الغرفة (مدى احتمالية توصيتهم بها للآخرين).</p></div>
+      <button type="button" className="btn ghost sm" onClick={load}>تحديث</button>
+    </div>
+    {msg && <p className="err" role="alert">{msg}</p>}
+    {!summary.length ? <p className="muted">لم يرسل المتعلمون تقييمات للغرف بعد.</p> : (<>
+      <div className="rate-admin-grid">
+        {summary.map((s) => {
+          const dist = s.distribution || {};
+          const counts = Array.from({ length: 10 }, (_, i) => Number(dist[String(i + 1)] ?? 0));
+          const max = Math.max(1, ...counts);
+          const avg = Number(s.average);
+          return (<article key={s.room_id} className="card rate-admin-card">
+            <div className="rate-admin-top">
+              <h3>{s.title}{s.published === false ? ' (مسودة)' : ''}</h3>
+              <div className="rate-admin-avg" title={`متوسط التقييم من 10 (${s.count} تقييم)`}><b>{Number.isFinite(avg) ? avg.toFixed(1) : '—'}</b><span>من 10</span></div>
+            </div>
+            <p className="rate-admin-meta"><bdi>{s.count}</bdi> تقييم · موصون (9–10): <bdi>{s.promoters}</bdi> · غير موصين (1–6): <bdi>{s.detractors}</bdi>{s.last_at ? ` · آخر تقييم: ${new Date(s.last_at).toLocaleDateString('ar-EG')}` : ''}</p>
+            <div className="rate-dist" role="img" aria-label={`توزيع التقييمات: ${counts.map((c, i) => `${i + 1}: ${c}`).join('، ')}`}>
+              {counts.map((c, i) => (<span key={i} className={`rate-bar${c ? '' : ' zero'}`} title={`الدرجة ${i + 1}: ${c} تقييم`}>
+                <i style={{ height: c ? `${Math.max(10, Math.round((c / max) * 100))}%` : '2px' }} />
+                <em>{i + 1}</em>
+              </span>))}
+            </div>
+          </article>);
+        })}
+      </div>
+      <h3>أحدث التقييمات</h3>
+      <div className="scroll"><table className="tbl">
+        <thead><tr><th>المتعلم</th><th>الغرفة</th><th>التقييم</th><th>آخر تحديث</th></tr></thead>
+        <tbody>{ratings.map((r) => (<tr key={`${r.user_id}:${r.room_id}`}>
+          <td>{r.full_name || r.username || '—'}{r.username && r.full_name ? <small className="muted" dir="ltr"> @{r.username}</small> : null}</td>
+          <td>{r.room_title}</td>
+          <td><b>{r.score}</b> / 10</td>
+          <td>{new Date(r.updated_at || r.created_at).toLocaleString('ar-EG')}</td>
+        </tr>))}</tbody>
+      </table></div>
+    </>)}
+  </section>);
+}
+
 export default function Admin() {
   const { profile } = useAuth(); const { section = 'rooms' } = useParams();
   if (!profile) return <PageLoader compact text="جار التحميل…" />;
@@ -218,7 +278,7 @@ export default function Admin() {
   const cfg = SECTIONS[section];
   return (<>
     <h1>لوحة الإدارة</h1>
-    <nav className="tabs" aria-label="أقسام الإدارة">{Object.entries(SECTIONS).map(([k, s]) => <NavLink key={k} to={`/admin/${k}`}>{s.title}</NavLink>)}<NavLink to="/admin/labs">المعامل</NavLink><NavLink to="/admin/certs">الشهادات</NavLink><NavLink to="/admin/certdesign">تصميم الشهادة</NavLink><NavLink to="/admin/ledger">سجل النقاط</NavLink><NavLink to="/admin/reset">تصفير التقدم</NavLink></nav>
-    {section === 'ledger' ? <Ledger /> : section === 'labs' ? <LabEditor /> : section === 'certs' ? <Certs /> : section === 'certdesign' ? <CertDesign /> : section === 'reset' ? <ResetProgress /> : cfg ? <Crud key={section} {...cfg} /> : <p className="err">القسم غير موجود.</p>}
+    <nav className="tabs" aria-label="أقسام الإدارة">{Object.entries(SECTIONS).map(([k, s]) => <NavLink key={k} to={`/admin/${k}`}>{s.title}</NavLink>)}<NavLink to="/admin/labs">المعامل</NavLink><NavLink to="/admin/certs">الشهادات</NavLink><NavLink to="/admin/certdesign">تصميم الشهادة</NavLink><NavLink to="/admin/ratings">تقييمات الغرف</NavLink><NavLink to="/admin/ledger">سجل النقاط</NavLink><NavLink to="/admin/reset">تصفير التقدم</NavLink></nav>
+    {section === 'ledger' ? <Ledger /> : section === 'labs' ? <LabEditor /> : section === 'certs' ? <Certs /> : section === 'certdesign' ? <CertDesign /> : section === 'ratings' ? <Ratings /> : section === 'reset' ? <ResetProgress /> : cfg ? <Crud key={section} {...cfg} /> : <p className="err">القسم غير موجود.</p>}
   </>);
 }

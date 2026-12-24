@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, FlaskConical, Info, Lightbulb, Lock, Maximize2, Minimize2, Minus, Sprout, Trophy, Video, X } from 'lucide-react';
+import { ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, FlaskConical, Info, Lightbulb, Lock, Maximize2, Minimize2, Minus, RotateCcw, Settings, Sprout, Trophy, Video, X } from 'lucide-react';
 import { supabase, DIFFICULTY, fmtMinutes } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { invalidateLeaderboard } from '../lib/queries';
@@ -27,6 +27,9 @@ const limitLetters = (v, max) => {
   }
   return out;
 };
+// True when the RPC/table is missing because migration 066 was not applied yet.
+const migMissing = (m) => /could not find the function|does not exist|schema cache/i.test(m || '');
+
 // Render typed letters in the same case as the correct answer (upper/lower); Arabic/mixed stays as typed.
 const formatCase = (v, mode) => {
   const s = String(v ?? '');
@@ -52,6 +55,9 @@ function RoomView() {
   const [mine, setMine] = useState({}); const [saved, setSaved] = useState(false); const [saveBusy, setSaveBusy] = useState(false);
   const [qs, setQs] = useState({}); const [qdone, setQdone] = useState({}); const [qans, setQans] = useState({}); const [qfb, setQfb] = useState({}); const [qbusy, setQbusy] = useState(null);
   const [hintOn, setHintOn] = useState({});
+  const [rating, setRating] = useState(null); const [ratePick, setRatePick] = useState(null); const [rateBusy, setRateBusy] = useState(false); const [rateMsg, setRateMsg] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false); const [resetArmed, setResetArmed] = useState(false); const [resetBusy, setResetBusy] = useState(false); const [notice, setNotice] = useState('');
+  const optsRef = useRef(null);
 
   const load = useCallback(async () => {
     const seq = ++loadSeq.current;
@@ -64,7 +70,7 @@ function RoomView() {
     const list = (r.tasks || []).slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
     const ids = list.map((x) => x.id);
     // 2) Everything that depends only on the room id / current user runs in parallel (was 4 sequential waves).
-    const [stRes, jRes, cRes, svRes, qRes, qcRes, mRes] = await Promise.all([
+    const [stRes, jRes, cRes, svRes, qRes, qcRes, mRes, rtRes] = await Promise.all([
       supabase.rpc('room_status', { p_room: r.id }),
       supabase.from('room_joins').select('*').eq('room_id', r.id).maybeSingle(),
       supabase.from('task_completions').select('task_id'),
@@ -74,11 +80,14 @@ function RoomView() {
         : Promise.resolve({ data: [] }),
       user ? supabase.from('question_completions').select('question_id,answer') : Promise.resolve({ data: [] }),
       user ? supabase.rpc('my_answers', { p_room: r.id }) : Promise.resolve({ data: null }),
+      user ? supabase.from('room_ratings').select('score').eq('room_id', r.id).maybeSingle() : Promise.resolve({ data: null }),
     ]);
     if (seq !== loadSeq.current) return;
     const d = new Set((cRes.data || []).map((x) => x.task_id));
     const g = {}; (qRes.data || []).forEach((q) => { (g[q.task_id] ||= []).push(q); });
     setQs(g); setQdone(Object.fromEntries((qcRes.data || []).map((x) => [x.question_id, x.answer || ''])));
+    const myRating = rtRes?.data?.score ?? null;
+    setRating(myRating); setRatePick(myRating); setRateMsg(null);
     setSt(stRes.data ?? null); setJoined(jRes.data || null); setSaved(!!svRes.data); setTasks(list); setDone(d);
     if (mRes?.data) setMine((o) => ({ ...o, ...mRes.data }));
     if (list.some((x) => x.kind === 'lab')) {
@@ -95,6 +104,15 @@ function RoomView() {
     supabase.rpc('path_map', { p_slug: room.paths.slug }).then(({ data }) => setSib(data?.rooms || null));
   }, [room?.paths?.slug, user?.id, done.size]);
   useEffect(() => { const f = () => setFull(!!document.fullscreenElement); document.addEventListener('fullscreenchange', f); return () => document.removeEventListener('fullscreenchange', f); }, []);
+  // Close the room options menu on outside click / Escape.
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onDown = (e) => { if (optsRef.current && !optsRef.current.contains(e.target)) { setMenuOpen(false); setResetArmed(false); } };
+    const onKey = (e) => { if (e.key === 'Escape') { setMenuOpen(false); setResetArmed(false); } };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [menuOpen]);
   // Remove any in-progress split-drag listeners if the page unmounts mid-drag.
   useEffect(() => () => { dragCleanup.current?.(); }, []);
 
@@ -148,6 +166,35 @@ function RoomView() {
   function addLabTab(id) { setLabTabs((prev) => (prev.includes(id) ? prev : [...prev, id])); }
   const showSplit = () => setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   function toLab(t) { addLabTab(t.id); setActive(t.id); setLabOpen(true); showSplit(); consoleEl.current?.scrollTo({ top: 0, behavior: 'smooth' }); }
+  async function submitRating() {
+    if (!ratePick) return;
+    setRateBusy(true); setRateMsg(null);
+    const { data, error } = await supabase.rpc('rate_room', { p_room: room.id, p_score: ratePick });
+    setRateBusy(false);
+    if (error) {
+      setRateMsg({ ok: false, text: migMissing(error.message) ? 'ميزة التقييم غير مفعّلة بعد. نفّذ ملف 066_room_ratings_reset_progress.sql في Supabase أولا.' : 'تعذر إرسال التقييم، حاول مرة أخرى.' });
+      return;
+    }
+    const score = data?.score ?? ratePick;
+    setRating(score); setRatePick(score);
+    setRateMsg({ ok: true, text: data?.updated ? 'تم تحديث تقييمك، شكرًا لك!' : 'تم إرسال تقييمك، شكرًا لك!' });
+  }
+  async function resetProgress() {
+    setResetBusy(true); setErr(''); setNotice('');
+    const { error } = await supabase.rpc('reset_room_progress', { p_room: room.id });
+    setResetBusy(false); setResetArmed(false); setMenuOpen(false);
+    if (error) {
+      setErr(migMissing(error.message) ? 'ميزة إعادة الضبط غير مفعّلة بعد. نفّذ ملف 066_room_ratings_reset_progress.sql في Supabase أولا.' : 'تعذرت إعادة ضبط التقدم، حاول مرة أخرى.');
+      return;
+    }
+    // Clear local progress so the reloaded room starts fresh (answers, feedback, labs...).
+    setDone(new Set()); setMine({}); setAns({}); setFb({}); setQdone({}); setQans({}); setQfb({}); setLabVals({}); setLabRes({});
+    if (document.fullscreenElement) document.exitFullscreen();
+    setOpen(null); setLabTabs([]); setLabOpen(false); setActive(null);
+    setNotice('تمت إعادة ضبط تقدمك في هذه الغرفة. يمكنك إعادة حل المهام من جديد.');
+    invalidateLeaderboard();
+    await load(); refreshProfile();
+  }
   async function toggleSave() {
     setErr(''); const was = saved; setSaved(!was); setSaveBusy(true);
     const { error } = was ? await supabase.from('saved_rooms').delete().eq('room_id', room.id) : await supabase.from('saved_rooms').insert({ room_id: room.id });
@@ -190,9 +237,10 @@ function RoomView() {
   const labsOpen = tasks.filter((t) => t.kind === 'lab' && labTabs.includes(t.id));
   const lab = tasks.find((t) => t.id === active);
   const allDone = tasks.length > 0 && doneHere === tasks.length;
+  const roomDone = !!joined?.completed_at;
 
   const embed = youtubeEmbed(room.video_url);
-  const hero = (<header className="room-hero">
+  const hero = (<header className={`room-hero${menuOpen ? ' menu-open' : ''}`}>
     <div className={`rh-bg${room.cover_url ? '' : ' art'}`} aria-hidden style={room.cover_url ? { backgroundImage: `url(${room.cover_url})` } : undefined} />
     <div className="wrap rh-in">
       <Link className="rh-back" to={room.paths ? `/paths/${room.paths.slug}` : '/paths'}><ArrowRight size={16} aria-hidden /> {room.paths ? `العودة إلى مسار ${levelName(room.paths.name_ar)}` : 'العودة إلى المسارات'}</Link>
@@ -205,8 +253,35 @@ function RoomView() {
           <div className="rh-actions">
             {!user && <Link className="btn ghost" to="/login" state={{ from: `/rooms/${slug}` }}><Bookmark size={16} aria-hidden /> حفظ الغرفة</Link>}
             {user && <button type="button" className={`btn ghost ${saved ? 'saved' : ''}`} aria-pressed={saved} disabled={saveBusy} onClick={toggleSave}><Bookmark size={16} aria-hidden fill={saved ? 'currentColor' : 'none'} /> {saved ? 'تم الحفظ' : 'حفظ الغرفة'}</button>}
+            {user && joined && (
+              <div className="room-opts" ref={optsRef}>
+                <button type="button" className="btn ghost" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => { setMenuOpen((o) => !o); setResetArmed(false); }}>
+                  <Settings size={16} aria-hidden /> الخيارات <ChevronDown size={16} aria-hidden />
+                </button>
+                {menuOpen && (
+                  <div className="room-opts-menu" role="menu" aria-label="خيارات الغرفة">
+                    {!resetArmed ? (
+                      <button type="button" role="menuitem" className="room-opts-item danger" onClick={() => setResetArmed(true)}>
+                        <RotateCcw size={16} aria-hidden /> إعادة ضبط التقدم
+                      </button>
+                    ) : (
+                      <div className="room-opts-confirm" role="group" aria-label="تأكيد إعادة ضبط التقدم">
+                        <p>سيُحذف تقدمك في هذه الغرفة (الإجابات والمحاولات والنقاط والشارات المرتبطة بها). لا يمكن التراجع.</p>
+                        <div className="row">
+                          <button type="button" className="btn danger solid sm" disabled={resetBusy} onClick={resetProgress}>
+                            <RotateCcw size={16} aria-hidden /> {resetBusy ? 'جارٍ إعادة الضبط…' : 'تأكيد إعادة الضبط'}
+                          </button>
+                          <button type="button" className="btn ghost sm" disabled={resetBusy} onClick={() => { setResetArmed(false); setMenuOpen(false); }}>إلغاء</button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
           {err && <p className="err" role="alert">{err}</p>}
+          {notice && <p className="ok rh-note" role="status">{notice}</p>}
         </div>
       </div>
     </div>
@@ -366,6 +441,22 @@ function RoomView() {
             </div></div></div>
           </article>);
         })}
+        {user && joined && roomDone && (
+          <section className="room-rate" aria-labelledby="room-rate-q">
+            <h3 id="room-rate-q">ما مدى احتمالية أن توصي بهذه الغرفة للآخرين؟</h3>
+            <div className="rate-scale" role="group" aria-label="اختر درجة من 1 إلى 10" dir="ltr">
+              {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                <button key={n} type="button" className={`rate-n${ratePick === n ? ' on' : ''}`} aria-pressed={ratePick === n} aria-label={`${n} من 10`} disabled={rateBusy}
+                  onClick={() => { setRatePick(n); setRateMsg(null); }}>{n}</button>
+              ))}
+            </div>
+            <div className="rate-foot">
+              <button type="button" className="btn rate-submit" disabled={!ratePick || rateBusy} onClick={submitRating}>{rateBusy ? 'جارٍ الإرسال…' : rating ? 'تحديث التقييم' : 'أرسل الآن'}</button>
+            </div>
+            {rating && !rateMsg && <p className="rate-thanks">شكرًا لتقييمك! تقييمك الحالي: <bdi>{rating}</bdi> من 10 — يمكنك اختيار درجة أخرى ثم تحديث التقييم.</p>}
+            {rateMsg && <p className={rateMsg.ok ? 'ok rate-msg' : 'err rate-msg'} role={rateMsg.ok ? 'status' : 'alert'}>{rateMsg.text}</p>}
+          </section>
+        )}
         {joined && tasks.length === 0 && <p className="muted">لا توجد مهام في هذه الغرفة بعد.</p>}
       </section>
     </div>

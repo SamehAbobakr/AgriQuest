@@ -2177,3 +2177,58 @@ html[data-theme=light] .home-card:hover{box-shadow:0 14px 30px rgba(18,33,46,.12
 @media (max-width:900px){.console-h .console-ic.full{display:none}.console-h .console-title small{display:none}}
 @media (min-width:901px) and (max-width:1250px){.console-h .status,.console-h .eye{display:none}}
 .lab-tabs:has(> :only-child){display:none}
+
+/* ============ Room options menu (reset progress) + end-of-room rating ============ */
+.room-hero.menu-open{overflow:visible;z-index:25}
+.room-opts{position:relative;display:inline-flex}
+.room-opts>.btn svg{flex:none}
+.room-opts-menu{position:absolute;top:calc(100% + 8px);inset-inline-start:0;z-index:50;width:290px;max-width:calc(100vw - 32px);background:var(--elev);border:1px solid var(--bd);border-radius:10px;padding:8px;box-shadow:0 18px 50px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:6px}
+.room-opts-item{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:inherit;font-weight:500;text-align:start;cursor:pointer}
+.room-opts-item:hover{background:var(--bg2)}
+.room-opts-item.danger{color:var(--err)}
+.room-opts-item svg{flex:none}
+.room-opts-confirm{display:flex;flex-direction:column;gap:8px}
+.room-opts-confirm p{margin:0;padding:6px 8px;color:var(--tx2);font-size:.86rem;line-height:1.75}
+.room-opts-confirm .row{gap:8px;justify-content:flex-start}
+.room-hero .rh-note{margin:8px 0 0;font-weight:600}
+
+.room-rate{margin:22px 0 8px;padding:30px 22px 26px;border:1px solid var(--bd);border-radius:10px;background:linear-gradient(180deg,#1b2947,#1a2540);text-align:center;color:var(--tx)}
+html[data-theme=light] .room-rate{background:var(--bg2)}
+.room-rate h3{margin:0 0 18px;font-size:1.08rem;font-weight:700;color:var(--tx)}
+.rate-scale{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;direction:ltr}
+.rate-n{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;font-weight:600;font-size:1rem;cursor:pointer;display:grid;place-items:center;padding:0;transition:background .15s,border-color .15s,color .15s,transform .1s}
+.rate-n:hover{border-color:var(--lime);transform:translateY(-1px)}
+.rate-n.on{background:var(--lime);border-color:var(--lime);color:#10200a;font-weight:800;box-shadow:0 0 0 3px rgba(163,234,42,.22)}
+.rate-n:disabled{opacity:.6;cursor:wait}
+.rate-foot{margin-top:18px;display:flex;justify-content:center}
+.rate-submit{min-width:220px;border-radius:8px}
+.room-rate .rate-thanks{margin:12px 0 0;color:var(--tx2);font-size:.9rem}
+.room-rate .rate-msg{margin:12px 0 0;font-weight:600}
+@media (max-width:900px){
+  .room-opts{flex:1 1 auto}
+  .room-opts>.btn{width:100%}
+  .room-opts-menu{inset-inline-start:auto;inset-inline-end:0}
+}
+@media (max-width:640px){
+  .room-rate{padding:22px 12px}
+  .rate-scale{gap:6px}
+  .rate-n{width:36px;height:36px;font-size:.9rem}
+  .rate-submit{width:100%;max-width:280px}
+}
+
+/* ============ Admin: room ratings monitoring ============ */
+.rate-admin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rate-admin-head h2{margin:0}
+.rate-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:16px 0 26px}
+.rate-admin-card{margin:0;display:flex;flex-direction:column;gap:10px}
+.rate-admin-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.rate-admin-top h3{margin:0;font-size:1.05rem}
+.rate-admin-avg{display:flex;flex-direction:column;align-items:center;line-height:1.05;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;min-width:74px;flex:none}
+.rate-admin-avg b{font-size:1.55rem;color:var(--lime-ink)}
+.rate-admin-avg span{font-size:.72rem;color:var(--tx2)}
+.rate-admin-meta{margin:0;color:var(--tx2);font-size:.86rem}
+.rate-dist{display:flex;align-items:flex-end;gap:5px;height:74px;padding-top:4px}
+.rate-bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;min-width:0}
+.rate-bar i{display:block;width:100%;max-width:24px;border-radius:3px 3px 0 0;background:var(--lime);min-height:2px}
+.rate-bar.zero i{background:var(--bd)}
+.rate-bar em{font-style:normal;font-size:.7rem;color:var(--tx2);line-height:1}
