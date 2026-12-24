@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Crown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getLevels, getLeaderboard } from '../lib/queries';
 import { rankName } from '../lib/ranks';
+import PageLoader from '../components/PageLoader';
 
 const PERIODS = { weekly: 'الأسبوع', monthly: 'الشهر', overall: 'الإجمالي' };
 
@@ -43,7 +44,7 @@ export default function Leaderboard() {
       {data?.me && <span>ترتيبك <b className="ldr-mine">#<bdi>{data.me.rnk}</bdi></b></span>}
     </div>
     {err && <p className="err" role="alert">{err}</p>}
-    {!data && !err && <p className="muted">جار التحميل…</p>}
+    {!data && !err && <PageLoader compact text="جار التحميل…" />}
     {data && rows.length === 0 && <p className="muted">لا توجد نقاط في هذه الفترة بعد. كن أول المتصدرين!</p>}
     {rows.length > 0 && <>
       {card(rows[0], 'first')}

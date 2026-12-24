@@ -62,7 +62,7 @@ export default function Badges() {
       <Select label="الندرة" value={rarity} onChange={setRarity} options={Object.entries(RARITY)} />
       <Select label="التصنيف" value={cat} onChange={setCat} options={cats.map((c) => [c, c])} />
     </div>
-    {badges === null && <p className="muted">جار التحميل…</p>}
+    {badges === null && <PageLoader compact text="جار التحميل…" />}
     {badges && shown.length === 0 && <p className="muted">لا توجد شارات مطابقة للتصفية.</p>}
     {groups.map(([name, items]) => (<section key={name} className="bd-group" aria-label={name}>
       <h2>{name}</h2>

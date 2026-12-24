@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { Bars, Ring, Shield, Thumb } from '../components/ui';
 import { BrowseToolbar, LearnCard, normAr } from '../components/LearnCards';
 import { modulesLabel, roomsLabel, levelName } from '../lib/plural';
+import PageLoader from '../components/PageLoader';
 
 // A path card + its certificate card. The path card opens the path page (/paths/:slug) where its modules and rooms live;
 // the certificate card claims/opens the certificate once every room is completed.
@@ -148,7 +149,7 @@ export default function Paths() {
     </header>
     <BrowseToolbar q={q} setQ={setQ} diff={diff} setDiff={setDiff} status={status} setStatus={setStatus} placeholder="ابحث في مسارات التعلم..." searchLabel="ابحث في مسارات التعلم" />
     {err && <p className="err" role="alert">{err}</p>}
-    {!paths && !err && <p className="muted">جار التحميل…</p>}
+    {!paths && !err && <PageLoader compact text="جار التحميل…" />}
     {paths && (shown.length === 0
       ? <div className="lc-empty">
         <p>{list.length === 0 ? 'لا توجد مسارات منشورة بعد.' : 'لا توجد مسارات مطابقة للبحث أو الفلاتر الحالية.'}</p>

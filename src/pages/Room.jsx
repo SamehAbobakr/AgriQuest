@@ -255,7 +255,7 @@ function RoomView() {
         <div className="console-b">
           {!joined && <div className="banner"><Info size={18} aria-hidden /> انضم إلى الغرفة لتفتح مهامها ومختبراتها.</div>}
           {joined && lab && (<>
-            <Suspense fallback={<p className="page-loading" role="status" aria-live="polite">جارٍ تحميل المختبر…</p>}><LabConsole task={lab} solved={done.has(lab.id)} val={labVals[lab.id]} set={(v) => setLabVals((s) => ({ ...s, [lab.id]: v }))} res={labRes[lab.id]} busy={busy === lab.id} onSend={submitLab} /></Suspense>
+            <Suspense fallback={<PageLoader compact text="جارٍ تحميل المختبر…" />}><LabConsole task={lab} solved={done.has(lab.id)} val={labVals[lab.id]} set={(v) => setLabVals((s) => ({ ...s, [lab.id]: v }))} res={labRes[lab.id]} busy={busy === lab.id} onSend={submitLab} /></Suspense>
           </>)}
           {joined && !lab && (<>
             <div className="cbox"><span className="eyebrow">لوحة الغرفة</span><h3>{room.title}</h3>

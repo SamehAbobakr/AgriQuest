@@ -4,6 +4,7 @@ import { Camera, Facebook, Github, Globe, Linkedin, Twitter } from 'lucide-react
 import { supabase } from '../lib/supabase';
 import { uploadImage } from '../lib/upload';
 import { useAuth } from '../context/AuthContext';
+import PageLoader from './PageLoader';
 
 const SITES = {
   linkedin: ['LinkedIn', Linkedin, /(^|\.)linkedin\.com$/], github: ['GitHub', Github, /^(www\.)?github\.com$/],
@@ -107,7 +108,7 @@ export function FollowBox({ id }) {
       <button key={k} type="button" aria-expanded={tab === k} onClick={() => setTab(tab === k ? '' : k)}><b>{n[k]}</b> {label}</button>))}</div>
     {user?.id !== id && <button type="button" className={`btn ${mine ? 'ghost' : ''}`} disabled={busy || (!!user && mine === null)} onClick={toggle}>{mine ? 'إلغاء المتابعة' : 'متابعة'}</button>}
     {err && <p className="err" role="alert">{err}</p>}
-    {tab && <ul className="flist">{list === null ? <li className="muted">جار التحميل…</li> : list.length === 0 ? <li className="muted">لا يوجد أحد بعد.</li>
+    {tab && <ul className="flist">{list === null ? <li className="flist-loading"><PageLoader compact text="جار التحميل…" /></li> : list.length === 0 ? <li className="muted">لا يوجد أحد بعد.</li>
       : list.map((p) => <li key={p.username}><Link to={`/u/${p.username}`} onClick={() => setTab('')}><Avatar p={p} /><bdi>{p.username}</bdi></Link></li>)}</ul>}
   </div>);
 }

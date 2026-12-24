@@ -10,6 +10,7 @@ import { ICON_NAMES } from '../../components/BadgeGrid';
 import { ImageField } from './Crud';
 import { loadCertSettings, resetCertSettingsCache } from '../../lib/certSettings';
 import { certificateSvg } from '../../lib/certSvg';
+import PageLoader from '../../components/PageLoader';
 
 const slug = { key: 'slug', label: 'Slug (إنجليزي صغير وشرطات)', required: true, pattern: '[a-z0-9\\-]+', ltr: true };
 const pos = { key: 'position', label: 'ترتيب العرض', type: 'number' };
@@ -165,7 +166,7 @@ const CERT_FIELDS = [
 function CertDesign() {
   const [f, setF] = useState(null); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
   useEffect(() => { loadCertSettings(true).then((d) => setF({ logo_url: '', seal_url: '', sig1_url: '', sig1_label: '', sig2_url: '', sig2_label: '', ...Object.fromEntries(Object.entries(d || {}).map(([k, v]) => [k, v ?? ''])) })); }, []);
-  if (!f) return <p className="muted">جار التحميل…</p>;
+  if (!f) return <PageLoader compact text="جار التحميل…" />;
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
   async function save(e) {
     e.preventDefault(); setBusy(true); setMsg('');
@@ -195,7 +196,7 @@ function Certs() {
   const load = () => supabase.from('certificates').select('id,code,learner_name,path_name,issued_at,revoked').order('issued_at', { ascending: false }).limit(200).then(({ data }) => setRows(data || []));
   useEffect(() => { load(); }, []);
   async function toggle(r) { await supabase.from('certificates').update({ revoked: !r.revoked }).eq('id', r.id); load(); }
-  if (!rows) return <p className="muted">جار التحميل…</p>;
+  if (!rows) return <PageLoader compact text="جار التحميل…" />;
   if (!rows.length) return <p className="muted">لم تصدر شهادات بعد.</p>;
   return (<div className="scroll"><table className="tbl"><thead><tr><th>الرقم</th><th>المتعلم</th><th>المسار</th><th>التاريخ</th><th>الحالة</th><th /></tr></thead>
     <tbody>{rows.map((r) => (<tr key={r.id}><td dir="ltr">{r.code}</td><td>{r.learner_name}</td><td>{r.path_name}</td><td>{new Date(r.issued_at).toLocaleDateString('ar-EG')}</td>
@@ -204,7 +205,7 @@ function Certs() {
 function Ledger() {
   const [rows, setRows] = useState(null);
   useEffect(() => { supabase.from('score_ledger').select('id,points,reason,created_at,profiles(username),rooms(title)').order('created_at', { ascending: false }).limit(200).then(({ data }) => setRows(data || [])); }, []);
-  if (!rows) return <p className="muted">جار التحميل…</p>;
+  if (!rows) return <PageLoader compact text="جار التحميل…" />;
   if (!rows.length) return <p className="muted">لا توجد حركات نقاط بعد.</p>;
   return (<div className="scroll"><table className="tbl"><thead><tr><th>التاريخ</th><th>المستخدم</th><th>الغرفة</th><th>السبب</th><th>XP</th></tr></thead>
     <tbody>{rows.map((r) => (<tr key={r.id}><td>{new Date(r.created_at).toLocaleString('ar-EG')}</td><td dir="ltr">{r.profiles?.username}</td><td>{r.rooms?.title ?? '—'}</td><td>{r.reason === 'task' ? 'مهمة' : 'إكمال غرفة'}</td><td>{r.points}</td></tr>))}</tbody></table></div>);
@@ -212,7 +213,7 @@ function Ledger() {
 
 export default function Admin() {
   const { profile } = useAuth(); const { section = 'rooms' } = useParams();
-  if (!profile) return <p className="muted">جار التحميل…</p>;
+  if (!profile) return <PageLoader compact text="جار التحميل…" />;
   if (profile.role !== 'admin') return <p className="err">هذه الصفحة للمشرفين فقط.</p>;
   const cfg = SECTIONS[section];
   return (<>

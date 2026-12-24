@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import LinkedInButtons from '../components/LinkedInButtons';
 import { fmtHoursAr } from '../lib/certSvg';
 import Certificate from '../components/Certificate';
+import PageLoader from '../components/PageLoader';
 export default function Verify() {
   const { code } = useParams(); const nav = useNavigate(); const { user } = useAuth(); const [mine, setMine] = useState(false); const [input, setInput] = useState(code || '');
   const [res, setRes] = useState(undefined); const [err, setErr] = useState('');
@@ -24,7 +25,7 @@ export default function Verify() {
       <input dir="ltr" placeholder="AGQ-XXXX-XXXX-XXXX" value={input} onChange={(e) => setInput(e.target.value)} aria-label="رقم الشهادة" style={{ flex: 1 }} />
       <button className="btn">تحقق</button></form>
     {err && <p className="err" role="alert">{err}</p>}
-    {code && res === undefined && !err && <p className="muted">جار التحقق…</p>}
+    {code && res === undefined && !err && <PageLoader compact text="جار التحقق…" />}
     {res === null && <p className="card err" role="alert"><ShieldAlert size={18} aria-hidden /> لا توجد شهادة بهذا الرقم. تأكد من كتابته كما هو على الشهادة.</p>}
     {res && (<>
       <section className={`card verdict ${res.valid ? 'good' : 'bad'}`} role="status">

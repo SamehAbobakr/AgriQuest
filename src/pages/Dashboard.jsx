@@ -268,7 +268,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {learnTab === 'current' && (!paths || !overview || joins === null ? <p className="muted">جار التحميل…</p>
+        {learnTab === 'current' && (!paths || !overview || joins === null ? <PageLoader compact text="جار التحميل…" />
           : !curPath ? <p className="muted dash-empty">لا توجد مسارات منشورة بعد. <Link className="dash-link" to="/learn?tab=rooms">استعرض الغرف</Link></p>
             : <>
               <div className="dash-pathhead">
@@ -277,7 +277,7 @@ export default function Dashboard() {
                 <span className="dash-pct"><bdi>{curPct}%</bdi></span>
                 <span className="dash-pathmeta"><bdi>{curDone}/{curTotal}</bdi> غرفة</span>
               </div>
-              {pathData === undefined ? <p className="muted">جار التحميل…</p>
+              {pathData === undefined ? <PageLoader compact text="جار التحميل…" />
                 : !pathData ? <p className="muted dash-empty">تعذر تحميل غرف هذا المسار.</p>
                   : pathRooms.length === 0 ? <p className="muted dash-empty">لا توجد غرف منشورة في هذا المسار بعد.</p>
                     : <ul className="dash-list">{pathRooms.map((r) => (
@@ -286,14 +286,14 @@ export default function Dashboard() {
               <div className="dash-foot"><Link className="btn ghost dash-view" to={`/paths/${curPath.slug}`}>عرض المسار <ArrowLeft size={16} aria-hidden /></Link></div>
             </>)}
 
-        {learnTab === 'recent' && (joins === null ? <p className="muted">جار التحميل…</p>
+        {learnTab === 'recent' && (joins === null ? <PageLoader compact text="جار التحميل…" />
           : myJoins.length === 0 ? <p className="muted dash-empty">لم تنضم إلى أي غرفة بعد. <Link className="dash-link" to="/learn?tab=rooms">استعرض الغرف</Link></p>
             : <ul className="dash-list">{myJoins.map((j) => (
               <LearnRow key={j.rooms.id} room={j.rooms} state={stateOf(j.rooms)} pct={pctOf(j.rooms)}
                 extra={<span><CalendarDays size={13} aria-hidden /> {new Date(j.joined_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' })}</span>} />
             ))}</ul>)}
 
-        {learnTab === 'saved' && (saved === null ? <p className="muted">جار التحميل…</p>
+        {learnTab === 'saved' && (saved === null ? <PageLoader compact text="جار التحميل…" />
           : saved.length === 0 ? <p className="muted dash-empty">لم تحفظ أي غرفة بعد. اضغط «حفظ الغرفة» داخل أي غرفة لتجدها هنا.</p>
             : <ul className="dash-list">{saved.map((x) => (
               <LearnRow key={x.room_id} room={x.rooms} state={stateOf(x.rooms)} pct={pctOf(x.rooms)}
@@ -312,7 +312,7 @@ export default function Dashboard() {
         </div>
         <div className="dash-league-in">
           <span className="dash-emblem sm" aria-hidden><Medal size={26} /></span>
-          {lb === null ? <p className="muted">جار التحميل…</p>
+          {lb === null ? <PageLoader compact text="جار التحميل…" />
             : meRow ? <p>أنت في المركز <bdi>#{meRow.rnk}</bdi> هذا الأسبوع بـ <bdi>{meRow.pts}</bdi> نقطة. واصل التقدم!</p>
               : <p>لم تسجل نقاطًا هذا الأسبوع بعد. ابدأ غرفة وانضم إلى المنافسة!</p>}
           {topRow && <small>المتصدر حاليًا: <bdi>{topRow.username}</bdi> — <bdi>{topRow.pts}</bdi> نقطة</small>}
@@ -329,7 +329,7 @@ export default function Dashboard() {
             <button type="button" role="tab" aria-selected={roomsTab === 'new'} onClick={() => setRoomsTab('new')}>أحدث الغرف</button>
           </div>
         </div>
-        {rooms === null ? <p className="muted">جار التحميل…</p>
+        {rooms === null ? <PageLoader compact text="جار التحميل…" />
           : roomsShown.length === 0 ? <p className="muted dash-empty">{roomsTab === 'rec' ? 'انضممت إلى كل الغرف المتاحة — أحسنت!' : 'لا توجد غرف منشورة بعد.'}</p>
             : <div className="dash-roomgrid">{roomsShown.map((r) => (
               <Link key={r.id} to={`/rooms/${r.slug}`} className="dash-rcard">
@@ -410,7 +410,7 @@ export default function Dashboard() {
       {/* My recent activity (feed) */}
       <section className="dash-card dash-feed" aria-label="آخر نشاطي">
         <div className="dash-h"><h2>آخر نشاطي</h2></div>
-        {joins === null ? <p className="muted">جار التحميل…</p>
+        {joins === null ? <PageLoader compact text="جار التحميل…" />
           : feed.length === 0 ? <p className="muted dash-empty">لا يوجد نشاط بعد. ابدأ أول غرفة ليظهر نشاطك هنا.</p>
             : <ul className="dash-feed-list">{feed.map((e, i) => {
               const done = e.type === 'done';

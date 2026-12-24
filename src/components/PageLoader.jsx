@@ -1,9 +1,10 @@
 // Full-page loading state inspired by the hooded-mascot splash screens:
 // a floating lime leaf-cloak character, a sliding progress bar and a short hint.
-// Used as the route/Suspense fallback and while auth or the profile is still resolving.
-export default function PageLoader({ text = 'لحظة واحدة…' }) {
+// Used as the route/Suspense fallback, while auth or the profile is still resolving,
+// and (with compact) for inline loading placeholders inside pages, popovers and panels.
+export default function PageLoader({ text = 'لحظة واحدة…', compact = false }) {
   return (
-    <div className="page-loader" role="status" aria-live="polite" aria-busy="true">
+    <div className={`page-loader${compact ? ' compact' : ''}`} role="status" aria-live="polite" aria-busy="true">
       <div className="pl-stage" aria-hidden="true">
         <svg className="pl-mascot" viewBox="0 0 220 220">
           <defs>

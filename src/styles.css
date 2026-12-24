@@ -1497,6 +1497,11 @@ html[data-theme=light] .rt-code-i{background:rgba(18,33,46,.07)}
 .pl-bar{position:relative;width:min(300px,72vw);height:6px;border-radius:999px;background:#465a78;overflow:hidden;direction:rtl;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
 .pl-bar i{position:absolute;top:0;bottom:0;right:0;width:42%;border-radius:999px;background:linear-gradient(90deg,var(--lime-ink),var(--lime2));box-shadow:0 0 12px rgba(163,234,42,.55);animation:pl-slide 1.9s cubic-bezier(.55,.08,.45,.92) infinite}
 .pl-text{margin:16px 0 0;color:var(--tx2);font-size:1.06rem;font-weight:600;letter-spacing:.2px}
+.page-loader.compact{min-height:0;padding:18px 10px 22px}
+.page-loader.compact .pl-stage{width:min(104px,34vw);margin-bottom:12px}
+.page-loader.compact .pl-bar{width:min(190px,58vw);height:5px}
+.page-loader.compact .pl-text{margin-top:9px;font-size:.9rem}
+.notif-empty .pl-mascot{opacity:1}
 html[data-theme=light] .pl-bar{background:#d3dde8;box-shadow:inset 0 0 0 1px rgba(18,33,46,.06)}
 html[data-theme=light] .pl-text{color:#46576b}
 @keyframes pl-bob{0%,100%{transform:translateY(-7px) rotate(-3deg) scale(1)}50%{transform:translateY(8px) rotate(3deg) scale(1.02)}}

@@ -11,6 +11,7 @@ import {
   CAP_DIMS, CAP_HINTS, computeCapability, diffTrends, readCapSnapshot, writeCapSnapshot,
 } from '../lib/capability';
 import { Thumb } from './ui';
+import PageLoader from './PageLoader';
 
 const WD = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
 
@@ -161,7 +162,7 @@ export default function HeaderStats() {
           })}
         </ol>
       </>}
-      {levels.length === 0 && <p className="lv-txt">جار تحميل المستويات…</p>}
+      {levels.length === 0 && <div className="lv-txt"><PageLoader compact text="جار تحميل المستويات…" /></div>}
     </div>}
 
     {open === 'streak' && <div className="stats-pop sp-pop" role="dialog" aria-label="سلسلة الأيام">
@@ -195,7 +196,7 @@ export default function HeaderStats() {
         <h2>مؤشر الكفاءة</h2>
         <span className="sp-help" title="مؤشر من 100 يقيس نموك عبر أربعة أبعاد: الاتساق والصلة والتنوع والعمق." aria-hidden><HelpCircle size={18} /></span>
       </div>
-      {!cap ? <p className="muted cap-loading">جار حساب المؤشر…</p> : <>
+      {!cap ? <div className="cap-loading"><PageLoader compact text="جار حساب المؤشر…" /></div> : <>
         <div className="cap-gauge">
           <svg viewBox="0 0 220 124" role="img" aria-label={`مؤشر الكفاءة ${cap.score} من 100`}>
             <defs>

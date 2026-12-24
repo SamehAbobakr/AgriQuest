@@ -4,6 +4,7 @@ import { ImageField } from './Crud';
 import { LAB_TYPES, evalFormula } from '../../lib/labs';
 import RichEditor from './RichEditor';
 import QuestionsEditor, { loadQuestions, saveQuestions, validateQuestions } from './QuestionsEditor';
+import PageLoader from '../../components/PageLoader';
 
 const uid = () => 'i' + Math.random().toString(36).slice(2, 8);
 const T = (k, l, x) => ({ k, l, ...x });
@@ -256,7 +257,7 @@ export default function LabEditor() {
     <div className="row"><label className="inline">الغرفة<select value={room} onChange={(e) => setRoom(e.target.value)}>{rooms.map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}</select></label>
       <button className="btn" onClick={() => open(null)} disabled={!room}>إضافة لاب</button></div>
     {msg && !f && <p className="err" role="alert">{msg}</p>}
-    {rows === null && <p className="muted">جار التحميل…</p>}
+    {rows === null && <PageLoader compact text="جار التحميل…" />}
     {rows?.length === 0 && <p className="muted">لا توجد لابات في هذه الغرفة بعد.</p>}
     <ul className="list">{rows?.map((r) => <li key={r.id} className="card row"><span>{r.position}. {r.title} — {LAB_TYPES[r.lab_type]} ({r.points} XP)</span>
       <span className="acts"><button className="btn ghost" onClick={() => open(r)}>تعديل</button><button className="btn ghost danger" onClick={() => remove(r)}>حذف</button></span></li>)}</ul>

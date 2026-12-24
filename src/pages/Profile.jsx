@@ -110,18 +110,18 @@ export default function Profile() {
             <div><strong><bdi>{streak.best}</bdi></strong><small className="muted">أطول سلسلة</small></div>
             <div><strong><bdi>{streak.total}</bdi></strong><small className="muted">إجمالي أيام التعلم</small></div></div>
           <Heatmap data={hmData} /></section>}
-        <section className="panel"><div className="panel-h"><h2>الشارات</h2><Link className="see-all" to={`/u/${p.username}/badges`}>عرض كل الشارات ←</Link></div>{Array.isArray(badges) ? <BadgeGrid badges={badges.slice(0, 8)} /> : <p className="muted">جار التحميل…</p>}</section>
+        <section className="panel"><div className="panel-h"><h2>الشارات</h2><Link className="see-all" to={`/u/${p.username}/badges`}>عرض كل الشارات ←</Link></div>{Array.isArray(badges) ? <BadgeGrid badges={badges.slice(0, 8)} /> : <PageLoader compact text="جار التحميل…" />}</section>
         {own && Array.isArray(certs) && certs.length > 0 && <section className="panel"><h2>شهاداتي</h2><ul className="list">{certs.map((c) => (
           <li key={c.code} className="card row"><span>{c.path_name} — <bdi>{c.code}</bdi>{c.revoked && <span className="err"> (ملغاة)</span>}</span>
             <span className="row" style={{ gap: 8, flexWrap: 'wrap' }}><Link className="btn ghost sm" to={`/verify/${c.code}`}>عرض الشهادة</Link>
               {!c.revoked && <a className="btn li sm" href={linkedInAddUrl(c)} target="_blank" rel="noopener noreferrer"><Linkedin size={15} aria-hidden /> أضف إلى LinkedIn</a>}</span></li>))}</ul></section>}
         {own && <section className="panel"><h2><Bookmark size={20} aria-hidden /> الغرف المحفوظة</h2>
-          {saved === null ? <p className="muted">جار التحميل…</p> : saved.length === 0 && <p className="muted">لم تحفظ أي غرفة بعد. اضغط «حفظ الغرفة» داخل أي غرفة لتجدها هنا.</p>}
+          {saved === null ? <PageLoader compact text="جار التحميل…" /> : saved.length === 0 && <p className="muted">لم تحفظ أي غرفة بعد. اضغط «حفظ الغرفة» داخل أي غرفة لتجدها هنا.</p>}
           <div className="grid">{(saved || []).map((x) => (<div key={x.room_id} className="saved-card">
             <Link to={`/rooms/${x.rooms.slug}`} className="card room"><Thumb src={x.rooms.cover_url} seed={x.rooms.slug} /><div className="body"><h3>{x.rooms.title}</h3></div></Link>
             <button type="button" className="unsave" onClick={() => unsave(x.room_id)} aria-label={`إزالة ${x.rooms.title} من المحفوظات`} title="إزالة من المحفوظات"><Bookmark size={16} fill="currentColor" aria-hidden /></button></div>))}</div></section>}
         {own && <section className="panel"><h2>غرفي</h2>
-          {joins === null ? <p className="muted">جار التحميل…</p> : myJoins.length === 0 && <p className="muted">لم تنضم إلى أي غرفة بعد. <Link to="/learn?tab=rooms">استعرض الغرف</Link></p>}
+          {joins === null ? <PageLoader compact text="جار التحميل…" /> : myJoins.length === 0 && <p className="muted">لم تنضم إلى أي غرفة بعد. <Link to="/learn?tab=rooms">استعرض الغرف</Link></p>}
           <div className="grid">{myJoins.map((j) => (
             <Link key={j.rooms.slug} to={`/rooms/${j.rooms.slug}`} className="card room"><Thumb src={j.rooms.cover_url} seed={j.rooms.slug} />
               <div className="body"><h3>{j.rooms.title}</h3><span className={j.completed_at ? 'ok' : 'muted'}>{j.completed_at ? 'مكتملة' : 'قيد التنفيذ'}</span></div></Link>))}</div></section>}

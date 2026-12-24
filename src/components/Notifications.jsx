@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { getRoomReleases } from '../lib/queries';
 import { useAuth } from '../context/AuthContext';
 import { badgeCount, loadGuestState, timeAgo, unreadReleases, writeGuestState } from '../lib/notifications';
+import PageLoader from './PageLoader';
 
 const POLL_MS = 30_000;
 
@@ -118,7 +119,7 @@ export default function Notifications() {
             </button>
           </div>
           {err && <div className="notif-empty" role="alert"><BellRing size={30} aria-hidden /><p>تعذر تحميل الإشعارات.</p></div>}
-          {!err && !releases && <div className="notif-empty" role="status"><p>جار التحميل…</p></div>}
+          {!err && !releases && <div className="notif-empty"><PageLoader compact text="جار التحميل…" /></div>}
           {!err && releases && list.length === 0 && (
             <div className="notif-empty">
               <Bell size={30} aria-hidden />

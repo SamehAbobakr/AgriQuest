@@ -4,6 +4,7 @@ import { uploadImage } from '../../lib/upload';
 import { invalidateCache } from '../../lib/dataCache';
 import RichEditor from './RichEditor';
 import QuestionsEditor from './QuestionsEditor';
+import PageLoader from '../../components/PageLoader';
 
 const PUBLISH_MIGRATION_MSG = 'عمود النشر غير متاح بعد. نفّذ ملف supabase/migrations/060_publish_domains_specializations.sql في Supabase SQL Editor أولا.';
 const isMissingPublishedColumn = (er) => er?.code === '42703' && /published/i.test(er?.message || '');
@@ -118,7 +119,7 @@ export default function Crud({ table, fields, pk = 'id', order = 'position', lab
       <button className="btn" onClick={() => open(null)} disabled={scope && !scopeVal}>إضافة</button>
     </div>
     {msg && !form && <p className="err" role="alert">{msg}</p>}
-    {rows === null && <p className="muted">جار التحميل…</p>}
+    {rows === null && <PageLoader compact text="جار التحميل…" />}
     {rows?.length === 0 && <p className="muted">لا توجد عناصر بعد. اضغط «إضافة» للبدء.</p>}
     <ul className="list">{rows?.map((r) => (<li key={r[pk]} className="card row">
       <span>{label(r)}</span>

@@ -44,11 +44,11 @@ export default function Landing() {
       <h2 className="section-title">خريطة تعلم الزراعة</h2>
       <p className="section-sub">من المبادئ الأساسية إلى التقنيات المتقدمة — خطوات واضحة تبني لك مهارة متكاملة.</p>
       {rm.err && <p className="err" role="alert">{rm.err}</p>}
-      {!rm.paths && !rm.err && <p className="muted" style={{ textAlign: 'center' }}>جار التحميل…</p>}
+      {!rm.paths && !rm.err && <PageLoader compact text="جار التحميل…" />}
       {rm.paths && <Roadmap paths={rm.paths} stats={rm.stats} user={rm.user} catalog={rm.catalog} />}</>}
     {tab === 'rooms' && <div style={{ marginTop: 28 }}>
       {err && <p className="err">{err}</p>}
-      {!rooms && !err && <p className="muted">جار التحميل…</p>}
+      {!rooms && !err && <PageLoader compact text="جار التحميل…" />}
       {rooms?.length === 0 && <p className="muted">لا توجد غرف منشورة بعد.</p>}
       <div className="grid">{rooms?.map((r) => (
         <Link key={r.id} to={`/rooms/${r.slug}`} className="card room">
