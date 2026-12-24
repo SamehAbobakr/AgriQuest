@@ -52,3 +52,9 @@
 .pcb-q select{font:inherit;background:#121418;color:#f1f6ff;border:1px solid #438fe0;border-radius:10px;padding:9px;color-scheme:dark}
 @container (max-width:520px){.pcb-q{grid-template-columns:auto 1fr}.pcb-q select{grid-column:1/-1}}
 .pcb .pcb-q,.pcb .pcb-q>span:nth-child(2){color:#f1f6ff;margin:0;font-size:14px}.pcb .pcb-q .pcb-art{color:#e1b48b}
+/* صناديق التلميح والنتيجة والشرح بألوان المختبر */
+.lab-box.lab-studio.lab-pcb .studio-body .studio-hint,.lab-box.lab-studio.lab-pcb .studio-body .fb,.lab-box.lab-studio.lab-pcb .studio-body .note-ok{background:#171a20!important;border:1px solid #343b46!important;border-radius:13px;color:#dbe8f7!important}
+.lab-box.lab-studio.lab-pcb .studio-hint summary{color:#8cc7ff!important}
+.lab-box.lab-studio.lab-pcb .studio-hint p{color:#dbe8f7!important}
+.lab-box.lab-studio.lab-pcb .studio-body .fb.good,.lab-box.lab-studio.lab-pcb .studio-body .note-ok{background:#122a20!important;border-color:#2f7d5a!important;color:#a9f0cc!important}
+.lab-box.lab-studio.lab-pcb .studio-body .fb.bad{background:#2d171a!important;border-color:#8a3b43!important;color:#ffb9bf!important}
