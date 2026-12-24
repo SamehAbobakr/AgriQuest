@@ -34,14 +34,82 @@ alter default privileges in schema public grant all on sequences to anon, authen
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 `;
 
+const CONSOLIDATED_FILE = '035_057_consolidated.sql';
+
 export async function migrationFiles() {
   const files = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith('.sql')).sort();
   return files;
 }
 
+function sectionBounds(sql, name) {
+  const begin = `-- >>> BEGIN ${name} >>>`;
+  const end = `-- <<< END ${name} <<<`;
+  const start = sql.indexOf(begin);
+  if (start === -1) throw new Error(`Migration section not found: ${name}`);
+  const endAt = sql.indexOf(end, start);
+  if (endAt === -1) throw new Error(`End marker not found for section: ${name}`);
+  return { start, end: endAt + end.length };
+}
+
+export function extractMigrationSection(sql, name) {
+  const { start, end } = sectionBounds(sql, name);
+  return `${sql.slice(start, end)}\n`;
+}
+
+/**
+ * SQL of one original migration (e.g. '049_irrigation_water_sources.sql').
+ * Migrations 035..057 were merged verbatim into 035_057_consolidated.sql, so a missing standalone file is
+ * loaded from its delimited section there instead.
+ */
+export async function migrationSql(name) {
+  try {
+    return await readFile(path.join(MIGRATIONS_DIR, name), 'utf8');
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
+  const consolidated = await readFile(path.join(MIGRATIONS_DIR, CONSOLIDATED_FILE), 'utf8');
+  return extractMigrationSection(consolidated, name);
+}
+
+/** Merged 035..057 SQL up to and including the named section (or all of it when omitted). */
+export async function consolidatedSqlThrough(lastName = null) {
+  const consolidated = await readFile(path.join(MIGRATIONS_DIR, CONSOLIDATED_FILE), 'utf8');
+  if (!lastName) return consolidated;
+  const { end } = sectionBounds(consolidated, lastName);
+  return `${consolidated.slice(0, end)}\n`;
+}
+
+function stripMigrationSections(sql, names) {
+  let out = sql;
+  for (const name of names) {
+    if (!out.includes(`-- >>> BEGIN ${name} >>>`)) continue;
+    const { start, end } = sectionBounds(out, name);
+    out = `${out.slice(0, start)}${out.slice(end)}`;
+  }
+  return out;
+}
+
+// 062 edits task 2 of the production room cf-computer-components, whose tasks were authored in the admin UI
+// (044 creates the room as an empty draft outline). A clean test database needs those two tasks to exist first.
+const PC_LAB_FIXTURE = `
+do $$
+declare r uuid; n int;
+begin
+  select id into r from rooms where slug = 'cf-computer-components';
+  if r is null then return; end if;
+  select count(*) into n from tasks where room_id = r;
+  if n = 0 then
+    insert into tasks(room_id, position, title, body, kind, points, main_answer)
+    values (r, 1, 'مقدمة ', 'fixture', 'question', 5, false),
+           (r, 2, 'المكونات المادية للكمبيوتر (Hardware)', 'fixture', 'question', 15, false);
+  end if;
+end $$;
+`;
+
 /**
  * Boot an in-memory database and optionally apply every migration (001..latest).
- * @param {{ migrate?: boolean, only?: string[] }} opts
+ * `exclude` skips top-level migration files and/or sections inside 035_057_consolidated.sql by original name.
+ * @param {{ migrate?: boolean, only?: string[], exclude?: string[] }} opts
  */
 // The content migrations 023+ (now inside the squashed 000 baseline) were written against the live site's
 // existing rooms. A clean database needs two minimal content rows (one livestock-facility room and one
@@ -72,14 +140,17 @@ begin
 end $$;
 `;
 
-export async function createDb({ migrate = true, only = null } = {}) {
+export async function createDb({ migrate = true, only = null, exclude = null } = {}) {
   const db = new PGlite();
   await db.exec(BOOTSTRAP);
   if (migrate) {
     const files = only ? only : await migrationFiles();
     for (const file of files) {
-      const sql = await readFile(path.join(MIGRATIONS_DIR, file), 'utf8');
+      if (exclude?.includes(file)) continue;
+      let sql = await readFile(path.join(MIGRATIONS_DIR, file), 'utf8');
+      if (file === CONSOLIDATED_FILE && exclude?.length) sql = stripMigrationSections(sql, exclude);
       try {
+        if (file.startsWith('062_pc_build_lab')) await db.exec(PC_LAB_FIXTURE);
         if (sql.includes(FIXTURE_MARKER)) {
           const [before, after] = sql.split(FIXTURE_MARKER);
           await db.exec(before);

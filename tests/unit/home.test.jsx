@@ -103,12 +103,18 @@ describe('Public intro page at /', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'صيانة الجرارات' })).toBeInTheDocument();
   });
 
-  it('shows signed-in learners the dashboard CTA instead of login', async () => {
+  it('redirects signed-in learners to their dashboard instead of showing the public page', async () => {
     auth.user = { id: 'u1' };
-    renderHome();
-    const ctas = await screen.findAllByRole('link', { name: /تابع من لوحتك/ });
-    expect(ctas.length).toBe(2);
-    ctas.forEach((a) => expect(a).toHaveAttribute('href', '/dashboard'));
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/dashboard" element={<p data-testid="dashboard-route">dashboard</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByTestId('dashboard-route')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: /تعلّم الزراعة/ })).toBeNull();
     expect(screen.queryByRole('link', { name: /ابدأ التعلم مجانًا/ })).toBeNull();
   });
 

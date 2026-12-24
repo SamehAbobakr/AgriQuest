@@ -42,6 +42,11 @@ export default [
     languageOptions: { globals: { ...globals.node } },
   },
   {
+    // Standalone CommonJS render scripts run under Node (require / Buffer / process / console).
+    files: ['scripts/**/*.cjs'],
+    languageOptions: { sourceType: 'commonjs', globals: { ...globals.node } },
+  },
+  {
     // k6 scripts run in the goja VM with k6 globals (not Node/browser).
     files: ['load-tests/**/*.js'],
     languageOptions: {

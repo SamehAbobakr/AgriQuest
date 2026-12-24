@@ -75,8 +75,12 @@
 ## قاعدة البيانات
 كل الملفات في `supabase/migrations`، وتتنفذ من Supabase ← SQL Editor.
 
-- **مشروعك الحالي (الشغال):** متشغلش `000_baseline_001_034.sql`. نفّذ بس اللي لسه متنفذش من: `035` ← `036` ← `037` ← `038` ← `039` ← `040` ← `041` ← `042`.
-- **قاعدة جديدة:** `000_baseline_001_034.sql` ← `035` ← `036` ← `037` ← `038` ← `039` ← `040` ← `041` ← `042`. ملاحظة: مهمات المحتوى داخل الملف (من 023) محتاجة الغرف تكون موجودة، ومنها غرفة المنشآت.
+- **ملفات الترقيات الحالية بالترتيب:**
+  - `000_baseline_001_034.sql` — الأساس الموحّد (001–034). **للقواعد الجديدة فقط؛ متشغلوش على المشروع الشغال.**
+  - `035_057_consolidated.sql` — الترقيات 035–057 مدموجة بالترتيب، وكل ترقية قديمة جوه قسم محدد بعلامات `-- >>> BEGIN <الاسم>.sql >>>` و`-- <<< END <الاسم>.sql <<<`.
+  - `058_discover_path_missions.sql` ← `059_room_notifications.sql` ← `060_publish_domains_specializations.sql` ← `061_answer_case.sql` ← `062_pc_build_lab.sql` ← `063_pc_lab_quiz.sql` ← `064_power_machinery_careers_cards.sql` ← `065_structures_env_control_careers_cards.sql` ← `066_room_ratings_reset_progress.sql`.
+- **مشروعك الحالي (الشغال):** متشغلش `000_baseline_001_034.sql`. نفّذ بس اللي لسه متنفذش من الملفات اللي فوق بالترتيب.
+- **قاعدة جديدة:** نفّذ الملفات كلها بالترتيب من `000_baseline_001_034.sql` لحد `066_room_ratings_reset_progress.sql`. ملاحظة: مهمات المحتوى جوه الأساس (من 023) محتاجة الغرف تكون موجودة، ومنها غرفة المنشآت.
 
 ## المرحلة 13 — مهام بأسئلة متعددة (على طريقة TryHackMe)
 30. الأسئلة الفرعية لها إجابات سرية ويتم التحقق منها بدالة `submit_question`.
@@ -120,13 +124,18 @@
 ## تحسين الأداء والاختبارات (جديد)
 
 ### ترقيات قاعدة البيانات
-- `035_leaderboard_cache.sql`: كاش لوحة المتصدرين (يتحدث كل 30 ثانية على الأكثر).
-- `036_query_optimization.sql`: فهارس جديدة وإعادة كتابة دوال القراءة بنفس النتائج.
-- `037_unify_flag_pattern.sql`: توحيد صيغة العلم `AQ{...}`.
-- `038_mango_receiving_mission.sql`: مهمة استلام وفحص المانجو.
-- `039_persist_main_answer.sql`: حفظ العلم (الإجابة الرئيسية) بعد قبوله حتى مع بقاء أسئلة المهمة.
-- `040_trim_mango_task_body.sql` و`041_mango_task_cleanup.sql`: تنظيف شرح مهمة «شحنة تحت الفحص».
-- `042_juice_factory_tour.sql`: المهمة الثانية «جولة داخل مصنع العصائر» (5 محطات — استكشف/تتبّع/اختبر نفسك) وسؤال حسابي ضمن أسئلة المهمة.
+- `035_057_consolidated.sql`: الدفعة الموحّدة للترقيات 035–057 (كل ترقية في قسم باسمها الأصلي بين علامتي `BEGIN`/`END`)، وتشمل:
+  - `035_leaderboard_cache.sql`: كاش لوحة المتصدرين (يتحدث كل 30 ثانية على الأكثر).
+  - `036_query_optimization.sql`: فهارس جديدة وإعادة كتابة دوال القراءة بنفس النتائج.
+  - `037_unify_flag_pattern.sql`: توحيد صيغة العلم `AQ{...}`.
+  - `038_mango_receiving_mission.sql` و`039_persist_main_answer.sql` و`040_trim_mango_task_body.sql` و`041_mango_task_cleanup.sql`: مهمة استلام وفحص المانجو وحفظ العلم وتنظيف شرح «شحنة تحت الفحص».
+  - `042_juice_factory_tour.sql` و`045_juice_factory_hero_cleanup.sql` و`048_remove_factory_credit_from_task.sql`: «جولة داخل مصنع العصائر» وتنظيف صورتها واعتماداتها.
+  - `043_module_paths.sql` و`044_computer_fundamentals_module.sql`: ربط الموديولات بأكثر من مسار وموديول «أساسيات الكمبيوتر» المشترك.
+  - `046_food_processing_conclusion.sql` و`047_complete_conclusion_sentence.sql` و`052_food_processing_careers_cards.sql`: خاتمة وبطاقات المسارات المهنية لغرفة تصنيع الغذاء.
+  - `049_irrigation_water_sources.sql` و`050_irrigation_card_challenge.sql` و`051_irrigation_pumps_and_careers.sql`: غرفة الري (مصادر المياه، لعبة البطاقات، المضخات والمسارات المهنية).
+  - `053_question_letter_counts_standard.sql` و`054_single_answer_and_letter_limit.sql`: توحيد عدّاد الحروف وحد الإجابة الواحدة.
+  - `055_badge_rarity_stats.sql` و`056_image_credits.sql` و`057_levels_21.sql`: إحصاءات ندرة الشارات، اعتمادات الصور، والمستويات حتى 21.
+- `058_discover_path_missions.sql` لحد `066_room_ratings_reset_progress.sql`: المحتوى الجديد بعد الدفعة (مهام اكتشاف المسار، إشعارات الغرف، نشر التخصصات، حالة الأحرف، لاب تجميع الكمبيوتر، بطاقات المسارات المهنية، تقييم الغرف وتصفير التقدم).
 - قبل التطبيق على المشروع الحقيقي راجع `docs/MANUAL_ACTIONS.md` (نسخة احتياطية أولا).
 
 ### حملة التنظيف (نفس اليوم)

@@ -59,7 +59,7 @@ export function stepPageDelivery() {
       check(a, { 'hashed JS is immutable-cached': (r) => header(r, 'Cache-Control').indexOf('immutable') >= 0 });
     }
   }
-  const routes = ['/paths', '/modules', '/leaderboard', '/verify', '/privacy'];
+  const routes = ['/paths', '/learn?tab=modules', '/leaderboard', '/verify', '/privacy'];
   const route = routes[Math.floor(Math.random() * routes.length)];
   const r = page(route, tags);
   ok(r, 'GET ' + route);

@@ -5,8 +5,7 @@
   "tests/unit/privacyCredits.test.jsx"
  ],
  "/labs/CREDITS.md.": [
-  "supabase/migrations/045_juice_factory_hero_cleanup.sql",
-  "supabase/migrations/048_remove_factory_credit_from_task.sql"
+  "supabase/migrations/035_057_consolidated.sql"
  ],
  "/labs/FactoryTourLab.jsx": [
   "tests/unit/factoryTour.test.jsx"
@@ -67,44 +66,39 @@
  ],
  "/labs/factory-extraction.jpg": [
   ".img-inventory.json",
-  "supabase/migrations/042_juice_factory_tour.sql",
+  "supabase/migrations/035_057_consolidated.sql",
   "tests/unit/factoryTour.test.jsx"
  ],
  "/labs/factory-hero": [
-  "supabase/migrations/045_juice_factory_hero_cleanup.sql",
-  "supabase/migrations/048_remove_factory_credit_from_task.sql",
-  "supabase/migrations/052_food_processing_careers_cards.sql"
+  "supabase/migrations/035_057_consolidated.sql"
  ],
  "/labs/factory-hero.jpg": [
-  "supabase/migrations/042_juice_factory_tour.sql",
-  "supabase/migrations/045_juice_factory_hero_cleanup.sql",
-  "supabase/migrations/048_remove_factory_credit_from_task.sql",
-  "supabase/migrations/052_food_processing_careers_cards.sql",
+  "supabase/migrations/035_057_consolidated.sql",
   "tests/db/conclusion.test.mjs",
   "tests/db/factory.test.mjs"
  ],
  "/labs/factory-juice.jpg": [
   ".img-inventory.json",
-  "supabase/migrations/042_juice_factory_tour.sql"
+  "supabase/migrations/035_057_consolidated.sql"
  ],
  "/labs/factory-packaging.png": [
   ".img-inventory.json",
-  "supabase/migrations/042_juice_factory_tour.sql",
+  "supabase/migrations/035_057_consolidated.sql",
   "tests/unit/factoryTour.test.jsx"
  ],
  "/labs/factory-peeling.jpg": [
   ".img-inventory.json",
-  "supabase/migrations/042_juice_factory_tour.sql",
+  "supabase/migrations/035_057_consolidated.sql",
   "tests/unit/factoryTour.test.jsx"
  ],
  "/labs/factory-thermal.jpg": [
   ".img-inventory.json",
-  "supabase/migrations/042_juice_factory_tour.sql",
+  "supabase/migrations/035_057_consolidated.sql",
   "tests/unit/factoryTour.test.jsx"
  ],
  "/labs/factory-washing.jpg": [
   ".img-inventory.json",
-  "supabase/migrations/042_juice_factory_tour.sql",
+  "supabase/migrations/035_057_consolidated.sql",
   "tests/unit/factoryTour.test.jsx"
  ],
  "/labs/greenhouse.svg": [
@@ -128,25 +122,25 @@
   "src/components/labs/LivestockBarn.jsx"
  ],
  "/labs/mango-fruits": [
-  "supabase/migrations/041_mango_task_cleanup.sql"
+  "supabase/migrations/035_057_consolidated.sql"
  ],
  "/labs/mango-fruits.jpg": [
   ".img-inventory.json",
-  "supabase/migrations/038_mango_receiving_mission.sql"
+  "supabase/migrations/035_057_consolidated.sql"
  ],
  "/labs/mango-rotten": [
-  "supabase/migrations/041_mango_task_cleanup.sql"
+  "supabase/migrations/035_057_consolidated.sql"
  ],
  "/labs/mango-rotten.jpg": [
   ".img-inventory.json",
-  "supabase/migrations/038_mango_receiving_mission.sql"
+  "supabase/migrations/035_057_consolidated.sql"
  ],
  "/labs/mango-unripe": [
-  "supabase/migrations/041_mango_task_cleanup.sql"
+  "supabase/migrations/035_057_consolidated.sql"
  ],
  "/labs/mango-unripe.jpg": [
   ".img-inventory.json",
-  "supabase/migrations/038_mango_receiving_mission.sql"
+  "supabase/migrations/035_057_consolidated.sql"
  ],
  "/labs/tractor-clutch.jpg": [
   ".img-inventory.json",
@@ -190,47 +184,43 @@
  ],
  "/labs/water-bore-well-pump.jpg": [
   ".img-inventory.json",
-  "supabase/migrations/049_irrigation_water_sources.sql",
-  "supabase/migrations/050_irrigation_card_challenge.sql",
+  "supabase/migrations/035_057_consolidated.sql",
   "tests/db/irrigation.test.mjs"
  ],
  "/labs/water-canal-bangladesh.jpg": [
   ".img-inventory.json",
-  "supabase/migrations/049_irrigation_water_sources.sql",
-  "supabase/migrations/050_irrigation_card_challenge.sql"
+  "supabase/migrations/035_057_consolidated.sql"
  ],
  "/labs/water-pump-centrifugal.jpg": [
   ".img-inventory.json",
-  "supabase/migrations/051_irrigation_pumps_and_careers.sql",
+  "supabase/migrations/035_057_consolidated.sql",
   "tests/db/irrigation-tasks.test.mjs"
  ],
  "/labs/water-pump-station-diagram.svg": [
   ".img-inventory.json",
-  "supabase/migrations/051_irrigation_pumps_and_careers.sql",
+  "supabase/migrations/035_057_consolidated.sql",
   "tests/db/irrigation-tasks.test.mjs",
   "tests/unit/zoomImage.test.jsx"
  ],
  "/labs/water-pump-station.jpg": [
   ".img-inventory.json",
-  "supabase/migrations/051_irrigation_pumps_and_careers.sql",
+  "supabase/migrations/035_057_consolidated.sql",
   "tests/db/irrigation-tasks.test.mjs",
   "tests/unit/zoomImage.test.jsx"
  ],
  "/labs/water-pump-submersible.jpg": [
   ".img-inventory.json",
-  "supabase/migrations/051_irrigation_pumps_and_careers.sql",
+  "supabase/migrations/035_057_consolidated.sql",
   "tests/db/irrigation-tasks.test.mjs",
   "tests/unit/zoomImage.test.jsx"
  ],
  "/labs/water-rain-tank-rajasthan.jpg": [
   ".img-inventory.json",
-  "supabase/migrations/049_irrigation_water_sources.sql",
-  "supabase/migrations/050_irrigation_card_challenge.sql"
+  "supabase/migrations/035_057_consolidated.sql"
  ],
  "/labs/water-sabarmati-reservoir.jpg": [
   ".img-inventory.json",
-  "supabase/migrations/049_irrigation_water_sources.sql",
-  "supabase/migrations/050_irrigation_card_challenge.sql"
+  "supabase/migrations/035_057_consolidated.sql"
  ],
  "/labs/widgets.jsx": [
   "tests/unit/factoryTour.test.jsx",
@@ -244,7 +234,7 @@
  ],
  "/modules/computer-fundamentals.jpg": [
   ".img-inventory.json",
-  "supabase/migrations/044_computer_fundamentals_module.sql",
+  "supabase/migrations/035_057_consolidated.sql",
   "tests/db/shared-module.test.mjs",
   "tests/unit/pathDetailSharedModule.test.jsx"
  ],

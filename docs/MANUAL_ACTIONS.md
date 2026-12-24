@@ -11,7 +11,10 @@ step. **Nothing in this file has been applied to production.**
 ## A. Apply the database migrations (required)
 
 Migrations **035** and **036** are additive/idempotent and were validated in an in-process Postgres harness
-(`npm run test:db`, 19/19 checks). They must be executed on the real project by someone with SQL Editor access.
+(`npm run test:db`, 19/19 checks). They are now the first two sections of
+`supabase/migrations/035_057_consolidated.sql` (migrations 035–057 were merged verbatim, each section delimited by
+`-- >>> BEGIN <original file> >>>` / `-- <<< END <original file> <<<`). They must be executed on the real project by
+someone with SQL Editor access.
 
 1. **Back up / snapshot first.** In Supabase Dashboard → Database → Backups, confirm a recent backup (or take a
    manual snapshot). If possible, apply on a staging/branch project first and run `npm run test:db`-equivalent checks
@@ -25,10 +28,11 @@ Migrations **035** and **036** are additive/idempotent and were validated in an 
      order by proname;                                             -- 034: reset_all_progress + submit_question exist
    select to_regclass('public.leaderboard_cache') as cache_table;  -- expect null before applying 035
    ```
-3. In **Supabase Dashboard → SQL Editor**, run files in this order (each file is one transaction-safe script; 035 ends
-   with `select refresh_leaderboard_cache();` which pre-populates the cache):
-   1. `supabase/migrations/035_leaderboard_cache.sql`
-   2. `supabase/migrations/036_query_optimization.sql`
+3. In **Supabase Dashboard → SQL Editor**, run `supabase/migrations/035_057_consolidated.sql` in order (the section
+   `035_leaderboard_cache.sql` ends with `select refresh_leaderboard_cache();` which pre-populates the cache, and
+   `036_query_optimization.sql` follows it; later sections 037–057 are the content/schema updates that followed):
+   1. `supabase/migrations/035_057_consolidated.sql` — section `035_leaderboard_cache.sql`
+   2. `supabase/migrations/035_057_consolidated.sql` — section `036_query_optimization.sql`
 4. **Verify immediately** (SQL Editor):
    ```sql
    -- 1) Cache exists and has three periods:
@@ -65,13 +69,13 @@ Migrations **035** and **036** are additive/idempotent and were validated in an 
    pre-035 body, restore `leaderboard(text, int)` from migration 017 and drop the new objects:
    ```sql
    drop function if exists leaderboard(text, int);
-   -- recreate leaderboard(text, int) from the body in supabase/migrations/017_leaderboard_order.sql
+   -- recreate leaderboard(text, int) from section 017_leaderboard_order.sql in supabase/migrations/000_baseline_001_034.sql
    drop function if exists refresh_leaderboard_cache();
    drop function if exists _leaderboard_live(text, int);
    drop table if exists leaderboard_cache;
    drop table if exists leaderboard_cache_meta;
    ```
-   (Do not edit migrations 035/036 in place; if changes are needed, add a new `037_…` migration.)
+   (Do not edit the 035/036 sections in place; if changes are needed, add a new migration after `066_room_ratings_reset_progress.sql`.)
 
 ---
 

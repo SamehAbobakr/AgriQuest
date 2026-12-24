@@ -1,5 +1,4 @@
 const sharp = require('sharp');
-const fs = require('node:fs');
 const dir = 'artifacts/hardware-concepts';
 const rect=(x,y,w,h,r,c,stroke='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" stroke="${stroke}"/>`;
 const text=(x,y,t,size=18,c='#ecf4ff',weight=500)=>`<text x="${x}" y="${y}" font-family="Arial,sans-serif" font-size="${size}" font-weight="${weight}" fill="${c}">${t}</text>`;

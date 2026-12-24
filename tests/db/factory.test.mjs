@@ -1,9 +1,7 @@
 // 042 behavior: the juice factory tour lab validates the three modes (explore / trace / quiz),
 // reveals the flag only for a complete correct response, and the task question completes the task afterwards.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { createAppDb, closeDb, asUser, asAnon, MIGRATIONS_DIR } from './harness.mjs';
+import { createAppDb, closeDb, asUser, asAnon, migrationSql } from './harness.mjs';
 import { seedFixture, U } from './fixture.mjs';
 
 const db = await createAppDb();
@@ -34,7 +32,7 @@ assert.equal(task.lab_config.flag, true, 'flag input is shown under the task');
 {
   const legacy = '## من الشحنة إلى العبوة\n\n> **مصدر الصورة:** محطة معالجة مانجو ضمن سلسلة قيمة المانجو في مالي — USAID in Africa، ملكية عامة، ويكيميديا كومنز.\n\n![وصف](/labs/factory-hero.jpg)\n\nباقي الشرح.';
   await db.query('update tasks set body = $1 where id = $2', [legacy, task.id]);
-  const cleanup = await readFile(path.join(MIGRATIONS_DIR, '048_remove_factory_credit_from_task.sql'), 'utf8');
+  const cleanup = await migrationSql('048_remove_factory_credit_from_task.sql');
   await db.exec(cleanup);
   const cleaned = (await db.query('select body from tasks where id = $1', [task.id])).rows[0].body;
   assert.ok(!cleaned.includes('مصدر الصورة') && !cleaned.includes('USAID in Africa'), '048 removes the credit line');
@@ -45,7 +43,7 @@ assert.equal(task.lab_config.flag, true, 'flag input is shown under the task');
   const again = (await db.query('select body from tasks where id = $1', [task.id])).rows[0].body;
   assert.equal(again, cleaned, '048 is idempotent');
   // 052 removes the hero image altogether (the old asset showed a woman).
-  const removeHero = await readFile(path.join(MIGRATIONS_DIR, '052_food_processing_careers_cards.sql'), 'utf8');
+  const removeHero = await migrationSql('052_food_processing_careers_cards.sql');
   await db.exec(removeHero);
   const noHero = (await db.query('select body from tasks where id = $1', [task.id])).rows[0].body;
   assert.ok(!noHero.includes('factory-hero.jpg'), '052 removes the old factory hero image');

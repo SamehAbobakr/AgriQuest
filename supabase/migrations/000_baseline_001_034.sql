@@ -4,8 +4,8 @@
 -- The 34 incremental migrations 001..034 that were already applied to the live project were merged
 -- verbatim, in order, into this single baseline file (cleanup campaign 2026-12: fewer files, same SQL).
 --  * Existing production/staging projects already have 001..034 applied: do NOT run this file there.
---  * Fresh databases: run this baseline once, then 035_leaderboard_cache.sql and 036_query_optimization.sql
---    (and any newer migrations in order).
+--  * Fresh databases: run this baseline once, then 035_057_consolidated.sql (sections 035..057)
+--    and any newer migrations in order.
 --  * The marker below is where the test harness injects its small content fixture before the mission
 --    content migrations (023+) run; in a real project those rooms already exist (see README).
 -- ============================================================================

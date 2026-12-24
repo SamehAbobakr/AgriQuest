@@ -8,7 +8,9 @@ import path from 'node:path';
 import { createAppDb, closeDb, asUser, MIGRATIONS_DIR } from './harness.mjs';
 import { seedFixture, U } from './fixture.mjs';
 
-const db = await createAppDb();
+// 062/063 add the newer 'pcbuild' lab type; left out because this test re-runs 058 below and 058
+// re-creates the older lab_type check list without it.
+const db = await createAppDb({ exclude: ['062_pc_build_lab.sql', '063_pc_lab_quiz.sql'] });
 await seedFixture(db);
 
 const room = (await db.query(`select id from rooms where slug = 'fixture-discover-path'`)).rows[0];

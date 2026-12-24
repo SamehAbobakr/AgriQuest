@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
-import { createAppDb, closeDb, migrationFiles, asUser, asAnon } from './harness.mjs';
+import { createAppDb, closeDb, migrationSql, asUser, asAnon } from './harness.mjs';
 import { seedFixture, U } from './fixture.mjs';
 
 // 050: irrigation room = one task, a timed card game ('watercards') + flag + one content question.
 // This test exercises 050 on its own (up to 050); migration 051 adds tasks 2 and 3 afterwards.
-// 058 (another room's missions) is also left out: this test re-runs 050 below, and 050 re-creates the older lab_type list.
-const db = await createAppDb({ only: (await migrationFiles()).filter((f) => !f.startsWith('051_') && !f.startsWith('058_')) });
+// 058 (another room's missions) and 062/063 (the newer 'pcbuild' lab type) are also left out: this test
+// re-runs 050 below, and 050 re-creates the older lab_type check list without them.
+const db = await createAppDb({ exclude: [
+  '051_irrigation_pumps_and_careers.sql', '058_discover_path_missions.sql',
+  '062_pc_build_lab.sql', '063_pc_lab_quiz.sql',
+] });
 await seedFixture(db);
 
 const room = (await db.query(`select id, description, completion_points from rooms where slug = 'agri-eng-water-irrigation'`)).rows[0];
@@ -30,10 +34,7 @@ const questions = (await db.query(`select q.id, q.kind from task_questions q whe
 assert.equal(questions.length, 1, 'one content question');
 
 // idempotent
-const sql = (await import('node:fs/promises')).readFile;
-const { MIGRATIONS_DIR } = await import('./harness.mjs');
-const path = (await import('node:path')).default;
-const sql050 = await sql(path.join(MIGRATIONS_DIR, '050_irrigation_card_challenge.sql'), 'utf8');
+const sql050 = await migrationSql('050_irrigation_card_challenge.sql');
 await db.exec(sql050);
 assert.equal((await load()).length, 1, '050 is idempotent');
 assert.equal((await db.query(`select count(*)::int c from task_questions where task_id = $1`, [t.id])).rows[0].c, 1);

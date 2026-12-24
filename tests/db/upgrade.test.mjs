@@ -4,10 +4,8 @@
 //   * the leaderboard cache serves the same data, refreshes after the TTL, falls back safely and stays private
 //   * re-running 035 + 036 is safe, new indexes exist, grants/RLS are as intended
 //   * a write flow (join -> answer) still works end to end with the new functions
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import assert from 'node:assert/strict';
-import { createAppDb, closeDb, migrationFiles, MIGRATIONS_DIR, asAnon, asUser, asService } from './harness.mjs';
+import { createAppDb, closeDb, migrationFiles, migrationSql, asAnon, asUser, asService } from './harness.mjs';
 import { seedFixture, id, U, R, T, USER_IDS } from './fixture.mjs';
 
 const NEW_MIGRATIONS = [
@@ -58,7 +56,7 @@ assert.equal(pre.length, 1, 'expected the single squashed 001..034 baseline file
 assert.match(pre[0], /^000_baseline_/, 'baseline file name');
 const db = await createAppDb({ only: pre });
 let newSql = {};
-for (const f of NEW_MIGRATIONS) newSql[f] = await readFile(path.join(MIGRATIONS_DIR, f), 'utf8');
+for (const f of NEW_MIGRATIONS) newSql[f] = await migrationSql(f);
 
 // ---------------------------------------------------------------------------------------------
 // Seed fixture and capture ORIGINAL behaviour (migrations 001..034)

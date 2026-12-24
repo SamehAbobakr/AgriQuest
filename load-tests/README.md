@@ -9,7 +9,7 @@ Ten k6 flows cover every user journey, plus a mixed journey used for the progres
 | 02 | `02-anon-reading.js` | Anonymous landing/roadmap reads, `paths_overview`, `path_map`, `leaderboard` | no |
 | 03 | `03-auth.js` | Password grant, refresh-token grant, `GET /auth/v1/user` | yes |
 | 04 | `04-profile.js` | Own profile, public profile by username, follow edges, badges catalogue | yes |
-| 05 | `05-paths-modules.js` | `/paths` + `/modules` catalogue queries, `paths_overview`, `path_map` | optional |
+| 05 | `05-paths-modules.js` | `/paths` + `/learn?tab=modules` catalogue queries, `paths_overview`, `path_map` | optional |
 | 06 | `06-tasks-questions.js` | Room + embedded tasks, `task_questions`, `room_status`, completions, `my_answers` | optional |
 | 07 | `07-leaderboard.js` | `leaderboard(period, limit)` weekly/monthly/overall, anon + signed-in | optional |
 | 08 | `08-progress.js` | Dashboard reads: overview, calendar, badges, certificates, joins, saved rooms | yes |

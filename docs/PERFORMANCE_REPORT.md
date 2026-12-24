@@ -5,7 +5,7 @@
 **Scope:** Audit → caching/backend optimization → k6 load-test suite → scalability readiness. No hosting purchase, no platform migration, no paid plan, no production SQL executed, no deploy.
 
 > **Status honesty:** all code, migrations, tests and load-test scripts are delivered and validated locally.
-> Migrations 035/036 are **not applied** to the production Supabase project (no DB credentials/access in this
+> Migrations 035/036 (now the first sections of `supabase/migrations/035_057_consolidated.sql`) were **not applied** at report time to the production Supabase project (no DB credentials/access in this
 > environment). k6 is **not installed** here, so the k6 suite is authored, linted, syntax-checked and its runner
 > is dry-run tested, but the k6 scenarios have **not been executed**. Everything claimed as measured below comes
 > from local runs or low-volume read-only probes against production; evidence files are in `artifacts/`.
@@ -24,12 +24,12 @@
 | Auth init | Duplicate profile fetch (getSession + onAuthStateChange) and out-of-order response risk | Single fetch per user, sequence guard against stale responses, deferred auth callback, retry + timezone logic preserved |
 | Assets & delivery | No `_headers` (no immutable caching / security headers); Google Fonts stylesheet render-blocking; no bundle analyzer | `public/_headers` (immutable hashed assets, revalidating HTML, nosniff/referrer/frame/permissions headers); non-blocking font load with `display=swap` and `<noscript>` fallback; `npm run analyze` |
 | Load testing | One zero-dependency arrival-rate script | + 10-flow k6 suite (anon, auth, profile, catalog, tasks/questions, leaderboard, progress, submissions, page delivery, mixed), progressive 10→1000 VU runner that stops at first failed threshold, SQL seed/verify/teardown for the write flow, synthetic-user setup script |
-| Tests & tooling | No test/lint/typecheck scripts | Vitest + Testing Library (37 unit tests after the cleanup campaign), PGlite DB upgrade/equivalence suite (3 migration files after squashing, 19 checks), ESLint flat config (0 problems), Prettier config, `tsc` syntax/module check, npm audit 0 vulnerabilities |
+| Tests & tooling | No test/lint/typecheck scripts | Vitest + Testing Library (37 unit tests after the cleanup campaign), PGlite DB upgrade/equivalence suite (19 checks; migration files have since been consolidated into `000_baseline_001_034.sql` + `035_057_consolidated.sql` + 058?066), ESLint flat config (0 problems), Prettier config, `tsc` syntax/module check, npm audit 0 vulnerabilities |
 
 Local evidence highlights:
 
 * `npm run test` — **37/37** unit tests pass (cache, queries, leaderboard UI/RTL markup, leaderboard mobile CSS guard, AuthContext, upload function).
-* `npm run test:db` — all migrations apply cleanly (**3 files**: squashed baseline 001–034 + 035 + 036); **19/19** behavioural checks pass (pre-034 baseline → 035+036 in place).
+* `npm run test:db` — all migrations apply cleanly (at report time 3 files, now consolidated into `000_baseline_001_034.sql` + `035_057_consolidated.sql` + 058–066); **19/19** behavioural checks pass (pre-034 baseline → 035+036 in place).
 * `npm run build` — succeeds; `npm run lint` — 0 errors, 0 warnings; `npm run typecheck` — exit 0; `npm audit` — 0 vulnerabilities.
 * `node scripts/loadtest.mjs --url http://localhost:4173 --rps 1000 --duration 5` — **5000/5000 OK, p95 7.7 ms, p99 13.2 ms, PASS** (earlier baseline run this mission: p95 10.4 ms / p99 79.3 ms).
 * Live read-only probe (8 sequential anon `leaderboard` calls): **8/8 HTTP 200**, min 176 / median 186 / p95 197 / max 197 ms. The live project currently has 3 ranked rows, so PostgREST/network latency dominates today; the cache win grows with ledger size.
@@ -63,7 +63,7 @@ npm run build          # ✓ built; dist/_headers and dist/_redirects present
 npm run lint           # eslint . → 0 problems
 npm run typecheck      # tsc -p tsconfig.json (allowJs, checkJs:false) → exit 0
 npm run test           # vitest run → 6 files, 37 tests passed (after cleanup)
-npm run test:db        # smoke (3 migration files) + upgrade.test.mjs → 19/19 checks passed
+npm run test:db        # smoke + upgrade.test.mjs → 19/19 checks passed
 npm audit              # found 0 vulnerabilities
 node --check functions/api/upload.js "functions/verify/[code].js"   # parse OK
 ```
@@ -131,7 +131,7 @@ Critical-path gzip transfer for the shell (HTML + CSS + index JS + vendor-react 
 
 ## 4. Phase 2 — Implemented optimizations
 
-### 4.1 Migration 035 — `supabase/migrations/035_leaderboard_cache.sql`
+### 4.1 Migration 035 — section `035_leaderboard_cache.sql` in `supabase/migrations/035_057_consolidated.sql`
 
 * New tables `leaderboard_cache(period, user_id, rnk, pts, chg, username, avatar_url, level, rooms, pk(period,user_id))` and `leaderboard_cache_meta(period, refreshed_at)`, index `(period, rnk, username)`.
 * Both tables: RLS enabled, **no policies**, `revoke all … from public, anon, authenticated`.
@@ -140,7 +140,7 @@ Critical-path gzip transfer for the shell (HTML + CSS + index JS + vendor-react 
 * `_leaderboard_live(p_period, p_limit)` — verbatim pre-035 logic kept as a fallback when the cache meta row is absent; revoked from clients.
 * `leaderboard(p_period, p_limit default 50)` — same signature, `bad period` error, `LEAST(GREATEST(p_limit,1),100)` (including null → 1, matching original `GREATEST/LEAST` semantics), same ordering (`rnk`, `username`), same row keys (`user_id, rnk, pts, chg, username, avatar_url, level, rooms`), same `me` out-of-limit behaviour, same tie-breaks (score desc, `last_at` asc, `user_id`), non-positive sums excluded, 24 h `chg`. Reads meta; refreshes if older than 30 s or missing; serves rows + `me` from the snapshot.
 
-### 4.2 Migration 036 — `supabase/migrations/036_query_optimization.sql`
+### 4.2 Migration 036 — section `036_query_optimization.sql` in `supabase/migrations/035_057_consolidated.sql`
 
 Summarised in §3.1 (DB-2…DB-6). Safe to re-run (`create index if not exists`, `create or replace function`, idempotent rewrites); ends with `analyze;`.
 
@@ -203,7 +203,7 @@ Interpretation: static hosting/CDN is not the bottleneck. Supabase REST/RPC late
 | Leaderboard open + switch weekly→monthly→overall | 2 per mount (`levels` + `leaderboard`) + 1 per switch | 2 on a cold cache (or 1 if `levels` is already cached) | **0** new requests per switch within 10 s for a period already loaded; 1 request the first time each period is opened |
 | Room open | ~8 queries in 4+ sequential waves, `rooms select *`, `room_joins select *` | 2 waves: (room + tasks embed) then 7 parallel queries with explicit columns | same (no caching of learner data) |
 | PathDetail load | `path_map` then `my_certificates` (2 sequential) | 2 parallel | same |
-| `/paths`, `/modules`, `/` | 4 + 1 + 2 raw queries per visit | reference queries cached 60 s–5 min; learner progress still fresh | 1 fresh progress RPC + cached references |
+| `/paths`, `/learn?tab=modules`, `/` | 4 + 1 + 2 raw queries per visit | reference queries cached 60 s–5 min; learner progress still fresh | 1 fresh progress RPC + cached references |
 
 ### 5.3 k6 suite (authored, not executed)
 
@@ -231,7 +231,7 @@ Full analysis in [SCALABILITY_READINESS.md](./SCALABILITY_READINESS.md). Headlin
 
 Full matrix and evidence in [SECURITY_RLS_VERIFICATION.md](./SECURITY_RLS_VERIFICATION.md).
 
-* All migrations apply cleanly from scratch (3 files after squashing: `000_baseline_001_034.sql` + 035 + 036; 28 public tables, 36 public functions).
+* All migrations apply cleanly from scratch (at report time 3 files after squashing: `000_baseline_001_034.sql` + 035 + 036; now `000_baseline_001_034.sql` + `035_057_consolidated.sql` + 058–066; 28 public tables, 36 public functions).
 * Cache tables are invisible to clients: RLS on, no policies, no grants; verified in PGlite (`permission denied`) and via grants assertions; live probe shows the tables do not exist yet in production (PGRST205 → 035 not applied).
 * `refresh_leaderboard_cache` and `_leaderboard_live` are not executable by anon/authenticated (PGlite assertions); `leaderboard` remains executable by both with unchanged output.
 * Live anon probes: `task_answers`, `task_question_answers`, `score_ledger`, `room_joins` → HTTP 401 (`42501` permission denied). `tasks` → HTTP 200 by design (`read published tasks` policy for published rooms; `main_answer` is a boolean switch, real answer keys stay in the unreadable tables).
@@ -257,7 +257,7 @@ Full table in [DEPENDENCY_INVENTORY.md](./DEPENDENCY_INVENTORY.md).
 Ordered checklist in [MANUAL_ACTIONS.md](./MANUAL_ACTIONS.md). Short version:
 
 1. Back up / snapshot the Supabase project (or apply on staging first).
-2. Run `supabase/migrations/035_leaderboard_cache.sql` then `036_query_optimization.sql` in the Supabase SQL Editor (after 034; both idempotent). 035 pre-populates the cache.
+2. Run `supabase/migrations/035_057_consolidated.sql` in the Supabase SQL Editor (after 034; migrations 035 and 036 are its first two sections, `035_leaderboard_cache.sql` then `036_query_optimization.sql`, both idempotent, followed by 037–057). 035 pre-populates the cache.
 3. Verify: `leaderboard('weekly',50)` returns the same shape; `refresh_leaderboard_cache()` callable only server-side; cache tables return 401/403 for anon; run `load-tests/sql/verify_no_duplicate_scoring.sql` query 5/6.
 4. Deploy the updated frontend (Cloudflare Pages build `npm run build`, output `dist`) so `_headers` and the non-blocking font markup go live.
 5. Install k6, run `smoke.js` then the 10 flows and `run-progressive.mjs`; run the write flow only on staging with the seed script; collect results.

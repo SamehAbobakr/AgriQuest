@@ -60,7 +60,7 @@ export default function PcBuildLab({ cfg, val, set }) {
           <img src={`${IMG}/hero.webp`} alt="مكونات كمبيوتر مكتبي" />
           <div><h3>داخل الكمبيوتر</h3><p>اختر مكوّنًا لتعرف وظيفته</p></div>
         </div>
-        <p className="pcb-info" role="status"><b>{shown.name} ({shown.en}):</b> {shown.info}</p>
+        <p className="pcb-info" role="status"><b><bdi>{shown.name} ({shown.en})</bdi>:</b> {shown.info}</p>
         <div className="pcb-cards">
           {PARTS.map((p) => (
             <button type="button" key={p.id} aria-pressed={open === p.id} onClick={() => setOpen(p.id)}>

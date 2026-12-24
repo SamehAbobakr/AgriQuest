@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { createAppDb, closeDb, migrationFiles, MIGRATIONS_DIR, asUser, asAnon } from './harness.mjs';
+import { createAppDb, closeDb, migrationSql, asUser, asAnon } from './harness.mjs';
 import { seedFixture, U } from './fixture.mjs';
 
-const db = await createAppDb({ only: (await migrationFiles()).filter((f) => !f.startsWith('049_') && !f.startsWith('050_') && !f.startsWith('051_')) });
+const IRRIGATION_SECTIONS = ['049_irrigation_water_sources.sql', '050_irrigation_card_challenge.sql', '051_irrigation_pumps_and_careers.sql'];
+const db = await createAppDb({ exclude: IRRIGATION_SECTIONS });
 await seedFixture(db);
 
-const sql049 = await readFile(path.join(MIGRATIONS_DIR, '049_irrigation_water_sources.sql'), 'utf8');
+const sql049 = await migrationSql('049_irrigation_water_sources.sql');
 await db.exec(sql049);
 
 const room = (await db.query(`select id from rooms where slug = 'agri-eng-water-irrigation'`)).rows[0];
@@ -112,7 +111,7 @@ assert.equal(Number(roomState.ledger), 40, 'two tasks (10 + 10) and room complet
 // Upgrade path: an existing single-question task (the old 049) is repurposed to task 2,
 // and the new image-hotspot task is added as task 1.
 {
-  const db2 = await createAppDb({ only: (await migrationFiles()).filter((f) => !f.startsWith('049_') && !f.startsWith('050_') && !f.startsWith('051_')) });
+  const db2 = await createAppDb({ exclude: IRRIGATION_SECTIONS });
   await seedFixture(db2);
   const room2 = (await db2.query(
     `insert into rooms(path_id, slug, title, description, difficulty, est_minutes, completion_points, position, published)

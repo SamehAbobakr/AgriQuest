@@ -2,9 +2,7 @@
 // «هتدرس إيه وهتشتغل إيه؟» (icon cards only, no photos/questions) and completes through the
 // existing ack mechanism rendered as a single «إنهاء المهمة» button.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { createAppDb, closeDb, asUser, asAnon, MIGRATIONS_DIR } from './harness.mjs';
+import { createAppDb, closeDb, asUser, asAnon, migrationSql } from './harness.mjs';
 import { seedFixture, U } from './fixture.mjs';
 
 const db = await createAppDb();
@@ -121,7 +119,7 @@ await db.query(`update tasks set title = 'الخاتمة: هذه بداية فق
   beforeId,
 ]);
 await db.query(`update task_questions set placeholder = 'لا إجابة مطلوبة' where id = $1`, [ack.id]);
-const sql = await readFile(path.join(MIGRATIONS_DIR, '052_food_processing_careers_cards.sql'), 'utf8');
+const sql = await migrationSql('052_food_processing_careers_cards.sql');
 await db.exec(sql);
 const migrated = (await db.query(`select id, position, title, body, kind, points, main_answer, lab_type from tasks where room_id = $1 order by position, id`, [room.id])).rows;
 assert.equal(migrated.length, 3, '052 does not duplicate Task 3');

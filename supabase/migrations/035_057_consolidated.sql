@@ -767,7 +767,7 @@ begin
   end if;
 end $$;
 
--- <<< END 038_mango_receiving_mission.sql >>>
+-- <<< END 038_mango_receiving_mission.sql <<<
 
 -- >>> BEGIN 039_persist_main_answer.sql >>>
 -- 039: يحفظ العلم (الإجابة الرئيسية) بعد قبوله حتى لو باقي أسئلة المهمة. آمن للتنفيذ أكثر من مرة.

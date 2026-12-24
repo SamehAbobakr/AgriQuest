@@ -17,7 +17,6 @@ const sql = await readFile(path.join(MIGRATIONS_DIR, '066_room_ratings_reset_pro
 await db.exec(sql);
 
 const one = async (query, params) => (await db.query(query, params)).rows[0];
-const asUserOne = (uid, fn) => asUser(db, uid, fn);
 
 const u9 = U(9);
 const u3 = U(3);

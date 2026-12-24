@@ -1,10 +1,8 @@
 // 043/044 behavior: one shared computer-fundamentals module linked to both target paths at position 2,
 // identical content/progress from either path, no duplicate XP/badges, RLS/grants intact, other content untouched.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import {
-  createAppDb, closeDb, migrationFiles, MIGRATIONS_DIR, asAnon, asUser,
+  createAppDb, closeDb, migrationFiles, migrationSql, consolidatedSqlThrough, asAnon, asUser,
 } from './harness.mjs';
 import { seedFixture, U, P, M, R } from './fixture.mjs';
 
@@ -24,12 +22,12 @@ const ROOM_SLUGS = [
 //    existing modules keep their relative order, and re-running 044 changes nothing.
 // ---------------------------------------------------------------------------------------------
 {
-  const files = await migrationFiles();
-  const i044 = files.indexOf('044_computer_fundamentals_module.sql');
-  assert.ok(i044 > 0, '044 migration exists');
-  const db = await createAppDb({ only: files.slice(0, i044) }); // through 043
+  const baseline = (await migrationFiles()).filter((f) => f.startsWith('000_baseline_'));
+  assert.equal(baseline.length, 1, 'single squashed baseline file');
+  const db = await createAppDb({ only: baseline });
+  await db.exec(await consolidatedSqlThrough('043_module_paths.sql')); // through 043
   await seedFixture(db);
-  const sql044 = await readFile(path.join(MIGRATIONS_DIR, '044_computer_fundamentals_module.sql'), 'utf8');
+  const sql044 = await migrationSql('044_computer_fundamentals_module.sql');
 
   const targets = (await db.query('select id, slug from paths where slug in ($1, $2)', SLUGS)).rows;
   assert.equal(targets.length, 2, 'fixture target paths exist');
@@ -103,11 +101,11 @@ const ROOM_SLUGS = [
 //     cover, corrects the link position to 2 without duplicates, and keeps relative order.
 // ---------------------------------------------------------------------------------------------
 {
-  const files = await migrationFiles();
-  const i044 = files.indexOf('044_computer_fundamentals_module.sql');
-  const db2 = await createAppDb({ only: files.slice(0, i044) });
+  const baseline = (await migrationFiles()).filter((f) => f.startsWith('000_baseline_'));
+  const db2 = await createAppDb({ only: baseline });
+  await db2.exec(await consolidatedSqlThrough('043_module_paths.sql'));
   await seedFixture(db2);
-  const sql044 = await readFile(path.join(MIGRATIONS_DIR, '044_computer_fundamentals_module.sql'), 'utf8');
+  const sql044 = await migrationSql('044_computer_fundamentals_module.sql');
   const t = (await db2.query('select id, slug from paths where slug in ($1, $2)', SLUGS)).rows;
   const pa2 = t.find((p) => p.slug === 'agriculture-level-1').id;
   const pb2 = t.find((p) => p.slug === 'agri-eng-level-1').id;
@@ -154,10 +152,14 @@ const ROOM_SLUGS = [
 // 2) Full migrated database: content, shared progress, rewards, permissions, other paths.
 // ---------------------------------------------------------------------------------------------
 const db = await createAppDb({
-  // 049 adds a published room to agri-eng-level-1; this suite asserts that path's room list
-  // before/without the irrigation content, so leave 049 to its own test.
-  only: (await migrationFiles()).filter((f) => f !== '049_irrigation_water_sources.sql'
-    && f !== '050_irrigation_card_challenge.sql' && f !== '051_irrigation_pumps_and_careers.sql'),
+  // 049-051 add the irrigation room/tasks to agri-eng-level-1; this suite asserts that path's room list
+  // before/without the irrigation content, so leave those consolidated sections to their own tests.
+  // 062/063 add the PC-building lab to one of the draft module rooms; left out here to keep the
+  // "draft outlines have no tasks yet" invariant asserted below.
+  exclude: [
+    '049_irrigation_water_sources.sql', '050_irrigation_card_challenge.sql', '051_irrigation_pumps_and_careers.sql',
+    '062_pc_build_lab.sql', '063_pc_lab_quiz.sql',
+  ],
 });
 await seedFixture(db);
 

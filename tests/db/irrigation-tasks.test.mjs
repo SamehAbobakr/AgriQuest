@@ -5,9 +5,9 @@
 //     Lab, no graded questions; completion is a reading ack rendered as a single button.
 //   * Task 1 (watercards) stays intact; all three tasks complete the room; idempotent.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { createAppDb, closeDb, migrationFiles, asUser, asAnon, MIGRATIONS_DIR } from './harness.mjs';
+import {
+  createAppDb, closeDb, migrationFiles, migrationSql, consolidatedSqlThrough, asUser, asAnon,
+} from './harness.mjs';
 import { seedFixture, U } from './fixture.mjs';
 
 const db = await createAppDb();
@@ -253,7 +253,7 @@ const task2_3 = await asUser(db, U(3), async () => (await db.query(
 assert.ok(task2_3.completed_at, 'both short answers complete task 2');
 
 // --- Idempotency: re-running 051 leaves ids, counts, answer keys and task 1 untouched.
-const sql051 = await readFile(path.join(MIGRATIONS_DIR, '051_irrigation_pumps_and_careers.sql'), 'utf8');
+const sql051 = await migrationSql('051_irrigation_pumps_and_careers.sql');
 const beforeRerun = await loadTasks();
 await db.exec(sql051);
 const afterRerun = await loadTasks();
@@ -286,13 +286,9 @@ assert.equal((await ask(4, q1, 'ضخ')).length_mismatch, true, 'letter-count gat
 
 // --- Upgrade path: a database stopped at 050 gets tasks 2 and 3 without changing task 1.
 {
-  const files = (await migrationFiles()).filter((f) => ![
-    '051_irrigation_pumps_and_careers.sql',
-    '052_food_processing_careers_cards.sql',
-    '053_question_letter_counts_standard.sql',
-    '054_single_answer_and_letter_limit.sql',
-  ].includes(f));
-  const db2 = await createAppDb({ only: files });
+  const baseline = (await migrationFiles()).filter((f) => f.startsWith('000_baseline_'));
+  const db2 = await createAppDb({ only: baseline });
+  await db2.exec(await consolidatedSqlThrough('050_irrigation_card_challenge.sql'));
   const before = (await db2.query(
     `select t.id, t.position, t.title, t.body, t.kind, t.points, t.hint, t.main_answer, t.lab_type, t.lab_config,
             a.answer, a.lab_key

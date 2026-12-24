@@ -135,6 +135,14 @@ describe('Room single-answer letter limit', () => {
     fireEvent.change(input, { target: { value: 'ال ضّخو' } });
     expect(input.value.replace(/[\s\u064B-\u065F\u0670\u0640]/g, '').length).toBeLessThanOrEqual(4);
     expect(check).toBeEnabled();
+
+    // Once the answer is complete, trailing spaces are rejected too (typing stops at the end).
+    fireEvent.change(input, { target: { value: 'الضخ' } });
+    expect(input).toHaveValue('الضخ');
+    fireEvent.change(input, { target: { value: 'الضخ ' } });
+    expect(input).toHaveValue('الضخ');
+    fireEvent.change(input, { target: { value: 'الضخ    ' } });
+    expect(input).toHaveValue('الضخ');
   });
 
   it('keeps the question solved without any letter-count line', async () => {

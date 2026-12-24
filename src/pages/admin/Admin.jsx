@@ -38,7 +38,7 @@ function RecheckButton() {
   return <><button className="btn ghost" onClick={run}>إعادة فحص الشارات للجميع</button>{s && <span role="status" className="note">{s}</span>}</>;
 }
 
-// Admin-only command (SQL function reset_all_progress, migration 027): wipes every learner's progress so everyone starts over.
+// Admin-only command (SQL function reset_all_progress, section 027_reset_all_progress.sql in 000_baseline_001_034.sql): wipes every learner's progress so everyone starts over.
 const RESET_PARTS = [['learners', 'حساب أُعيد ضبطه'], ['joins', 'انضمام لغرفة'], ['completions', 'إكمال مهمة'], ['questions', 'إجابة سؤال فرعي'], ['attempts', 'محاولة'], ['ledger', 'حركة نقاط'], ['activity_days', 'يوم نشاط'], ['badges', 'شارة ممنوحة'], ['certificates', 'شهادة'], ['saved_rooms', 'غرفة محفوظة'], ['follows', 'متابعة']];
 function ResetProgress() {
   const { refreshProfile } = useAuth();
@@ -48,7 +48,7 @@ function ResetProgress() {
     const { data, error } = await supabase.rpc('reset_all_progress');
     setBusy(false); setArmed(false);
     if (error) {
-      setMsg(error.message.includes('reset_all_progress') ? 'نفّذ ملف 027_reset_all_progress.sql في Supabase SQL Editor أولا ثم أعد المحاولة.' : error.message.includes('forbidden') ? 'هذا الأمر للمشرفين فقط.' : 'تعذر تنفيذ التصفير.');
+      setMsg(error.message.includes('reset_all_progress') ? 'نفّذ دالة reset_all_progress (قسم 027_reset_all_progress.sql في 000_baseline_001_034.sql) في Supabase SQL Editor أولا ثم أعد المحاولة.' : error.message.includes('forbidden') ? 'هذا الأمر للمشرفين فقط.' : 'تعذر تنفيذ التصفير.');
       return;
     }
     setRes(data || {}); await refreshProfile();
@@ -174,7 +174,7 @@ function CertDesign() {
     for (const k of ['logo_url', 'seal_url', 'sig1_url', 'sig1_label', 'sig2_url', 'sig2_label']) row[k] = String(f[k] ?? '').trim() || null;
     const { error } = await supabase.from('certificate_settings').upsert(row);
     setBusy(false);
-    if (error) setMsg(error.message.includes('certificate_settings') ? 'نفذ ملف 021_certificate_settings.sql في Supabase أولا' : error.message);
+    if (error) setMsg(error.message.includes('certificate_settings') ? 'نفّذ جدول certificate_settings (قسم 021_certificate_settings.sql في 000_baseline_001_034.sql) في Supabase أولا' : error.message);
     else { resetCertSettingsCache(); setMsg('تم الحفظ. ستظهر الصور على كل الشهادات.'); }
   }
   const preview = certificateSvg({ preview: true, name: 'اسم المتعلم', path: 'اسم المسار', settings: f });

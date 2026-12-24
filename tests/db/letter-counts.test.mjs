@@ -7,9 +7,7 @@
 //     compares only against the single stored answer.
 //   * The student UI removes the «عدد الحروف» line and caps input at that count (unit-tested).
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { createAppDb, closeDb, asUser, asAnon, MIGRATIONS_DIR } from './harness.mjs';
+import { createAppDb, closeDb, asUser, asAnon, migrationSql } from './harness.mjs';
 import { seedFixture, U, T } from './fixture.mjs';
 
 const db = await createAppDb();
@@ -31,10 +29,11 @@ const loadQuestions = async () => (await db.query(
 )).rows;
 
 const all = await loadQuestions();
-// 12 questions existed at 054 (9 non-ack + 3 ack); 058 adds one ack question (intro mission of «اكتشف مسارك التعليمي»).
-assert.equal(all.length, 13, 'all existing questions remain present (no question was removed)');
+// 12 questions existed at 054 (9 non-ack + 3 ack); 058 adds one ack question (intro mission of «اكتشف مسارك التعليمي»)
+// and 065 adds one ack question for the new structures careers reading task (064 replaces its task's question in place).
+assert.equal(all.length, 14, 'all existing questions remain present (no question was removed)');
 assert.equal(all.filter((q) => q.kind !== 'ack').length, 9, 'all 9 non-ack questions remain');
-assert.equal(all.filter((q) => q.kind === 'ack').length, 4, 'all 3 earlier ack questions remain, plus the 058 intro ack');
+assert.equal(all.filter((q) => q.kind === 'ack').length, 5, 'all 3 earlier ack questions remain, plus the 058 intro ack and 065 structures careers ack');
 
 // --- Every stored answer is a single canonical answer and every non-ack question has its count.
 for (const q of all) {
@@ -79,7 +78,7 @@ assert.deepEqual(power.filter((q) => q.kind === 'number').map((q) => q.letter_co
 const anonView = await asAnon(db, async () => (await db.query(
   'select id, letter_count, letter_counts from task_questions',
 )).rows);
-assert.equal(anonView.length, 13, 'anon can read question letter counts for published rooms (12 + the 058 intro ack)');
+assert.equal(anonView.length, 14, 'anon can read question letter counts for published rooms (12 + the 058 intro ack + the 065 structures careers ack)');
 assert.ok(anonView.every((q) => 'letter_counts' in q), 'letter_counts is publicly selectable alongside other question fields');
 const leaked = await asUser(db, U(1), async () => (await db.query('select question_id from task_question_answers')).rows);
 assert.equal(leaked.length, 0, 'secret answer key remains hidden');
@@ -231,7 +230,7 @@ assert.equal((await db.query('select letter_count from task_questions where id =
 
 // --- Idempotency: rerunning 054 does not duplicate triggers, alter questions or break the gate.
 const beforeRerun = await loadQuestions();
-const sql054 = await readFile(path.join(MIGRATIONS_DIR, '054_single_answer_and_letter_limit.sql'), 'utf8');
+const sql054 = await migrationSql('054_single_answer_and_letter_limit.sql');
 await db.exec(sql054);
 await db.exec(sql054);
 const afterRerun = await loadQuestions();

@@ -107,11 +107,11 @@ pending.
 
 | # | Script | Journey | Requests per iteration (approx.) | Synthetic accounts |
 |---|---|---|---|---|
-| 01 | `01-page-delivery.js` | HTML shell `/`, up to 5 hashed JS/CSS assets, random SPA route (`/paths`, `/modules`, `/leaderboard`, `/verify`, `/privacy`); header checks when `EXPECT_PAGES_HEADERS=true` | 3–7 | no |
+| 01 | `01-page-delivery.js` | HTML shell `/`, up to 5 hashed JS/CSS assets, random SPA route (`/paths`, `/learn?tab=modules`, `/leaderboard`, `/verify`, `/privacy`); header checks when `EXPECT_PAGES_HEADERS=true` | 3–7 | no |
 | 02 | `02-anon-reading.js` | Landing/roadmap data batch (rooms, paths+specializations+domains, modules, levels, domains), `paths_overview`, `path_map`, `leaderboard` | 7 batch + 4 single | no |
 | 03 | `03-auth.js` | Session acquisition (password grant once per VU, refresh grant near expiry), `GET /auth/v1/user` | 1 + grant | yes |
 | 04 | `04-profile.js` | Own profile, public profile by username, follow edges, badges catalogue | 4 | yes |
-| 05 | `05-paths-modules.js` | `/paths` and `/modules` catalogue batch, `paths_overview`, `path_map` | 5 batch + 2 RPC | optional |
+| 05 | `05-paths-modules.js` | `/paths` and `/learn?tab=modules` catalogue batch, `paths_overview`, `path_map` | 5 batch + 2 RPC | optional |
 | 06 | `06-tasks-questions.js` | Room + embedded tasks, `task_questions`, and for signed-in users joins/completions/questions/`room_status`/`my_answers` | 2–4 batch + 2 RPC | optional |
 | 07 | `07-leaderboard.js` | `leaderboard` for weekly/monthly/overall (limits 50/100) in one batch + one single random period; half anon, half signed-in when accounts exist | 2 batch + 1 | optional |
 | 08 | `08-progress.js` | Dashboard reads: `paths_overview`, `activity_calendar`, `badge_status`, `my_certificates`, `room_joins` (with embedded rooms), `saved_rooms` | 4 RPC + 2 | yes |
