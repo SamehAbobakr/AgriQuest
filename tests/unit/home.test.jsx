@@ -105,17 +105,20 @@ describe('Public intro page at /', () => {
 
   it('redirects signed-in learners to their dashboard instead of showing the public page', async () => {
     auth.user = { id: 'u1' };
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/dashboard" element={<p data-testid="dashboard-route">dashboard</p>} />
-        </Routes>
-      </MemoryRouter>,
-    );
-    expect(await screen.findByTestId('dashboard-route')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 1, name: /تعلّم الزراعة/ })).toBeNull();
-    expect(screen.queryByRole('link', { name: /ابدأ التعلم مجانًا/ })).toBeNull();
+    for (const entry of ['/', '/?tab=rooms']) {
+      const { unmount } = render(
+        <MemoryRouter initialEntries={[entry]}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/dashboard" element={<p data-testid="dashboard-route">dashboard</p>} />
+          </Routes>
+        </MemoryRouter>,
+      );
+      expect(await screen.findByTestId('dashboard-route')).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { level: 1, name: /تعلّم الزراعة/ })).toBeNull();
+      expect(screen.queryByRole('link', { name: /ابدأ التعلم مجانًا/ })).toBeNull();
+      unmount();
+    }
   });
 
   it('forwards legacy /?tab=… learn URLs to /learn with the same query string', async () => {

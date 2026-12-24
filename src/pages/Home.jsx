@@ -36,13 +36,14 @@ export default function Home() {
   const loc = useLocation();
   const { user, ready } = useAuth();
   const tab = new URLSearchParams(loc.search).get('tab');
-  if (loc.pathname === '/' && (tab === 'rooms' || tab === 'modules' || tab === 'roadmap')) {
-    return <Navigate to={`/learn${loc.search}`} replace />;
-  }
-  // Signed-in learners go straight to their dashboard instead of the public intro page.
+  // Signed-in learners go straight to their dashboard, whatever query string they arrived with.
   // Wait for the session check first so visitors who are signed in never see a flash of the public page.
   if (!ready) return <PageLoader />;
   if (user) return <Navigate to="/dashboard" replace />;
+  // Guests keep the public landing page at `/`; legacy learn-tab links are forwarded to `/learn`.
+  if (loc.pathname === '/' && (tab === 'rooms' || tab === 'modules' || tab === 'roadmap')) {
+    return <Navigate to={`/learn${loc.search}`} replace />;
+  }
   return <HomePage />;
 }
 
