@@ -13,6 +13,8 @@ import { Bars, Ring, Thumb } from '../components/ui';
 import { youtubeEmbed, parseLinks } from '../lib/youtube';
 import '../room-join.css';
 import { levelName } from '../lib/plural';
+import { resolveRoomPath } from '../lib/roomPath';
+import NotFound from '../components/NotFound';
 
 // Number of letters the same way submit_question counts them: no spaces, tashkeel or tatweel.
 const countLetters = (v) => [...String(v || '').replace(/[\s\u064B-\u065F\u0670\u0640]/g, '')].length;
@@ -65,10 +67,13 @@ function RoomView() {
     const seq = ++loadSeq.current;
     // 1) Room + its tasks (embedded, filtered by RLS to the published room) in one round trip.
     const { data: r } = await supabase.from('rooms')
-      .select('*, paths(slug,name_ar), tasks(id,position,title,body,kind,points,hint,image_url,links,lab_type,lab_config,main_answer,answer_case)')
+      .select('*, tasks(id,position,title,body,kind,points,hint,image_url,links,lab_type,lab_config,main_answer,answer_case)')
       .eq('slug', slug).maybeSingle();
     if (seq !== loadSeq.current) return;
-    setRoom(r || false); if (!r) return;
+    if (!r) { setRoom(false); return; }
+    const backPath = await resolveRoomPath(r);
+    if (seq !== loadSeq.current) return;
+    setRoom({ ...r, paths: backPath });
     const list = (r.tasks || []).slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
     const ids = list.map((x) => x.id);
     // 2) Everything that depends only on the room id / current user runs in parallel (was 4 sequential waves).
@@ -231,7 +236,7 @@ function RoomView() {
   const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : consoleEl.current?.requestFullscreen?.());
 
   if (room === null) return <PageLoader />;
-  if (room === false) return <p className="err wrap" style={{ paddingTop: 24 }}>الغرفة غير موجودة.</p>;
+  if (room === false) return <NotFound title="الغرفة دي مش موجودة" text="ممكن الرابط اتغير أو الغرفة لسه مش منشورة." />;
   // `done` holds completions from every room, so count only this room's tasks.
   const doneHere = tasks.filter((t) => done.has(t.id)).length;
   const pct = tasks.length ? Math.min(100, Math.round((doneHere / tasks.length) * 100)) : 0;

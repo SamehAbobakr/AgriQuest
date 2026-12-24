@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary';
+import NotFound from './components/NotFound';
 import { Layout, Protected } from './components/Layout';
 import Home from './pages/Home';
 import Landing from './pages/Landing';
@@ -33,6 +34,6 @@ export default function App() {
     <Route path="/dashboard" element={<Protected><ErrorBoundary><Dashboard /></ErrorBoundary></Protected>} />
     <Route path="/admin" element={<Protected><Admin /></Protected>} />
     <Route path="/admin/:section" element={<Protected><Admin /></Protected>} />
-    <Route path="*" element={<p className="err">الصفحة غير موجودة.</p>} />
+    <Route path="*" element={<NotFound />} />
   </Route></Routes>);
 }

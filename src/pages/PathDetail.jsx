@@ -10,6 +10,8 @@ import PageLoader from '../components/PageLoader';
 import SessionPlanner from '../components/SessionPlanner';
 import LinkedInButtons from '../components/LinkedInButtons';
 import { modulesLabel, roomsLabel, levelName } from '../lib/plural';
+import { rememberPath } from '../lib/roomPath';
+import NotFound from '../components/NotFound';
 
 const STATE_LABEL = { completed: 'مكتملة', in_progress: 'قيد التنفيذ', available: 'متاحة', locked: 'مقفلة', unavailable: 'غير متاحة مؤقتا' };
 const OTHER = 'other';
@@ -93,6 +95,7 @@ export default function PathDetail() {
       user ? supabase.rpc('my_certificates') : Promise.resolve({ data: null }),
     ]);
     if (error) return setData(false); setData(d || null);
+    if (d) rememberPath(slug);
     if (user && d) { const c = certRes?.data; setCert((c || []).find((x) => x.path_id === d.path.id) || null); } else setCert(null);
   }, [slug, user?.id]); // eslint-disable-line
   useEffect(() => { setData(undefined); setOpen(new Set()); setMsg(''); load(); }, [load]);
@@ -116,7 +119,7 @@ export default function PathDetail() {
     return mods;
   }, [data, slug]);
   if (data === undefined) return <PageLoader />;
-  if (!data) return (<><p className="err" role="alert">لم نجد هذا المسار أو أنه غير منشور.</p><Link to="/paths" className="btn ghost">العودة إلى المسارات</Link></>);
+  if (!data) return <NotFound title="المسار ده مش موجود" text="لم نجد هذا المسار أو أنه غير منشور." />;
 
   const { rooms } = data; const path = { ...data.path, name: levelName(data.path.name) }; const total = rooms.length; const done = rooms.filter((r) => r.state === 'completed').length;
   const mins = rooms.reduce((s, r) => s + (r.est_minutes || 0), 0); const set = open;
