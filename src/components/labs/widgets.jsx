@@ -143,8 +143,8 @@ function Receiving({ cfg, val, set }) {
 // init: starting state; out: state -> response sent to submit_lab
 export const WIDGETS = {
   pcbuild: { C: PcBuildLab, init: () => ({ matches: {} }), out: (v) => ({ matches: v.matches || {} }),
-    canSend: (v) => Object.values(v.matches || {}).filter(Boolean).length === 7,
-    done: () => ({ matches: {'q1': 'mb', 'q2': 'cpu', 'q3': 'ram', 'q4': 'storage', 'q5': 'psu', 'q6': 'gpu', 'q7': 'io'} }) },
+    canSend: (v) => Object.values(v.matches || {}).filter(Boolean).length === 12,
+    done: () => ({ matches: {'q1': 'mb', 'q2': 'cpu', 'q3': 'ram', 'q4': 'os', 'q5': 'storage', 'q6': 'app', 'c1': 'hw', 'c2': 'sw', 'c3': 'hw', 'c4': 'sw', 'c5': 'hw', 'c6': 'sw'} }) },
   image_match: { C: ImageMatch, init: () => ({}), out: (v) => v },
   drag_drop: { C: DragDrop, init: () => ({}), out: (v) => v },
   multiple_choice: { C: MultipleChoice, init: () => ({ selected: [] }), out: (v) => v,

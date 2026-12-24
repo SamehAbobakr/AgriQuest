@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronLeft } from 'lucide-react';
+import { AppWindow, ChevronLeft, Layers, Settings } from 'lucide-react';
 import './pc-build.css';
 
 const IMG = '/labs/pc';
@@ -32,6 +32,14 @@ const PARTS = [
   { id: 'io', name: 'وحدات الإدخال والإخراج', en: 'Input / Output', tag: 'التواصل مع المستخدم', img: '%D8%A7%D8%AF%D8%AE%D8%A7%D9%84%20%D9%88%D8%A7%D8%AE%D8%B1%D8%A7%D8%AC.jpeg',
     info: 'الإدخال: لوحة المفاتيح والفأرة والماسح الضوئي والميكروفون. الإخراج: الشاشة والطابعة والسماعات.' },
 ];
+const SOFT = [
+  { id: 'os', name: 'نظام التشغيل', en: 'Operating System', tag: 'يدير الكمبيوتر', icon: Settings,
+    info: 'يدير الملفات والذاكرة والمعالج والأجهزة، ويشغّل البرامج ويوفر واجهة المستخدم، مثل Windows وLinux وmacOS.' },
+  { id: 'sys', name: 'برمجيات النظام', en: 'System Software', tag: 'بيئة التشغيل', icon: Layers,
+    info: 'تدير مكونات الكمبيوتر وتوفر البيئة اللازمة لتشغيل البرامج الأخرى، وأهمها أنظمة التشغيل.' },
+  { id: 'app', name: 'البرمجيات التطبيقية', en: 'Application Software', tag: 'مهام المستخدم', icon: AppWindow,
+    info: 'برامج تنفذ بها مهامًا محددة، مثل Word للكتابة وExcel للحسابات وChrome للتصفح وVLC للفيديو.' },
+];
 const TABS = [['explore', 'مستكشف المكونات'], ['bench', 'طاولة العمل'], ['quiz', 'اختبر نفسك']];
 
 export default function PcBuildLab({ cfg, val, set }) {
@@ -40,7 +48,7 @@ export default function PcBuildLab({ cfg, val, set }) {
   const [seen, setSeen] = useState(['mb']);
   const item = ITEMS.find((i) => i.id === cur);
   const [open, setOpen] = useState('mb');
-  const shown = PARTS.find((p) => p.id === open);
+  const shown = [...PARTS, ...SOFT].find((p) => p.id === open);
   const look = (id) => { setCur(id); setSeen((s) => (s.includes(id) ? s : [...s, id])); };
 
   const matches = val.matches || {};
@@ -58,13 +66,13 @@ export default function PcBuildLab({ cfg, val, set }) {
       {tab === 'explore' && <>
         <div className="pcb-hero">
           <img src={`${IMG}/hero.webp`} alt="مكونات كمبيوتر مكتبي" />
-          <div><h3>داخل الكمبيوتر</h3><p>اختر مكوّنًا لتعرف وظيفته</p></div>
+          <div><h3>Hardware × Software</h3><p>اختر مكوّنًا أو برنامجًا لتعرف وظيفته</p></div>
         </div>
         <p className="pcb-info" role="status"><b><bdi>{shown.name} ({shown.en})</bdi>:</b> {shown.info}</p>
         <div className="pcb-cards">
-          {PARTS.map((p) => (
+          {[...PARTS, ...SOFT].map((p) => (
             <button type="button" key={p.id} aria-pressed={open === p.id} onClick={() => setOpen(p.id)}>
-              <img src={COVERS + p.img} alt="" loading="lazy" />
+              {p.img ? <img src={COVERS + p.img} alt="" loading="lazy" /> : <em className="pcb-soft"><p.icon size={48} aria-hidden /></em>}
               <span><b>{p.name}</b><small>{p.tag}</small></span>
               <i aria-hidden><ChevronLeft size={18} /></i>
             </button>
@@ -102,18 +110,22 @@ export default function PcBuildLab({ cfg, val, set }) {
       </div>}
 
       {tab === 'quiz' && <div className="pcb-panel">
-        <h3>وصّل كل وظيفة بالمكوّن المناسب</h3>
-        <div className="pcb-list">
-          {cfg.questions.map((q, n) => (
-            <label key={q.id} className="pcb-q">
-              <span className="pcb-art">{n + 1}</span><span>{q.text}</span>
-              <select value={matches[q.id] || ''} onChange={(e) => set({ ...val, matches: { ...matches, [q.id]: e.target.value } })}>
-                <option value="" disabled>اختر المكوّن</option>
-                {cfg.options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-              </select>
-            </label>
-          ))}
-        </div>
+        {[['التحدي 1: وصّل كل وظيفة بصاحبها', cfg.questions.filter((q) => !q.options)], ['التحدي 2: Hardware ولا Software؟', cfg.questions.filter((q) => q.options)]].map(([title, list]) => list.length > 0 && (
+          <section key={title}>
+            <h3>{title}</h3>
+            <div className="pcb-list">
+              {list.map((q, n) => (
+                <label key={q.id} className="pcb-q">
+                  <span className="pcb-art">{n + 1}</span><span><bdi>{q.text}</bdi></span>
+                  <select value={matches[q.id] || ''} onChange={(e) => set({ ...val, matches: { ...matches, [q.id]: e.target.value } })}>
+                    <option value="" disabled>اختر الإجابة</option>
+                    {(q.options || cfg.options).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                  </select>
+                </label>
+              ))}
+            </div>
+          </section>
+        ))}
         <progress max={cfg.questions.length} value={count} />
         <small>أجبت على {count} من {cfg.questions.length}</small>
       </div>}
