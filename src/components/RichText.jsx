@@ -2,6 +2,8 @@ import { Fragment } from 'react';
 import { youtubeEmbed } from '../lib/youtube';
 import ZoomImage from './ZoomImage';
 import { stripCredit } from '../lib/imageCredit';
+import AnimationBlock from './AnimationBlock';
+import { ANIMATION_CLOSE, ANIMATION_OPEN, decodeAnimation } from '../lib/animationBlock';
 
 // عارض نصوص غنية مبسّط للمهام (بدون HTML خام). الصيغ المدعومة:
 // ## عنوان قسم   ### عنوان فرعي   **عريض**   `كود قصير`   [نص](رابط)
@@ -41,7 +43,7 @@ const IMG = /^!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)\s*$/;
 const VID = /^@\[video\]\(([^)\s]+)\)\s*$/;
 const CARDS_OPEN = /^:::cards\s*$/;
 const CARDS_CLOSE = /^:::\s*$/;
-const isSpecial = (lines, i) => /^#{2,3}\s+/.test(lines[i]) || IMG.test(lines[i]) || CARDS_OPEN.test(lines[i]) || VID.test(lines[i]) || /^```/.test(lines[i])
+const isSpecial = (lines, i) => /^#{2,3}\s+/.test(lines[i]) || IMG.test(lines[i]) || CARDS_OPEN.test(lines[i]) || ANIMATION_OPEN.test(lines[i]) || VID.test(lines[i]) || /^```/.test(lines[i])
   || /^>\s?/.test(lines[i]) || /^-\s+/.test(lines[i]) || /^\d+[.)]\s+/.test(lines[i]) || /^-{3,}\s*$/.test(lines[i]) || isTableStart(lines, i);
 
 function ImageBlock({ alt, src, caption }) {
@@ -71,8 +73,10 @@ const ICON_RANGES = '[\\u{1F000}-\\u{1FAFF}\\u{2300}-\\u{23FF}\\u{2600}-\\u{2712
 const ICON_RUN = new RegExp(`[ \\t]*(?:${ICON_RANGES}|\\u{FE0F}|\\u{200D}|\\u{20E3})+[ \\t]*`, 'gu');
 const CARD_LINE = /^\s*-\s+[^|]+\|/;
 const clean = (t) => t.replace(ICON_RUN, ' ').replace(/[ \t]+$/, '');
+// الأكواد وبلوكات Animation لا تُمسح منها الرموز/الإيموجي لأنها محتوى المستخدم الحرفي.
+const PROTECTED = /(```[\s\S]*?```|(?:^|\r?\n):::animation[ \t]*\r?\n[\s\S]*?\r?\n:::[ \t]*(?=\r?\n|$))/g;
 export function stripIcons(text) {
-  return String(text).split(/(```[\s\S]*?```)/).map((part, i) => {
+  return String(text).split(PROTECTED).map((part, i) => {
     if (i % 2) return part;
     return part.split('\n').map((line) => {
       if (CARD_LINE.test(line)) { const k = line.indexOf('|'); return line.slice(0, k) + clean(line.slice(k)); }
@@ -111,6 +115,14 @@ function parse(text) {
       blocks.push(imgs.length === 1
         ? <ImageBlock key={k++} alt={imgs[0][1]} src={imgs[0][2]} caption={imgs[0][3]} />
         : <div key={k++} className="rt-gallery" style={{ '--n': Math.min(imgs.length, 3) }}>{imgs.map((x, n) => <ImageBlock key={n} alt={x[1]} src={x[2]} caption={x[3]} />)}</div>);
+      continue;
+    }
+    if (ANIMATION_OPEN.test(line)) {
+      rich = true; const raw = []; i += 1;
+      while (i < lines.length && !ANIMATION_CLOSE.test(lines[i])) { raw.push(lines[i]); i += 1; }
+      i += 1;
+      const data = decodeAnimation(raw.join('\n'));
+      blocks.push(data ? <AnimationBlock key={k++} data={data} /> : <p key={k++} className="muted">تعذر عرض الرسم المتحرك.</p>);
       continue;
     }
     if (CARDS_OPEN.test(line)) {

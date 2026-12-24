@@ -138,7 +138,7 @@ const SECTIONS = {
       await saveQuestions(r.id, qs);
     },
     fields: [pos, { key: 'title', label: 'العنوان', required: true }, { key: 'kind', label: 'النوع', type: 'select', required: true, options: [{ value: 'question', label: 'سؤال / حساب' }, { value: 'flag', label: 'Flag' }] },
-      { key: 'body', label: 'شرح المهمة', type: 'rich', help: 'اكتب الشرح هنا، وأدرج الجداول والصور والملاحظات بالأزرار. يظهر للمتعلم فوق الأسئلة.' },
+      { key: 'body', label: 'شرح المهمة', type: 'rich', help: 'اكتب الشرح هنا، وأدرج الجداول والصور والملاحظات والرسوم المتحركة Animation بالأزرار. يظهر للمتعلم فوق الأسئلة.' },
       { key: 'questions', label: 'الأسئلة', type: 'questions', virtual: true },
       { key: 'points', label: 'النقاط (تمنح عند إكمال المهمة)', type: 'number', required: true }, { key: 'hint', label: 'تلميح مجاني للإجابة الرئيسية (اختياري)', type: 'textarea' },
       { key: 'image_url', label: 'صورة المهمة (اختياري)', type: 'image' },

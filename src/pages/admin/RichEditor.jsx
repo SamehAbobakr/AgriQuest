@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
-import { Bold, Code, Heading2, Heading3, Image as ImageIcon, List, ListOrdered, Minus, Quote, Table, Video } from 'lucide-react';
+import { Bold, Code, Film, Heading2, Heading3, Image as ImageIcon, List, ListOrdered, Minus, Quote, Table, Video } from 'lucide-react';
 import RichText from '../../components/RichText';
 import { uploadImage } from '../../lib/upload';
+import AnimationEditor from './AnimationEditor';
 
 const TABLE = '| العمود الأول | العمود الثاني | العمود الثالث |\n| --- | --- | --- |\n| صف 1 | قيمة | قيمة |\n| صف 2 | قيمة | قيمة |';
 
@@ -9,6 +10,7 @@ const TABLE = '| العمود الأول | العمود الثاني | العم�
 export default function RichEditor({ id, value, onChange, rows = 16 }) {
   const ta = useRef(null); const file = useRef(null);
   const [tab, setTab] = useState('edit'); const [msg, setMsg] = useState('');
+  const [animOpen, setAnimOpen] = useState(false);
   const text = value ?? '';
 
   function put(before, after = '', placeholder = '', block = false) {
@@ -43,12 +45,14 @@ export default function RichEditor({ id, value, onChange, rows = 16 }) {
       {btn(Quote, 'ملاحظة', () => line('> ', 'ملاحظة مهمة للمتعلم'))}
       {btn(Code, 'كود', () => put('```\n', '\n```', 'الكود هنا', true))}
       {btn(Video, 'فيديو', () => line('@[video](', 'https://www.youtube.com/watch?v=...)'))}
+      <button type="button" className={`re-btn${animOpen ? ' on' : ''}`} title="Animation — رسوم متحركة" aria-label="Animation (رسوم متحركة)" aria-expanded={animOpen} onClick={() => setAnimOpen((v) => !v)}><Film size={16} aria-hidden /><span>Animation</span></button>
       {btn(Minus, 'فاصل', () => line('---', ''))}
       <span className="grow" />
       <button type="button" className={`re-tab ${tab === 'edit' ? 'on' : ''}`} aria-pressed={tab === 'edit'} onClick={() => setTab('edit')}>كتابة</button>
       <button type="button" className={`re-tab ${tab === 'preview' ? 'on' : ''}`} aria-pressed={tab === 'preview'} onClick={() => setTab('preview')}>معاينة</button>
     </div>
     <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" multiple hidden onChange={pickImages} />
+    {animOpen && <AnimationEditor id={id} text={text} onChange={onChange} onClose={() => setAnimOpen(false)} />}
     {tab === 'edit'
       ? <textarea ref={ta} id={id} className="re-ta" rows={rows} dir="auto" value={text} onChange={(e) => onChange(e.target.value)}
           placeholder={'اكتب شرح المهمة هنا…\n\nاستخدم الأزرار أعلاه لإدراج العناوين والجداول والصور.'} />
@@ -60,6 +64,9 @@ export default function RichEditor({ id, value, onChange, rows = 16 }) {
 - عنصر في قائمة    1. خطوة مرقمة     > صندوق ملاحظة     ---  فاصل
 ![وصف](رابط-الصورة "تعليق")   (عدة صور متتالية تظهر جنب بعض)
 @[video](رابط يوتيوب)
+:::animation
+{"html":"...","css":"...","js":"...","loop":true}
+:::
 | عمود | عمود |
 | --- | --- |
 | خلية | خلية |`}</pre></details>

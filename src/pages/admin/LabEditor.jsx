@@ -266,7 +266,7 @@ export default function LabEditor() {
       <div className="field"><label htmlFor="lt">نوع اللاب</label><select id="lt" value={f.lab_type} disabled={!!editing} onChange={(e) => setF({ ...f, lab_type: e.target.value, draft: init(e.target.value) })}>
         {Object.entries(LAB_TYPES).filter(([k]) => SPEC[k] || k === f.lab_type).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
       <div className="field"><label htmlFor="lti">العنوان</label><input id="lti" required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
-      <div className="field"><label htmlFor="lb">شرح المهمة (يظهر بجانب التطبيق، ويقبل جداول وصورا)</label><RichEditor id="lb" value={f.body} onChange={(x) => setF((o) => ({ ...o, body: x }))} /></div>
+      <div className="field"><label htmlFor="lb">شرح المهمة (يظهر بجانب التطبيق، ويقبل جداول وصورا ورسوم Animation)</label><RichEditor id="lb" value={f.body} onChange={(x) => setF((o) => ({ ...o, body: x }))} /></div>
       <div className="field"><QuestionsEditor value={f.questions} onChange={(x) => setF((o) => ({ ...o, questions: x }))} /></div>
       <div className="field"><label htmlFor="lh">تلميح مجاني (اختياري)</label><textarea id="lh" rows={2} value={f.hint} onChange={(e) => setF({ ...f, hint: e.target.value })} /></div>
       <div className="field"><label>صورة المهمة (اختياري)</label><ImageField value={f.image_url} onChange={(x) => setF({ ...f, image_url: x })} /></div>
