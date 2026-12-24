@@ -6,7 +6,7 @@ export const LAB_TYPES = {
   factory: 'جولة داخل مصنع العصائر',
   watercards: 'تحدي البطاقات الزمني',
   pathfinder: 'اكتشاف المسار التعليمي',
-  pcbuild: 'تجميع الكمبيوتر',
+  pcbuild: 'مكونات الكمبيوتر',
 };
 const FN = { sqrt: Math.sqrt, pow: Math.pow, min: Math.min, max: Math.max, abs: Math.abs, sin: Math.sin, cos: Math.cos, tan: Math.tan, log: Math.log, exp: Math.exp, PI: Math.PI };
 // Only digits, operators, parentheses and whitelisted identifiers are allowed; ^ means power.

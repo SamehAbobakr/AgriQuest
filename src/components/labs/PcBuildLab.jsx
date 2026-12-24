@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, ChevronLeft, Cpu, HardDrive, Plug } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import './pc-build.css';
 
 const IMG = '/labs/pc';
@@ -32,34 +32,19 @@ const PARTS = [
   { id: 'io', name: 'وحدات الإدخال والإخراج', en: 'Input / Output', tag: 'التواصل مع المستخدم', img: '%D8%A7%D8%AF%D8%AE%D8%A7%D9%84%20%D9%88%D8%A7%D8%AE%D8%B1%D8%A7%D8%AC.jpeg',
     info: 'الإدخال: لوحة المفاتيح والفأرة والماسح الضوئي والميكروفون. الإخراج: الشاشة والطابعة والسماعات.' },
 ];
-const TABS = [['explore', 'مستكشف المكونات'], ['bench', 'طاولة العمل'], ['build', 'ركّب الكمبيوتر']];
+const TABS = [['explore', 'مستكشف المكونات'], ['bench', 'طاولة العمل'], ['quiz', 'اختبر نفسك']];
 
 export default function PcBuildLab({ cfg, val, set }) {
   const [tab, setTab] = useState('explore');
   const [cur, setCur] = useState('mb');
   const [seen, setSeen] = useState(['mb']);
-  const [sel, setSel] = useState(null);
   const item = ITEMS.find((i) => i.id === cur);
   const [open, setOpen] = useState('mb');
   const shown = PARTS.find((p) => p.id === open);
   const look = (id) => { setCur(id); setSeen((s) => (s.includes(id) ? s : [...s, id])); };
 
-  const placed = val.placed || {};
-  const used = new Set(Object.values(placed));
-  const part = (id) => cfg.parts.find((p) => p.id === id);
-  const icon = { cpu: Cpu, ssd: HardDrive, psu: Plug };
-  const art = (p) => {
-    const I = icon[p.id] || Cpu;
-    return p.image ? <img src={p.image} alt="" /> : <I size={24} aria-hidden />;
-  };
-  const press = (z) => {
-    const next = { ...placed };
-    if (sel) { next[z] = sel; setSel(null); } else delete next[z];
-    const order = (val.order || []).filter((x) => x !== z);
-    if (next[z]) order.push(z);
-    set({ ...val, placed: next, order });
-  };
-  const count = Object.keys(placed).length;
+  const matches = val.matches || {};
+  const count = Object.values(matches).filter(Boolean).length;
 
   return (
     <div className="pcb">
@@ -116,38 +101,21 @@ export default function PcBuildLab({ cfg, val, set }) {
         </div>
       </div>}
 
-      {tab === 'build' && <div className="pcb-grid">
-        <div className="pcb-panel pcb-stage">
-          <span className="pcb-live">● منصة التجميع</span>
-          <div className="pcb-board" dir="ltr">
-            <img src={cfg.board} alt="لوحة أم فارغة" />
-            {cfg.zones.map((z, i) => (
-              <button type="button" key={z.id} style={{ left: `${z.x}%`, top: `${z.y}%` }}
-                className={'pcb-pin' + (placed[z.id] ? ' full' : sel ? ' ready' : '')} onClick={() => press(z.id)}
-                aria-label={`${z.label}: ${placed[z.id] ? part(placed[z.id]).name : 'فارغ'}`}>
-                {placed[z.id] ? art(part(placed[z.id])) : i + 1}
-              </button>
-            ))}
-          </div>
+      {tab === 'quiz' && <div className="pcb-panel">
+        <h3>وصّل كل وظيفة بالمكوّن المناسب</h3>
+        <div className="pcb-list">
+          {cfg.questions.map((q, n) => (
+            <label key={q.id} className="pcb-q">
+              <span className="pcb-art">{n + 1}</span><span>{q.text}</span>
+              <select value={matches[q.id] || ''} onChange={(e) => set({ ...val, matches: { ...matches, [q.id]: e.target.value } })}>
+                <option value="" disabled>اختر المكوّن</option>
+                {cfg.options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+              </select>
+            </label>
+          ))}
         </div>
-        <div className="pcb-panel">
-          <h3>صندوق القطع</h3>
-          <p>{sel ? `اضغط على مكان تركيب ${part(sel).name}` : 'اختر قطعة ثم اضغط على مكانها. لفك قطعة اضغط عليها.'}</p>
-          <div className="pcb-list">
-            {cfg.parts.map((p) => (
-              <button type="button" key={p.id} disabled={used.has(p.id)} aria-pressed={sel === p.id}
-                onClick={() => setSel(sel === p.id ? null : p.id)}>
-                <span className="pcb-art">{used.has(p.id) ? <Check size={22} aria-hidden /> : art(p)}</span>
-                <span><b>{p.name}</b><small>{p.en}</small></span>
-              </button>
-            ))}
-          </div>
-          <ol className="pcb-slots">
-            {cfg.zones.map((z) => <li key={z.id}>{z.label}: <b>{placed[z.id] ? part(placed[z.id]).name : 'فارغ'}</b></li>)}
-          </ol>
-          <progress max={cfg.zones.length} value={count} />
-          <small>ركّبت {count} من {cfg.zones.length}</small>
-        </div>
+        <progress max={cfg.questions.length} value={count} />
+        <small>أجبت على {count} من {cfg.questions.length}</small>
       </div>}
     </div>
   );
