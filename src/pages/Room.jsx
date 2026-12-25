@@ -20,15 +20,15 @@ import NotFound from '../components/NotFound';
 // Number of letters the same way submit_question counts them: no spaces, tashkeel or tatweel.
 const countLetters = (v) => [...String(v || '').replace(/[\s\u064B-\u065F\u0670\u0640]/g, '')].length;
 // Keep at most `max` counted letters (spaces/tashkeel/tatweel are not counted, same as above).
-// Once the answer reaches its limit, stop accepting everything (including trailing spaces).
+// Spaces/tashkeel/tatweel are always kept (even when the letter limit is already reached) so the
+// space bar can never be swallowed while writing an answer; only extra counted letters are dropped.
 const limitLetters = (v, max) => {
   const s = String(v ?? '');
   if (!(max > 0)) return s;
   let kept = 0; let out = '';
   for (const ch of s) {
-    if (/[\s\u064B-\u065F\u0670\u0640]/.test(ch)) {
-      if (kept < max) out += ch;
-    } else if (kept < max) { out += ch; kept += 1; }
+    if (/[\s\u064B-\u065F\u0670\u0640]/.test(ch)) out += ch;
+    else if (kept < max) { out += ch; kept += 1; }
   }
   return out;
 };

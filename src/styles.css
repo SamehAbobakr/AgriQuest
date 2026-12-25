@@ -1599,7 +1599,9 @@ html[data-theme=light] .pl-text{color:#46576b}
 .task-b .q-item .q-input,.task-b .q-item .q-row .btn{height:40px;min-height:40px;border-width:1px;font-size:.95rem;font-weight:600;border-radius:5px}
 .task-b .q-item .q-row{gap:18px}
 .task-b .q-item .q-input{padding:0 18px}
-.task-b .q-item .q-input:not(.ack):not(.solved){border-color:var(--info)}
+.task-b .q-item .q-input:not(.ack):not(.solved){border-color:var(--line);outline:0;box-shadow:none}
+/* Blue outline only while the answer box is focused/clicked (reference 2), grey when idle (reference 1). */
+.task-b .q-item .q-input:not(.ack):not(.solved):focus{border-color:var(--info);outline:0;box-shadow:0 0 0 3px rgba(113,156,249,.18)}
 .task-b .q-item .q-input.solved{background:rgba(55,163,38,.05);border-color:rgba(55,163,38,.4);opacity:.6}
 .task-b .q-item .q-row .btn:not(.hint-btn){min-width:286px}
 .task-b .q-item .q-row .solved-btn{opacity:.45}

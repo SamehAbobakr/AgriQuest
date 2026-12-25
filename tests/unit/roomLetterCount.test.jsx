@@ -138,7 +138,7 @@ describe('Room single-answer letter limit', () => {
     expect(within(task).getByText('إجابة صحيحة')).toBeInTheDocument();
   });
 
-  it('does not count spaces or diacritics toward the cap and still rejects extra letters after them', async () => {
+  it('does not count spaces or diacritics toward the cap and never drops spaces', async () => {
     const { container } = await renderRoom();
     const task = container.querySelector('.task');
     const input = within(task).getByLabelText('إجابة السؤال 1');
@@ -153,13 +153,16 @@ describe('Room single-answer letter limit', () => {
     expect(input.value.replace(/[\s\u064B-\u065F\u0670\u0640]/g, '').length).toBeLessThanOrEqual(4);
     expect(check).toBeEnabled();
 
-    // Once the answer is complete, trailing spaces are rejected too (typing stops at the end).
+    // Spaces are always accepted, including while the answer is focused/completed.
     fireEvent.change(input, { target: { value: 'الضخ' } });
     expect(input).toHaveValue('الضخ');
     fireEvent.change(input, { target: { value: 'الضخ ' } });
-    expect(input).toHaveValue('الضخ');
+    expect(input).toHaveValue('الضخ ');
     fireEvent.change(input, { target: { value: 'الضخ    ' } });
-    expect(input).toHaveValue('الضخ');
+    expect(input).toHaveValue('الضخ    ');
+    fireEvent.change(input, { target: { value: 'الضخو ' } });
+    expect(input).toHaveValue('الضخ ');
+    expect(check).toBeEnabled();
   });
 
   it('keeps the question solved without any letter-count line', async () => {
@@ -220,9 +223,10 @@ describe('Room single-answer letter limit', () => {
     expect(input).toHaveValue('مستكشف الملفات');
     expect(check).toBeEnabled();
 
-    // Once complete, trailing spaces are still rejected (unchanged cap behavior).
+    // Spaces stay accepted even after the 13th letter completes the answer.
     fireEvent.change(input, { target: { value: 'مستكشف الملفات ' } });
-    expect(input).toHaveValue('مستكشف الملفات');
+    expect(input).toHaveValue('مستكشف الملفات ');
+    expect(check).toBeEnabled();
   });
 
   it('uses the word mask only for auto masks and falls back cleanly before migration 068', async () => {
@@ -253,6 +257,14 @@ describe('Room single-answer letter limit', () => {
     view = await renderRoom();
     task = view.container.querySelector('.task');
     expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', '_____________');
+    expect(state.updates).toEqual([]);
+    view.unmount();
+
+    // A spaced mask already persisted in the public placeholder shows for non-admin users too.
+    state.question = { ...QUESTION, placeholder: '______ _______', letter_count: 13, letter_counts: [13], word_lengths: undefined };
+    view = await renderRoom();
+    task = view.container.querySelector('.task');
+    expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', '______ _______');
     expect(state.updates).toEqual([]);
     view.unmount();
 
