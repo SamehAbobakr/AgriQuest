@@ -186,6 +186,16 @@ export default function WindowsPractice({ embedded = false, storageKey = key }) 
           </div>
           <div className="wp-window-foot">{children(fs, w.id).length} items · {w.selected.length} selected</div>
         </section>)}
+        {dialog && <div className="wp-modal" dir="rtl" onMouseDown={e => { if (e.target === e.currentTarget) setDialog(null); }}>
+          <form role="dialog" aria-modal="true" aria-label="عملية الملفات" onSubmit={e => { e.preventDefault(); confirm(); }}>
+            <strong>{({ folder: 'إنشاء مجلد', file: 'إنشاء ملف نصي', rename: 'إعادة التسمية', reset: 'إعادة بدء المختبر', preview: 'تفاصيل الملف' })[dialog.type]}</strong>
+            {dialog.type === 'reset' ? <p>سيتم حذف تقدم التدريب المحلي والبدء من جديد.</p> : dialog.type === 'preview' ?
+              <p><Icon node={getNode(fs, dialog.id)} /> <bdi>{getNode(fs, dialog.id)?.name}</bdi></p> :
+              <label>الاسم<input autoFocus dir="ltr" value={name} onChange={e => setName(e.target.value)} required /></label>}
+            <div><button type="button" onClick={() => setDialog(null)}>إغلاق</button>
+              {dialog.type !== 'preview' && <button type="submit">تأكيد</button>}</div>
+          </form>
+        </div>}
         {start && <div className="wp-start"><strong>Start</strong>{desktop.map(id => <button key={id} onClick={() => open(id)}><Icon node={getNode(fs, id)} /> {getNode(fs, id)?.name}</button>)}</div>}
         <div className="wp-taskbar"><button aria-label="قائمة ابدأ" aria-expanded={start} onClick={() => setStart(!start)}><Grid2X2 size={20} /></button>
           <button aria-label="فتح مستكشف الملفات" onClick={() => open('pc')}><Folder size={22} /></button>
@@ -210,15 +220,5 @@ export default function WindowsPractice({ embedded = false, storageKey = key }) 
       </form>}
       {!embedded && (flagFeedback || fs.flagSubmitted) && <p role="status">{flagFeedback || 'تم حفظ الإجابة الصحيحة محليًا.'}</p>}
     </section>}
-    {dialog && <div className="wp-modal" onMouseDown={e => { if (e.target === e.currentTarget) setDialog(null); }}>
-      <form role="dialog" aria-modal="true" aria-label="عملية الملفات" onSubmit={e => { e.preventDefault(); confirm(); }}>
-        <strong>{({ folder: 'إنشاء مجلد', file: 'إنشاء ملف نصي', rename: 'إعادة التسمية', reset: 'إعادة بدء المختبر', preview: 'تفاصيل الملف' })[dialog.type]}</strong>
-        {dialog.type === 'reset' ? <p>سيتم حذف تقدم التدريب المحلي والبدء من جديد.</p> : dialog.type === 'preview' ?
-          <p><Icon node={getNode(fs, dialog.id)} /> <bdi>{getNode(fs, dialog.id)?.name}</bdi></p> :
-          <label>الاسم<input autoFocus dir="ltr" value={name} onChange={e => setName(e.target.value)} required /></label>}
-        <div><button type="button" onClick={() => setDialog(null)}>إغلاق</button>
-          {dialog.type !== 'preview' && <button type="submit">تأكيد</button>}</div>
-      </form>
-    </div>}
   </div>;
 }
