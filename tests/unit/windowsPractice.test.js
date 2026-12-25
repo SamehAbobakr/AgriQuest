@@ -35,6 +35,15 @@ describe('Windows practice filesystem', () => {
     expect(getNode(s.state, copy)).toMatchObject({ parent: 'pics', name: 'Survey.txt' });
     expect(progress(s.state)[2]).toBe(true);
   });
+  it('completes the simplified third and sixth challenges with one operation each', () => {
+    const s = session();
+    expect(progress(s.state)[2]).toBe(false);
+    expect(progress(s.state)[5]).toBe(false);
+    s.do({ type: 'copy', ids: ['sample'], parent: 'docs' });
+    s.do({ type: 'move', ids: ['crop'], parent: 'pics' });
+    expect(progress(s.state)[2]).toBe(true);
+    expect(progress(s.state)[5]).toBe(true);
+  });
   it('deletes and restores to the original folder', () => {
     const s = session();
     s.do({ type: 'delete', ids: ['notes'] });

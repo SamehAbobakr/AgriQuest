@@ -11,10 +11,10 @@ export const TYPE_NAMES = { jpg: 'صورة JPEG', pdf: 'مستند PDF', txt: '�
 export const CHALLENGES = [
   'افتح This PC واستكشف المجلدات.',
   'أنشئ Agriculture وبداخله Images وDocuments.',
-  'انسخ ملفًا، انقله إلى مجلد آخر ثم أعد تسميته.',
+  'انسخ الملف Field.txt من مجلد Practice إلى Documents.',
   'حدد نوع كل ملف حسب امتداده.',
   'احذف ملفًا ثم استعده من Recycle Bin.',
-  'نظّم ملفات المشروع الزراعي وأعد تسمية الملف المطلوب.',
+  'انقل الصورة Crop.jpg من Farm Project إلى Pictures.',
 ];
 const folder = (id, parent, name) => ({ id, parent, name, kind: 'folder' });
 const file = (id, parent, name) => ({ id, parent, name, kind: 'file' });
@@ -131,14 +131,14 @@ export function progress(s) {
   const organized = agriculture && path(agriculture.id, 'Images', 'folder') && path(agriculture.id, 'Documents', 'folder');
   const images = organized && path(agriculture.id, 'Images', 'folder').id;
   const docs = organized && path(agriculture.id, 'Documents', 'folder').id;
-  const final = organized && projectFiles.every(id => {
+  const previousFinal = organized && projectFiles.every(id => {
     const n = getNode(s, id);
     return n?.parent === (['map', 'crop'].includes(id) ? images : docs);
   }) && getNode(s, 'report')?.name === 'Agriculture Report.docx';
   return [
     s.openedPC && s.visited.includes('docs') && s.visited.includes('pics'),
-    !!organized, movedCopy,
+    !!organized, movedCopy || copied.some(c => c.from === 'sample' && getNode(s, c.id)?.parent === 'docs'),
     Object.entries({ tractor: 'jpg', lecture: 'pdf', notes: 'txt', video: 'mp4' }).every(([id, ext]) => s.answers[id] === ext),
-    deletedRestored, !!final,
+    deletedRestored, getNode(s, 'crop')?.parent === 'pics' || !!previousFinal,
   ];
 }
