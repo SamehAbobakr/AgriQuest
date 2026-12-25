@@ -7,6 +7,7 @@ import { invalidateLeaderboard } from '../lib/queries';
 import lazyRetry from '../lib/lazyRetry';
 import PageLoader from '../components/PageLoader';
 const LabConsole = lazyRetry(() => import('../components/labs/Lab'));
+const WindowsPractice = lazyRetry(() => import('../components/WindowsPractice'));
 import RichText from '../components/RichText';
 import ZoomImage from '../components/ZoomImage';
 import { Bars, Ring, Thumb } from '../components/ui';
@@ -429,7 +430,8 @@ function RoomView() {
           const contentAck = list.length === 1 && list[0].kind === 'ack' && ['content_done', 'finish_task'].includes(list[0].placeholder) ? list[0] : null;
           const total = list.length + (hasMain ? 1 : 0);
           const n = list.filter(solved).length + (hasMain && mainOk ? 1 : 0);
-          const isFlag = t.kind !== 'question';
+          const windowsPractice = room.slug === 'cf-operating-systems-windows' && i === 2;
+          const isFlag = windowsPractice || t.kind !== 'question';
           return (<article key={t.id} className={`task ${ok ? 'done' : ''}`}>
             <button className="task-h" aria-expanded={isOpen} onClick={() => openTask(t)}>
               <span className="tn">المهمة <bdi>{i + 1}</bdi></span>
@@ -440,6 +442,11 @@ function RoomView() {
             <div className={`task-wrap${isOpen ? ' open' : ''}`}><div><div className="task-b">
               {t.kind === 'lab' && <div className="task-top"><button className="btn" disabled={!joined} onClick={() => toLab(t)}>{joined ? <FlaskConical size={16} aria-hidden /> : <Lock size={16} aria-hidden />} {joined ? 'افتح المختبر' : 'انضم لفتح المختبر'}</button></div>}
               {t.body && <RichText text={t.body} />}
+              {windowsPractice && isOpen && (joined
+                ? <Suspense fallback={<PageLoader compact text="جار تحميل مختبر Windows…" />}>
+                  <WindowsPractice key={t.id + ':' + user?.id} embedded storageKey={`aq-windows-practice:${user?.id}:${t.id}`} />
+                </Suspense>
+                : <p className="muted">انضم إلى الغرفة لفتح مختبر Windows.</p>)}
               {t.image_url && <ZoomImage className="task-img" src={t.image_url} alt="" loading="lazy" />}
               {parseLinks(t.links).length > 0 && <ul className="task-links">{parseLinks(t.links).map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} aria-hidden /> <bdi>{l.title}</bdi></a></li>)}</ul>}
               {t.kind === 'lab' && labRes[t.id]?.ok && labRes[t.id].explanation && <div className="note-ok"><strong>الشرح:</strong> {labRes[t.id].explanation}</div>}
@@ -453,10 +460,10 @@ function RoomView() {
                   {qfb[contentAck.id] && !qfb[contentAck.id].ok && <p role="status" className="fb bad">{qfb[contentAck.id].text}</p>}
                 </section>
               )}
-              {total > 0 && !contentAck && (
+              {total > 0 && (!contentAck || windowsPractice) && (
                 <section className="qs" aria-label="أسئلة المهمة">
                   <div className={`qs-h${n === total ? ' all' : ''}`}><h4>أجب عن الأسئلة التالية</h4><i className="qs-line" aria-hidden /><span className="chip"><bdi>{n}/{total}</bdi></span></div>
-                  {list.map((q, qi) => { const sv = solved(q); const f = qfb[q.id]; const isAck = q.kind === 'ack'; const hk = `q${q.id}`;
+                  {(contentAck && windowsPractice ? [] : list).map((q, qi) => { const sv = solved(q); const f = qfb[q.id]; const isAck = q.kind === 'ack'; const hk = `q${q.id}`;
                     const lcs = Array.isArray(q.letter_counts)
                       ? q.letter_counts.filter((x) => Number.isInteger(x) && x > 0)
                       : [];

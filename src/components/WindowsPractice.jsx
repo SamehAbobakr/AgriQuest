@@ -18,8 +18,14 @@ function Icon({ node, size = 22 }) {
   return <C size={size} aria-hidden className={'wp-icon ' + (node?.kind === 'folder' ? 'folder' : 'file')} />;
 }
 const desktop = ['pc', 'docs', 'pics', 'trash'];
-export default function WindowsPractice() {
-  const [fs, setFs] = useState(load);
+export default function WindowsPractice({ embedded = false, storageKey = key }) {
+  const [fs, setFs] = useState(() => {
+    if (storageKey === key) return load();
+    try {
+      const s = JSON.parse(localStorage.getItem(storageKey));
+      return s?.version === 1 && Array.isArray(s.nodes) && Array.isArray(s.events) && Array.isArray(s.visited) ? s : initialPractice();
+    } catch { return initialPractice(); }
+  });
   const [windows, setWindows] = useState([]);
   const [active, setActive] = useState(null);
   const [start, setStart] = useState(false);
@@ -34,7 +40,7 @@ export default function WindowsPractice() {
   const stage = useRef(null);
   const drag = useRef(null);
   const done = progress(fs);
-  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(fs)); } catch { /* storage unavailable */ } }, [fs]);
+  useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(fs)); } catch { /* storage unavailable */ } }, [fs, storageKey]);
   function act(action) {
     const result = operate(fs, action);
     setFs(result.state);
@@ -191,9 +197,9 @@ export default function WindowsPractice() {
     <p className="wp-notice" role="status">{notice || 'افتح الأيقونات بالنقر المزدوج، واستخدم Ctrl لتحديد عدة عناصر.'}</p>
     {done.every(Boolean) && <section className="wp-reward" aria-label="نتيجة السيناريو">
       <h2><Check size={20} aria-hidden /> اكتمل سيناريو تنظيم ملفات المشروع</h2>
-      <p>أكملت التحديات الستة. انسخ العلم واكتبه في خانة الإجابة.</p>
+      <p>أكملت التحديات الستة. انسخ العلم واكتبه في {embedded ? 'خانة إجابة المهمة أدناه' : 'خانة الإجابة'}.</p>
       <FlagBox flag={PRACTICE_FLAG} />
-      <form onSubmit={e => {
+      {!embedded && <form onSubmit={e => {
         e.preventDefault();
         if (flagAnswer.trim() === PRACTICE_FLAG) {
           setFs(s => ({ ...s, flagSubmitted: true })); setFlagFeedback('الإجابة صحيحة وتم حفظ النتيجة محليًا.');
@@ -201,8 +207,8 @@ export default function WindowsPractice() {
       }}>
         <label>إجابة المهمة<input dir="ltr" value={flagAnswer} onChange={e => setFlagAnswer(e.target.value)} placeholder="AQ{...}" required /></label>
         <button type="submit">إرسال الإجابة</button>
-      </form>
-      {(flagFeedback || fs.flagSubmitted) && <p role="status">{flagFeedback || 'تم حفظ الإجابة الصحيحة محليًا.'}</p>}
+      </form>}
+      {!embedded && (flagFeedback || fs.flagSubmitted) && <p role="status">{flagFeedback || 'تم حفظ الإجابة الصحيحة محليًا.'}</p>}
     </section>}
     {dialog && <div className="wp-modal" onMouseDown={e => { if (e.target === e.currentTarget) setDialog(null); }}>
       <form role="dialog" aria-modal="true" aria-label="عملية الملفات" onSubmit={e => { e.preventDefault(); confirm(); }}>
