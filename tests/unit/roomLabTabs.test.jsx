@@ -82,7 +82,7 @@ describe('Room lab tabs and minimize button', () => {
     expect(activeTab(container)).toHaveTextContent('المختبر الأول');
     expect(within(firstTask).getByRole('button', { name: /افتح المختبر/ })).toBeInTheDocument();
     expect(container.querySelector('.pane-lab .console-h h2')).toHaveTextContent('المختبر الأول');
-    expect(screen.getByTestId('lab-t1')).toBeInTheDocument();
+    expect(await screen.findByTestId('lab-t1')).toBeInTheDocument();
     // The console body is the lab itself: no «أنجز نقاط التحقق…» banner and no title card («المهمة N · مختبر تفاعلي») above it.
     const body = container.querySelector('.pane-lab .console-b');
     expect(body).not.toHaveTextContent('أنجز نقاط التحقق');

@@ -34,6 +34,29 @@ const limitLetters = (v, max) => {
 // True when the RPC/table is missing because migration 066 was not applied yet.
 const migMissing = (m) => /could not find the function|does not exist|schema cache/i.test(m || '');
 
+const QUESTION_FIELDS = 'id,task_id,position,prompt,hint,placeholder,kind,letter_count,letter_counts,answer_case,word_lengths';
+const QUESTION_FIELDS_NO_WORD_LENGTHS = 'id,task_id,position,prompt,hint,placeholder,kind,letter_count,letter_counts,answer_case';
+
+// Load the room's questions. If migration 068 (word_lengths) has not been applied on the project yet,
+// retry with the older field list so the questions keep working (with the plain contiguous mask).
+async function loadRoomQuestions(ids) {
+  const res = await supabase.from('task_questions').select(QUESTION_FIELDS).in('task_id', ids).order('position');
+  if (res?.error && /word_lengths/i.test(res.error.message || '')) {
+    return supabase.from('task_questions').select(QUESTION_FIELDS_NO_WORD_LENGTHS).in('task_id', ids).order('position');
+  }
+  return res;
+}
+
+// Underscore mask from normalized word lengths: one group per word with a single space between words.
+// Falls back to '' when there are no usable lengths or when they disagree with the normalized total,
+// so the caller can fall back to the plain letter-count mask.
+const answerWordMask = (wordLengths, maxLetters) => {
+  const lens = Array.isArray(wordLengths) ? wordLengths.filter((x) => Number.isInteger(x) && x > 0) : [];
+  if (!lens.length) return '';
+  if (maxLetters && lens.reduce((a, b) => a + b, 0) !== maxLetters) return '';
+  return lens.map((n) => '_'.repeat(n)).join(' ');
+};
+
 // Render typed letters in the same case as the correct answer (upper/lower); Arabic/mixed stays as typed.
 const formatCase = (v, mode) => {
   const s = String(v ?? '');
@@ -83,7 +106,7 @@ function RoomView() {
       supabase.from('task_completions').select('task_id'),
       supabase.from('saved_rooms').select('room_id').eq('room_id', r.id).maybeSingle(),
       ids.length
-        ? supabase.from('task_questions').select('id,task_id,position,prompt,hint,placeholder,kind,letter_count,letter_counts,answer_case').in('task_id', ids).order('position')
+        ? loadRoomQuestions(ids)
         : Promise.resolve({ data: [] }),
       user ? supabase.from('question_completions').select('question_id,answer') : Promise.resolve({ data: [] }),
       user ? supabase.rpc('my_answers', { p_room: r.id }) : Promise.resolve({ data: null }),
@@ -411,9 +434,10 @@ function RoomView() {
                     // Placeholder mask always matches the answer letter count (8 fixed dashes was random).
                     const givenPh = String(q.placeholder || '').trim();
                     const maskOnly = /^[_\-‐‑‒–—]+$/.test(givenPh);
+                    const wordMask = q.kind === 'flag' ? '' : answerWordMask(q.word_lengths, maxLetters);
                     const autoMask = q.kind === 'flag'
                       ? (maxLetters && maxLetters > 4 ? `AQ{${'_'.repeat(maxLetters - 4)}}` : 'AQ{________________}')
-                      : (maxLetters ? '_'.repeat(maxLetters) : '________');
+                      : (wordMask || (maxLetters ? '_'.repeat(maxLetters) : '________'));
                     const qPh = isAck ? (givenPh || 'لا إجابة مطلوبة') : (givenPh && !maskOnly ? givenPh : autoMask);
                     const ph = !joined ? 'انضم إلى الغرفة أولا' : qPh;
                     const ansCase = q.answer_case === 'upper' || q.answer_case === 'lower' ? q.answer_case : '';

@@ -189,3 +189,29 @@ k6 is not installed here; no k6 results exist yet. Do **not** report VU numbers 
       any) documented with metrics and mitigation
 - [ ] Write-flow verification SQL returns zero rows on staging; synthetic data and users removed
 - [ ] Optional pg_cron schedule, rate limits, alerting and backup drill done
+
+---
+
+## F. Migration 068 - word-aware answer mask (apply after deploying)
+
+`supabase/migrations/068_answer_word_mask.sql` adds the derived public `task_questions.word_lengths int[]`
+column and updates `_sync_question_letter_counts` so the existing 053/061 triggers keep it in sync with the
+secret answer key. The student UI uses it to draw a space between underscore groups for multi-word answers
+(e.g. `[6,7]` becomes `______ _______`) and falls back to the old contiguous mask until this migration is
+applied. The answer key itself remains in `task_question_answers` and is not exposed.
+
+1. In Supabase Dashboard -> SQL Editor, run the whole file `supabase/migrations/068_answer_word_mask.sql`.
+   It is additive and safe to re-run; existing rows are backfilled in place.
+2. Verify (SQL Editor):
+   ```sql
+   select column_name, data_type from information_schema.columns
+    where table_schema = 'public' and table_name = 'task_questions' and column_name = 'word_lengths';
+   -- expect: word_lengths | ARRAY
+   select count(*) as mismatches from task_questions
+    where kind <> 'ack' and word_lengths is not null
+      and letter_count is distinct from (select sum(x)::int from unnest(word_lengths) x);
+   -- expect: 0
+   select id, kind, letter_count, word_lengths from task_questions order by id limit 5;
+   ```
+3. Before applying it, the deployed frontend retries the question query without `word_lengths` so questions
+   keep working with the plain mask; applying 068 enables the spaced multi-word mask with no redeploy needed.

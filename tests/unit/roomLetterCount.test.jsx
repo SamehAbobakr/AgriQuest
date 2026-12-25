@@ -36,24 +36,31 @@ const QUESTION = {
   hint: 'كلمة واحدة من 4 حروف.', placeholder: '____', kind: 'text', letter_count: 4, letter_counts: [4],
 };
 
-const state = { solved: false, rpcResponse: null, question: QUESTION, savedAnswer: 'الضخ' };
+const state = { solved: false, rpcResponse: null, question: QUESTION, savedAnswer: 'الضخ', missingWordLengths: false };
 
 function mockFrom(table) {
+  let cols = '';
   const q = {
-    select: () => q, eq: () => q, in: () => q, order: () => q,
+    select: (c) => { cols = c || ''; return q; }, eq: () => q, in: () => q, order: () => q,
     maybeSingle: async () => ({
       data: table === 'rooms' ? ROOM
         : table === 'room_joins' ? { room_id: 'r1', user_id: 'u1' }
         : null,
       error: null,
     }),
-    then: (resolve, reject) => Promise.resolve({
-      data: table === 'task_questions' ? [state.question]
-        : table === 'task_completions' ? (state.solved ? [{ task_id: 't2' }] : [])
-        : table === 'question_completions' ? (state.solved ? [{ question_id: state.question.id, answer: state.savedAnswer }] : [])
-        : null,
-      error: null,
-    }).then(resolve, reject),
+    then: (resolve, reject) => {
+      const missing = state.missingWordLengths && table === 'task_questions' && /word_lengths/.test(cols);
+      const legacyCols = table === 'task_questions' && !/word_lengths/.test(cols);
+      const question = legacyCols ? { ...state.question, word_lengths: undefined } : state.question;
+      return Promise.resolve({
+        data: missing ? null
+          : table === 'task_questions' ? [question]
+          : table === 'task_completions' ? (state.solved ? [{ task_id: 't2' }] : [])
+          : table === 'question_completions' ? (state.solved ? [{ question_id: state.question.id, answer: state.savedAnswer }] : [])
+          : null,
+        error: missing ? { message: 'column task_questions.word_lengths does not exist' } : null,
+      }).then(resolve, reject);
+    },
   };
   return q;
 }
@@ -74,6 +81,7 @@ describe('Room single-answer letter limit', () => {
     state.rpcResponse = null;
     state.question = QUESTION;
     state.savedAnswer = 'الضخ';
+    state.missingWordLengths = false;
     auth.useAuth.mockReturnValue({ user: { id: 'u1' }, refreshProfile: vi.fn() });
     sb.from.mockImplementation(mockFrom);
     sb.rpc.mockImplementation((fn, params) => {
@@ -175,6 +183,76 @@ describe('Room single-answer letter limit', () => {
     view = await renderRoom();
     task = view.container.querySelector('.task');
     expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', 'اكتب الاسم بالإنجليزية');
+  });
+
+  it('spaces underscore groups by answer words and keeps spaced input working while a letter is missing', async () => {
+    state.question = {
+      ...QUESTION, placeholder: '', letter_count: 13, letter_counts: [13], word_lengths: [6, 7],
+    };
+    const { container } = await renderRoom();
+    const task = container.querySelector('.task');
+    const input = within(task).getByLabelText('إجابة السؤال 1');
+    const check = within(task).getByRole('button', { name: 'تحقق' });
+    expect(input).toHaveAttribute('placeholder', '______ _______');
+    expect(check).toBeDisabled();
+
+    // 12 of 13 letters: the space between the two words is kept while one letter is still missing.
+    fireEvent.change(input, { target: { value: 'مستكشف الملفا' } });
+    expect(input).toHaveValue('مستكشف الملفا');
+    expect(check).toBeDisabled();
+
+    // Another space while still incomplete is accepted and is not counted as a letter.
+    fireEvent.change(input, { target: { value: 'مستكشف  الملفا' } });
+    expect(input).toHaveValue('مستكشف  الملفا');
+    expect(check).toBeDisabled();
+
+    // The 13th letter completes the answer and enables Check.
+    fireEvent.change(input, { target: { value: 'مستكشف الملفات' } });
+    expect(input).toHaveValue('مستكشف الملفات');
+    expect(check).toBeEnabled();
+
+    // Once complete, trailing spaces are still rejected (unchanged cap behavior).
+    fireEvent.change(input, { target: { value: 'مستكشف الملفات ' } });
+    expect(input).toHaveValue('مستكشف الملفات');
+  });
+
+  it('uses the word mask only for auto masks and falls back cleanly before migration 068', async () => {
+    // A mask-only admin placeholder is replaced by the spaced auto mask.
+    state.question = { ...QUESTION, placeholder: '_____________', letter_count: 13, letter_counts: [13], word_lengths: [6, 7] };
+    let view = await renderRoom();
+    let task = view.container.querySelector('.task');
+    expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', '______ _______');
+    view.unmount();
+
+    // Custom hint text is kept as-is.
+    state.question = { ...QUESTION, placeholder: 'اكتب الاسم', letter_count: 13, letter_counts: [13], word_lengths: [6, 7] };
+    view = await renderRoom();
+    task = view.container.querySelector('.task');
+    expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', 'اكتب الاسم');
+    view.unmount();
+
+    // A mismatched total is ignored in favour of the normalized letter count.
+    state.question = { ...QUESTION, placeholder: '', letter_count: 10, letter_counts: [10], word_lengths: [6, 7] };
+    view = await renderRoom();
+    task = view.container.querySelector('.task');
+    expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', '__________');
+    view.unmount();
+
+    // Old database without word_lengths: questions still load with the legacy contiguous mask.
+    state.missingWordLengths = true;
+    state.question = { ...QUESTION, placeholder: '', letter_count: 13, letter_counts: [13], word_lengths: [6, 7] };
+    view = await renderRoom();
+    task = view.container.querySelector('.task');
+    expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', '_____________');
+    view.unmount();
+
+    // Flags keep the AQ{...} mask regardless of any word lengths.
+    state.missingWordLengths = false;
+    state.question = { ...QUESTION, placeholder: '', kind: 'flag', letter_count: 13, letter_counts: [13], word_lengths: [6, 7] };
+    view = await renderRoom();
+    task = view.container.querySelector('.task');
+    expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', 'AQ{_________}');
+    view.unmount();
   });
 
   it('formats typed and saved answers to upper/lower case per the correct answer', async () => {

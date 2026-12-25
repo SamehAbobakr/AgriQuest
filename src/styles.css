@@ -1595,9 +1595,21 @@ html[data-theme=light] .pl-text{color:#46576b}
 .rh-progress span{line-height:18px;font-size:.8125rem;color:#fff}
 
 /* أسئلة المهمة: نفس السمك قبل وبعد الحل، وشكل باهت بعد الإجابة */
-.task-b .q-item .q-input,.task-b .q-item .q-row .btn{height:40px;min-height:40px;border-width:1px;font-size:.95rem;font-weight:600}
+/* ===== Answer row (reference): 40px controls, blue input border, 286px action, mask on the right ===== */
+.task-b .q-item .q-input,.task-b .q-item .q-row .btn{height:40px;min-height:40px;border-width:1px;font-size:.95rem;font-weight:600;border-radius:5px}
+.task-b .q-item .q-row{gap:18px}
+.task-b .q-item .q-input{padding:0 18px}
+.task-b .q-item .q-input:not(.ack):not(.solved){border-color:var(--info)}
 .task-b .q-item .q-input.solved{background:rgba(55,163,38,.05);border-color:rgba(55,163,38,.4);opacity:.6}
+.task-b .q-item .q-row .btn:not(.hint-btn){min-width:286px}
 .task-b .q-item .q-row .solved-btn{opacity:.45}
+/* The mask/placeholder sits at the right (start) edge, far from the Check button on the left. */
+.task-b .q-item .q-input:placeholder-shown{text-align:right}
+.task-b .q-item .q-input:placeholder-shown:not([dir=ltr]){direction:rtl}
+.task-b .q-item .q-input::placeholder{text-align:right}
+@media (max-width:640px){
+  .task-b .q-item .q-row .btn:not(.hint-btn){min-width:0}
+}
 
 /* ============ Header — TryHackMe style: dark, taller, logo on the left, user stats on the right ============ */
 header.top{background:#1c2538;box-shadow:none}
