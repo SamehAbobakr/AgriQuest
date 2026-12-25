@@ -1609,7 +1609,14 @@ html[data-theme=light] .pl-text{color:#46576b}
 .task-b .q-item .q-input:placeholder-shown{text-align:right}
 .task-b .q-item .q-input:placeholder-shown:not([dir=ltr]){direction:rtl}
 .task-b .q-item .q-input::placeholder{text-align:right}
+.task-b .q-item .q-row .q-input-wrap{position:relative;display:flex;flex:1;min-width:0}
+.task-b .q-item .q-input-wrap .q-input{flex:1;width:100%;min-width:0}
+/* Typed letters stay visible; remaining mask dashes render inline right after them and shrink as letters are typed. */
+.q-mask-ghost{position:absolute;top:1px;bottom:1px;left:19px;right:19px;z-index:1;display:flex;align-items:center;white-space:pre;overflow:hidden;pointer-events:none;user-select:none;font-family:var(--font);font-size:.95rem;font-weight:600;letter-spacing:.2px}
+.q-mask-typed{visibility:hidden}
+.q-mask-rest{font-family:var(--mono);letter-spacing:.12em;color:var(--tx2);opacity:.75}
 @media (max-width:640px){
+  .task-b .q-item .q-row .q-input-wrap{flex:1 1 100%}
   .task-b .q-item .q-row .btn:not(.hint-btn){min-width:0}
 }
 

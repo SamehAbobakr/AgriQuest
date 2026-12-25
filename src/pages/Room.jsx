@@ -14,7 +14,7 @@ import { youtubeEmbed, parseLinks } from '../lib/youtube';
 import '../room-join.css';
 import { levelName } from '../lib/plural';
 import { resolveRoomPath } from '../lib/roomPath';
-import { answerWordLengths, answerWordMask, placeholderForAnswer } from '../lib/answerMask';
+import { answerWordLengths, answerWordMask, placeholderForAnswer, remainingAnswerMask } from '../lib/answerMask';
 import NotFound from '../components/NotFound';
 
 // Number of letters the same way submit_question counts them: no spaces, tashkeel or tatweel.
@@ -473,15 +473,26 @@ function RoomView() {
                     const ph = !joined ? 'انضم إلى الغرفة أولا' : qPh;
                     const ansCase = q.answer_case === 'upper' || q.answer_case === 'lower' ? q.answer_case : '';
                     const shownAnswer = sv ? formatCase(qdone[q.id] || '', ansCase) : (qans[q.id] || '');
+                    // Inline remaining dashes after what the student typed (they shrink instead of vanishing).
+                    const restMask = !sv && !isAck && joined && shownAnswer ? remainingAnswerMask(qPh, shownAnswer) : '';
+                    const inputDir = q.kind === 'text' || isAck ? 'auto' : 'ltr';
                     const letters = maxLetters ? countLetters(shownAnswer) : 0;
                     const lenOk = !maxLetters || sv || letters === maxLetters;
                     const lenMsg = lenOk ? '' : `عدد الحروف غير مطابق — المطلوب ${maxLetters} أحرف (المكتوب ${letters})`;
                     return (<form key={q.id} className={`q-item ${sv ? 'solved' : ''}`} onSubmit={(e) => { e.preventDefault(); if (sv) return; if (!lenOk) { setQfb((s) => ({ ...s, [q.id]: { ok: false, text: lenMsg } })); return; } submitQuestion(t, q); }}>
                       <div className="q-text"><RichText text={q.prompt} /></div>
                       <div className="q-row">
-                        <input className={`q-input ${sv ? 'solved' : ''}${isAck ? ' ack' : ''}`} dir={q.kind === 'text' || isAck ? 'auto' : 'ltr'} inputMode={q.kind === 'number' ? 'decimal' : undefined} autoComplete="off" aria-label={isAck ? `السؤال ${qi + 1}: لا إجابة مطلوبة` : `إجابة السؤال ${qi + 1}`}
-                          disabled={!joined || sv} readOnly={isAck} placeholder={ph}
-                          value={isAck ? '' : shownAnswer} onChange={(e) => { const raw = isAck ? '' : formatCase(e.target.value, ansCase); const v = maxLetters ? limitLetters(raw, maxLetters) : raw; setQans((o) => ({ ...o, [q.id]: v })); }} required={!sv && !isAck} />
+                        <span className="q-input-wrap">
+                          <input className={`q-input ${sv ? 'solved' : ''}${isAck ? ' ack' : ''}`} dir={inputDir} inputMode={q.kind === 'number' ? 'decimal' : undefined} autoComplete="off" aria-label={isAck ? `السؤال ${qi + 1}: لا إجابة مطلوبة` : `إجابة السؤال ${qi + 1}`}
+                            disabled={!joined || sv} readOnly={isAck} placeholder={ph}
+                            value={isAck ? '' : shownAnswer} onChange={(e) => { const raw = isAck ? '' : formatCase(e.target.value, ansCase); const v = maxLetters ? limitLetters(raw, maxLetters) : raw; setQans((o) => ({ ...o, [q.id]: v })); }} required={!sv && !isAck} />
+                          {restMask && (
+                            <span className="q-mask-ghost" dir={inputDir} aria-hidden="true">
+                              <span className="q-mask-typed">{shownAnswer}</span>
+                              <span className="q-mask-rest">{restMask}</span>
+                            </span>
+                          )}
+                        </span>
                         {sv ? <span className="btn solved-btn q-btn" role="status"><Check size={18} aria-hidden /> إجابة صحيحة</span>
                           : <button className="btn check-btn q-btn" disabled={!joined || qbusy === q.id || !lenOk} title={!lenOk ? lenMsg : undefined}>{qbusy === q.id ? 'جار الفحص…' : 'تحقق'}</button>}
                         {!sv && q.hint && <button type="button" className="btn hint-btn" aria-label="تلميح" title="تلميح" aria-expanded={!!hintOn[hk]} onClick={() => setHintOn((o) => ({ ...o, [hk]: !o[hk] }))}><Lightbulb size={18} aria-hidden /></button>}

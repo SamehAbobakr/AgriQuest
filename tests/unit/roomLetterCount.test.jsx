@@ -197,6 +197,38 @@ describe('Room single-answer letter limit', () => {
     expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', 'اكتب الاسم بالإنجليزية');
   });
 
+  it('shrinks the remaining mask inline as the student types instead of hiding it', async () => {
+    state.question = {
+      ...QUESTION, placeholder: '', letter_count: 13, letter_counts: [13], word_lengths: [6, 7],
+    };
+    const { container } = await renderRoom();
+    const task = container.querySelector('.task');
+    const input = within(task).getByLabelText('إجابة السؤال 1');
+    expect(input).toHaveAttribute('placeholder', '______ _______');
+    expect(task.querySelector('.q-mask-ghost')).toBeNull();
+
+    fireEvent.change(input, { target: { value: 'مستكشف' } });
+    expect(input).toHaveValue('مستكشف');
+    expect(task.querySelector('.q-mask-rest')).toHaveTextContent('_______');
+    expect(task.querySelector('.q-mask-rest').textContent).toBe(' _______');
+    expect(task.querySelector('.q-mask-ghost')).toHaveAttribute('aria-hidden', 'true');
+
+    fireEvent.change(input, { target: { value: 'مستكشف الملفا' } });
+    expect(task.querySelector('.q-mask-rest').textContent).toBe(' _');
+
+    // Completing all letters consumes the last dash and removes the overlay.
+    fireEvent.change(input, { target: { value: 'مستكشف الملفات' } });
+    expect(task.querySelector('.q-mask-ghost')).toBeNull();
+
+    // Custom hint placeholders do not get an inline dash overlay.
+    state.question = { ...QUESTION, placeholder: 'اكتب الاسم', letter_count: 13, letter_counts: [13] };
+    const view2 = await renderRoom();
+    const task2 = view2.container.querySelector('.task');
+    const input2 = within(task2).getByLabelText('إجابة السؤال 1');
+    fireEvent.change(input2, { target: { value: 'مستكشف' } });
+    expect(task2.querySelector('.q-mask-ghost')).toBeNull();
+  });
+
   it('spaces underscore groups by answer words and keeps spaced input working while a letter is missing', async () => {
     state.question = {
       ...QUESTION, placeholder: '', letter_count: 13, letter_counts: [13], word_lengths: [6, 7],

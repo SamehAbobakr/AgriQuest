@@ -48,6 +48,22 @@ export function isMaskPlaceholder(value) {
   return /^[_\-\s‐‑‒–—]+$/.test(String(value ?? '').trim());
 }
 
+// Remaining underscore mask shown inline after the typed letters:
+//   remainingAnswerMask('______ _______', 'مستك') -> '___ _______'
+// Spaces stay where they are so word groups remain separated; typed spaces/tashkeel do not consume dashes.
+// Returns '' for custom placeholder text, non-mask placeholders, or when every dash was consumed.
+export function remainingAnswerMask(mask, typedValue) {
+  const source = String(mask ?? '');
+  if (!/^[_\s]+$/.test(source) || !source.includes('_')) return '';
+  let remaining = normalizedAnswerLetters(typedValue).length;
+  let out = '';
+  for (const ch of source) {
+    if (ch === '_' && remaining > 0) { remaining -= 1; continue; }
+    out += ch;
+  }
+  return out.includes('_') ? out : '';
+}
+
 // Placeholder stored for a question when saving it from the admin editor.
 //   * custom hint text is always kept as written;
 //   * text answers of two or more words get the spaced mask (e.g. '______ _______'), which

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   answerWordLengths, answerWordMask, isMaskPlaceholder, normalizedAnswerLetters,
-  placeholderForAnswer, wordMaskFromLengths,
+  placeholderForAnswer, remainingAnswerMask, wordMaskFromLengths,
 } from '../../src/lib/answerMask.js';
 
 describe('answerMask helpers', () => {
@@ -23,6 +23,22 @@ describe('answerMask helpers', () => {
     expect(answerWordMask([6, 7], 13)).toBe('______ _______');
     expect(answerWordMask([6, 7], 12)).toBe('');
     expect(answerWordMask(null, 13)).toBe('');
+  });
+
+  it('shrinks the underscore mask inline as letters are typed', () => {
+    expect(remainingAnswerMask('___________', '')).toBe('___________');
+    expect(remainingAnswerMask('___________', 'ddd')).toBe('________');
+    expect(remainingAnswerMask('___________', 'd d')).toBe('_________');
+    expect(remainingAnswerMask('___________', 'd d d')).toBe('________');
+    expect(remainingAnswerMask('___________', 'الضّخ')).toBe('_______');
+    expect(remainingAnswerMask('___________', 'الضخ')).toBe('_______');
+    expect(remainingAnswerMask('______ _______', 'مستكشف')).toBe(' _______');
+    expect(remainingAnswerMask('______ _______', 'مستكشف الملفا')).toBe(' _');
+    expect(remainingAnswerMask('______ _______', 'مستكشف الملفات')).toBe('');
+    expect(remainingAnswerMask('______ _______', 'مستكشف  ')).toBe(' _______');
+    expect(remainingAnswerMask('______ _______', '   ')).toBe('______ _______');
+    expect(remainingAnswerMask('اكتب الاسم', 'اكتب')).toBe('');
+    expect(remainingAnswerMask('AQ{________}', 'AQ{')).toBe('');
   });
 
   it('keeps custom hint placeholders and fills auto masks for multi-word text answers', () => {
