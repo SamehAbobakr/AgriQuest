@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, FlaskConical, Info, Lightbulb, Lock, Maximize2, Minimize2, Minus, RotateCcw, Settings, Sprout, Trophy, Video, X } from 'lucide-react';
+import { AppWindow, ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, FlaskConical, Info, Lightbulb, Lock, Maximize2, Minimize2, Minus, RotateCcw, Settings, Sprout, Trophy, Video, X } from 'lucide-react';
 import { supabase, DIFFICULTY, fmtMinutes } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { invalidateLeaderboard } from '../lib/queries';
@@ -226,7 +226,8 @@ function RoomView() {
     setLabRes((s) => ({ ...s, [t.id]: r })); setBusy(null);
     if (!error) { if (data?.correct) invalidateLeaderboard(); await load(); refreshProfile(); }
   }
-  function openTask(t) { const opening = open !== t.id; setOpen(opening ? t.id : null); if (t.kind === 'lab') { setActive(t.id); if (opening && joined) addLabTab(t.id); if (opening && joined && !labOpen && window.matchMedia?.('(min-width:901px)').matches) { setLabOpen(true); showSplit(); } } }
+  function isPracticeTask(t) { return isWindowsRoom(room) && tasks[2]?.id === t?.id; }
+  function openTask(t) { const opening = open !== t.id; setOpen(opening ? t.id : null); if (t.kind === 'lab' || isPracticeTask(t)) { setActive(t.id); if (opening && joined) addLabTab(t.id); if (opening && joined && !labOpen && window.matchMedia?.('(min-width:901px)').matches) { setLabOpen(true); showSplit(); } } }
   function addLabTab(id) { setLabTabs((prev) => (prev.includes(id) ? prev : [...prev, id])); }
   const showSplit = () => setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   function toLab(t) { addLabTab(t.id); setActive(t.id); setLabOpen(true); showSplit(); consoleEl.current?.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -270,7 +271,7 @@ function RoomView() {
     const next = labTabs.filter((x) => x !== id);
     setLabTabs(next);
     if (active !== id) return;
-    const allLabs = tasks.filter((x) => x.kind === 'lab');
+    const allLabs = tasks.filter((x) => x.kind === 'lab' || isPracticeTask(x));
     const remaining = allLabs.filter((x) => next.includes(x.id));
     const curIdx = allLabs.findIndex((x) => x.id === id);
     const fallback = remaining.slice(0, curIdx).pop() || remaining[0] || null;
@@ -298,7 +299,7 @@ function RoomView() {
   const doneHere = tasks.filter((t) => done.has(t.id)).length;
   const pct = tasks.length ? Math.min(100, Math.round((doneHere / tasks.length) * 100)) : 0;
   const shownPct = joined ? pct : 0; // the bar is visible to everyone, it stays at 0% until the learner joins
-  const labsOpen = tasks.filter((t) => t.kind === 'lab' && labTabs.includes(t.id));
+  const labsOpen = tasks.filter((t) => (t.kind === 'lab' || isPracticeTask(t)) && labTabs.includes(t.id));
   const lab = tasks.find((t) => t.id === active);
   const allDone = tasks.length > 0 && doneHere === tasks.length;
   const roomDone = !!joined?.completed_at;
@@ -393,7 +394,12 @@ function RoomView() {
         </div>
         <div className="console-b">
           {!joined && <div className="banner"><Info size={18} aria-hidden /> انضم إلى الغرفة لتفتح مهامها ومختبراتها.</div>}
-          {joined && lab && (<>
+          {joined && lab && isPracticeTask(lab) && (
+            <Suspense fallback={<PageLoader compact text="جار تحميل مختبر Windows…" />}>
+              <WindowsPractice key={lab.id + ':' + user?.id} embedded storageKey={`aq-windows-practice:${user?.id}:${lab.id}`} />
+            </Suspense>
+          )}
+          {joined && lab && !isPracticeTask(lab) && (<>
             <Suspense fallback={<PageLoader compact text="جارٍ تحميل المختبر…" />}><LabConsole task={lab} solved={done.has(lab.id)} val={labVals[lab.id]} set={(v) => setLabVals((s) => ({ ...s, [lab.id]: v }))} res={labRes[lab.id]} busy={busy === lab.id} onSend={submitLab} /></Suspense>
           </>)}
           {joined && !lab && (<>
@@ -437,17 +443,15 @@ function RoomView() {
             <button className="task-h" aria-expanded={isOpen} onClick={() => openTask(t)}>
               <span className="tn">المهمة <bdi>{i + 1}</bdi></span>
               <span className="dot" aria-label={ok ? 'مكتملة' : 'غير مكتملة'}>{ok && <Check size={12} aria-hidden />}</span>
-              <span className="tt">{t.title} {windowsPractice && <span className="chip"><FlaskConical size={14} aria-hidden /> مختبر Windows</span>}</span>
-              <span className="tr">{total > 0 && <span className="chip" title="الأسئلة المحلولة"><bdi>{n}/{total}</bdi></span>}<span className="chip"><bdi>{t.points} XP</bdi></span>{t.kind === 'lab' && <FlaskConical size={18} aria-hidden />}{isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}</span>
+              <span className="tt">{t.title}</span>
+              <span className="tr">{total > 0 && <span className="chip" title="الأسئلة المحلولة"><bdi>{n}/{total}</bdi></span>}<span className="chip"><bdi>{t.points} XP</bdi></span>
+                {(t.kind === 'lab' || windowsPractice) && (isOpen ? <FlaskConical size={18} aria-hidden /> :
+                  <span title="مهمة بها مختبر" style={{ color: '#57aaff', display: 'inline-flex' }}><AppWindow size={18} aria-hidden /><span className="sr">تحتوي على مختبر</span></span>)}
+                {isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}</span>
             </button>
             <div className={`task-wrap${isOpen ? ' open' : ''}`}><div><div className="task-b">
-              {t.kind === 'lab' && <div className="task-top"><button className="btn" disabled={!joined} onClick={() => toLab(t)}>{joined ? <FlaskConical size={16} aria-hidden /> : <Lock size={16} aria-hidden />} {joined ? 'افتح المختبر' : 'انضم لفتح المختبر'}</button></div>}
+              {(t.kind === 'lab' || windowsPractice) && <div className="task-top"><button className="btn" disabled={!joined} onClick={() => toLab(t)}>{joined ? <FlaskConical size={16} aria-hidden /> : <Lock size={16} aria-hidden />} {joined ? 'افتح المختبر' : 'انضم لفتح المختبر'}</button></div>}
               {t.body && <RichText text={t.body} />}
-              {windowsPractice && isOpen && (joined
-                ? <Suspense fallback={<PageLoader compact text="جار تحميل مختبر Windows…" />}>
-                  <WindowsPractice key={t.id + ':' + user?.id} embedded storageKey={`aq-windows-practice:${user?.id}:${t.id}`} />
-                </Suspense>
-                : <p className="muted">انضم إلى الغرفة لفتح مختبر Windows.</p>)}
               {t.image_url && <ZoomImage className="task-img" src={t.image_url} alt="" loading="lazy" />}
               {parseLinks(t.links).length > 0 && <ul className="task-links">{parseLinks(t.links).map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} aria-hidden /> <bdi>{l.title}</bdi></a></li>)}</ul>}
               {t.kind === 'lab' && labRes[t.id]?.ok && labRes[t.id].explanation && <div className="note-ok"><strong>الشرح:</strong> {labRes[t.id].explanation}</div>}

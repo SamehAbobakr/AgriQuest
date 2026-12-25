@@ -1,4 +1,4 @@
-.wp-lab { --wp-bg:#10141c; --wp-panel:#1b222d; --wp-line:#354151; --wp-blue:#56a8ff; color:#edf4ff; background:#10141c; border:1px solid #354151; border-radius:20px; padding:clamp(12px,2vw,26px); }
+.wp-lab { container-type:inline-size; --wp-bg:#10141c; --wp-panel:#1b222d; --wp-line:#354151; --wp-blue:#56a8ff; color:#edf4ff; background:#10141c; border:1px solid #354151; border-radius:20px; padding:clamp(12px,2vw,26px); }
 .wp-lab button { font:inherit; cursor:pointer; }
 .wp-lab button:disabled { opacity:.42; cursor:default; }
 .wp-lab button:focus-visible,.wp-stage:focus-visible { outline:2px solid #74bbff; outline-offset:2px; }
@@ -67,6 +67,12 @@
 .wp-modal form>div { display:flex; justify-content:flex-end; gap:8px; margin-top:15px; }
 .wp-modal button[type=submit] { background:#286bb3; border-color:#56a8ff; }
 @media(max-width:850px) {
+  .wp-layout { grid-template-columns:1fr; }
+  .wp-challenges { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .wp-challenges h2,.wp-challenges .wp-progress,.wp-brief,.wp-types { width:100%; }
+  .wp-challenge { width:auto; margin:0; }
+}
+@container (max-width: 740px) {
   .wp-layout { grid-template-columns:1fr; }
   .wp-challenges { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
   .wp-challenges h2,.wp-challenges .wp-progress,.wp-brief,.wp-types { width:100%; }
