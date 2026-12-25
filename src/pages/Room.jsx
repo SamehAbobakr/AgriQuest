@@ -160,7 +160,6 @@ function RoomView() {
       setLabVals((v) => { const n = { ...v }; list.forEach((x) => { if (x.kind === 'lab' && n[x.id] === undefined) n[x.id] = labInit(x); }); return n; });
     }
     setOpen((o) => o ?? (list.find((x) => !d.has(x.id)) || list[0])?.id ?? null);
-    setActive((a) => a ?? (list.find((x) => x.kind === 'lab' && !d.has(x.id)) || list.find((x) => x.kind === 'lab'))?.id ?? null);
   }, [slug, user, isAdmin]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -227,7 +226,7 @@ function RoomView() {
     if (!error) { if (data?.correct) invalidateLeaderboard(); await load(); refreshProfile(); }
   }
   function isPracticeTask(t) { return isWindowsRoom(room) && tasks[2]?.id === t?.id; }
-  function openTask(t) { const opening = open !== t.id; setOpen(opening ? t.id : null); if (t.kind === 'lab' || isPracticeTask(t)) { setActive(t.id); if (opening && joined) addLabTab(t.id); if (opening && joined && !labOpen && window.matchMedia?.('(min-width:901px)').matches) { setLabOpen(true); showSplit(); } } }
+  function openTask(t) { setOpen(open === t.id ? null : t.id); }
   function addLabTab(id) { setLabTabs((prev) => (prev.includes(id) ? prev : [...prev, id])); }
   const showSplit = () => setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   function toLab(t) { addLabTab(t.id); setActive(t.id); setLabOpen(true); showSplit(); consoleEl.current?.scrollTo({ top: 0, behavior: 'smooth' }); }
