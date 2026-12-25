@@ -138,30 +138,32 @@ describe('Room single-answer letter limit', () => {
     expect(within(task).getByText('إجابة صحيحة')).toBeInTheDocument();
   });
 
-  it('does not count spaces or diacritics toward the cap and never drops spaces', async () => {
+  it('never accepts spaces or diacritics in the answer input and caps counted letters', async () => {
     const { container } = await renderRoom();
     const task = container.querySelector('.task');
     const input = within(task).getByLabelText('إجابة السؤال 1');
     const check = within(task).getByRole('button', { name: 'تحقق' });
 
+    // Spaces are stripped immediately, while tashkeel stays and is not counted.
     fireEvent.change(input, { target: { value: 'ال ضّخ' } });
-    expect(input).toHaveValue('ال ضّخ');
+    expect(input).toHaveValue('الضّخ');
     expect(check).toBeEnabled();
 
     // 5 counted letters (with tashkeel and space) still capped at 4 counted letters.
     fireEvent.change(input, { target: { value: 'ال ضّخو' } });
-    expect(input.value.replace(/[\s\u064B-\u065F\u0670\u0640]/g, '').length).toBeLessThanOrEqual(4);
+    expect(input).toHaveValue('الضّخ');
     expect(check).toBeEnabled();
 
-    // Spaces are always accepted, including while the answer is focused/completed.
     fireEvent.change(input, { target: { value: 'الضخ' } });
     expect(input).toHaveValue('الضخ');
     fireEvent.change(input, { target: { value: 'الضخ ' } });
-    expect(input).toHaveValue('الضخ ');
+    expect(input).toHaveValue('الضخ');
     fireEvent.change(input, { target: { value: 'الضخ    ' } });
-    expect(input).toHaveValue('الضخ    ');
-    fireEvent.change(input, { target: { value: 'الضخو ' } });
-    expect(input).toHaveValue('الضخ ');
+    expect(input).toHaveValue('الضخ');
+    fireEvent.change(input, { target: { value: ' ال ض خ ' } });
+    // The space key itself is blocked before it can add anything.
+    expect(fireEvent.keyDown(input, { key: ' ' })).toBe(false);
+    expect(input).toHaveValue('الضخ');
     expect(check).toBeEnabled();
   });
 
@@ -214,6 +216,7 @@ describe('Room single-answer letter limit', () => {
     expect(task.querySelector('.q-mask-ghost')).toHaveAttribute('aria-hidden', 'true');
 
     fireEvent.change(input, { target: { value: 'مستكشف الملفا' } });
+    expect(input).toHaveValue('مستكشفالملفا');
     expect(task.querySelector('.q-mask-rest').textContent).toBe(' _');
 
     // Completing all letters consumes the last dash and removes the overlay.
@@ -240,24 +243,24 @@ describe('Room single-answer letter limit', () => {
     expect(input).toHaveAttribute('placeholder', '______ _______');
     expect(check).toBeDisabled();
 
-    // 12 of 13 letters: the space between the two words is kept while one letter is still missing.
+    // 12 of 13 letters: the remaining dash stays visible while one letter is still missing.
     fireEvent.change(input, { target: { value: 'مستكشف الملفا' } });
-    expect(input).toHaveValue('مستكشف الملفا');
+    expect(input).toHaveValue('مستكشفالملفا');
     expect(check).toBeDisabled();
 
-    // Another space while still incomplete is accepted and is not counted as a letter.
+    // Spaces typed or pasted are stripped, so the letter count stays unchanged.
     fireEvent.change(input, { target: { value: 'مستكشف  الملفا' } });
-    expect(input).toHaveValue('مستكشف  الملفا');
+    expect(input).toHaveValue('مستكشفالملفا');
     expect(check).toBeDisabled();
 
     // The 13th letter completes the answer and enables Check.
     fireEvent.change(input, { target: { value: 'مستكشف الملفات' } });
-    expect(input).toHaveValue('مستكشف الملفات');
+    expect(input).toHaveValue('مستكشفالملفات');
     expect(check).toBeEnabled();
 
-    // Spaces stay accepted even after the 13th letter completes the answer.
+    // Spaces remain rejected even after the 13th letter completes the answer.
     fireEvent.change(input, { target: { value: 'مستكشف الملفات ' } });
-    expect(input).toHaveValue('مستكشف الملفات ');
+    expect(input).toHaveValue('مستكشفالملفات');
     expect(check).toBeEnabled();
   });
 

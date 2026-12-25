@@ -19,15 +19,16 @@ import NotFound from '../components/NotFound';
 
 // Number of letters the same way submit_question counts them: no spaces, tashkeel or tatweel.
 const countLetters = (v) => [...String(v || '').replace(/[\s\u064B-\u065F\u0670\u0640]/g, '')].length;
-// Keep at most `max` counted letters (spaces/tashkeel/tatweel are not counted, same as above).
-// Spaces/tashkeel/tatweel are always kept (even when the letter limit is already reached) so the
-// space bar can never be swallowed while writing an answer; only extra counted letters are dropped.
+// Keep at most `max` counted letters (tashkeel/tatweel are not counted, same as above).
+// Spaces are never accepted in an answer input (typing, pasting or mobile keyboards all drop them).
+// Tashkeel/tatweel are kept; only extra counted letters are dropped.
 const limitLetters = (v, max) => {
   const s = String(v ?? '');
-  if (!(max > 0)) return s;
+  if (!(max > 0)) return s.replace(/\s+/g, '');
   let kept = 0; let out = '';
   for (const ch of s) {
-    if (/[\s\u064B-\u065F\u0670\u0640]/.test(ch)) out += ch;
+    if (/\s/.test(ch)) continue;
+    if (/[\u064B-\u065F\u0670\u0640]/.test(ch)) out += ch;
     else if (kept < max) { out += ch; kept += 1; }
   }
   return out;
@@ -485,6 +486,7 @@ function RoomView() {
                         <span className="q-input-wrap">
                           <input className={`q-input ${sv ? 'solved' : ''}${isAck ? ' ack' : ''}`} dir={inputDir} inputMode={q.kind === 'number' ? 'decimal' : undefined} autoComplete="off" aria-label={isAck ? `السؤال ${qi + 1}: لا إجابة مطلوبة` : `إجابة السؤال ${qi + 1}`}
                             disabled={!joined || sv} readOnly={isAck} placeholder={ph}
+                            onKeyDown={(e) => { if (!isAck && (e.key === ' ' || e.key === 'Spacebar')) e.preventDefault(); }}
                             value={isAck ? '' : shownAnswer} onChange={(e) => { const raw = isAck ? '' : formatCase(e.target.value, ansCase); const v = maxLetters ? limitLetters(raw, maxLetters) : raw; setQans((o) => ({ ...o, [q.id]: v })); }} required={!sv && !isAck} />
                           {restMask && (
                             <span className="q-mask-ghost" dir={inputDir} aria-hidden="true">
