@@ -11,6 +11,8 @@
  * with 401 JSON instead of a static 405.
  */
 const DEFAULT_BASE = 'https://agriquest.pages.dev';
+// The sitemap/robots Functions always emit the production origin, even when previewed through another alias.
+const SITE = DEFAULT_BASE;
 const GOOGLEBOT = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
 const PRIVATE = [/^\/login(?:\/|$)/, /^\/u\//, /^\/dashboard(?:\/|$)/, /^\/admin(?:\/|$)/, /^\/api\//, /^\/modules(?:\/|$)/];
 
@@ -58,7 +60,7 @@ async function main() {
       sitemapLocs = [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
       check('sitemap lists at least one URL', sitemapLocs.length > 0, `${sitemapLocs.length} URLs`);
       const badLoc = sitemapLocs.filter((loc) => {
-        if (!loc.startsWith(`${base}/`)) return true;
+        if (!loc.startsWith(`${SITE}/`)) return true;
         let pathname;
         try { pathname = new URL(loc).pathname; } catch { return true; }
         if (loc.includes('?')) return true;
@@ -85,7 +87,7 @@ async function main() {
     const res = await fetchWithTimeout(`${base}/robots.txt`, { headers: { 'User-Agent': GOOGLEBOT, 'Cache-Control': 'no-cache' } });
     const type = res.headers.get('content-type') || '';
     const body = await res.text();
-    const ok = res.status === 200 && /text\/plain/i.test(type) && /User-agent:\s*\*/i.test(body) && body.includes(`Sitemap: ${base}/sitemap.xml`);
+    const ok = res.status === 200 && /text\/plain/i.test(type) && /User-agent:\s*\*/i.test(body) && body.includes(`Sitemap: ${SITE}/sitemap.xml`);
     check('GET /robots.txt points to the sitemap', ok, `status=${res.status} content-type=${type || '(none)'}`);
   } catch (err) {
     check('GET /robots.txt points to the sitemap', false, err.message);
@@ -106,7 +108,7 @@ async function main() {
   for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'} | ${r.name} | ${r.detail}`);
   console.log(`${results.filter((r) => r.ok).length}/${results.length} checks passed`);
   if (results.some((r) => !r.ok)) {
-    console.error('\nCloudflare Pages Functions do not appear to be deployed. Check that functions/ exists when running `wrangler pages deploy dist --project-name=agriquest`, then redeploy.');
+    console.error('\nOne or more live checks failed. Confirm functions/ was present when `wrangler pages deploy dist --project-name=agriquest` ran, then redeploy and re-run this check.');
     process.exit(1);
   }
   if (sitemapLocs.length) console.log(`Sitemap URLs: ${sitemapLocs.length}`);
