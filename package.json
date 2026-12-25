@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/check-functions.mjs",
     "build": "vite build",
     "preview": "vite preview",
+    "verify:live": "node scripts/verify-deploy.mjs",
     "cf:dev": "vite build && npx wrangler pages dev dist --r2=MEDIA",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",

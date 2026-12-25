@@ -89,6 +89,14 @@ build from the updated source.
    `Build command: npm run build`, `Output directory: dist`.
 3. Deploy through your normal flow (e.g. push to the connected branch or `wrangler pages deploy dist`). **No deploy
    was performed from this environment.**
+   - **Keep `functions/` present whenever you deploy.** `wrangler pages deploy dist --project-name=agriquest` uploads
+     the `functions/` folder from the directory it is run in; if that folder is missing, the deploy silently removes
+     `/sitemap.xml`, `/robots.txt`, `/api/upload` and `/verify/:code` from production (they fall back to SPA HTML / 405).
+     `npm run build` now runs `scripts/check-functions.mjs` first and fails fast if any required Function is missing.
+   - After each deploy run `npm run verify:live` (or `node scripts/verify-deploy.mjs <base-url>`) to confirm the sitemap
+     (GET + HEAD XML), robots.txt and the `/api/upload` Function are actually live.
+   - If Google Search Console still shows **Couldn't fetch** for `/sitemap.xml`, remove that entry and add
+     `sitemap.xml` again (`https://agriquest.pages.dev/sitemap.xml`) to trigger an immediate fresh fetch.
 4. Post-deploy checks:
    ```powershell
    $u = 'https://<project>.pages.dev'
