@@ -1,10 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import {
-  answerWordLengths, answerWordMask, isMaskPlaceholder, normalizedAnswerLetters,
+  answerWordLengths, answerWordMask, isMaskPlaceholder, limitAnswerLetters, normalizedAnswerLetters,
   placeholderForAnswer, remainingAnswerMask, wordMaskFromLengths,
 } from '../../src/lib/answerMask.js';
 
 describe('answerMask helpers', () => {
+  it('allows spaces in text answers without counting them as letters', () => {
+    expect(limitAnswerLetters('System ', 17, true)).toBe('System ');
+    expect(limitAnswerLetters('System Information', 17, true)).toBe('System Information');
+    expect(limitAnswerLetters('System InformationX', 17, true)).toBe('System Information');
+    expect(limitAnswerLetters('مستكشف الملفات', 13, true)).toBe('مستكشف الملفات');
+    expect(limitAnswerLetters('AQ{A B}', 7)).toBe('AQ{AB}');
+  });
   it('derives normalized word lengths from the single canonical answer', () => {
     expect(answerWordLengths('مستكشف الملفات')).toEqual([6, 7]);
     expect(answerWordLengths('  مستكشِف   الملفــات  ')).toEqual([6, 7]);

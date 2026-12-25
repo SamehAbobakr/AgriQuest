@@ -15,26 +15,12 @@ import { youtubeEmbed, parseLinks } from '../lib/youtube';
 import '../room-join.css';
 import { levelName } from '../lib/plural';
 import { resolveRoomPath } from '../lib/roomPath';
-import { answerWordLengths, answerWordMask, placeholderForAnswer, remainingAnswerMask } from '../lib/answerMask';
+import { answerWordLengths, answerWordMask, limitAnswerLetters, placeholderForAnswer, remainingAnswerMask } from '../lib/answerMask';
 import NotFound from '../components/NotFound';
 import { isWindowsRoom } from '../lib/windowsPractice';
 
 // Number of letters the same way submit_question counts them: no spaces, tashkeel or tatweel.
 const countLetters = (v) => [...String(v || '').replace(/[\s\u064B-\u065F\u0670\u0640]/g, '')].length;
-// Keep at most `max` counted letters (tashkeel/tatweel are not counted, same as above).
-// Spaces are never accepted in an answer input (typing, pasting or mobile keyboards all drop them).
-// Tashkeel/tatweel are kept; only extra counted letters are dropped.
-const limitLetters = (v, max) => {
-  const s = String(v ?? '');
-  if (!(max > 0)) return s.replace(/\s+/g, '');
-  let kept = 0; let out = '';
-  for (const ch of s) {
-    if (/\s/.test(ch)) continue;
-    if (/[\u064B-\u065F\u0670\u0640]/.test(ch)) out += ch;
-    else if (kept < max) { out += ch; kept += 1; }
-  }
-  return out;
-};
 // True when the RPC/table is missing because migration 066 was not applied yet.
 const migMissing = (m) => /could not find the function|does not exist|schema cache/i.test(m || '');
 
@@ -497,8 +483,8 @@ function RoomView() {
                         <span className="q-input-wrap">
                           <input className={`q-input ${sv ? 'solved' : ''}${isAck ? ' ack' : ''}`} dir={inputDir} inputMode={q.kind === 'number' ? 'decimal' : undefined} autoComplete="off" aria-label={isAck ? `السؤال ${qi + 1}: لا إجابة مطلوبة` : `إجابة السؤال ${qi + 1}`}
                             disabled={!joined || sv} readOnly={isAck} placeholder={ph}
-                            onKeyDown={(e) => { if (!isAck && (e.key === ' ' || e.key === 'Spacebar')) e.preventDefault(); }}
-                            value={isAck ? '' : shownAnswer} onChange={(e) => { const raw = isAck ? '' : formatCase(e.target.value, ansCase); const v = maxLetters ? limitLetters(raw, maxLetters) : raw; setQans((o) => ({ ...o, [q.id]: v })); }} required={!sv && !isAck} />
+                            onKeyDown={(e) => { if (!isAck && q.kind !== 'text' && (e.key === ' ' || e.key === 'Spacebar')) e.preventDefault(); }}
+                            value={isAck ? '' : shownAnswer} onChange={(e) => { const raw = isAck ? '' : formatCase(e.target.value, ansCase); const v = limitAnswerLetters(raw, maxLetters, q.kind === 'text'); setQans((o) => ({ ...o, [q.id]: v })); }} required={!sv && !isAck} />
                           {restMask && (
                             <span className="q-mask-ghost" dir={inputDir} aria-hidden="true">
                               <span className="q-mask-typed">{shownAnswer}</span>

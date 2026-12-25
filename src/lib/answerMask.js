@@ -4,6 +4,20 @@
 
 const AR_NORM = { 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا', 'ى': 'ي', 'ة': 'ه' };
 
+// Limit counted letters while retaining word separators for text answers.
+export function limitAnswerLetters(value, max, allowSpaces = false) {
+  const s = String(value ?? '');
+  let count = 0;
+  let out = '';
+  for (const ch of s) {
+    if (/\s/.test(ch)) {
+      if (allowSpaces && out && !out.endsWith(' ')) out += ' ';
+    } else if (/[\u064B-\u065F\u0670\u0640]/.test(ch)) out += ch;
+    else if (!(max > 0) || count < max) { out += ch; count++; }
+  }
+  return out;
+}
+
 // Normalized counted letters of a value (same as countAnswerLetters in QuestionsEditor).
 export function normalizedAnswerLetters(value) {
   const clean = String(value ?? '')
