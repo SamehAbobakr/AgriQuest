@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Clock, Boxes, Map as MapIcon, Layers, Route, Trophy } from 'lucide-react';
+import { Clock, Boxes, Map as MapIcon, Layers, Monitor, Route, Trophy } from 'lucide-react';
 import { fmtMinutes } from '../lib/supabase';
 import { getRoomsCatalog } from '../lib/queries';
 import { Bars, HeroArt, Thumb } from '../components/ui';
@@ -39,6 +39,7 @@ export default function Landing() {
       <Link to="/paths"><Route size={18} aria-hidden />المسارات</Link>
       <button role="tab" aria-selected={tab === 'modules'} className={tab === 'modules' ? 'on' : ''} onClick={() => setTab('modules')}><Boxes size={18} aria-hidden />الموديولات</button>
       <Link to="/leaderboard"><Trophy size={18} aria-hidden />المتصدرون</Link>
+      <Link to="/practice/windows"><Monitor size={18} aria-hidden />مختبر Windows</Link>
     </div></div>
     {tab === 'roadmap' && <>
       <h2 className="section-title">خريطة تعلم الزراعة</h2>

@@ -17,6 +17,7 @@ const Badges = lazyRetry(() => import('./pages/Badges'));
 const Leaderboard = lazyRetry(() => import('./pages/Leaderboard'));
 const Verify = lazyRetry(() => import('./pages/Verify'));
 const PathDetail = lazyRetry(() => import('./pages/PathDetail'));
+const WindowsPractice = lazyRetry(() => import('./components/WindowsPractice'));
 export default function App() {
   return (<Routes><Route element={<Layout />}>
     <Route path="/" element={<Home />} />
@@ -31,6 +32,7 @@ export default function App() {
     <Route path="/u/:username" element={<Profile />} />
     <Route path="/u/:username/badges" element={<Badges />} />
     <Route path="/rooms/:slug" element={<Room />} />
+    <Route path="/practice/windows" element={<WindowsPractice />} />
     <Route path="/dashboard" element={<Protected><ErrorBoundary><Dashboard /></ErrorBoundary></Protected>} />
     <Route path="/admin" element={<Protected><Admin /></Protected>} />
     <Route path="/admin/:section" element={<Protected><Admin /></Protected>} />
