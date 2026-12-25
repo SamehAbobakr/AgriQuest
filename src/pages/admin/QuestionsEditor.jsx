@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { placeholderForAnswer } from '../../lib/answerMask';
 
 const KINDS = [{ value: 'text', label: 'نص (كلمة أو جملة قصيرة)' }, { value: 'number', label: 'رقم (مع نطاق مقبول)' }, { value: 'flag', label: 'Flag (مطابقة حرفية)' }, { value: 'ack', label: 'بدون إجابة (تأكيد فقط)' }];
 const tmp = () => `new-${Math.random().toString(36).slice(2, 9)}`;
@@ -49,7 +50,10 @@ export async function saveQuestions(taskId, list) {
   if (gone.length) { const { error } = await supabase.from('task_questions').delete().in('id', gone); if (error) throw error; }
   for (let i = 0; i < list.length; i += 1) {
     const q = list[i];
-    const row = { task_id: taskId, position: i + 1, prompt: String(q.prompt).trim(), hint: String(q.hint || '').trim() || null, placeholder: String(q.placeholder || '').trim() || null, kind: q.kind };
+    // Multi-word text answers get a spaced auto mask in the public placeholder (e.g. '______ _______');
+    // custom hint text is preserved, and single-word answers rely on the automatic letter-count mask.
+    const placeholder = placeholderForAnswer(q.placeholder, q.answer, q.kind);
+    const row = { task_id: taskId, position: i + 1, prompt: String(q.prompt).trim(), hint: String(q.hint || '').trim() || null, placeholder: placeholder || null, kind: q.kind };
     let id = q.id;
     if (q.isNew) { const { data, error } = await supabase.from('task_questions').insert(row).select('id').single(); if (error) throw error; id = data.id; }
     else { const { error } = await supabase.from('task_questions').update(row).eq('id', id); if (error) throw error; }
@@ -82,6 +86,7 @@ export default function QuestionsEditor({ value, onChange }) {
         {q.kind === 'number' && <label>النطاق المقبول ±<input type="number" step="any" min="0" value={q.tolerance} onChange={(e) => up(i, { tolerance: e.target.value })} /></label>}
         <label>نص داخل الخانة (اختياري)<input dir="auto" value={q.placeholder} onChange={(e) => up(i, { placeholder: e.target.value })} placeholder="مثال: ______ أو ___{________}" /></label>
       </div>
+      {q.kind === 'text' && <small className="muted">اتركه فارغًا لقناع تلقائي بعدد الحروف. الإجابات المكوّنة من أكثر من كلمة تُحفظ بمسافة تلقائية بين مجموعات الشرطات، والنص المخصص يبقى كما هو.</small>}
       {q.kind !== 'ack' && <p className="muted qe-len">عدد الحروف: <bdi>{letters > 0 ? letters : '—'}</bdi> <small>(إجابة واحدة فقط، يُحسب تلقائيًا ويُحدَّد به طول خانة الإجابة)</small></p>}
       {q.kind === 'text' && <small className="muted">كل سؤال يقبل إجابة واحدة فقط. لا يفرق الفحص بين الحروف الكبيرة والصغيرة ولا بين أ وا وة وه ولا بين الحركات والمسافات.</small>}
       {q.kind === 'flag' && <small className="muted">صيغة العلم الموحدة في المنصة: AQ{'{...}'} — المقارنة حرفية.</small>}

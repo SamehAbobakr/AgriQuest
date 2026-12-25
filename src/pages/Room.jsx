@@ -14,6 +14,7 @@ import { youtubeEmbed, parseLinks } from '../lib/youtube';
 import '../room-join.css';
 import { levelName } from '../lib/plural';
 import { resolveRoomPath } from '../lib/roomPath';
+import { answerWordLengths, answerWordMask, placeholderForAnswer } from '../lib/answerMask';
 import NotFound from '../components/NotFound';
 
 // Number of letters the same way submit_question counts them: no spaces, tashkeel or tatweel.
@@ -42,20 +43,44 @@ const QUESTION_FIELDS_NO_WORD_LENGTHS = 'id,task_id,position,prompt,hint,placeho
 async function loadRoomQuestions(ids) {
   const res = await supabase.from('task_questions').select(QUESTION_FIELDS).in('task_id', ids).order('position');
   if (res?.error && /word_lengths/i.test(res.error.message || '')) {
-    return supabase.from('task_questions').select(QUESTION_FIELDS_NO_WORD_LENGTHS).in('task_id', ids).order('position');
+    const legacy = await supabase.from('task_questions').select(QUESTION_FIELDS_NO_WORD_LENGTHS).in('task_id', ids).order('position');
+    if (legacy?.error) return legacy;
+    return { ...legacy, legacyMasks: true };
   }
   return res;
 }
 
-// Underscore mask from normalized word lengths: one group per word with a single space between words.
-// Falls back to '' when there are no usable lengths or when they disagree with the normalized total,
-// so the caller can fall back to the plain letter-count mask.
-const answerWordMask = (wordLengths, maxLetters) => {
-  const lens = Array.isArray(wordLengths) ? wordLengths.filter((x) => Number.isInteger(x) && x > 0) : [];
-  if (!lens.length) return '';
-  if (maxLetters && lens.reduce((a, b) => a + b, 0) !== maxLetters) return '';
-  return lens.map((n) => '_'.repeat(n)).join(' ');
-};
+// Before migration 068 is applied there is no public word_lengths column. An admin may read the
+// secret answer keys (RLS: admin_all), so derive the word lengths in memory and persist the spaced
+// mask only into the public placeholder for auto-mask text questions. Students keep working with
+// the plain mask until the admin opens the room (or the SQL migration is applied).
+async function hydrateLegacyQuestionMasks(qRows) {
+  if (!qRows.length) return qRows;
+  const ids = qRows.map((q) => q.id);
+  const { data: answers, error } = await supabase
+    .from('task_question_answers').select('question_id,answer').in('question_id', ids);
+  if (error || !Array.isArray(answers) || !answers.length) return qRows;
+  const answerById = Object.fromEntries(answers.map((a) => [a.question_id, a.answer]));
+  const patches = [];
+  const next = qRows.map((q) => {
+    if (q.kind === 'ack' || !(q.id in answerById)) return q;
+    const lens = answerWordLengths(answerById[q.id]);
+    if (!lens.length) return q;
+    let placeholder = q.placeholder;
+    if (q.kind === 'text') {
+      const auto = placeholderForAnswer(q.placeholder, answerById[q.id], 'text');
+      if (auto && auto !== String(q.placeholder ?? '').trim()) {
+        placeholder = auto;
+        patches.push({ id: q.id, placeholder: auto });
+      }
+    }
+    return { ...q, word_lengths: lens, placeholder };
+  });
+  if (patches.length) {
+    await Promise.all(patches.map((p) => supabase.from('task_questions').update({ placeholder: p.placeholder }).eq('id', p.id)));
+  }
+  return next;
+}
 
 // Render typed letters in the same case as the correct answer (upper/lower); Arabic/mixed stays as typed.
 const formatCase = (v, mode) => {
@@ -71,7 +96,8 @@ export default function Room() {
 }
 
 function RoomView() {
-  const { slug } = useParams(); const { user, refreshProfile } = useAuth();
+  const { slug } = useParams(); const { user, profile, refreshProfile } = useAuth();
+  const isAdmin = profile?.role === 'admin';
   const [room, setRoom] = useState(null); const [st, setSt] = useState(null); const [joined, setJoined] = useState(null); const [tasks, setTasks] = useState([]);
   const [done, setDone] = useState(new Set()); const [ans, setAns] = useState({}); const [fb, setFb] = useState({}); const [err, setErr] = useState('');
   const [open, setOpen] = useState(null); const [active, setActive] = useState(null); const [labVals, setLabVals] = useState({}); const [labRes, setLabRes] = useState({}); const [busy, setBusy] = useState(null);
@@ -113,8 +139,13 @@ function RoomView() {
       user ? supabase.from('room_ratings').select('score').eq('room_id', r.id).maybeSingle() : Promise.resolve({ data: null }),
     ]);
     if (seq !== loadSeq.current) return;
+    let qRows = qRes?.data || [];
+    if (qRes?.legacyMasks && isAdmin) {
+      qRows = await hydrateLegacyQuestionMasks(qRows);
+      if (seq !== loadSeq.current) return;
+    }
     const d = new Set((cRes.data || []).map((x) => x.task_id));
-    const g = {}; (qRes.data || []).forEach((q) => { (g[q.task_id] ||= []).push(q); });
+    const g = {}; qRows.forEach((q) => { (g[q.task_id] ||= []).push(q); });
     setQs(g); setQdone(Object.fromEntries((qcRes.data || []).map((x) => [x.question_id, x.answer || ''])));
     const myRating = rtRes?.data?.score ?? null;
     setRating(myRating); setRatePick(myRating); setRateMsg(null);
@@ -127,7 +158,7 @@ function RoomView() {
     }
     setOpen((o) => o ?? (list.find((x) => !d.has(x.id)) || list[0])?.id ?? null);
     setActive((a) => a ?? (list.find((x) => x.kind === 'lab' && !d.has(x.id)) || list.find((x) => x.kind === 'lab'))?.id ?? null);
-  }, [slug, user]);
+  }, [slug, user, isAdmin]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
     if (!room?.paths?.slug) { setSib(null); return; }

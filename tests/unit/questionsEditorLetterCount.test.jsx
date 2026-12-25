@@ -3,8 +3,9 @@ import { render } from '@testing-library/react';
 
 vi.mock('../../src/lib/supabase', () => ({ supabase: { from: vi.fn() } }));
 
+import { supabase } from '../../src/lib/supabase';
 import QuestionsEditor, {
-  answerLetterCount, countAnswerLetters, validateQuestions,
+  answerLetterCount, countAnswerLetters, saveQuestions, validateQuestions,
 } from '../../src/pages/admin/QuestionsEditor.jsx';
 
 const q = (patch = {}) => ({
@@ -57,5 +58,28 @@ describe('QuestionsEditor single-answer letter count', () => {
     );
     expect(ack.container.querySelector('.qe-len')).toBeNull();
     ack.unmount();
+  });
+
+  it('saves a spaced placeholder for multi-word text answers and preserves custom placeholders', async () => {
+    const calls = [];
+    supabase.from.mockReset();
+    supabase.from.mockImplementation((table) => {
+      if (table === 'task_questions') {
+        return {
+          select: () => ({ eq: async () => ({ data: [{ id: 'q1' }, { id: 'q2' }, { id: 'q3' }], error: null }) }),
+          update: (row) => { calls.push({ table, op: 'update', row }); return { eq: async () => ({ error: null }) }; },
+        };
+      }
+      return {
+        upsert: async (row) => { calls.push({ table, op: 'upsert', row }); return { error: null }; },
+      };
+    });
+    await saveQuestions('t1', [
+      q({ id: 'q1', placeholder: '', answer: 'مستكشف الملفات' }),
+      q({ id: 'q2', placeholder: 'اكتب الاسم', answer: 'مستكشف الملفات' }),
+      q({ id: 'q3', placeholder: '____', answer: 'الضخ' }),
+    ]);
+    const placeholders = calls.filter((c) => c.table === 'task_questions').map((c) => c.row.placeholder);
+    expect(placeholders).toEqual(['______ _______', 'اكتب الاسم', null]);
   });
 });

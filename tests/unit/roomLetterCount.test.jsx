@@ -36,12 +36,18 @@ const QUESTION = {
   hint: 'كلمة واحدة من 4 حروف.', placeholder: '____', kind: 'text', letter_count: 4, letter_counts: [4],
 };
 
-const state = { solved: false, rpcResponse: null, question: QUESTION, savedAnswer: 'الضخ', missingWordLengths: false };
+const state = {
+  solved: false, rpcResponse: null, question: QUESTION, savedAnswer: 'الضخ', missingWordLengths: false,
+  answerKey: 'مستكشف الملفات', updates: [],
+};
 
 function mockFrom(table) {
   let cols = '';
   const q = {
     select: (c) => { cols = c || ''; return q; }, eq: () => q, in: () => q, order: () => q,
+    update: (patch) => ({
+      eq: (col, val) => { state.updates.push({ id: val, ...patch }); return Promise.resolve({ error: null }); },
+    }),
     maybeSingle: async () => ({
       data: table === 'rooms' ? ROOM
         : table === 'room_joins' ? { room_id: 'r1', user_id: 'u1' }
@@ -55,6 +61,7 @@ function mockFrom(table) {
       return Promise.resolve({
         data: missing ? null
           : table === 'task_questions' ? [question]
+          : table === 'task_question_answers' ? [{ question_id: question.id, answer: state.answerKey }]
           : table === 'task_completions' ? (state.solved ? [{ task_id: 't2' }] : [])
           : table === 'question_completions' ? (state.solved ? [{ question_id: state.question.id, answer: state.savedAnswer }] : [])
           : null,
@@ -82,6 +89,8 @@ describe('Room single-answer letter limit', () => {
     state.question = QUESTION;
     state.savedAnswer = 'الضخ';
     state.missingWordLengths = false;
+    state.answerKey = 'مستكشف الملفات';
+    state.updates = [];
     auth.useAuth.mockReturnValue({ user: { id: 'u1' }, refreshProfile: vi.fn() });
     sb.from.mockImplementation(mockFrom);
     sb.rpc.mockImplementation((fn, params) => {
@@ -244,6 +253,7 @@ describe('Room single-answer letter limit', () => {
     view = await renderRoom();
     task = view.container.querySelector('.task');
     expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', '_____________');
+    expect(state.updates).toEqual([]);
     view.unmount();
 
     // Flags keep the AQ{...} mask regardless of any word lengths.
@@ -253,6 +263,27 @@ describe('Room single-answer letter limit', () => {
     task = view.container.querySelector('.task');
     expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', 'AQ{_________}');
     view.unmount();
+  });
+
+  it('lets an admin derive and persist the spaced mask from protected answers before migration 068', async () => {
+    auth.useAuth.mockReturnValue({ user: { id: 'u1' }, profile: { role: 'admin' }, refreshProfile: vi.fn() });
+    state.missingWordLengths = true;
+    state.question = { ...QUESTION, placeholder: '', letter_count: 13, letter_counts: [13], word_lengths: [6, 7] };
+    state.answerKey = 'مستكشف الملفات';
+    const view = await renderRoom();
+    const task = view.container.querySelector('.task');
+    const input = within(task).getByLabelText('إجابة السؤال 1');
+    expect(input).toHaveAttribute('placeholder', '______ _______');
+    expect(state.updates).toEqual([{ id: 'q1', placeholder: '______ _______' }]);
+    view.unmount();
+
+    // A custom hint placeholder is never overwritten by the admin backfill.
+    state.updates = [];
+    state.question = { ...QUESTION, placeholder: 'اكتب الاسم', letter_count: 13, letter_counts: [13] };
+    const view2 = await renderRoom();
+    const task2 = view2.container.querySelector('.task');
+    expect(within(task2).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', 'اكتب الاسم');
+    expect(state.updates).toEqual([]);
   });
 
   it('formats typed and saved answers to upper/lower case per the correct answer', async () => {

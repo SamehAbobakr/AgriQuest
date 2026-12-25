@@ -214,4 +214,8 @@ applied. The answer key itself remains in `task_question_answers` and is not exp
    select id, kind, letter_count, word_lengths from task_questions order by id limit 5;
    ```
 3. Before applying it, the deployed frontend retries the question query without `word_lengths` so questions
-   keep working with the plain mask; applying 068 enables the spaced multi-word mask with no redeploy needed.
+   keep working with the plain mask. Until the SQL is applied, an admin who opens the room (or saves the
+   question in the admin editor) derives the mask from the protected answer and saves the spaced mask
+   (`______ _______`) into the public `placeholder` for auto-mask text questions, so the spaced mask is
+   visible to all students without any database migration. Applying 068 keeps this working automatically
+   for every path without relying on the placeholder.
