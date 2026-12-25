@@ -17,6 +17,7 @@ import { levelName } from '../lib/plural';
 import { resolveRoomPath } from '../lib/roomPath';
 import { answerWordLengths, answerWordMask, placeholderForAnswer, remainingAnswerMask } from '../lib/answerMask';
 import NotFound from '../components/NotFound';
+import { isWindowsRoom } from '../lib/windowsPractice';
 
 // Number of letters the same way submit_question counts them: no spaces, tashkeel or tatweel.
 const countLetters = (v) => [...String(v || '').replace(/[\s\u064B-\u065F\u0670\u0640]/g, '')].length;
@@ -430,13 +431,13 @@ function RoomView() {
           const contentAck = list.length === 1 && list[0].kind === 'ack' && ['content_done', 'finish_task'].includes(list[0].placeholder) ? list[0] : null;
           const total = list.length + (hasMain ? 1 : 0);
           const n = list.filter(solved).length + (hasMain && mainOk ? 1 : 0);
-          const windowsPractice = room.slug === 'cf-operating-systems-windows' && i === 2;
+          const windowsPractice = isWindowsRoom(room) && i === 2;
           const isFlag = windowsPractice || t.kind !== 'question';
           return (<article key={t.id} className={`task ${ok ? 'done' : ''}`}>
             <button className="task-h" aria-expanded={isOpen} onClick={() => openTask(t)}>
               <span className="tn">المهمة <bdi>{i + 1}</bdi></span>
               <span className="dot" aria-label={ok ? 'مكتملة' : 'غير مكتملة'}>{ok && <Check size={12} aria-hidden />}</span>
-              <span className="tt">{t.title}</span>
+              <span className="tt">{t.title} {windowsPractice && <span className="chip"><FlaskConical size={14} aria-hidden /> مختبر Windows</span>}</span>
               <span className="tr">{total > 0 && <span className="chip" title="الأسئلة المحلولة"><bdi>{n}/{total}</bdi></span>}<span className="chip"><bdi>{t.points} XP</bdi></span>{t.kind === 'lab' && <FlaskConical size={18} aria-hidden />}{isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}</span>
             </button>
             <div className={`task-wrap${isOpen ? ' open' : ''}`}><div><div className="task-b">

@@ -1,6 +1,12 @@
 // Browser-only practice filesystem. Paths are represented by stable node IDs.
 export const TYPES = ['jpg', 'pdf', 'txt', 'mp4', 'png', 'docx'];
 export const PRACTICE_FLAG = 'AQ{WINDOWS_FILES_MASTER}';
+export function isWindowsRoom(room) {
+  if (room?.slug === 'cf-operating-systems-windows') return true;
+  const title = String(room?.title || '').trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+  return /(نظام|انظمه)\s+التشغيل/.test(title)
+    && (title.includes('windows') || title.includes('ويندوز') || title === 'التعامل مع نظام التشغيل');
+}
 export const TYPE_NAMES = { jpg: 'صورة JPEG', pdf: 'مستند PDF', txt: 'ملف نصي', mp4: 'فيديو', png: 'صورة PNG', docx: 'مستند Word' };
 export const CHALLENGES = [
   'افتح This PC واستكشف المجلدات.',

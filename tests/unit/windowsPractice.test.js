@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { children, getNode, initialPractice, operate, progress } from '../../src/lib/windowsPractice';
+import { children, getNode, initialPractice, isWindowsRoom, operate, progress } from '../../src/lib/windowsPractice';
 
 function session() {
   let state = initialPractice();
@@ -10,6 +10,11 @@ function session() {
   };
 }
 describe('Windows practice filesystem', () => {
+  it('recognizes the Windows room with an alternative slug', () => {
+    expect(isWindowsRoom({ slug: 'custom-room', title: 'التعامل مع نظام التشغيل' })).toBe(true);
+    expect(isWindowsRoom({ slug: 'custom-room', title: 'أنظمة التشغيل والتعامل مع Windows' })).toBe(true);
+    expect(isWindowsRoom({ title: 'الملفات والمجلدات' })).toBe(false);
+  });
   it('creates folders and text files and navigates', () => {
     const s = session();
     s.do({ type: 'visit', id: 'pc' }); s.do({ type: 'visit', id: 'docs' }); s.do({ type: 'visit', id: 'pics' });
