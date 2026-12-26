@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" fill="none">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#60a5fa" stop-opacity=".13"/>
+      <stop offset=".55" stop-color="#1e40af" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#1e3a8a" stop-opacity=".02"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#0c1930" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#091426" stop-opacity=".36"/>
+    </linearGradient>
+    <linearGradient id="pane" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#93c5fd" stop-opacity=".44"/>
+      <stop offset="1" stop-color="#3b82f6" stop-opacity=".26"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+      <stop offset=".6" stop-color="#fff" stop-opacity=".66"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop stop-color="#3b82f6" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="fadeMask">
+      <rect width="720" height="360" fill="url(#fade)"/>
+    </mask>
+  </defs>
+
+  <g mask="url(#fadeMask)" opacity=".66">
+    <ellipse cx="270" cy="190" rx="330" ry="190" fill="url(#glow)"/>
+
+    <!-- clean desktop monitor, straight-on -->
+    <rect x="66" y="50" width="436" height="252" rx="22" fill="url(#glass)" stroke="#60a5fa" stroke-opacity=".24" stroke-width="2"/>
+    <rect x="88" y="72" width="392" height="208" rx="12" fill="url(#screen)" stroke="#93c5fd" stroke-opacity=".14"/>
+    <g stroke="#60a5fa" stroke-opacity=".055">
+      <path d="M88 124H480M88 176H480M88 228H480"/>
+      <path d="M186 72V280M284 72V280M382 72V280"/>
+    </g>
+
+    <!-- Windows 11 logo: four equal upright panes -->
+    <g transform="translate(142 112)" fill="url(#pane)">
+      <rect width="56" height="56" rx="5"/>
+      <rect x="66" width="56" height="56" rx="5"/>
+      <rect y="66" width="56" height="56" rx="5"/>
+      <rect x="66" y="66" width="56" height="56" rx="5"/>
+    </g>
+
+    <!-- terminal prompt -->
+    <g stroke="#7dd3fc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".36">
+      <path d="M352 136l20 15-20 15"/>
+      <path d="M382 166h26"/>
+    </g>
+    <g fill="#93c5fd" fill-opacity=".13">
+      <rect x="352" y="198" width="92" height="8" rx="4"/>
+      <rect x="352" y="216" width="64" height="8" rx="4"/>
+      <rect x="352" y="234" width="78" height="8" rx="4"/>
+    </g>
+
+    <!-- stand -->
+    <path d="M254 302h60l12 26h-84Z" fill="#1e3a8a" fill-opacity=".26"/>
+    <rect x="204" y="326" width="160" height="8" rx="4" fill="#60a5fa" fill-opacity=".16"/>
+
+    <!-- quiet side accents -->
+    <g stroke="#60a5fa" stroke-opacity=".13" fill="#3b82f6" fill-opacity=".03">
+      <rect x="536" y="112" width="86" height="60" rx="10"/>
+      <rect x="556" y="84" width="42" height="8" rx="4"/>
+    </g>
+    <g fill="#60a5fa" fill-opacity=".14">
+      <circle cx="558" cy="230" r="3"/><circle cx="578" cy="230" r="3"/><circle cx="598" cy="230" r="3"/>
+      <circle cx="558" cy="250" r="3"/><circle cx="578" cy="250" r="3"/>
+    </g>
+  </g>
+</svg>
