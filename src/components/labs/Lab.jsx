@@ -25,7 +25,7 @@ export default function LabConsole({ task, solved, val, set, res, busy, onSend }
       <div className="lbody studio-body">
         {solved && <div className="note-ok" role="status"><strong><Check size={17} aria-hidden /> تم حل هذا المختبر.</strong> {task.lab_config?.flag ? 'أدخل العلم في خانة الإجابة بالمهمة.' : ''}</div>}
         <fieldset className="lab-fs" disabled={solved && !W.replayable}>
-          <W.C cfg={task.lab_config} val={solved ? W.done?.(task.lab_config, val) ?? val : val} set={set} taskId={task.id} />
+          <W.C cfg={task.lab_config} val={solved ? W.done?.(task.lab_config, val) ?? val : val} set={set} taskId={task.id} res={res} />
         </fieldset>
         {task.lab_config?.theme === 'workshop' && task.lab_config?.credit_url === '/labs/workshop-credits.html' &&
           <a className="workshop-credits" href="/labs/workshop-credits.html" target="_blank" rel="noopener noreferrer">مصادر الصور وتراخيصها</a>}

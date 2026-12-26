@@ -212,7 +212,7 @@ function RoomView() {
     const { data, error } = await supabase.rpc('submit_lab', { p_task: t.id, p_response: response });
     // اختبار الميول ليس فيه «إجابة صحيحة»: نفس الرسالة (النقاط/الغرفة/الشارات) بصياغة مناسبة.
     const said = (d) => (t.lab_type === 'pathfinder' ? verdict(d).replace('إجابة صحيحة', 'تم تسجيل نتيجتك') : verdict(d));
-    const r = error ? { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } : { ok: data.correct, text: said(data), explanation: data.explanation, flag: data.flag };
+    const r = error ? { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } : { ok: data.correct, text: said(data), explanation: data.explanation, flag: data.flag, ...(data?.details ? { details: data.details } : {}) };
     setLabRes((s) => ({ ...s, [t.id]: r })); setBusy(null);
     if (!error) { if (data?.correct) invalidateLeaderboard(); await load(); refreshProfile(); }
   }

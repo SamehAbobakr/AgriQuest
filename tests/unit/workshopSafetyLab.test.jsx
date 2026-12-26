@@ -1,7 +1,16 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import WorkshopSafetyLab from '../../src/components/labs/WorkshopSafetyLab';
 import { WIDGETS } from '../../src/components/labs/widgets';
+import { supabase } from '../../src/lib/supabase';
+
+vi.mock('../../src/lib/supabase', () => ({
+  supabase: { rpc: vi.fn() },
+}));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
 
 const CFG = {
   flag: true,
@@ -92,5 +101,85 @@ describe('WorkshopSafetyLab', () => {
         emergency: { e1: 'x', e2: 'x', e3: 'x', e4: 'x' },
       })
     ).toBe(true);
+  });
+
+  it('runs per-stage verification and shows pinpoint hotspot error reasons', async () => {
+    supabase.rpc.mockResolvedValue({
+      data: {
+        stage: 'inspect',
+        stage_ok: false,
+        items: {
+          moving: { ok: true, reason: 'ok' },
+          wires: { ok: false, reason: 'wrong_scene' },
+          sparks: { ok: false, reason: 'off_target' },
+          eyes: { ok: true, reason: 'ok' },
+        },
+      },
+      error: null,
+    });
+    const fullInspect = {
+      inspect: {
+        moving: { scene: 'mechanical', x: 40, y: 40 },
+        wires: { scene: 'sparks', x: 60, y: 50 },
+        sparks: { scene: 'sparks', x: 10, y: 10 },
+        eyes: { scene: 'ppe', x: 70, y: 30 },
+      },
+      ppe: {},
+      emergency: {},
+    };
+    render(<WorkshopSafetyLab cfg={CFG} val={fullInspect} set={vi.fn()} taskId="task-uuid-1" />);
+    fireEvent.click(screen.getByRole('button', { name: 'تحقق من هذه المرحلة' }));
+
+    await waitFor(() => {
+      expect(supabase.rpc).toHaveBeenCalledWith('submit_lab', {
+        p_task: 'task-uuid-1',
+        p_response: { check_stage: 'inspect', inspect: fullInspect.inspect },
+      });
+    });
+    expect(await screen.findByText(/يوجد خطأ في رقم/)).toBeInTheDocument();
+    expect(screen.getByText(/اخترت مشهدًا غير صحيح/)).toBeInTheDocument();
+    expect(screen.getByText(/العلامة بعيدة قليلًا/)).toBeInTheDocument();
+  });
+
+  it('renders final verification summary chips and marks failing items across stages', () => {
+    const val = {
+      inspect: {
+        moving: { scene: 'mechanical', x: 40, y: 40 },
+        wires: { scene: 'electrical', x: 60, y: 50 },
+        sparks: { scene: 'sparks', x: 55, y: 45 },
+        eyes: { scene: 'ppe', x: 70, y: 30 },
+      },
+      ppe: { q1: 'b', q2: 'a', q3: 'a', q4: 'a', q5: 'a' },
+      emergency: { e1: 'x', e2: 'x', e3: 'x', e4: 'x' },
+    };
+    const res = {
+      ok: false,
+      details: {
+        stage_ok: { inspect: true, ppe: false, emergency: true },
+        inspect: {
+          moving: { ok: true, reason: 'ok' },
+          wires: { ok: true, reason: 'ok' },
+          sparks: { ok: true, reason: 'ok' },
+          eyes: { ok: true, reason: 'ok' },
+        },
+        ppe: {
+          q1: { ok: false, reason: 'wrong' },
+          q2: { ok: true, reason: 'ok' },
+          q3: { ok: true, reason: 'ok' },
+          q4: { ok: true, reason: 'ok' },
+          q5: { ok: true, reason: 'ok' },
+        },
+        emergency: {
+          e1: { ok: true, reason: 'ok' },
+          e2: { ok: true, reason: 'ok' },
+          e3: { ok: true, reason: 'ok' },
+          e4: { ok: true, reason: 'ok' },
+        },
+      },
+    };
+    render(<WorkshopSafetyLab cfg={CFG} val={val} set={vi.fn()} taskId="task-uuid-1" res={res} />);
+    expect(screen.getByText(/نتيجة التحقق النهائي/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /الوقاية والمخاطر: 1 خطأ/ }));
+    expect(screen.getByText(/إجابة غير صحيحة/)).toBeInTheDocument();
   });
 });

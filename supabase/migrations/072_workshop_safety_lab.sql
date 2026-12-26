@@ -1,4 +1,5 @@
 -- 072: ترقية المهمة الخامسة (اكتشف مخاطر الورشة) إلى مختبر السلامة التفاعلي ذي المراحل الثلاث.
+-- يتضمن: تحقق مستقل لكل مرحلة + تحديد مكان الخطأ بدقة + تحقق نهائي وإصدار العلم.
 -- يحافظ تمامًا على محتوى الغرفة والمهام 1 إلى 4 كما هي دون أي تعديل.
 -- آمن للإعادة (idempotent).
 
@@ -12,51 +13,173 @@ alter table tasks add constraint tasks_lab_type_check check (
   )
 );
 
--- 2) إضافة فرع التحقق الخاص بمختبر workshop_safety داخل submit_lab دون المساس بباقي الأنواع
+-- 2) دالة مساعدة لتقييم إجابات مختبر السلامة وإرجاع تفاصيل الأخطاء بدون تسريب مفاتيح الإجابة
+create or replace function _ws_eval(p_key jsonb, p_response jsonb)
+returns jsonb language plpgsql immutable set search_path = public as $$
+declare
+  e record;
+  pin jsonb;
+  v_ok boolean;
+  v_reason text;
+  v_inspect jsonb := '{}'::jsonb;
+  v_ppe jsonb := '{}'::jsonb;
+  v_emerg jsonb := '{}'::jsonb;
+  ok_inspect boolean := true;
+  ok_ppe boolean := true;
+  ok_emerg boolean := true;
+begin
+  -- مرحلة 1: جولة التفتيش (Hotspots)
+  if jsonb_typeof(p_key->'inspect') <> 'object' then
+    ok_inspect := false;
+  else
+    for e in select key, value from jsonb_each(p_key->'inspect') loop
+      pin := case when jsonb_typeof(p_response->'inspect') = 'object' then p_response->'inspect'->e.key else null end;
+      v_ok := false;
+      v_reason := 'missing';
+      if pin is not null and jsonb_typeof(pin) = 'object' and nullif(pin->>'scene', '') is not null then
+        if (pin->>'scene') is distinct from (e.value->>'scene') then
+          v_reason := 'wrong_scene';
+        else
+          begin
+            if ((pin->>'x')::numeric between (e.value->>'x')::numeric and (e.value->>'x')::numeric + (e.value->>'w')::numeric)
+               and ((pin->>'y')::numeric between (e.value->>'y')::numeric and (e.value->>'y')::numeric + (e.value->>'h')::numeric) then
+              v_ok := true;
+              v_reason := 'ok';
+            else
+              v_reason := 'off_target';
+            end if;
+          exception when others then
+            v_reason := 'off_target';
+          end;
+        end if;
+      end if;
+      if not v_ok then ok_inspect := false; end if;
+      v_inspect := v_inspect || jsonb_build_object(e.key, jsonb_build_object('ok', v_ok, 'reason', v_reason));
+    end loop;
+  end if;
+
+  -- مرحلة 2: الوقاية والمخاطر (PPE)
+  if jsonb_typeof(p_key->'ppe') <> 'object' then
+    ok_ppe := false;
+  else
+    for e in select key, value from jsonb_each_text(p_key->'ppe') loop
+      v_reason := case when jsonb_typeof(p_response->'ppe') = 'object' then nullif(p_response->'ppe'->>e.key, '') else null end;
+      if v_reason is null then
+        v_ok := false;
+        v_reason := 'missing';
+      elsif v_reason = e.value then
+        v_ok := true;
+        v_reason := 'ok';
+      else
+        v_ok := false;
+        v_reason := 'wrong';
+      end if;
+      if not v_ok then ok_ppe := false; end if;
+      v_ppe := v_ppe || jsonb_build_object(e.key, jsonb_build_object('ok', v_ok, 'reason', v_reason));
+    end loop;
+  end if;
+
+  -- مرحلة 3: الاستجابة للطوارئ (Emergency)
+  if jsonb_typeof(p_key->'emergency') <> 'object' then
+    ok_emerg := false;
+  else
+    for e in select key, value from jsonb_each_text(p_key->'emergency') loop
+      v_reason := case when jsonb_typeof(p_response->'emergency') = 'object' then nullif(p_response->'emergency'->>e.key, '') else null end;
+      if v_reason is null then
+        v_ok := false;
+        v_reason := 'missing';
+      elsif v_reason = e.value then
+        v_ok := true;
+        v_reason := 'ok';
+      else
+        v_ok := false;
+        v_reason := 'wrong';
+      end if;
+      if not v_ok then ok_emerg := false; end if;
+      v_emerg := v_emerg || jsonb_build_object(e.key, jsonb_build_object('ok', v_ok, 'reason', v_reason));
+    end loop;
+  end if;
+
+  return jsonb_build_object(
+    'all_ok', ok_inspect and ok_ppe and ok_emerg,
+    'stage_ok', jsonb_build_object('inspect', ok_inspect, 'ppe', ok_ppe, 'emergency', ok_emerg),
+    'inspect', v_inspect,
+    'ppe', v_ppe,
+    'emergency', v_emerg
+  );
+end $$;
+
+-- 3) تحديث submit_lab لدعم:
+--    - التحقق المستقل لكل مرحلة عبر p_response->>'check_stage' (لا يسجل محاولة ولا يكشف مفتاح الإجابة)
+--    - التحقق النهائي لجميع المراحل مع إرجاع details لتوضيح مكان كل خطأ
 do $fn$
 declare
   d text;
+  anchor_early text := $tok$if t.lab_type = 'watercards' and jsonb_exists(p_response, 'check') then$tok$;
+  anchor_case text := $tok$when 'hotspots' then$tok$;
+  anchor_ret text := $tok$return _record(uid, t, false)$tok$;
+  new_early text := $new$-- workshop_safety: per-stage instant feedback (records nothing, never exposes answer key)
+  if t.lab_type = 'workshop_safety' and jsonb_exists(p_response, 'check_stage') then
+    declare
+      ws_st text := p_response->>'check_stage';
+      ws_ev jsonb := _ws_eval(k, p_response);
+    begin
+      if ws_st not in ('inspect', 'ppe', 'emergency') then
+        raise exception 'invalid stage';
+      end if;
+      return jsonb_build_object(
+        'stage', ws_st,
+        'stage_ok', coalesce((ws_ev->'stage_ok'->>ws_st)::boolean, false),
+        'items', coalesce(ws_ev->ws_st, '{}'::jsonb)
+      );
+    end;
+  end if;
+  if t.lab_type = 'watercards' and jsonb_exists(p_response, 'check') then$new$;
+  new_case text := $new$when 'workshop_safety' then
+      ok := coalesce((_ws_eval(k, p_response)->>'all_ok')::boolean, false);
+    when 'hotspots' then$new$;
+  new_ret text := $new$return _record(uid, t, false)
+    || jsonb_build_object('explanation', null)
+    || case when t.lab_type = 'workshop_safety'
+         then jsonb_build_object('details', _ws_eval(k, p_response))
+         else '{}'::jsonb end;$new$;
+  old_ret_block text;
 begin
   d := pg_get_functiondef('submit_lab(uuid,jsonb)'::regprocedure);
-  if position($tok$when 'workshop_safety'$tok$ in d) = 0 then
-    if position($tok$when 'hotspots' then$tok$ in d) = 0 then
+
+  -- أزل نسخة قديمة من فرع workshop_safety إن وُجدت ليكون الملف آمنًا للإعادة والتحديث
+  if position($tok$check_stage$tok$ in d) = 0 then
+    if position(anchor_early in d) = 0 then
+      raise exception '072: مرساة watercards غير موجودة داخل submit_lab';
+    end if;
+    d := replace(d, anchor_early, new_early);
+  end if;
+
+  if position($tok$when 'workshop_safety' then$tok$ in d) > 0 then
+    d := regexp_replace(d, $re$when 'workshop_safety' then.*?when 'hotspots' then$re$, new_case, 's');
+  else
+    if position(anchor_case in d) = 0 then
       raise exception '072: فرع hotspots غير موجود داخل submit_lab';
     end if;
-    d := replace(
-      d,
-      $tok$when 'hotspots' then$tok$,
-$new$when 'workshop_safety' then
-      ok := jsonb_typeof(k->'inspect') = 'object'
-        and jsonb_typeof(k->'ppe') = 'object'
-        and jsonb_typeof(k->'emergency') = 'object'
-        and jsonb_typeof(p_response->'inspect') = 'object'
-        and jsonb_typeof(p_response->'ppe') = 'object'
-        and jsonb_typeof(p_response->'emergency') = 'object'
-        and not exists(
-          select 1 from jsonb_each(k->'inspect') e
-          where not coalesce((
-            (p_response->'inspect'->e.key->>'scene') = (e.value->>'scene')
-            and (p_response->'inspect'->e.key->>'x')::numeric
-                between (e.value->>'x')::numeric and (e.value->>'x')::numeric + (e.value->>'w')::numeric
-            and (p_response->'inspect'->e.key->>'y')::numeric
-                between (e.value->>'y')::numeric and (e.value->>'y')::numeric + (e.value->>'h')::numeric
-          ), false)
-        )
-        and not exists(
-          select 1 from jsonb_each_text(k->'ppe') e
-          where (p_response->'ppe'->>e.key) is distinct from e.value
-        )
-        and not exists(
-          select 1 from jsonb_each_text(k->'emergency') e
-          where (p_response->'emergency'->>e.key) is distinct from e.value
-        );
-    when 'hotspots' then$new$
-    );
-    execute d;
+    d := replace(d, anchor_case, new_case);
   end if;
+
+  if position($tok$'details'$tok$ in d) = 0 then
+    old_ret_block := $tok$return _record(uid, t, false)
+    || jsonb_build_object('explanation', null);$tok$;
+    if position(old_ret_block in d) > 0 then
+      d := replace(d, old_ret_block, new_ret);
+    elsif position(anchor_ret in d) > 0 then
+      d := regexp_replace(d, $re$return _record\(uid, t, false\)[\s\S]*?;$re$, new_ret);
+    else
+      raise exception '072: مرساة return _record(false) غير موجودة داخل submit_lab';
+    end if;
+  end if;
+
+  execute d;
 end $fn$;
 
--- 3) تحديث المهمة الخامسة فقط داخل غرفة السلامة والتعرف على الورشة
+-- 4) تحديث المهمة الخامسة فقط داخل غرفة السلامة والتعرف على الورشة
 do $mig$
 declare
   r uuid;
@@ -262,14 +385,14 @@ begin
   update tasks
   set
     body = $body$## جولة مفتش السلامة (3 مراحل عملية)
-طبّق ما تعلّمته في المهام الأربع داخل مختبر عملي واقعي مكوّن من ثلاث مراحل:
+طبّق ما تعلّمته في المهام الأربع داخل مختبر عملي واقعي مكوّن من ثلاث مراحل، مع **تحقق مستقل لكل مرحلة** لمعرفة مكان أي خطأ وتصحيحه، ثم **تحقق نهائي** لإصدار العلم:
 
 1. **جولة التفتيش:** افحص صور الورشة الحقيقية الأربع وحدد مواضع المخاطر ومعدة حماية العين المناسبة.
 2. **الوقاية والمخاطر:** اختر معدة الوقاية أو التوصيف الصحيح لكل موقف داخل الورشة.
 3. **الاستجابة للطوارئ:** اتخذ القرار الآمن عند وقوع صعق كهربائي أو تطاير شرر أو حريق كهربائي أو عند استئناف العمل.
 
-بعد إكمال المراحل الثلاث والتحقق بنجاح، سيظهر لك العلم لإدخاله في خانة الإجابة.$body$,
-    hint = 'تنقّل بين مشاهد الورشة الأربعة في المرحلة الأولى، ولا تنسَ إكمال مرحلتي «الوقاية والمخاطر» و«الاستجابة للطوارئ» قبل الضغط على زر التحقق.',
+بعد إكمال المراحل الثلاث واجتياز **التحقق النهائي** بنجاح، سيظهر لك العلم لإدخاله في خانة الإجابة.$body$,
+    hint = 'استخدم زر «تحقق من هذه المرحلة» داخل كل مرحلة لمعرفة إن كان لديك أي خطأ قبل الضغط على زر «التحقق النهائي وإصدار العلم».',
     lab_type = 'workshop_safety',
     lab_config = cfg
   where id = t;

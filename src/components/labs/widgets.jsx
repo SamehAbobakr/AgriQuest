@@ -232,7 +232,7 @@ export const WIDGETS = {
       const e = Object.values(v.emergency || {}).filter(Boolean).length;
       return i >= 4 && p >= 5 && e >= 4;
     },
-    sendLabel: 'تحقق من نتيجة التفتيش',
+    sendLabel: 'التحقق النهائي وإصدار العلم',
     done: (c, v) => ({ ...v, _done: true }),
   },
 };

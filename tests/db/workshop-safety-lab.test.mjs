@@ -72,16 +72,77 @@ try {
       return (await db.query('select submit_lab($1,$2::jsonb) as v', [t5.id, JSON.stringify(response)])).rows[0].v;
     });
 
-  // Reject empty response
-  assert.equal((await check(U(1), {})).correct, false);
-  // Reject wrong scene on hotspot
-  assert.equal((await check(U(2), { ...good, inspect: { ...good.inspect, eyes: { scene: 'sparks', x: 71, y: 29 } } })).correct, false);
+  // Reject empty response + verify detailed per-item feedback
+  const empty = await check(U(1), {});
+  assert.equal(empty.correct, false);
+  assert.equal(empty.details.stage_ok.inspect, false);
+  assert.equal(empty.details.stage_ok.ppe, false);
+  assert.equal(empty.details.stage_ok.emergency, false);
+  assert.equal(empty.details.inspect.moving.reason, 'missing');
+  assert.equal(empty.details.ppe.eye_metal.reason, 'missing');
+
+  // Per-stage instant check: inspect (wrong_scene + off_target + ok)
+  const stInspect = await check(U(2), {
+    check_stage: 'inspect',
+    inspect: {
+      moving: { scene: 'mechanical', x: 42, y: 46 },
+      wires: { scene: 'sparks', x: 65, y: 58 },
+      sparks: { scene: 'sparks', x: 10, y: 10 },
+      eyes: { scene: 'ppe', x: 71, y: 29 },
+    },
+  });
+  assert.equal(stInspect.stage, 'inspect');
+  assert.equal(stInspect.stage_ok, false);
+  assert.equal(stInspect.items.moving.ok, true);
+  assert.equal(stInspect.items.wires.reason, 'wrong_scene');
+  assert.equal(stInspect.items.sparks.reason, 'off_target');
+  assert.equal(stInspect.items.eyes.ok, true);
+  // Per-stage check must NOT leak secret box coordinates or record task completion
+  assert.equal(stInspect.items.moving.x, undefined);
+  assert.equal(stInspect.flag, undefined);
+
+  // Per-stage instant check: ppe (one wrong, rest right)
+  const stPpe = await check(U(2), {
+    check_stage: 'ppe',
+    ppe: { ...good.ppe, rotating_gloves: 'color' },
+  });
+  assert.equal(stPpe.stage, 'ppe');
+  assert.equal(stPpe.stage_ok, false);
+  assert.equal(stPpe.items.eye_metal.ok, true);
+  assert.equal(stPpe.items.rotating_gloves.ok, false);
+  assert.equal(stPpe.items.rotating_gloves.reason, 'wrong');
+
+  // Per-stage instant check: emergency (all right)
+  const stEmg = await check(U(2), {
+    check_stage: 'emergency',
+    emergency: good.emergency,
+  });
+  assert.equal(stEmg.stage, 'emergency');
+  assert.equal(stEmg.stage_ok, true);
+  assert.equal(stEmg.items.shock.ok, true);
+
+  // Final verification with wrong scene & wrong PPE reports exact failing stages & items
+  const wrongScene = await check(U(3), {
+    ...good,
+    inspect: { ...good.inspect, eyes: { scene: 'sparks', x: 71, y: 29 } },
+    ppe: { ...good.ppe, rotating_gloves: 'color' },
+  });
+  assert.equal(wrongScene.correct, false);
+  assert.equal(wrongScene.details.stage_ok.inspect, false);
+  assert.equal(wrongScene.details.stage_ok.ppe, false);
+  assert.equal(wrongScene.details.stage_ok.emergency, true);
+  assert.equal(wrongScene.details.inspect.eyes.reason, 'wrong_scene');
+  assert.equal(wrongScene.details.ppe.rotating_gloves.reason, 'wrong');
+
   // Reject out-of-bounds hotspot coordinate (clicking hard hat instead of glasses)
-  assert.equal((await check(U(3), { ...good, inspect: { ...good.inspect, eyes: { scene: 'ppe', x: 30, y: 25 } } })).correct, false);
-  // Reject wrong PPE answer
-  assert.equal((await check(U(4), { ...good, ppe: { ...good.ppe, rotating_gloves: 'color' } })).correct, false);
+  const offTarget = await check(U(4), { ...good, inspect: { ...good.inspect, eyes: { scene: 'ppe', x: 30, y: 25 } } });
+  assert.equal(offTarget.correct, false);
+  assert.equal(offTarget.details.inspect.eyes.reason, 'off_target');
+
   // Reject wrong emergency answer
-  assert.equal((await check(U(5), { ...good, emergency: { ...good.emergency, elec_fire: 'evacuate' } })).correct, false);
+  const badEmg = await check(U(5), { ...good, emergency: { ...good.emergency, elec_fire: 'evacuate' } });
+  assert.equal(badEmg.correct, false);
+  assert.equal(badEmg.details.emergency.elec_fire.ok, false);
 
   // Accept complete valid solution
   const ok = await check(U(6), good);
@@ -98,7 +159,7 @@ try {
   }
   assert.ok(blocked);
 
-  console.log('ok 072: workshop_safety 3-stage lab, tasks 1-4 preserved, idempotency and validation');
+  console.log('ok 072: workshop_safety per-stage check, pinpoint error feedback, final check, tasks 1-4 preserved');
 } finally {
   await closeDb(db);
 }
