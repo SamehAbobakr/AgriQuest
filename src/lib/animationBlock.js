@@ -60,6 +60,21 @@ export function updateAnimationBlock(text, index, replacement) {
   return left || right;
 }
 
+// رسمة SVG بدون JavaScript تتعرض كصورة: تاخد عرض المربع كله بدون iframe،
+// والمتصفح لا يشغل أي سكريبت داخل الصور، فتظل معزولة عن الموقع.
+export function buildAnimationImage(value, run = 0) {
+  const { html, css, js, loop } = normalizeAnimation(value);
+  if (js.trim() || typeof DOMParser === 'undefined') return null;
+  const body = new DOMParser().parseFromString(html, 'text/html').body;
+  const svg = body.firstElementChild;
+  if (body.children.length !== 1 || svg.localName !== 'svg' || !svg.getAttribute('viewBox') || svg.querySelector('foreignObject,image')) return null;
+  const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+  style.textContent = `text{font-family:"Segoe UI",Tahoma,Arial,sans-serif}\n${css}\n*{animation-iteration-count:${loop ? 'infinite' : 1}!important}`;
+  svg.prepend(style);
+  const xml = new XMLSerializer().serializeToString(svg);
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`${xml}<!--${run}-->`)}`;
+}
+
 // بناء مستند الـ iframe المعزول. يتم تمرير HTML/CSS/JS فقط لهذا المستند ولا يصل أي منها لصفحة الموقع.
 export function buildAnimationDoc(value) {
   const { html, css, js, loop } = normalizeAnimation(value);

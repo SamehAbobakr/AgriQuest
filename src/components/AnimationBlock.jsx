@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Film, RotateCcw } from 'lucide-react';
-import { buildAnimationDoc, normalizeAnimation } from '../lib/animationBlock';
+import { buildAnimationDoc, buildAnimationImage, normalizeAnimation } from '../lib/animationBlock';
 
 // عرض رسم متحرك للطالب داخل المهمة (وفي معاينة محرر الإدارة) داخل iframe sandbox
 // بلا same-origin حتى لا يستطيع كود المستخدم الوصول لصفحة الموقع أو جلسة المستخدم.
 export default function AnimationBlock({ data }) {
   const [run, setRun] = useState(0);
   const srcDoc = useMemo(() => buildAnimationDoc(normalizeAnimation(data)), [data]);
+  const image = useMemo(() => buildAnimationImage(data, run), [data, run]);
   const frame = useRef(null);
   const [height, setHeight] = useState(220);
   // الـ iframe يرسل ارتفاع محتواه، فيكبر المربع على قده
@@ -27,15 +28,17 @@ export default function AnimationBlock({ data }) {
       </button>
     </div>
     <div className="rt-anim-stage">
-      <iframe
-        key={run}
-        ref={frame}
-        style={{ height }}
-        title="رسم متحرك"
-        sandbox="allow-scripts"
-        referrerPolicy="no-referrer"
-        srcDoc={srcDoc}
-      />
+      {image ? <img key={run} src={image} alt="رسم متحرك" /> : (
+        <iframe
+          key={run}
+          ref={frame}
+          style={{ height }}
+          title="رسم متحرك"
+          sandbox="allow-scripts"
+          referrerPolicy="no-referrer"
+          srcDoc={srcDoc}
+        />
+      )}
     </div>
   </figure>);
 }
