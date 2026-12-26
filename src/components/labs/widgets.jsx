@@ -11,6 +11,7 @@ import FactoryTourLab from './FactoryTourLab';
 import WaterCards from './WaterCards';
 import PathFinderLab from './PathFinderLab';
 import PcBuildLab from './PcBuildLab';
+import WorkshopSafetyLab from './WorkshopSafetyLab';
 
 function ImageMatch({ cfg, val, set }) {
   return (<div className="lab-grid">{cfg.items.map((it, i) => (
@@ -217,4 +218,21 @@ export const WIDGETS = {
     canSend: (v) => v.phase === 'results' && (v.answers || []).length > 0 && v.answers.every((a) => Number.isInteger(a)),
     sendLabel: 'سجّل النتيجة وأكمل المهمة', doneLabel: 'تم تسجيل نتيجتك', replayable: true,
     done: (c, v) => ({ ...v, _done: true }) },
+  workshop_safety: {
+    C: WorkshopSafetyLab,
+    init: () => ({ inspect: {}, ppe: {}, emergency: {} }),
+    out: (v) => ({
+      inspect: v.inspect || {},
+      ppe: v.ppe || {},
+      emergency: v.emergency || {},
+    }),
+    canSend: (v) => {
+      const i = Object.values(v.inspect || {}).filter((p) => p?.scene).length;
+      const p = Object.values(v.ppe || {}).filter(Boolean).length;
+      const e = Object.values(v.emergency || {}).filter(Boolean).length;
+      return i >= 4 && p >= 5 && e >= 4;
+    },
+    sendLabel: 'تحقق من نتيجة التفتيش',
+    done: (c, v) => ({ ...v, _done: true }),
+  },
 };

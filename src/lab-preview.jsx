@@ -111,7 +111,40 @@ const GRAIN_CFG = {
 
 const PC_CFG = {"flag": true, "questions": [{"id": "q1", "text": "تربط المكونات ببعضها وتسمح بتبادل البيانات"}, {"id": "q2", "text": "ينفذ التعليمات والعمليات الحسابية والمنطقية"}, {"id": "q3", "text": "ذاكرة مؤقتة تفقد محتوياتها عند انقطاع الكهرباء"}, {"id": "q4", "text": "يدير موارد الكمبيوتر وينظم التواصل بين المستخدم والمكونات"}, {"id": "q5", "text": "تحفظ نظام التشغيل والملفات بصورة دائمة"}, {"id": "q6", "text": "برامج ينفذ بها المستخدم مهامًا محددة مثل الكتابة والتصفح"}, {"id": "c1", "text": "لوحة المفاتيح", "options": [{"id": "hw", "name": "Hardware"}, {"id": "sw", "name": "Software"}]}, {"id": "c2", "text": "Microsoft Word", "options": [{"id": "hw", "name": "Hardware"}, {"id": "sw", "name": "Software"}]}, {"id": "c3", "text": "بطاقة الرسوميات", "options": [{"id": "hw", "name": "Hardware"}, {"id": "sw", "name": "Software"}]}, {"id": "c4", "text": "Linux", "options": [{"id": "hw", "name": "Hardware"}, {"id": "sw", "name": "Software"}]}, {"id": "c5", "text": "قرص SSD", "options": [{"id": "hw", "name": "Hardware"}, {"id": "sw", "name": "Software"}]}, {"id": "c6", "text": "Google Chrome", "options": [{"id": "hw", "name": "Hardware"}, {"id": "sw", "name": "Software"}]}], "options": [{"id": "app", "name": "برمجيات تطبيقية"}, {"id": "ram", "name": "ذاكرة RAM"}, {"id": "os", "name": "نظام التشغيل"}, {"id": "mb", "name": "اللوحة الأم"}, {"id": "storage", "name": "وحدات التخزين"}, {"id": "cpu", "name": "المعالج"}]};
 
+const WORKSHOP_SAFETY_CFG = {
+  flag: true,
+  hero_url: '/labs/workshop-safety/hero.webp',
+  ppe_banner_url: '/labs/workshop-safety/scene-ppe.webp',
+  emergency_banner_url: '/labs/workshop-safety/scene-emergency.webp',
+  scenes: [
+    { id: 'mechanical', title: 'منطقة الصيانة الميكانيكية', short: 'الصيانة الميكانيكية', zone: 'الجرار والمحرك', image_url: '/labs/workshop-safety/scene-mechanical.webp' },
+    { id: 'electrical', title: 'منطقة الكهرباء والقياس', short: 'الكهرباء والقياس', zone: 'طاولة التوصيلات', image_url: '/labs/workshop-safety/scene-electrical.webp' },
+    { id: 'sparks', title: 'منطقة اللحام والجلخ', short: 'الجلخ والشرر', zone: 'حجر الجلخ', image_url: '/labs/workshop-safety/scene-sparks.webp' },
+    { id: 'ppe', title: 'طاولة معدات الوقاية الشخصية', short: 'معدات الوقاية', zone: 'تجهيز PPE', image_url: '/labs/workshop-safety/scene-ppe.webp' },
+  ],
+  prompts: [
+    { id: 'moving', text: 'حدد البكرة والسير المكشوفين (الأجزاء الدوارة) في محرك الجرار' },
+    { id: 'wires', text: 'حدد الأسلاك الكهربائية التالفة والمكشوفة على طاولة العمل' },
+    { id: 'sparks', text: 'حدد منطقة الشرر المتطاير المتجه نحو عبوة الوقود' },
+    { id: 'eyes', text: 'من طاولة معدات الوقاية، اختر نظارات حماية العين المناسبة للرايش والشظايا' },
+  ],
+  ppe: [
+    { id: 'eye_metal', tag: 'حماية العين', prompt: 'ما معدة الوقاية المناسبة لحماية العين من الشظايا والرايش المعدني؟', options: [{ id: 'safety_glasses', text: 'نظارات السلامة المخصصة للعمل' }, { id: 'reading_glasses', text: 'النظارة الطبية العادية' }, { id: 'ear_muffs', text: 'واقيات السمع' }, { id: 'gloves', text: 'القفازات الجلدية فقط' }] },
+    { id: 'rotating_gloves', tag: 'الأجزاء الدوارة', prompt: 'لماذا يُحذر من ارتداء القفازات الفضفاضة بالقرب من الأجزاء الدوارة؟', options: [{ id: 'pull_in', text: 'لأنها تزيد خطر الانجذاب والانسحاب داخل الماكينة' }, { id: 'color', text: 'لأن لونها يشتت انتباه المشرف' }, { id: 'noise', text: 'لأنها ترفع مستوى الضوضاء داخل الورشة' }, { id: 'rust', text: 'لأنها تسبب صدأ البكرات المعدنية' }] },
+    { id: 'noise_ppe', tag: 'مخاطر الضوضاء', prompt: 'ما وسيلة الحماية المناسبة عند العمل في منطقة مرتفعة الضوضاء؟', options: [{ id: 'boots', text: 'حذاء الأمان' }, { id: 'ear_prot', text: 'واقيات السمع' }, { id: 'helmet', text: 'الخوذة فقط' }, { id: 'glasses', text: 'نظارات الحماية' }] },
+    { id: 'head_ppe', tag: 'حماية الرأس', prompt: 'ما المعدة الأساسية لحماية الرأس من خطر سقوط الأجسام أو العوائق العلوية؟', options: [{ id: 'helmet', text: 'خوذة الرأس (Hard Hat)' }, { id: 'gloves', text: 'القفازات الواقية' }, { id: 'ear_prot', text: 'واقيات السمع' }, { id: 'apron', text: 'مئزر قماشي عادي' }] },
+    { id: 'hot_surfaces', tag: 'المخاطر الحرارية', prompt: 'ما الخطر الأساسي من لمس أجزاء المحرك أو العادم أو المعادن الساخنة حتى بعد التوقف؟', options: [{ id: 'burns', text: 'خطر الحروق الحرارية' }, { id: 'shock', text: 'الصعق الكهربائي المباشر' }, { id: 'slip', text: 'الانزلاق على الأرضية' }, { id: 'none', text: 'لا يوجد خطر بعد توقف المحرك' }] },
+  ],
+  emergency: [
+    { id: 'shock', tag: 'صعق كهربائي', prompt: 'تعرض أحد الموجودين لصعق كهربائي قرب معدة موصلة بالتيار. ما التصرف الصحيح أولًا؟', options: [{ id: 'touch_pull', text: 'اسحبه بيدك فورًا لإبعاده عن السلك' }, { id: 'cut_power', text: 'لا تلمس المصاب، وافصل الكهرباء من مكان آمن ثم اطلب المساعدة' }, { id: 'pour_water', text: 'رش ماءً باردًا لتبريد المنطقة' }, { id: 'ignore', text: 'أكمل العمل حتى تنتهي المهمة' }] },
+    { id: 'spark_flammable', tag: 'شرر ومواد قابلة للاشتعال', prompt: 'لاحظت تطاير شرر من حجر جلخ بالقرب من عبوة وقود وخرق ملوثة بالزيت. ماذا تفعل؟', options: [{ id: 'stop_report', text: 'أوقف العمل وفق إجراءات الورشة وحذّر الموجودين وأبلغ المشرف' }, { id: 'remove_while_on', text: 'حاول إزالة العبوة بيدك أثناء استمرار تشغيل الحجر' }, { id: 'speed_up', text: 'أسرع في إنهاء الجلخ قبل حدوث أي مشكلة' }, { id: 'cover_rag', text: 'غطِّ الشرر بقطعة القماش الملوثة بالزيت' }] },
+    { id: 'elec_fire', tag: 'حريق كهربائي', prompt: 'نشب حريق كهربائي قرب لوحة التوزيع بالورشة. أي تصرف ممنوع تمامًا؟', options: [{ id: 'use_water', text: 'استخدام الماء لإطفاء الحريق الكهربائي' }, { id: 'warn_others', text: 'تحذير الموجودين في الورشة' }, { id: 'evacuate', text: 'اتباع مسار الإخلاء المعتمد' }, { id: 'call_help', text: 'إبلاغ المشرف وطلب الدفاع المدني' }] },
+    { id: 'resume_work', tag: 'بعد معالجة الخطر', prompt: 'متى يُسمح باستئناف العمل داخل الورشة بعد الإبلاغ عن خطر أو عطل؟', options: [{ id: 'verify_safe', text: 'بعد تحقق المسؤول المختص من معالجة الخطر وعودة وسائل الحماية وتسجيل الملاحظة' }, { id: 'immediately', text: 'فورًا بمجرد ابتعاد المتدرب عن المكان' }, { id: 'no_report', text: 'دون إبلاغ المشرف ما دامت الماكينة تعمل' }, { id: 'remove_guard', text: 'بعد إزالة حواجز الحماية لتسهيل العمل' }] },
+  ],
+};
+
 const LABS = {
+  workshop_safety: { type: 'workshop_safety', title: 'اكتشف مخاطر الورشة', points: 50, cfg: WORKSHOP_SAFETY_CFG },
   pcbuild: { type: 'pcbuild', title: 'تجميع الكمبيوتر', points: 50, cfg: PC_CFG },
   tractor: { type: 'tractor', title: 'رحلة القوة داخل الجرار', points: 20, cfg: TRACTOR_CFG },
   engine: { type: 'engine', title: 'داخل محرك الجرار', points: 20, cfg: ENGINE_CFG },
