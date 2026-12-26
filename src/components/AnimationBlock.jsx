@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Film, RotateCcw } from 'lucide-react';
 import { buildAnimationDoc, normalizeAnimation } from '../lib/animationBlock';
 
@@ -7,6 +7,18 @@ import { buildAnimationDoc, normalizeAnimation } from '../lib/animationBlock';
 export default function AnimationBlock({ data }) {
   const [run, setRun] = useState(0);
   const srcDoc = useMemo(() => buildAnimationDoc(normalizeAnimation(data)), [data]);
+  const frame = useRef(null);
+  const [height, setHeight] = useState(220);
+  // الـ iframe يرسل ارتفاع محتواه، فيكبر المربع على قده
+  useEffect(() => {
+    const onMessage = (e) => {
+      const h = e.data?.agriHeight;
+      if (e.source !== frame.current?.contentWindow || !Number.isFinite(h)) return;
+      setHeight(Math.min(Math.max(h, 180), 640));
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
   return (<figure className="rt-anim">
     <div className="rt-anim-head">
       <span className="rt-anim-label"><Film size={15} aria-hidden /> رسم متحرك</span>
@@ -17,10 +29,11 @@ export default function AnimationBlock({ data }) {
     <div className="rt-anim-stage">
       <iframe
         key={run}
+        ref={frame}
+        style={{ height }}
         title="رسم متحرك"
         sandbox="allow-scripts"
         referrerPolicy="no-referrer"
-        loading="lazy"
         srcDoc={srcDoc}
       />
     </div>

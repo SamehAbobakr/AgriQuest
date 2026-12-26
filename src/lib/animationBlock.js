@@ -78,13 +78,31 @@ export function buildAnimationDoc(value) {
 :root{color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 html,body{width:100%;height:100%}
-body{margin:0;display:grid;place-items:center;padding:12px;overflow:hidden;direction:rtl;color:#e8f0fa;background:radial-gradient(circle at 50% 0%,#1d2a40 0%,#121a29 62%,#0c1220 100%);font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+body{margin:0;padding:8px;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;direction:rtl;color:#e8f0fa;background:#0f1726;font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+#agri-fit{width:100%;flex:none;display:flow-root}
 ${escapeEnd('style', css)}
 ${loopRule}
 </style>
 </head>
 <body>
+<div id="agri-fit">
 ${html}
+</div>
+<script>
+(function () {
+  var box = document.getElementById('agri-fit'), lastWidth = 0;
+  function fit() {
+    var width = document.documentElement.clientWidth - 16;
+    if (width <= 0 || width === lastWidth) return;
+    lastWidth = width;
+    box.style.zoom = 1;
+    if (box.scrollWidth > width + 1) box.style.zoom = width / box.scrollWidth;
+    parent.postMessage({ agriHeight: Math.ceil(box.getBoundingClientRect().height) + 16 }, '*');
+  }
+  addEventListener('load', fit);
+  addEventListener('resize', fit);
+})();
+</script>
 <script>window.agriAnimation=Object.freeze({loop:${loop ? 'true' : 'false'}});</script>
 <script>
 try {
