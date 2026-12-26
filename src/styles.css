@@ -2352,3 +2352,33 @@ html[data-theme=light] .room-rate{background:var(--bg2)}
 @container (max-width: 650px) {
   .rh-topic-art { width: 100%; opacity: .13; background-position: left center; }
 }
+
+/* Default room header background only — TryHackMe-style navy backdrop, existing layout untouched. */
+.room-hero-thm {
+  background-color: #171f2f;
+  background-image:
+    radial-gradient(620px 360px at 14% 50%, rgba(37, 99, 235, .12), transparent 72%),
+    radial-gradient(520px 320px at 88% 18%, rgba(37, 99, 235, .08), transparent 70%),
+    linear-gradient(105deg, #171f2f 0%, #1b263b 55%, #151d2d 100%);
+  background-repeat: no-repeat;
+  background-size: auto;
+}
+.room-hero-thm .rh-bg { display: none; }
+@media (min-width: 1321px) {
+  .room-hero-thm.room-hero-winbg {
+    background-image:
+      radial-gradient(620px 360px at 14% 50%, rgba(37, 99, 235, .12), transparent 72%),
+      radial-gradient(520px 320px at 88% 18%, rgba(37, 99, 235, .08), transparent 70%),
+      url('/room-hero-winbg.svg'),
+      linear-gradient(105deg, #171f2f 0%, #1b263b 55%, #151d2d 100%);
+    background-position: center, center, -20px center, center;
+    background-size: auto, auto, auto 116%, auto;
+    background-repeat: no-repeat;
+  }
+  .room-layout.lab-pinned > .room-hero-thm.room-hero-winbg {
+    background-image:
+      radial-gradient(480px 300px at 14% 50%, rgba(37, 99, 235, .1), transparent 72%),
+      radial-gradient(420px 280px at 88% 18%, rgba(37, 99, 235, .07), transparent 70%),
+      linear-gradient(105deg, #171f2f 0%, #1b263b 55%, #151d2d 100%);
+  }
+}

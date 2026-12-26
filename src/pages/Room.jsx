@@ -297,7 +297,8 @@ function RoomView() {
   const embed = youtubeEmbed(room.video_url);
   const workshopHeader = room.slug === 'agri-eng-workshop-safety';
   const topicHeader = TOPIC_HEADERS.get(room.slug);
-  const hero = (<header className={`room-hero${workshopHeader ? ' room-hero-workshop' : ''}${topicHeader ? ` room-hero-${topicHeader}` : ''}${menuOpen ? ' menu-open' : ''}`}>
+  const defaultHeader = !workshopHeader && !topicHeader;
+  const hero = (<header className={`room-hero${defaultHeader ? ' room-hero-thm' : ''}${defaultHeader && isWindowsRoom(room) ? ' room-hero-winbg' : ''}${workshopHeader ? ' room-hero-workshop' : ''}${topicHeader ? ` room-hero-${topicHeader}` : ''}${menuOpen ? ' menu-open' : ''}`}>
     {topicHeader
       ? <div className="rh-topic-art" aria-hidden="true" />
       : workshopHeader
