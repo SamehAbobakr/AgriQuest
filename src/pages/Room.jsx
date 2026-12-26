@@ -291,8 +291,11 @@ function RoomView() {
 
   const embed = youtubeEmbed(room.video_url);
   const workshopHeader = room.slug === 'agri-eng-workshop-safety';
-  const hero = (<header className={`room-hero${workshopHeader ? ' room-hero-workshop' : ''}${menuOpen ? ' menu-open' : ''}`}>
-    {workshopHeader
+  const computerHeader = room.slug === 'cf-computer-components';
+  const hero = (<header className={`room-hero${workshopHeader ? ' room-hero-workshop' : ''}${computerHeader ? ' room-hero-computer' : ''}${menuOpen ? ' menu-open' : ''}`}>
+    {computerHeader
+      ? <div className="rh-computer-art" aria-hidden="true" />
+      : workshopHeader
       ? <div className="rh-workshop-art" aria-hidden="true" />
       : <div className={`rh-bg${room.cover_url ? '' : ' art'}`} aria-hidden style={room.cover_url ? { backgroundImage: `url(${room.cover_url})` } : undefined} />}
     <div className="wrap rh-in">
