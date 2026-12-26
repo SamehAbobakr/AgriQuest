@@ -21,6 +21,11 @@ import { isWindowsRoom } from '../lib/windowsPractice';
 
 // Number of letters the same way submit_question counts them: no spaces, tashkeel or tatweel.
 const countLetters = (v) => [...String(v || '').replace(/[\s\u064B-\u065F\u0670\u0640]/g, '')].length;
+const TOPIC_HEADERS = new Map([
+  ['cf-computer-components', 'computer'],
+  ['cf-operating-systems-windows', 'windows'],
+  ['cf-internet-search', 'internet'],
+]);
 // True when the RPC/table is missing because migration 066 was not applied yet.
 const migMissing = (m) => /could not find the function|does not exist|schema cache/i.test(m || '');
 
@@ -291,10 +296,10 @@ function RoomView() {
 
   const embed = youtubeEmbed(room.video_url);
   const workshopHeader = room.slug === 'agri-eng-workshop-safety';
-  const computerHeader = room.slug === 'cf-computer-components';
-  const hero = (<header className={`room-hero${workshopHeader ? ' room-hero-workshop' : ''}${computerHeader ? ' room-hero-computer' : ''}${menuOpen ? ' menu-open' : ''}`}>
-    {computerHeader
-      ? <div className="rh-computer-art" aria-hidden="true" />
+  const topicHeader = TOPIC_HEADERS.get(room.slug);
+  const hero = (<header className={`room-hero${workshopHeader ? ' room-hero-workshop' : ''}${topicHeader ? ` room-hero-${topicHeader}` : ''}${menuOpen ? ' menu-open' : ''}`}>
+    {topicHeader
+      ? <div className="rh-topic-art" aria-hidden="true" />
       : workshopHeader
       ? <div className="rh-workshop-art" aria-hidden="true" />
       : <div className={`rh-bg${room.cover_url ? '' : ' art'}`} aria-hidden style={room.cover_url ? { backgroundImage: `url(${room.cover_url})` } : undefined} />}
