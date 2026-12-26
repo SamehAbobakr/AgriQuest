@@ -22,5 +22,6 @@ export default function FlagBox({ flag }) {
         {copied ? <><Check size={16} aria-hidden /> تم النسخ</> : <><Copy size={16} aria-hidden /> نسخ</>}
       </button>
     </div>
+    <small className="flag-note">انسخ العلم والصقه في خانة الإجابة بالمهمة ثم اضغط «تحقق» للحصول على النقاط.</small>
   </div>);
 }
