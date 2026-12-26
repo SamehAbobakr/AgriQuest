@@ -5,7 +5,7 @@ import { createAppDb, closeDb, asUser, asAnon, migrationFiles, MIGRATIONS_DIR } 
 import { seedFixture, U } from './fixture.mjs';
 
 const file = '070_workshop_technology.sql';
-const db = await createAppDb({ only: (await migrationFiles()).filter(f => f !== file && !f.startsWith('067_') && !f.startsWith('069_')) });
+const db = await createAppDb({ only: (await migrationFiles()).filter(f => f !== file && !f.startsWith('067_') && !f.startsWith('069_') && !f.startsWith('072_')) });
 try {
   await seedFixture(db);
   const sql = await readFile(path.join(MIGRATIONS_DIR, file), 'utf8');

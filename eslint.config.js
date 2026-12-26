@@ -6,7 +6,7 @@ export default [
   {
     ignores: [
       'dist/**', 'node_modules/**', 'artifacts/**', 'playwright-report/**', 'test-results/**',
-      'public/**', 'ops/**', '.wrangler/**',
+      'public/**', 'ops/**', '.wrangler/**', '.vite/**',
     ],
   },
   js.configs.recommended,

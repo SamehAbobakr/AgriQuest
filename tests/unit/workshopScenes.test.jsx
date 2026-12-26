@@ -5,6 +5,18 @@ import { WIDGETS } from '../../src/components/labs/widgets';
 const cfg = { theme: 'workshop', image_url: '/labs/workshop-inspection.webp',
   prompts: [{ id: 'raised', text: 'الذراع' }, { id: 'eyes', text: 'النظارات' }] };
 describe('workshop inspection scenes', () => {
+  it('records a point and a separate scenario decision for each photo', () => {
+    const set = vi.fn();
+    const next = { theme: 'workshop-inspection-v2', prompts: [{ id: 'wheel', title: 'عجلة', text: 'حدد العجلة',
+      image_url: '/labs/workshop-tractor-wheel.webp', alt: 'عجلة جرار', options: [{ id: 'a', text: 'أبلغ المشرف' }] }] };
+    render(<WIDGETS.hotspots.C cfg={next} val={{ decisions: { wire: 'b' } }} set={set} />);
+    const photo = screen.getByRole('button', { name: /الموقف 1/ });
+    photo.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 100 });
+    fireEvent.click(photo, { clientX: 130, clientY: 55 });
+    expect(set).toHaveBeenLastCalledWith({ wheel: { x: 65, y: 55 }, decisions: { wire: 'b' } });
+    fireEvent.click(screen.getByLabelText('أبلغ المشرف'));
+    expect(set).toHaveBeenLastCalledWith({ decisions: { wire: 'b', wheel: 'a' } });
+  });
   it('maps a selected scene point into the shared image coordinates', () => {
     const set = vi.fn();
     render(<WIDGETS.hotspots.C cfg={cfg} val={{}} set={set} />);
