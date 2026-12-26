@@ -10,6 +10,7 @@ import PageLoader from '../components/PageLoader';
 import SessionPlanner from '../components/SessionPlanner';
 import LinkedInButtons from '../components/LinkedInButtons';
 import { modulesLabel, roomsLabel, levelName } from '../lib/plural';
+import { orderModuleRooms } from '../lib/moduleRoomOrder';
 import { rememberPath } from '../lib/roomPath';
 import NotFound from '../components/NotFound';
 
@@ -113,7 +114,7 @@ export default function PathDetail() {
     if (!data) return [];
     // A published module with only draft rooms is still shown (e.g. the shared computer-fundamentals module)
     // so it keeps its position on both paths; its draft rooms stay hidden until published.
-    const mods = (data.modules || []).map((m) => ({ id: m.id, slug: m.slug, title: m.title, desc: m.description, cover: m.cover_url, upcoming: m.upcoming_rooms || 0, rooms: data.rooms.filter((r) => r.module_id === m.id) })).filter((g) => g.rooms.length > 0 || g.upcoming > 0);
+    const mods = (data.modules || []).map((m) => ({ id: m.id, slug: m.slug, title: m.title, desc: m.description, cover: m.cover_url, upcoming: m.upcoming_rooms || 0, rooms: orderModuleRooms(m.slug, data.rooms.filter((r) => r.module_id === m.id)) })).filter((g) => g.rooms.length > 0 || g.upcoming > 0);
     const ids = new Set((data.modules || []).map((m) => m.id)); const rest = data.rooms.filter((r) => !r.module_id || !ids.has(r.module_id));
     if (rest.length) mods.push({ id: OTHER, slug: `${slug}-${OTHER}`, title: mods.length ? 'غرف أخرى' : 'غرف المسار', desc: '', cover: null, upcoming: 0, rooms: rest });
     return mods;
