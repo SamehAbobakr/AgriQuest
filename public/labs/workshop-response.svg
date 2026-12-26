@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 190" role="img" aria-labelledby="title desc">
+<title id="title">تسلسل الاستجابة للخطر</title><desc id="desc">الابتعاد عن الخطر ثم إبلاغ المشرف واتباع خطة الطوارئ.</desc>
+<style>
+.panel{fill:#f8eee2;stroke:#bb926a;stroke-width:2}.icon{fill:none;stroke:#654226;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.track{stroke:#a47c56;stroke-width:3;fill:none}.pulse{fill:#a85d25;offset-path:path('M 750 95 H 450 H 150');animation:travel 5s linear infinite}@keyframes travel{from{offset-distance:0%}to{offset-distance:100%}}@media(prefers-reduced-motion:reduce){.pulse{animation:none;display:none}}
+</style>
+<rect width="900" height="190" rx="18" fill="#fffaf4"/>
+<path class="track" d="M150 95H750"/>
+<g transform="translate(75 20)"><rect class="panel" width="150" height="150" rx="18"/><g class="icon" transform="translate(35 35)"><path d="M20 75V5h54v70M20 75h60M49 25l17 15-17 15M66 40H32"/></g></g>
+<g transform="translate(375 20)"><rect class="panel" width="150" height="150" rx="18"/><g class="icon" transform="translate(35 35)"><path d="M8 35h20l38-20v60L28 55H8zM25 55l8 23h15l-6-20M77 27l9-8M79 45h12M77 64l9 8"/></g></g>
+<g transform="translate(675 20)"><rect class="panel" width="150" height="150" rx="18"/><g class="icon" transform="translate(35 35)"><path d="M16 7h55v75H16zM29 26h28M29 39h28M29 52h15M48 66l8 8 18-22"/></g></g>
+<circle class="pulse" r="6"/>
+</svg>

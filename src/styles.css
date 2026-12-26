@@ -129,7 +129,7 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(-
 .rm-card .info b{font-weight:500;font-size:1.02rem;line-height:1.35}.rm-card .info div{display:flex;align-items:center;gap:10px}
 .rm-card .side{padding:10px 12px;display:flex;align-items:flex-start}
 .rm-card.latest{border:2px solid var(--lime)}
-.rm-card .latest-tag{position:absolute;top:-25px;left:50%;transform:translateX(-50%);background:var(--lime);color:#10200a;font-size:.72rem;font-weight:600;padding:1px 14px;border-radius:6px 6px 0 0;white-space:nowrap;z-index:1}
+.rm-item>.latest-tag{align-self:center;margin-bottom:-14px;background:var(--lime);color:#10200a;font-size:.72rem;font-weight:600;padding:2px 14px;border-radius:6px 6px 0 0;text-align:center}
 .rm-card.cert{background:var(--card)}.rm-card.cert .thumb-shield{width:88px;display:grid;place-items:center;background:linear-gradient(150deg,#14391f,#0e2415);flex:none}
 .rm-card.cert .cert-thumb{display:block;width:100%;height:auto;max-height:100%;object-fit:contain;padding:6px;box-sizing:border-box}
 .rm-card.cert .pill{background:#2d3d5f}

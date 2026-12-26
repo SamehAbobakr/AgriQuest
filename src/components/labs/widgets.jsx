@@ -101,6 +101,39 @@ function Simulation({ cfg, val, set }) {
 function Hotspots({ cfg, val, set }) {
   const [act, setAct] = useState(cfg.prompts[0]?.id);
   const put = (x, y) => set({ ...val, [act]: { x: +Math.min(100, Math.max(0, x)).toFixed(2), y: +Math.min(100, Math.max(0, y)).toFixed(2) } });
+  if (cfg.theme === 'workshop') {
+    const mark = (tile, x, y) => put((tile % 2) * 50 + x * .5, Math.floor(tile / 2) * 50 + y * .5);
+    const tileKey = (e, tile) => {
+      const delta = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] }[e.key];
+      if (!delta && e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      const p = val[act];
+      const same = p && Math.min(1, Math.floor(p.x / 50)) === tile % 2 && Math.min(1, Math.floor(p.y / 50)) === Math.floor(tile / 2);
+      const x = same ? (p.x - (tile % 2) * 50) * 2 : 50;
+      const y = same ? (p.y - Math.floor(tile / 2) * 50) * 2 : 50;
+      mark(tile, Math.min(99, Math.max(1, x + (delta?.[0] || 0))), Math.min(99, Math.max(1, y + (delta?.[1] || 0))));
+    };
+    return <div>
+      <fieldset className="opts"><legend>اختر المطلوب ثم حدد موضعه في إحدى الصور</legend>
+        {cfg.prompts.map(p => <label key={p.id} className="inline"><input type="radio" name="hs" checked={act === p.id} onChange={() => setAct(p.id)} />{p.text}{val[p.id] && ' ✓'}</label>)}
+      </fieldset>
+      <div className="workshop-scenes">
+        {[0, 1, 2, 3].map(tile => <div key={tile} className="workshop-scene">
+          <span>المشهد {tile + 1}</span>
+          <div className="workshop-tile" role="application" tabIndex={0} aria-label={`الصورة ${tile + 1}، استخدم الأسهم لتحديد الموضع`}
+            style={{ backgroundImage: `url("${cfg.image_url}")`, backgroundPosition: `${(tile % 2) * 100}% ${Math.floor(tile / 2) * 100}%` }}
+            onClick={e => { const r = e.currentTarget.getBoundingClientRect(); mark(tile, (e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100); }}
+            onKeyDown={e => tileKey(e, tile)}>
+            {cfg.prompts.map((p, i) => {
+              const v = val[p.id];
+              if (!v || Math.min(1, Math.floor(v.x / 50)) !== tile % 2 || Math.min(1, Math.floor(v.y / 50)) !== Math.floor(tile / 2)) return null;
+              return <span key={p.id} className={`pin ${act === p.id ? 'on' : ''}`} style={{ left: `${(v.x - (tile % 2) * 50) * 2}%`, top: `${(v.y - Math.floor(tile / 2) * 50) * 2}%` }}>{i + 1}</span>;
+            })}
+          </div>
+        </div>)}
+      </div>
+    </div>;
+  }
   const click = (e) => { const r = e.currentTarget.getBoundingClientRect(); put(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100); };
   const key = (e) => { const p = val[act] || { x: 50, y: 50 }; const d = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
     if (d) { e.preventDefault(); put(p.x + d[0], p.y + d[1]); } };

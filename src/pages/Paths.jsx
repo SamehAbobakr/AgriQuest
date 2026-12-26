@@ -24,8 +24,8 @@ function PathCard({ p, st, user, latest }) {
     if (error) setMsg('تعذر إصدار الشهادة'); else nav(`/verify/${c.code}`);
   }
   return (<div className="rm-item">
+    {latest && <span className="latest-tag">آخر مسار انضممت إليه</span>}
     <button type="button" onClick={openPath} className={`rm-card ${latest ? 'latest' : ''} ${p.access_status === 'unavailable' ? 'off' : ''}`}>
-      {latest && <span className="latest-tag">آخر مسار انضممت إليه</span>}
       <Thumb src={p.cover_url} seed={p.slug} />
       <span className="info"><b>{levelName(p.name_ar)}</b><div><Bars level={p.difficulty} /><span className="pill">{p.access_status === 'unavailable' ? 'غير متاح مؤقتا' : 'مسار'}</span>{st.modules_total > 0 && <span className="pill">{modulesLabel(st.modules_total)}</span>}</div></span>
       <span className="side">{done ? <span className="donecheck" role="img" aria-label="مكتمل"><Check size={16} aria-hidden /></span> : user && pct > 0 ? <Ring pct={pct} /> : null}</span>
