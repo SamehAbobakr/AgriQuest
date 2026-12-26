@@ -2296,3 +2296,26 @@ html[data-theme=light] .room-rate{background:var(--bg2)}
 .nf-text{margin:0 0 24px;color:var(--tx2);max-width:52ch}
 .nf-more{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:24px 0 0;color:var(--tx2)}
 .nf-more a{font-weight:700}
+
+/* The workshop illustration belongs to the header. The room cover remains the circular thumbnail. */
+.room-hero-workshop {
+  container-type: inline-size;
+  background: linear-gradient(100deg, #1b3049 0%, #192538 42%, #172131 75%);
+}
+.rh-workshop-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: min(56%, 940px);
+  background: url('/workshop-room-header.svg') left center / contain no-repeat;
+  -webkit-mask-image: linear-gradient(to right, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 72%, transparent 100%);
+  pointer-events: none;
+}
+@container (max-width: 950px) {
+  .rh-workshop-art { width: 48%; opacity: .38; }
+}
+@container (max-width: 650px) {
+  .rh-workshop-art { width: 100%; opacity: .13; background-position: left center; }
+}

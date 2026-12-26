@@ -290,12 +290,15 @@ function RoomView() {
   const roomDone = !!joined?.completed_at;
 
   const embed = youtubeEmbed(room.video_url);
-  const hero = (<header className={`room-hero${menuOpen ? ' menu-open' : ''}`}>
-    <div className={`rh-bg${room.cover_url ? '' : ' art'}`} aria-hidden style={room.cover_url ? { backgroundImage: `url(${room.cover_url})` } : undefined} />
+  const workshopHeader = room.slug === 'agri-eng-workshop-safety';
+  const hero = (<header className={`room-hero${workshopHeader ? ' room-hero-workshop' : ''}${menuOpen ? ' menu-open' : ''}`}>
+    {workshopHeader
+      ? <div className="rh-workshop-art" aria-hidden="true" />
+      : <div className={`rh-bg${room.cover_url ? '' : ' art'}`} aria-hidden style={room.cover_url ? { backgroundImage: `url(${room.cover_url})` } : undefined} />}
     <div className="wrap rh-in">
       <Link className="rh-back" to={room.paths ? `/paths/${room.paths.slug}` : '/paths'}><ArrowRight size={16} aria-hidden /> {room.paths ? `العودة إلى مسار ${levelName(room.paths.name_ar)}` : 'العودة إلى المسارات'}</Link>
       <div className="rh-main">
-        <Thumb className="rh-cover" src={room.cover_url} seed={room.slug} />
+        <Thumb className="rh-cover" src={room.cover_url || (workshopHeader ? '/labs/workshop-zones.webp' : undefined)} seed={room.slug} />
         <div className="rh-text">
           <h1>{room.title}</h1>
           {room.description && <p>{room.description}</p>}
