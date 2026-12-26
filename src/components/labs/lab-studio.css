@@ -167,16 +167,3 @@
 @container lab (max-width: 560px) {
   .workshop-scenes { grid-template-columns: minmax(0, 1fr); }
 }
-
-.inspection-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-.inspection-card { min-width: 0; padding: 12px; background: #f7eee3; border: 1px solid #d5bda5; border-radius: 10px; }
-.inspection-card h3 { margin: 0 0 6px; color: #503622; font-size: 1rem; }
-.inspection-card p { margin: 0 0 10px; }
-.inspection-photo { position: relative; cursor: crosshair; border-radius: 6px; overflow: hidden; }
-.inspection-photo img { display: block; width: 100%; height: auto; }
-.inspection-card small { display: block; margin: 5px 0; color: #654d3a; }
-.inspection-options { border: 0; margin: 10px 0 0; padding: 0; min-width: 0; }
-.inspection-options legend { font-weight: 700; margin-bottom: 5px; }
-.inspection-options label { display: flex; align-items: baseline; gap: 8px; padding: 7px; margin: 4px 0; border: 1px solid #d5bda5; border-radius: 6px; cursor: pointer; }
-.inspection-options label:has(input:checked) { border-color: #80502d; background: #f1e1ce; }
-@container lab (max-width: 560px) { .inspection-grid { grid-template-columns: minmax(0, 1fr); } }

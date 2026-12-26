@@ -98,38 +98,9 @@ function Simulation({ cfg, val, set }) {
       return <div key={o.id} className="sim-card"><small>{o.label}</small><strong><bdi>{Number.isNaN(v) ? '—' : v.toFixed(o.decimals ?? 2)} {o.unit}</bdi></strong></div>; })}</div></div>);
 }
 
-function WorkshopInspection({ cfg, val, set }) {
-  const mark = (id, x, y) => set({ ...val, [id]: { x: +Math.max(0, Math.min(100, x)).toFixed(2), y: +Math.max(0, Math.min(100, y)).toFixed(2) } });
-  const keyMark = (e, id) => {
-    const d = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
-    if (!d && e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault();
-    const p = val[id] || { x: 50, y: 50 };
-    mark(id, p.x + (d?.[0] || 0), p.y + (d?.[1] || 0));
-  };
-  return <div>
-    <p>راجع كل موقف، وحدد الجزء المطلوب على الصورة، ثم اختر التصرف الأنسب. الصور للتعرّف على المخاطر، ولا تثبت حالة المعدة أو سلامة العمل.</p>
-    <div className="inspection-grid">{cfg.prompts.map((p, i) => <section className="inspection-card" key={p.id}>
-      <h3>الموقف {i + 1} — {p.title}</h3><p>{p.text}</p>
-      <div className="inspection-photo" tabIndex={0} role="button" aria-label={`تحديد الموضع في الموقف ${i + 1}، استخدم الأسهم ثم Enter`}
-        onClick={e => { const r = e.currentTarget.getBoundingClientRect(); mark(p.id, (e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100); }}
-        onKeyDown={e => keyMark(e, p.id)}>
-        <img src={p.image_url} alt={p.alt} draggable={false} loading="lazy" />
-        {val[p.id] && <span className="pin on" style={{ left: `${val[p.id].x}%`, top: `${val[p.id].y}%` }}>{i + 1}</span>}
-      </div>
-      <small>اضغط على الجزء المطلوب أو استخدم الأسهم ثم Enter.</small>
-      <fieldset className="inspection-options"><legend>ما التصرف الأنسب؟</legend>
-        {p.options.map(o => <label key={o.id}><input type="radio" name={`inspection-${p.id}`} checked={val.decisions?.[p.id] === o.id}
-          onChange={() => set({ ...val, decisions: { ...val.decisions, [p.id]: o.id } })} />{o.text}</label>)}
-      </fieldset>
-    </section>)}</div>
-  </div>;
-}
-
 function Hotspots({ cfg, val, set }) {
   const [act, setAct] = useState(cfg.prompts[0]?.id);
   const put = (x, y) => set({ ...val, [act]: { x: +Math.min(100, Math.max(0, x)).toFixed(2), y: +Math.min(100, Math.max(0, y)).toFixed(2) } });
-  if (cfg.theme === 'workshop-inspection-v2') return <WorkshopInspection cfg={cfg} val={val} set={set} />;
   if (cfg.theme === 'workshop') {
     const mark = (tile, x, y) => put((tile % 2) * 50 + x * .5, Math.floor(tile / 2) * 50 + y * .5);
     const tileKey = (e, tile) => {

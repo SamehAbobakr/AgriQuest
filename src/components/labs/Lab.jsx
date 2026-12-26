@@ -10,7 +10,7 @@ export default function LabConsole({ task, solved, val, set, res, busy, onSend }
   const W = WIDGETS[task.lab_type];
   if (!W) return <p className="err">نوع المختبر غير مدعوم.</p>;
   return (
-    <section className={'lab-box lab-studio' + (task.lab_type === 'pcbuild' ? ' lab-pcb' : '') + (['workshop', 'workshop-inspection-v2'].includes(task.lab_config?.theme) ? ' lab-workshop' : '')} dir="rtl" aria-label="المختبر التفاعلي">
+    <section className={'lab-box lab-studio' + (task.lab_type === 'pcbuild' ? ' lab-pcb' : '') + (task.lab_config?.theme === 'workshop' ? ' lab-workshop' : '')} dir="rtl" aria-label="المختبر التفاعلي">
       <header className="studio-header">
         <div className="studio-mark" aria-hidden="true"><FlaskConical size={22} strokeWidth={1.8} /></div>
         <div className="studio-heading">
@@ -27,8 +27,8 @@ export default function LabConsole({ task, solved, val, set, res, busy, onSend }
         <fieldset className="lab-fs" disabled={solved && !W.replayable}>
           <W.C cfg={task.lab_config} val={solved ? W.done?.(task.lab_config, val) ?? val : val} set={set} taskId={task.id} />
         </fieldset>
-        {['workshop', 'workshop-inspection-v2'].includes(task.lab_config?.theme) &&
-          <a className="workshop-credits" href="/privacy#image-sources">مصادر الصور وتراخيصها</a>}
+        {task.lab_config?.theme === 'workshop' && task.lab_config?.credit_url === '/labs/workshop-credits.html' &&
+          <a className="workshop-credits" href="/labs/workshop-credits.html" target="_blank" rel="noopener noreferrer">مصادر الصور وتراخيصها</a>}
         {task.hint && <details className="studio-hint"><summary><Lightbulb size={17} aria-hidden /> تلميح للإجابة</summary><p>{task.hint}</p></details>}
         <div className="studio-actions">
           {solved ? <span className="btn solved-btn"><Check size={16} aria-hidden /> {W.doneLabel || 'إجابة صحيحة'}</span> : <button className="btn" onClick={() => onSend(task, W.out(val))} disabled={busy || (W.canSend && !W.canSend(val))}>{busy ? 'جار التحقق…' : W.sendLabel || 'تحقق من الإجابة'}</button>}

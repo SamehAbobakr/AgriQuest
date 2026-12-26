@@ -16,7 +16,7 @@ const COLS = [
   },
   {
     title: 'الخصوصية',
-    links: [['سياسة الخصوصية', '/privacy'], ['مصادر الصور وحقوقها', '/privacy#image-sources'], ['حسابي وبياناتي', '/dashboard']],
+    links: [['سياسة الخصوصية', '/privacy'], ['مصادر الصور وحقوقها', '/privacy'], ['حسابي وبياناتي', '/dashboard']],
   },
   {
     title: 'قانوني',
