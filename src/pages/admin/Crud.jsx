@@ -22,8 +22,9 @@ export function ImageField({ value, onChange }) {
 }
 const blank = (fields, d) => Object.fromEntries(fields.map((f) => [f.key, d?.[f.key] ?? (f.type === 'checkbox' ? false : f.type === 'multi' ? [] : '')]));
 
-export default function Crud({ table, fields, pk = 'id', order = 'position', label, defaults, scope, extraLoad, extraSave, onFieldChange, noDelete, toolbar, filter, select = '*' }) {
+export default function Crud({ table, fields, pk = 'id', order = 'position', label, rowBadge, listFilters, defaults, scope, extraLoad, extraSave, onFieldChange, noDelete, toolbar, filter, select = '*' }) {
   const [rows, setRows] = useState(null); const [opts, setOpts] = useState({}); const [scopeVal, setScopeVal] = useState('');
+  const [activeFilter, setActiveFilter] = useState(() => listFilters?.[0]?.key || '');
   const [form, setForm] = useState(null); const [editing, setEditing] = useState(null); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
   const [pubBusy, setPubBusy] = useState(null);
   const hasPublished = fields.some((f) => f.key === 'published' && !f.virtual);
@@ -112,17 +113,32 @@ export default function Crud({ table, fields, pk = 'id', order = 'position', lab
       default: return <input {...c} type={f.type === 'number' ? 'number' : 'text'} step={f.type === 'number' ? 'any' : undefined} pattern={f.pattern} dir={f.ltr ? 'ltr' : undefined} value={v ?? ''} onChange={on} />;
     }
   }
+  const activeFilterObj = listFilters?.find((x) => x.key === activeFilter);
+  const shownRows = rows && activeFilterObj?.match ? rows.filter(activeFilterObj.match) : rows;
   return (<section>
     <div className="row">
       {scope && <label className="inline">{scope.label}<select value={scopeVal} onChange={(e) => setScopeVal(e.target.value)}>{(opts[scope.key] || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>}
       <span className="grow" />{toolbar}
       <button className="btn" onClick={() => open(null)} disabled={scope && !scopeVal}>إضافة</button>
     </div>
+    {listFilters?.length > 0 && rows && (
+      <div className="crud-filters" role="tablist" aria-label="تصفية القائمة">
+        {listFilters.map((lf) => {
+          const cnt = lf.match ? rows.filter(lf.match).length : rows.length;
+          const on = activeFilter === lf.key;
+          return (
+            <button key={lf.key} type="button" role="tab" aria-selected={on} className={`crud-filter${on ? ' on' : ''}`} onClick={() => setActiveFilter(lf.key)}>
+              <span>{lf.label}</span><bdi className="chip">{cnt}</bdi>
+            </button>
+          );
+        })}
+      </div>
+    )}
     {msg && !form && <p className="err" role="alert">{msg}</p>}
     {rows === null && <PageLoader compact text="جار التحميل…" />}
-    {rows?.length === 0 && <p className="muted">لا توجد عناصر بعد. اضغط «إضافة» للبدء.</p>}
-    <ul className="list">{rows?.map((r) => (<li key={r[pk]} className="card row">
-      <span>{label(r)}</span>
+    {shownRows?.length === 0 && <p className="muted">{rows?.length ? 'لا توجد عناصر مطابقة لهذه التصفية.' : 'لا توجد عناصر بعد. اضغط «إضافة» للبدء.'}</p>}
+    <ul className="list">{shownRows?.map((r) => (<li key={r[pk]} className="card row">
+      <span className="crud-row-label">{label(r)}{rowBadge && rowBadge(r)}</span>
       <span className="acts">
         {hasPublished && <button type="button" className="btn ghost pub-toggle" disabled={pubBusy === r[pk]} onClick={() => togglePublished(r)} title={`${r.published ? 'إلغاء نشر' : 'نشر'}: ${label(r)}`}>{pubBusy === r[pk] ? 'جارٍ…' : r.published ? 'إلغاء النشر' : 'نشر'}</button>}
         <button type="button" className="btn ghost" onClick={() => open(r)}>تعديل</button>

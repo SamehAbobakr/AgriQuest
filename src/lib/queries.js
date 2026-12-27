@@ -14,7 +14,7 @@ export const TTL = {
 };
 
 // Columns of the published-room catalogue shared by the landing page rooms tab and the dashboard.
-const ROOM_CATALOG_COLS = 'id,slug,title,description,cover_url,difficulty,est_minutes,path_id,position,created_at,published';
+const ROOM_CATALOG_COLS = 'id,slug,title,description,cover_url,difficulty,est_minutes,path_id,module_id,domain_id,domains(id,name_ar,slug),position,created_at,published';
 // Publication is inherited down the catalogue tree: a path is public only when its specialization and
 // that specialization's domain are published too. Admin reads bypass RLS, so filter explicitly as well.
 const PATH_PARENT_COLS = 'specializations(id,published,domain_id,domains(id,published))';

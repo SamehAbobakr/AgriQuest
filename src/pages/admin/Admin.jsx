@@ -101,7 +101,18 @@ const SECTIONS = {
     fields: [{ key: 'path_id', label: 'المسار', type: 'select', required: true, optionsFrom: { table: 'paths', select: PATH_SEL, label: pathFull, order: 'name_ar' } }, slug,
       { key: 'title', label: 'عنوان الموديول', required: true }, { key: 'description', label: 'الوصف', type: 'textarea', help: 'سطر أو سطران يظهران تحت العنوان في صفحة المسار' },
       { key: 'cover_url', label: 'الغلاف (اختياري)', type: 'image' }, pos, { key: 'published', label: 'منشور', type: 'checkbox' }] },
-  rooms: { title: 'الغرف', table: 'rooms', label: (r) => `${r.title}${r.published ? '' : ' (مسودة)'}`,
+  rooms: { title: 'الغرف', table: 'rooms', select: '*,paths(name_ar),domains(name_ar)',
+    label: (r) => `${r.title}${r.published ? '' : ' (مسودة)'}`,
+    rowBadge: (r) => {
+      const standalone = !r.path_id && !r.module_id;
+      if (standalone) return <span className="crud-badge standalone">{r.domains?.name_ar ? `مستقلة · ${r.domains.name_ar}` : 'غرفة مستقلة'}</span>;
+      return <span className="crud-badge">{r.paths?.name_ar ? `مسار · ${r.paths.name_ar}` : 'ضمن مسار'}</span>;
+    },
+    listFilters: [
+      { key: 'all', label: 'الكل' },
+      { key: 'path', label: 'تابعة لمسارات', match: (r) => !!(r.path_id || r.module_id) },
+      { key: 'standalone', label: 'غرف مستقلة', match: (r) => !r.path_id && !r.module_id },
+    ],
     defaults: { difficulty: 'easy', est_minutes: 30, completion_points: 20, position: 0, published: false, access_status: 'open' },
     onFieldChange: (k, v, f) => (k === 'difficulty' && (f.completion_points === '' || Number(f.completion_points) === REC[f.difficulty]) ? { completion_points: REC[v] } : null),
     extraLoad: async (r) => { const { data } = await supabase.from('room_prereqs').select('requires_room_id').eq('room_id', r.id); return { prereqs: (data || []).map((x) => x.requires_room_id) }; },
@@ -109,8 +120,9 @@ const SECTIONS = {
       await supabase.from('room_prereqs').delete().eq('room_id', r.id);
       if (v.prereqs.length) { const { error } = await supabase.from('room_prereqs').insert(v.prereqs.map((id) => ({ room_id: r.id, requires_room_id: id }))); if (error) throw error; }
     },
-    fields: [{ key: 'module_id', label: 'الموديول', type: 'select', optionsFrom: { table: 'modules', label: 'title' }, help: 'اختر الموديول فيضبط المسار تلقائيا. الغرفة بدون موديول تظهر تحت «غرف أخرى».' },
-      { key: 'path_id', label: 'المسار', type: 'select', optionsFrom: { table: 'paths', select: PATH_SEL, label: pathFull, order: 'name_ar' } }, slug, { key: 'title', label: 'العنوان', required: true },
+    fields: [{ key: 'domain_id', label: 'المجال الرئيسي (للغرف المستقلة)', type: 'select', optionsFrom: { table: 'domains', label: (r) => `${r.name_ar}${DRAFT(r)}`, order: 'position' }, help: 'اختر المجال (مثل الهندسة الزراعية) إذا كانت الغرفة مستقلة وغير مرتبطة بمسار معين.' },
+      { key: 'module_id', label: 'الموديول (اختياري)', type: 'select', optionsFrom: { table: 'modules', label: 'title' }, help: 'اختر الموديول فيضبط المسار تلقائيا. اتركه فارغا للغرف المستقلة.' },
+      { key: 'path_id', label: 'المسار (اختياري)', type: 'select', optionsFrom: { table: 'paths', select: PATH_SEL, label: pathFull, order: 'name_ar' }, help: 'اترك «الموديول» و«المسار» فارغين لجعل الغرفة مستقلة تحت المجال المحدد أعلاه.' }, slug, { key: 'title', label: 'العنوان', required: true },
       { key: 'description', label: 'الوصف', type: 'textarea' }, { key: 'cover_url', label: 'الغلاف', type: 'image' },
       { key: 'video_url', label: 'فيديو يوتيوب (اختياري)', ltr: true, help: 'الصق رابط الفيديو (watch / youtu.be / shorts). يظهر في بطاقة «فيديو» أعلى المهام.' },
       { key: 'video_title', label: 'عنوان الفيديو (اختياري)', help: 'إن ترك فارغا يستخدم عنوان الغرفة' },

@@ -2299,6 +2299,20 @@ html[data-theme=light] .room-rate{background:var(--bg2)}
 .nf-more{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:24px 0 0;color:var(--tx2)}
 .nf-more a{font-weight:700}
 
+/* Standalone rooms & admin room filters */
+.crud-filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.crud-filter{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx2);font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.crud-filter:hover{border-color:var(--lime);color:var(--tx)}
+.crud-filter.on{background:var(--lime);border-color:var(--lime);color:#10200a}
+.crud-filter.on .chip{background:rgba(0,0,0,.12);color:#10200a}
+.crud-row-label{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}
+.crud-badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:.76rem;font-weight:600;background:var(--elev);color:var(--tx2);border:1px solid var(--bd)}
+.crud-badge.standalone{background:rgba(163,234,42,.12);color:var(--lime2);border-color:var(--ok)}
+.rooms-filter-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.rooms-domain-select{min-width:190px;max-width:100%}
+.room-type-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:.74rem;font-weight:700;background:rgba(163,234,42,.14);color:var(--lime2);border:1px solid var(--ok)}
+.standalone-tag{background:rgba(163,234,42,.16);color:var(--lime2);border:1px solid var(--ok)}
+
 /* The workshop illustration belongs to the header. The room cover remains the circular thumbnail. */
 .room-hero-workshop {
   container-type: inline-size;

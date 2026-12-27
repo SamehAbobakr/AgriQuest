@@ -110,7 +110,7 @@ function RoomView() {
     const seq = ++loadSeq.current;
     // 1) Room + its tasks (embedded, filtered by RLS to the published room) in one round trip.
     const { data: r } = await supabase.from('rooms')
-      .select('*, tasks(id,position,title,body,kind,points,hint,image_url,links,lab_type,lab_config,main_answer,answer_case)')
+      .select('*, domains(id,name_ar,slug), tasks(id,position,title,body,kind,points,hint,image_url,links,lab_type,lab_config,main_answer,answer_case)')
       .eq('slug', slug).maybeSingle();
     if (seq !== loadSeq.current) return;
     if (!r) { setRoom(false); return; }
@@ -305,13 +305,13 @@ function RoomView() {
       ? <div className="rh-workshop-art" aria-hidden="true" />
       : <div className={`rh-bg${room.cover_url ? '' : ' art'}`} aria-hidden style={room.cover_url ? { backgroundImage: `url(${room.cover_url})` } : undefined} />}
     <div className="wrap rh-in">
-      <Link className="rh-back" to={room.paths ? `/paths/${room.paths.slug}` : '/paths'}><ArrowRight size={16} aria-hidden /> {room.paths ? `العودة إلى مسار ${levelName(room.paths.name_ar)}` : 'العودة إلى المسارات'}</Link>
+      <Link className="rh-back" to={room.paths ? `/paths/${room.paths.slug}` : '/learn?tab=rooms'}><ArrowRight size={16} aria-hidden /> {room.paths ? `العودة إلى مسار ${levelName(room.paths.name_ar)}` : 'العودة إلى الغرف'}</Link>
       <div className="rh-main">
         <Thumb className="rh-cover" src={room.cover_url || (workshopHeader ? '/labs/workshop-zones.webp' : undefined)} seed={room.slug} />
         <div className="rh-text">
           <h1>{room.title}</h1>
           {room.description && <p>{room.description}</p>}
-          <span className="meta"><Bars level={room.difficulty} /><span className={`tag ${room.difficulty}`}>{DIFFICULTY[room.difficulty]}</span><span><Clock size={14} aria-hidden /> {fmtMinutes(room.est_minutes)}</span>{tasks.length > 0 && <span><FlaskConical size={14} aria-hidden /> <bdi>{tasks.length}</bdi> مهمة</span>}</span>
+          <span className="meta"><Bars level={room.difficulty} /><span className={`tag ${room.difficulty}`}>{DIFFICULTY[room.difficulty]}</span>{!room.paths && !room.module_id && <span className="tag standalone-tag">{room.domains?.name_ar ? `غرفة مستقلة · ${room.domains.name_ar}` : 'غرفة مستقلة'}</span>}<span><Clock size={14} aria-hidden /> {fmtMinutes(room.est_minutes)}</span>{tasks.length > 0 && <span><FlaskConical size={14} aria-hidden /> <bdi>{tasks.length}</bdi> مهمة</span>}</span>
           <div className="rh-actions">
             {!user && <Link className="btn ghost" to="/login" state={{ from: `/rooms/${slug}` }}><Bookmark size={16} aria-hidden /> حفظ الغرفة</Link>}
             {user && <button type="button" className={`btn ghost ${saved ? 'saved' : ''}`} aria-pressed={saved} disabled={saveBusy} onClick={toggleSave}><Bookmark size={16} aria-hidden fill={saved ? 'currentColor' : 'none'} /> {saved ? 'تم الحفظ' : 'حفظ الغرفة'}</button>}
