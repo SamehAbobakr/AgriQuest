@@ -2780,3 +2780,18 @@ html:not([data-theme=light]) .pane-content .task{background:#212c42;border:0}
 .pane-content .task .task-h-row.near .task-share-btn,.pane-content .task .task-h-row .task-share-btn:focus-visible,.pane-content .task.share-on .task-h-row .task-share-btn{width:40px;opacity:1;pointer-events:auto}
 .pane-content .task .task-h-row .task-share-btn:hover{overflow:visible}
 @media (hover:none){.pane-content .task .task-h-row .task-share-btn{width:36px;opacity:1;pointer-events:auto}.pane-content .task .task-h-row .task-share-wrap{margin-inline-end:5px}}
+
+/* المستوى: الاسم يظهر عند المرور على الأعمدة، ودائما على التلفون */
+.room-hero .lvl{display:inline-flex;align-items:center;gap:8px;cursor:default;font-weight:500}
+.room-hero .lvl.easy{color:#a3ea2a}.room-hero .lvl.medium{color:#f0b23c}.room-hero .lvl.hard{color:#ff8a3d}.room-hero .lvl.insane{color:#ff5861}
+.room-hero .lvl-name{display:none}
+.room-hero .lvl:hover .lvl-name,.room-hero .lvl:focus .lvl-name{display:inline}
+@media (max-width:900px),(hover:none){.room-hero .lvl-name{display:inline}}
+/* قائمة الخيارات زي TryHackMe */
+.room-hero .room-opts .btn[aria-expanded=true]{background:#eceef4;border-color:#eceef4;color:#151c2b}
+.room-hero .room-opts-menu{background:#212c42;border:0;border-radius:4px;padding:8px 0;min-width:190px;margin-top:0}
+.room-hero .room-opts-menu .room-opts-item{display:flex;align-items:center;gap:12px;width:100%;padding:9px 24px;border:0;border-radius:0;background:transparent;color:#fff;font:inherit;font-size:1rem;text-align:start;cursor:pointer}
+.room-hero .room-opts-menu .room-opts-item:hover{background:rgba(255,255,255,.07)}
+.room-hero .room-opts-menu .room-opts-item.danger{color:#ff5861}
+.room-info{margin:0;padding:4px 24px 8px;color:#a9b4c9;font-size:.88rem}
+.room-info div{display:flex;justify-content:space-between;gap:16px}.room-info dd{margin:0;color:#fff}

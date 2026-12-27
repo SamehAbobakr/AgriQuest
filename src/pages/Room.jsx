@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AppWindow, ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, Facebook, FlaskConical, Info, Lightbulb, Link2, Linkedin, Lock, Maximize2, Minimize2, Minus, RotateCcw, Settings, ThumbsUp, Sprout, Trophy, Twitter, Video, X } from 'lucide-react';
-import { supabase, DIFFICULTY, fmtMinutes } from '../lib/supabase';
+import { AppWindow, ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, Facebook, FlaskConical, Info, Lightbulb, Link2, Linkedin, Lock, LogOut, Maximize2, Minimize2, Minus, RotateCcw, Settings, ThumbsUp, Sprout, Trophy, Twitter, Video, X } from 'lucide-react';
+import { supabase, DIFFICULTY } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { invalidateLeaderboard } from '../lib/queries';
 import { trackEvent } from '../lib/analytics';
@@ -102,6 +102,7 @@ function RoomView() {
   const loadSeq = useRef(0); const dragCleanup = useRef(null);
   const [mine, setMine] = useState({}); const [saved, setSaved] = useState(false); const [saveBusy, setSaveBusy] = useState(false);
   const [liked, setLiked] = useState(false); const [likes, setLikes] = useState(0); const [likeBusy, setLikeBusy] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false); const [leaveArmed, setLeaveArmed] = useState(false);
   const [qs, setQs] = useState({}); const [qdone, setQdone] = useState({}); const [qans, setQans] = useState({}); const [qfb, setQfb] = useState({}); const [qbusy, setQbusy] = useState(null);
   const [hintOn, setHintOn] = useState({});
   const [rating, setRating] = useState(null); const [ratePick, setRatePick] = useState(null); const [rateBusy, setRateBusy] = useState(false); const [rateMsg, setRateMsg] = useState(null);
@@ -281,6 +282,12 @@ function RoomView() {
     setLikeBusy(false);
     if (error && error.code !== '23505') { setLiked(was); setLikes((c) => c + (was ? 1 : -1)); setErr('تعذر تسجيل الإعجاب'); }
   }
+  async function leaveRoom() {
+    setErr('');
+    const { error } = await supabase.rpc('leave_room', { p_room: room.id });
+    if (error) { setErr('تعذرت مغادرة الغرفة'); return; }
+    setMenuOpen(false); setLeaveArmed(false); setLabOpen(false); setJoined(null);
+  }
   async function toggleSave() {
     setErr(''); const was = saved; setSaved(!was); setSaveBusy(true);
     const { error } = was ? await supabase.from('saved_rooms').delete().eq('room_id', room.id) : await supabase.from('saved_rooms').insert({ room_id: room.id });
@@ -351,7 +358,7 @@ function RoomView() {
         <div className="rh-text">
           <h1>{room.title}</h1>
           {room.description && <p>{room.description}</p>}
-          <span className="meta"><Bars level={room.difficulty} /><span className={`tag ${room.difficulty}`}>{DIFFICULTY[room.difficulty]}</span>{!room.paths && !room.module_id && <span className="tag standalone-tag">{room.domains?.name_ar ? `غرفة مستقلة · ${room.domains.name_ar}` : 'غرفة مستقلة'}</span>}<span><Clock size={14} aria-hidden /> {fmtMinutes(room.est_minutes)}</span></span>
+          <span className="meta"><span className={`lvl ${room.difficulty}`} tabIndex={0}><Bars level={room.difficulty} /><span className="lvl-name">{DIFFICULTY[room.difficulty]}</span></span>{!room.paths && !room.module_id && <span className="tag standalone-tag">{room.domains?.name_ar ? `غرفة مستقلة · ${room.domains.name_ar}` : 'غرفة مستقلة'}</span>}<span><Clock size={17} aria-hidden /> <bdi dir="ltr">{room.est_minutes} min</bdi></span></span>
           </div>
           <div className="rh-actions">
             {!user && <Link className="btn ghost" to="/login" state={{ from: `/rooms/${slug}` }}><Bookmark size={16} aria-hidden /> حفظ الغرفة</Link>}
@@ -361,12 +368,23 @@ function RoomView() {
               : <Link className="btn ghost" to="/login" state={{ from: `/rooms/${slug}` }}><ThumbsUp size={14} aria-hidden /> <bdi>{likes}</bdi> إعجاب</Link>}
             {user && joined && (
               <div className="room-opts" ref={optsRef}>
-                <button type="button" className="btn ghost" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => { setMenuOpen((o) => !o); setResetArmed(false); }}>
+                <button type="button" className="btn ghost" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => { setMenuOpen((o) => !o); setResetArmed(false); setInfoOpen(false); setLeaveArmed(false); }}>
                   <Settings size={16} aria-hidden /> الخيارات <ChevronDown size={16} aria-hidden />
                 </button>
                 {menuOpen && (
                   <div className="room-opts-menu" role="menu" aria-label="خيارات الغرفة">
-                    {!resetArmed ? (
+                    <button type="button" role="menuitem" className="room-opts-item" aria-expanded={infoOpen} onClick={() => setInfoOpen((o) => !o)}>
+                    <Info size={18} aria-hidden /> معلومات الغرفة
+                  </button>
+                  {infoOpen && (<dl className="room-info">
+                    <div><dt>المستوى</dt><dd>{DIFFICULTY[room.difficulty]}</dd></div>
+                    <div><dt>الوقت</dt><dd><bdi dir="ltr">{room.est_minutes} min</bdi></dd></div>
+                    <div><dt>المهام</dt><dd>{tasks.length}</dd></div>
+                  </dl>)}
+                  <button type="button" role="menuitem" className="room-opts-item danger" onClick={() => (leaveArmed ? leaveRoom() : setLeaveArmed(true))}>
+                    <LogOut size={18} aria-hidden /> {leaveArmed ? 'اضغط للتأكيد' : 'مغادرة الغرفة'}
+                  </button>
+                  {!resetArmed ? (
                       <button type="button" role="menuitem" className="room-opts-item danger" onClick={() => setResetArmed(true)}>
                         <RotateCcw size={16} aria-hidden /> إعادة ضبط التقدم
                       </button>
