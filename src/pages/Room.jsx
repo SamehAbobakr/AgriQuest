@@ -474,7 +474,9 @@ function RoomView() {
           const windowsPractice = isWindowsRoom(room) && i === 2;
           const isFlag = windowsPractice || t.kind !== 'question';
           return (<article key={t.id} id={`task-${i + 1}`} className={`task ${ok ? 'done' : ''}${shareOpen === t.id ? ' share-on' : ''}`}>
-            <div className="task-h-row">
+            <div className="task-h-row"
+              onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); const fromEnd = getComputedStyle(e.currentTarget).direction === 'rtl' ? e.clientX - r.left : r.right - e.clientX; e.currentTarget.classList.toggle('near', fromEnd < 180); }}
+              onMouseLeave={(e) => e.currentTarget.classList.remove('near')}>
               <button type="button" className="task-h" aria-expanded={isOpen} onClick={() => openTask(t)}>
                 <span className="tn">المهمة <bdi>{i + 1}</bdi></span>
                 <span className="dot" aria-label={ok ? 'مكتملة' : 'غير مكتملة'}>{ok && <Check size={12} strokeWidth={3} aria-hidden />}</span>

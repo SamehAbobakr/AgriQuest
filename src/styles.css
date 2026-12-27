@@ -2772,3 +2772,11 @@ html:not([data-theme=light]) .pane-content .task{background:#212c42;border:0}
 .pane-content .task .task-h-acts{padding-inline-start:6px}
 .task-h-acts:hover .task-share-wrap,.task-h-acts:focus-within .task-share-wrap,.task.share-on .task-share-wrap{margin-inline-end:5px}
 @media (hover:none){.task-share-wrap{margin-inline-end:5px}.pane-content .task .task-h-acts{padding-inline-start:0}}
+
+/* المشاركة تظهر لما الماوس يقرب (180px من السهم) ومتركبش على السهم */
+.pane-content .task .task-h-row .task-share-btn{width:0;overflow:hidden;opacity:0;pointer-events:none}
+.pane-content .task .task-h-row .task-share-wrap{margin-inline-end:0}
+.pane-content .task .task-h-row.near .task-share-wrap,.pane-content .task.share-on .task-h-row .task-share-wrap{margin-inline-end:5px}
+.pane-content .task .task-h-row.near .task-share-btn,.pane-content .task .task-h-row .task-share-btn:focus-visible,.pane-content .task.share-on .task-h-row .task-share-btn{width:40px;opacity:1;pointer-events:auto}
+.pane-content .task .task-h-row .task-share-btn:hover{overflow:visible}
+@media (hover:none){.pane-content .task .task-h-row .task-share-btn{width:36px;opacity:1;pointer-events:auto}.pane-content .task .task-h-row .task-share-wrap{margin-inline-end:5px}}
