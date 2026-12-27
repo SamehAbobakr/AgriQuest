@@ -2795,3 +2795,22 @@ html:not([data-theme=light]) .pane-content .task{background:#212c42;border:0}
 .room-hero .room-opts-menu .room-opts-item.danger{color:#ff5861}
 .room-info{margin:0;padding:4px 24px 8px;color:#a9b4c9;font-size:.88rem}
 .room-info div{display:flex;justify-content:space-between;gap:16px}.room-info dd{margin:0;color:#fff}
+
+/* قائمة الخيارات بعرض الزر */
+.room-hero .room-opts{position:relative}
+.room-hero .room-opts>.btn{min-width:190px;justify-content:center}
+.room-hero .room-opts-menu{inset-inline:0;width:100%;min-width:0;box-sizing:border-box;top:100%}
+.room-hero .room-opts-menu .room-opts-item{padding:9px 16px;gap:10px;font-size:.93rem;white-space:nowrap}
+/* نافذة معلومات الغرفة */
+.ri-modal{width:min(595px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:0;border:0;border-radius:5px;background:#1c2538;color:#fff}
+.ri-modal::backdrop{background:rgba(0,0,0,.55)}
+.ri-box{padding:26px 32px 24px}
+.ri-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:26px}
+.ri-head h2{margin:0;font-size:1.45rem;font-weight:500}
+.ri-x{background:none;border:0;color:#fff;cursor:pointer;padding:4px}
+.ri-box h3{font-size:1rem;margin:22px 0 14px}.ri-box p{margin:0;line-height:1.7}
+.ri-by{display:flex;align-items:center;gap:10px;color:#719cf9}
+.ri-av{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2c3650;color:#a3ea2a}
+.ri-foot{display:flex;justify-content:flex-end;border-top:1px solid #3e475a;margin-top:26px;padding-top:20px}
+.ri-close{height:40px;padding:0 20px;border:1px solid #3e475a;border-radius:5px;background:transparent;color:#fff;font:inherit;cursor:pointer}
+.ri-close:hover{background:rgba(255,255,255,.07)}

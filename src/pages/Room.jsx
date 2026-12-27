@@ -373,14 +373,9 @@ function RoomView() {
                 </button>
                 {menuOpen && (
                   <div className="room-opts-menu" role="menu" aria-label="خيارات الغرفة">
-                    <button type="button" role="menuitem" className="room-opts-item" aria-expanded={infoOpen} onClick={() => setInfoOpen((o) => !o)}>
+                    <button type="button" role="menuitem" className="room-opts-item" aria-haspopup="dialog" onClick={() => { setMenuOpen(false); setInfoOpen(true); }}>
                     <Info size={18} aria-hidden /> معلومات الغرفة
                   </button>
-                  {infoOpen && (<dl className="room-info">
-                    <div><dt>المستوى</dt><dd>{DIFFICULTY[room.difficulty]}</dd></div>
-                    <div><dt>الوقت</dt><dd><bdi dir="ltr">{room.est_minutes} min</bdi></dd></div>
-                    <div><dt>المهام</dt><dd>{tasks.length}</dd></div>
-                  </dl>)}
                   <button type="button" role="menuitem" className="room-opts-item danger" onClick={() => (leaveArmed ? leaveRoom() : setLeaveArmed(true))}>
                     <LogOut size={18} aria-hidden /> {leaveArmed ? 'اضغط للتأكيد' : 'مغادرة الغرفة'}
                   </button>
@@ -419,6 +414,19 @@ function RoomView() {
   </section>);
 
   return (<>
+    {infoOpen && (
+      <dialog className="ri-modal" aria-labelledby="ri-title" ref={(d) => { if (d && !d.open) d.showModal(); }} onClose={() => setInfoOpen(false)} onClick={(e) => { if (e.target === e.currentTarget) setInfoOpen(false); }}>
+        <div className="ri-box">
+          <div className="ri-head"><h2 id="ri-title">معلومات غرفة {room.title}</h2><button type="button" className="ri-x" aria-label="إغلاق" onClick={() => setInfoOpen(false)}><X size={24} aria-hidden /></button></div>
+          <h3>نوع الغرفة</h3>
+          <p>غرفة مجانية. يمكن لأي طالب الانضمام إليها وحل مهامها.</p>
+          <h3>أنشأها:</h3>
+          <p className="ri-by"><span className="ri-av"><Sprout size={15} aria-hidden /></span><bdi>AgriQuest</bdi></p>
+          {room.created_at && (<><h3>تاريخ الإنشاء</h3><p>منذ {Math.max(0, Math.floor((Date.now() - new Date(room.created_at).getTime()) / 86400000))} يوم</p></>)}
+          <div className="ri-foot"><button type="button" className="ri-close" onClick={() => setInfoOpen(false)}>إغلاق</button></div>
+        </div>
+      </dialog>
+    )}
     <div className={`room-layout${labOpen ? ' lab-pinned' : ''}`} style={{ '--s': `${split}%` }}>
     {hero}
     <div className={`split ${labOpen ? 'lab-on' : 'solo'}`} ref={box}>
