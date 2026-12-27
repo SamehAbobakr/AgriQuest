@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { clearCache } from '../lib/dataCache';
+import { identifyUser, trackEvent } from '../lib/analytics';
 
 const Ctx = createContext(null);
 export const useAuth = () => useContext(Ctx);
@@ -42,6 +43,7 @@ export function AuthProvider({ children }) {
     const uid = u?.id ?? null;
     if (uid === uidRef.current) return; // token refresh / duplicate INITIAL_SESSION: profile is already loaded
     uidRef.current = uid;
+    identifyUser(u);
     loadProfile(u);
   }, [loadProfile]);
 
@@ -62,6 +64,7 @@ export function AuthProvider({ children }) {
   }, [applySession]);
 
   const signOut = useCallback(async () => {
+    trackEvent('logout');
     clearCache(); // drop any cached leaderboard rows for this user before the session ends
     await supabase.auth.signOut();
   }, []);

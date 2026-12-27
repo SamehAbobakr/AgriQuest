@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Check, Layers } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { getRoadmapPaths, getDomains, getSpecializations } from '../lib/queries';
+import { trackEvent } from '../lib/analytics';
 import { useAuth } from '../context/AuthContext';
 import { Bars, Ring, Shield, Thumb } from '../components/ui';
 import { BrowseToolbar, LearnCard, normAr } from '../components/LearnCards';
@@ -21,7 +22,8 @@ function PathCard({ p, st, user, latest }) {
     if (!user) return nav('/login', { state: { from: '/paths' } });
     if (!done) return setMsg('أكمل كل غرف المسار أولا للحصول على الشهادة');
     setBusy(true); const { data: c, error } = await supabase.rpc('issue_certificate', { p_path: p.id }); setBusy(false);
-    if (error) setMsg('تعذر إصدار الشهادة'); else nav(`/verify/${c.code}`);
+    if (error) setMsg('تعذر إصدار الشهادة');
+    else { trackEvent('certificate_issue', { path: p.slug }); nav(`/verify/${c.code}`); }
   }
   return (<div className="rm-item">
     {latest && <span className="latest-tag">آخر مسار انضممت إليه</span>}

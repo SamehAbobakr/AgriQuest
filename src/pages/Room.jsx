@@ -4,6 +4,7 @@ import { AppWindow, ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, 
 import { supabase, DIFFICULTY, fmtMinutes } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { invalidateLeaderboard } from '../lib/queries';
+import { trackEvent } from '../lib/analytics';
 import lazyRetry from '../lib/lazyRetry';
 import PageLoader from '../components/PageLoader';
 const LabConsole = lazyRetry(() => import('../components/labs/Lab'));
@@ -172,7 +173,8 @@ function RoomView() {
 
   async function join() {
     setErr(''); const { error } = await supabase.rpc('join_room', { p_room: room.id });
-    if (error) setErr(error.message.includes('prerequisites') ? 'أكمل الغرف المطلوبة أولا' : error.message.includes('temporarily') ? 'الغرفة غير متاحة مؤقتا' : 'تعذر الانضمام'); else load();
+    if (error) setErr(error.message.includes('prerequisites') ? 'أكمل الغرف المطلوبة أولا' : error.message.includes('temporarily') ? 'الغرفة غير متاحة مؤقتا' : 'تعذر الانضمام');
+    else { trackEvent('room_join', { room: room.slug }); load(); }
   }
   const verdict = (data) => {
     if (data.flag) return 'إجابة صحيحة! ظهر لك العلم';
@@ -185,7 +187,10 @@ function RoomView() {
     const { data, error } = await supabase.rpc('submit_answer', { p_task: t.id, p_answer: ans[t.id] || '' });
     if (error) return setFb((s) => ({ ...s, [t.id]: { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } }));
     setFb((s) => ({ ...s, [t.id]: { ok: data.correct, text: verdict(data) } }));
-    if (data.correct) { setMine((o) => ({ ...o, [t.id]: (ans[t.id] || '').trim() })); invalidateLeaderboard(); }
+    if (data.correct) {
+      if (data.room_completed) trackEvent('room_complete', { room: room.slug });
+      setMine((o) => ({ ...o, [t.id]: (ans[t.id] || '').trim() })); invalidateLeaderboard();
+    }
     await load(); refreshProfile();
   }
   async function submitQuestion(t, q) {
@@ -214,7 +219,14 @@ function RoomView() {
     const said = (d) => (t.lab_type === 'pathfinder' ? verdict(d).replace('إجابة صحيحة', 'تم تسجيل نتيجتك') : verdict(d));
     const r = error ? { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } : { ok: data.correct, text: said(data), explanation: data.explanation, flag: data.flag, ...(data?.details ? { details: data.details } : {}) };
     setLabRes((s) => ({ ...s, [t.id]: r })); setBusy(null);
-    if (!error) { if (data?.correct) invalidateLeaderboard(); await load(); refreshProfile(); }
+    if (!error) {
+      if (data?.correct) {
+        trackEvent('lab_complete', { room: room.slug, lab_type: t.lab_type });
+        if (data.room_completed) trackEvent('room_complete', { room: room.slug });
+        invalidateLeaderboard();
+      }
+      await load(); refreshProfile();
+    }
   }
   function isPracticeTask(t) { return isWindowsRoom(room) && tasks[2]?.id === t?.id; }
   function openTask(t) { setOpen(open === t.id ? null : t.id); }

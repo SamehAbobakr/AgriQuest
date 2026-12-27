@@ -468,6 +468,9 @@
 }
 .wsl-thumb {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-width: 0;
   gap: 5px;
   padding: 5px;
   border: 1px solid var(--ws-line);
@@ -489,6 +492,8 @@
 }
 .wsl-thumb-pic {
   position: relative;
+  width: 100%;
+  min-width: 0;
   aspect-ratio: 3 / 2;
   border-radius: 6px;
   overflow: hidden;
@@ -525,6 +530,7 @@
   padding-inline: 2px;
 }
 .wsl-thumb-meta b {
+  min-width: 0;
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -879,6 +885,12 @@
     height: 24px;
     font-size: 0.72rem;
   }
+}
+/* الموبايل: صورتين في الصف واسم المشهد كامل */
+@container (max-width: 440px) {
+  .wsl-thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wsl-thumb-meta { font-size: 0.74rem; text-align: center; }
+  .wsl-thumb-meta b { white-space: normal; }
 }
 @container lab (max-width: 560px) {
   .lab-studio.lab-wslab .studio-body {

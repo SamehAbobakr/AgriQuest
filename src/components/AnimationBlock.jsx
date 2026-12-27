@@ -9,13 +9,13 @@ export default function AnimationBlock({ data }) {
   const srcDoc = useMemo(() => buildAnimationDoc(normalizeAnimation(data)), [data]);
   const image = useMemo(() => buildAnimationImage(data, run), [data, run]);
   const frame = useRef(null);
-  const [height, setHeight] = useState(220);
+  const [height, setHeight] = useState(200);
   // الـ iframe يرسل ارتفاع محتواه، فيكبر المربع على قده
   useEffect(() => {
     const onMessage = (e) => {
       const h = e.data?.agriHeight;
       if (e.source !== frame.current?.contentWindow || !Number.isFinite(h)) return;
-      setHeight(Math.min(Math.max(h, 180), 640));
+      setHeight(Math.min(Math.max(h, 120), 1600));
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);

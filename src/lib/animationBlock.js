@@ -92,30 +92,104 @@ export function buildAnimationDoc(value) {
 <style>
 :root{color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
-html,body{width:100%;height:100%}
-body{margin:0;padding:8px;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;direction:rtl;color:#e8f0fa;background:#0f1726;font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
-#agri-fit{width:100%;flex:none;display:flow-root}
+html,body{width:100%;height:auto;min-height:0;margin:0;padding:0;overflow:hidden;background:#0f1726;color:#e8f0fa;font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;direction:rtl}
+body{padding:10px}
+#agri-scale{position:relative;width:100%;margin:0 auto;overflow:hidden}
+#agri-fit{width:100%;display:block;transform-origin:top center}
+#agri-fit svg{max-width:100%;height:auto;display:block;margin:0 auto}
+#agri-fit img{max-width:100%;height:auto}
 ${escapeEnd('style', css)}
 ${loopRule}
 </style>
 </head>
 <body>
-<div id="agri-fit">
+<div id="agri-scale">
+  <div id="agri-fit">
 ${html}
+  </div>
 </div>
 <script>
 (function () {
-  var box = document.getElementById('agri-fit'), lastWidth = 0;
-  function fit() {
-    var width = document.documentElement.clientWidth - 16;
-    if (width <= 0 || width === lastWidth) return;
-    lastWidth = width;
-    box.style.zoom = 1;
-    if (box.scrollWidth > width + 1) box.style.zoom = width / box.scrollWidth;
-    parent.postMessage({ agriHeight: Math.ceil(box.getBoundingClientRect().height) + 16 }, '*');
+  var wrap = document.getElementById('agri-scale');
+  var box = document.getElementById('agri-fit');
+  var busy = false;
+  // على الشاشات الضيقة: افتح الصناديق المقصوصة ولفّ الأعمدة المعصورة بدل ما المحتوى يتقص
+  function reflow() {
+    var vh = window.innerHeight;
+    var all = box.querySelectorAll('*');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (!(el instanceof HTMLElement) || /^(IMG|CANVAS|VIDEO)$/.test(el.tagName)) continue;
+      var cs = getComputedStyle(el);
+      var scrolls = /auto|scroll/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 4;
+      if (scrolls || (el.children.length && el.offsetHeight >= vh - 20)) {
+        var prev = el.style.cssText;
+        el.style.setProperty('height', 'auto', 'important');
+        el.style.setProperty('min-height', '0', 'important');
+        el.style.setProperty('max-height', 'none', 'important');
+        el.style.setProperty('overflow', 'visible', 'important');
+        // عناصر كل محتواها absolute تنهار مع height:auto، فنرجّعها
+        if (el.offsetHeight < 80) el.style.cssText = prev;
+      }
+      var flex = /flex/.test(cs.display) && /^row/.test(cs.flexDirection) && cs.flexWrap === 'nowrap';
+      var grid = /grid/.test(cs.display) && cs.gridTemplateColumns.split(' ').length > 1;
+      if (!flex && !grid) continue;
+      var kids = Array.prototype.filter.call(el.children, function (k) {
+        return k instanceof HTMLElement && getComputedStyle(k).position !== 'absolute';
+      });
+      var squeezed = kids.some(function (k) {
+        return k.textContent.trim().length > 12 && (k.offsetWidth < 110 || k.scrollWidth > k.clientWidth + 4);
+      });
+      if (!squeezed) continue;
+      if (grid) {
+        el.style.setProperty('grid-template-columns', 'repeat(auto-fit,minmax(130px,1fr))', 'important');
+      } else {
+        el.style.setProperty('flex-wrap', 'wrap', 'important');
+        kids.forEach(function (k) {
+          if (k.textContent.trim()) k.style.setProperty('flex', '1 1 130px', 'important');
+        });
+      }
+    }
   }
-  addEventListener('load', fit);
+  function fit() {
+    if (busy || !wrap || !box) return;
+    busy = true;
+    try {
+      var avail = document.documentElement.clientWidth - 20;
+      if (avail <= 0) return;
+      box.style.transform = '';
+      box.style.width = '100%';
+      box.style.marginLeft = '';
+      box.style.marginRight = '';
+      wrap.style.height = 'auto';
+      if (avail < 460) reflow();
+      // المحتوى اللي لسه أعرض من الشاشة بيتصغّر
+      var natW = Math.max(box.scrollWidth, wrap.clientWidth);
+      var natH = Math.ceil(box.scrollHeight);
+      var scale = natW > avail + 1 ? (avail / natW) : 1;
+      if (scale < 1) {
+        box.style.width = natW + 'px';
+        box.style.transform = 'scale(' + scale.toFixed(4) + ')';
+        box.style.transformOrigin = 'top right';
+        // Center horizontally inside #agri-scale (RTL-safe)
+        var scaledW = natW * scale;
+        var offset = Math.max(0, (avail - scaledW) / 2);
+        box.style.marginRight = offset.toFixed(1) + 'px';
+        wrap.style.height = Math.ceil(natH * scale) + 'px';
+      } else {
+        wrap.style.height = Math.max(natH, 100) + 'px';
+      }
+      var finalH = Math.ceil(wrap.getBoundingClientRect().height) + 20;
+      parent.postMessage({ agriHeight: finalH }, '*');
+    } finally {
+      busy = false;
+    }
+  }
+  addEventListener('load', function () { fit(); setTimeout(fit, 120); setTimeout(fit, 400); });
   addEventListener('resize', fit);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(fit).observe(box);
+  }
 })();
 </script>
 <script>window.agriAnimation=Object.freeze({loop:${loop ? 'true' : 'false'}});</script>

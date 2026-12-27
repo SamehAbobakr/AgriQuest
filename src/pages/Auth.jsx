@@ -4,6 +4,7 @@ import { ArrowRight, Check, Eye, EyeOff, Sprout } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import ResponsiveImage from '../components/ResponsiveImage';
+import { trackEvent } from '../lib/analytics';
 
 function GoogleIcon() {
   return (<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden focusable="false">
@@ -37,10 +38,14 @@ export default function Auth() {
         const { count } = await supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('username', f.username);
         if (count) throw new Error('اسم المستخدم مستخدم بالفعل');
         const { error } = await supabase.auth.signUp({ email: f.email, password: f.password, options: { data: { username: f.username, full_name: f.full_name }, emailRedirectTo: window.location.origin } });
-        if (error) throw error; setOk(true); setMsg('تم إنشاء الحساب. افحص بريدك لتأكيد الإيميل ثم سجل الدخول.');
+        if (error) throw error;
+        trackEvent('sign_up', { method: 'email' });
+        setOk(true); setMsg('تم إنشاء الحساب. افحص بريدك لتأكيد الإيميل ثم سجل الدخول.');
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.password });
-        if (error) throw new Error('بيانات الدخول غير صحيحة أو الإيميل غير مؤكد'); nav(to, { replace: true });
+        if (error) throw new Error('بيانات الدخول غير صحيحة أو الإيميل غير مؤكد');
+        trackEvent('login', { method: 'email' });
+        nav(to, { replace: true });
       }
     } catch (er) { setMsg(er.message); } finally { setBusy(false); }
   }
@@ -49,7 +54,10 @@ export default function Auth() {
     const { error } = await supabase.auth.resetPasswordForEmail(f.email, { redirectTo: window.location.origin });
     setOk(!error); setMsg(error ? 'تعذر إرسال الرابط' : 'أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك');
   }
-  const google = () => supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+  const google = () => {
+    trackEvent('custom', { action: 'oauth_start', provider: 'google' });
+    return supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+  };
 
   return (<div className="auth-page">
     <section className="auth-form-side">

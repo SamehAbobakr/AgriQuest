@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import Crud from './Crud';
 import LabEditor from './LabEditor';
+import Analytics from './Analytics';
 import { loadQuestions, saveQuestions, validateQuestions } from './QuestionsEditor';
 import { ICON_NAMES } from '../../components/BadgeGrid';
 import { ImageField } from './Crud';
@@ -290,7 +291,7 @@ export default function Admin() {
   const cfg = SECTIONS[section];
   return (<>
     <h1>لوحة الإدارة</h1>
-    <nav className="tabs" aria-label="أقسام الإدارة">{Object.entries(SECTIONS).map(([k, s]) => <NavLink key={k} to={`/admin/${k}`}>{s.title}</NavLink>)}<NavLink to="/admin/labs">المعامل</NavLink><NavLink to="/admin/certs">الشهادات</NavLink><NavLink to="/admin/certdesign">تصميم الشهادة</NavLink><NavLink to="/admin/ratings">تقييمات الغرف</NavLink><NavLink to="/admin/ledger">سجل النقاط</NavLink><NavLink to="/admin/reset">تصفير التقدم</NavLink></nav>
-    {section === 'ledger' ? <Ledger /> : section === 'labs' ? <LabEditor /> : section === 'certs' ? <Certs /> : section === 'certdesign' ? <CertDesign /> : section === 'ratings' ? <Ratings /> : section === 'reset' ? <ResetProgress /> : cfg ? <Crud key={section} {...cfg} /> : <p className="err">القسم غير موجود.</p>}
+    <nav className="tabs" aria-label="أقسام الإدارة">{Object.entries(SECTIONS).map(([k, s]) => <NavLink key={k} to={`/admin/${k}`}>{s.title}</NavLink>)}<NavLink to="/admin/labs">المعامل</NavLink><NavLink to="/admin/analytics">التحليلات والتسويق</NavLink><NavLink to="/admin/certs">الشهادات</NavLink><NavLink to="/admin/certdesign">تصميم الشهادة</NavLink><NavLink to="/admin/ratings">تقييمات الغرف</NavLink><NavLink to="/admin/ledger">سجل النقاط</NavLink><NavLink to="/admin/reset">تصفير التقدم</NavLink></nav>
+    {section === 'analytics' ? <Analytics /> : section === 'ledger' ? <Ledger /> : section === 'labs' ? <LabEditor /> : section === 'certs' ? <Certs /> : section === 'certdesign' ? <CertDesign /> : section === 'ratings' ? <Ratings /> : section === 'reset' ? <ResetProgress /> : cfg ? <Crud key={section} {...cfg} /> : <p className="err">القسم غير موجود.</p>}
   </>);
 }
