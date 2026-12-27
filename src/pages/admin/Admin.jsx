@@ -114,7 +114,7 @@ const SECTIONS = {
       { key: 'path', label: 'تابعة لمسارات', match: (r) => !!(r.path_id || r.module_id) },
       { key: 'standalone', label: 'غرف مستقلة', match: (r) => !r.path_id && !r.module_id },
     ],
-    defaults: { difficulty: 'easy', est_minutes: 30, completion_points: 20, position: 0, published: false, access_status: 'open' },
+    defaults: { difficulty: 'easy', est_minutes: 30, completion_points: 20, position: 0, published: false, access_status: 'open', creators: 'sameh' },
     onFieldChange: (k, v, f) => (k === 'difficulty' && (f.completion_points === '' || Number(f.completion_points) === REC[f.difficulty]) ? { completion_points: REC[v] } : null),
     extraLoad: async (r) => { const { data } = await supabase.from('room_prereqs').select('requires_room_id').eq('room_id', r.id); return { prereqs: (data || []).map((x) => x.requires_room_id) }; },
     extraSave: async (r, v) => {
@@ -125,6 +125,7 @@ const SECTIONS = {
       { key: 'module_id', label: 'الموديول (اختياري)', type: 'select', optionsFrom: { table: 'modules', label: 'title' }, help: 'اختر الموديول فيضبط المسار تلقائيا. اتركه فارغا للغرف المستقلة.' },
       { key: 'path_id', label: 'المسار (اختياري)', type: 'select', optionsFrom: { table: 'paths', select: PATH_SEL, label: pathFull, order: 'name_ar' }, help: 'اترك «الموديول» و«المسار» فارغين لجعل الغرفة مستقلة تحت المجال المحدد أعلاه.' }, slug, { key: 'title', label: 'العنوان', required: true },
       { key: 'description', label: 'الوصف', type: 'textarea' }, { key: 'cover_url', label: 'الغلاف', type: 'image' },
+      { key: 'creators', label: 'أنشأها (أسماء المستخدمين)', ltr: true, help: 'اكتب اسم المستخدم كما في رابط صفحته، ولإضافة أكثر من شخص افصل بفاصلة: sameh, ahmed' },
       { key: 'video_url', label: 'فيديو يوتيوب (اختياري)', ltr: true, help: 'الصق رابط الفيديو (watch / youtu.be / shorts). يظهر في بطاقة «فيديو» أعلى المهام.' },
       { key: 'video_title', label: 'عنوان الفيديو (اختياري)', help: 'إن ترك فارغا يستخدم عنوان الغرفة' },
       { key: 'video_date', label: 'تاريخ الفيديو (اختياري)', ltr: true, pattern: '\\d{4}-\\d{2}-\\d{2}', help: 'بالصيغة 2026-12-11' },

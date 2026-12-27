@@ -102,7 +102,7 @@ function RoomView() {
   const loadSeq = useRef(0); const dragCleanup = useRef(null);
   const [mine, setMine] = useState({}); const [saved, setSaved] = useState(false); const [saveBusy, setSaveBusy] = useState(false);
   const [liked, setLiked] = useState(false); const [likes, setLikes] = useState(0); const [likeBusy, setLikeBusy] = useState(false);
-  const [infoOpen, setInfoOpen] = useState(false); const [leaveArmed, setLeaveArmed] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false); const [creators, setCreators] = useState([]); const [leaveArmed, setLeaveArmed] = useState(false);
   const [qs, setQs] = useState({}); const [qdone, setQdone] = useState({}); const [qans, setQans] = useState({}); const [qfb, setQfb] = useState({}); const [qbusy, setQbusy] = useState(null);
   const [hintOn, setHintOn] = useState({});
   const [rating, setRating] = useState(null); const [ratePick, setRatePick] = useState(null); const [rateBusy, setRateBusy] = useState(false); const [rateMsg, setRateMsg] = useState(null);
@@ -330,6 +330,18 @@ function RoomView() {
     return () => { live = false; };
   }, [room?.id, user?.id]);
 
+  // منشئو الغرفة: أسماء المستخدمين من rooms.creators مفصولة بفاصلة
+  useEffect(() => {
+    if (!infoOpen) return undefined;
+    const names = String(room?.creators || 'sameh').split(/[,،\s]+/).filter(Boolean);
+    setCreators(names.map((username) => ({ username })));
+    let live = true;
+    supabase.from('profiles').select('username,avatar_url').in('username', names).then(({ data }) => {
+      if (live && data) setCreators(names.map((n) => data.find((x) => x.username === n) || { username: n }));
+    });
+    return () => { live = false; };
+  }, [infoOpen, room?.creators]);
+
   if (room === null) return <PageLoader />;
   if (room === false) return <NotFound title="الغرفة دي مش موجودة" text="ممكن الرابط اتغير أو الغرفة لسه مش منشورة." />;
   // `done` holds completions from every room, so count only this room's tasks.
@@ -421,7 +433,10 @@ function RoomView() {
           <h3>نوع الغرفة</h3>
           <p>غرفة مجانية. يمكن لأي طالب الانضمام إليها وحل مهامها.</p>
           <h3>أنشأها:</h3>
-          <p><Link className="ri-by" to="/u/sameh" onClick={() => setInfoOpen(false)}><span className="ri-av"><Sprout size={15} aria-hidden /></span><bdi>سامح</bdi></Link></p>
+          <div className="ri-list">{creators.map((c) => (
+            <Link key={c.username} className="ri-by" to={`/u/${c.username}`} onClick={() => setInfoOpen(false)}>
+              <span className="ri-av">{c.avatar_url ? <img src={c.avatar_url} alt="" /> : <Sprout size={15} aria-hidden />}</span><bdi>{c.username}</bdi>
+            </Link>))}</div>
           {room.created_at && (<><h3>تاريخ الإنشاء</h3><p>منذ {Math.max(0, Math.floor((Date.now() - new Date(room.created_at).getTime()) / 86400000))} يوم</p></>)}
           <div className="ri-foot"><button type="button" className="ri-close" onClick={() => setInfoOpen(false)}>إغلاق</button></div>
         </div>
