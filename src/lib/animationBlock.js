@@ -75,32 +75,6 @@ export function buildAnimationImage(value, run = 0) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`${xml}<!--${run}-->`)}`;
 }
 
-// HTML/CSS بدون JavaScript يتعرض داخل Shadow DOM بدل iframe: ياخد عرض وارتفاع المحتوى الحقيقي
-// على الموبايل، وتنسيقه يفضل معزول عن الموقع. بنشيل أي حاجة ممكن تشغّل كود.
-export function buildAnimationShadow(value) {
-  const { html, css, js, loop } = normalizeAnimation(value);
-  if (js.trim() || typeof DOMParser === 'undefined') return null;
-  const body = new DOMParser().parseFromString(html, 'text/html').body;
-  body.querySelectorAll('script,iframe,frame,object,embed,link,meta,base,form,template,noscript,animate,set').forEach((el) => {
-    // <animate> و <set> مسموحين إلا لو بيغيّروا رابط
-    if (/^(animate|set)$/i.test(el.localName) && !/href/i.test(el.getAttribute('attributeName') || '')) return;
-    el.remove();
-  });
-  body.querySelectorAll('*').forEach((el) => {
-    [...el.attributes].forEach(({ name, value: v }) => {
-      // eslint-disable-next-line no-control-regex
-      if (/^on/i.test(name) || /^(javascript|vbscript):/i.test(v.replace(/[\u0000-\u0020]/g, ''))) el.removeAttribute(name);
-    });
-  });
-  const style = document.createElement('style');
-  style.textContent = `:host{display:block;contain:content;direction:rtl;text-align:start;padding:10px;color:#e8f0fa;font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
-*,*::before,*::after{box-sizing:border-box}
-svg,img{max-width:100%}
-${css}
-*,*::before,*::after{animation-iteration-count:${loop ? 'infinite' : 1}!important}`;
-  return [style, ...body.childNodes];
-}
-
 // بناء مستند الـ iframe المعزول. يتم تمرير HTML/CSS/JS فقط لهذا المستند ولا يصل أي منها لصفحة الموقع.
 export function buildAnimationDoc(value) {
   const { html, css, js, loop } = normalizeAnimation(value);

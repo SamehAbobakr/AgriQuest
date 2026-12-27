@@ -1,23 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Film, RotateCcw } from 'lucide-react';
-import { buildAnimationDoc, buildAnimationImage, buildAnimationShadow, normalizeAnimation } from '../lib/animationBlock';
+import { buildAnimationDoc, buildAnimationImage, normalizeAnimation } from '../lib/animationBlock';
 
 // عرض رسم متحرك للطالب داخل المهمة (وفي معاينة محرر الإدارة) داخل iframe sandbox
 // بلا same-origin حتى لا يستطيع كود المستخدم الوصول لصفحة الموقع أو جلسة المستخدم.
-function ShadowStage({ nodes }) {
-  const host = useRef(null);
-  useEffect(() => {
-    const root = host.current.shadowRoot || host.current.attachShadow({ mode: 'open' });
-    root.replaceChildren(...nodes.map((n) => document.importNode(n, true)));
-  }, [nodes]);
-  return <div ref={host} role="group" aria-label="رسم متحرك" />;
-}
-
 export default function AnimationBlock({ data }) {
   const [run, setRun] = useState(0);
   const srcDoc = useMemo(() => buildAnimationDoc(normalizeAnimation(data)), [data]);
   const image = useMemo(() => buildAnimationImage(data, run), [data, run]);
-  const shadow = useMemo(() => (image ? null : buildAnimationShadow(data)), [data, image]);
   const frame = useRef(null);
   const [height, setHeight] = useState(200);
   // الـ iframe يرسل ارتفاع محتواه، فيكبر المربع على قده
@@ -38,7 +28,7 @@ export default function AnimationBlock({ data }) {
       </button>
     </div>
     <div className="rt-anim-stage">
-      {image ? <img key={run} src={image} alt="رسم متحرك" /> : shadow ? <ShadowStage key={run} nodes={shadow} /> : (
+      {image ? <img key={run} src={image} alt="رسم متحرك" /> : (
         <iframe
           key={run}
           ref={frame}
