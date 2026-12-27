@@ -35,7 +35,7 @@ export function initialPractice() {
 export const getNode = (s, id) => s.nodes.find(n => n.id === id);
 export const children = (s, id) => s.nodes.filter(n => n.parent === id);
 export const extension = (name) => name.includes('.') ? name.split('.').at(-1).toLowerCase() : '';
-export function inTree(s, id, root) {
+function inTree(s, id, root) {
   const seen = new Set();
   while (id && !seen.has(id)) {
     if (id === root) return true;

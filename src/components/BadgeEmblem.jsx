@@ -14,7 +14,7 @@ const PALETTES = {
 };
 
 // سلاسل الأيام تتدرج في اللون حسب الطول (مثل 3 / 7 / 30 / 90 يوم)، وغيرها حسب الندرة
-export function paletteFor(badge) {
+function paletteFor(badge) {
   if (badge.icon === 'Flame') {
     const t = badge.threshold || 0;
     return PALETTES[t >= 90 ? 'gold' : t >= 30 ? 'red' : t >= 7 ? 'green' : 'lime'];

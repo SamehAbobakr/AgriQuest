@@ -45,7 +45,7 @@ describe('responsive image pipeline', () => {
   });
 
   it('keeps vector SVGs out of the raster pipeline', () => {
-    for (const svg of ['/labs/greenhouse.svg', '/labs/water-pump-station-diagram.svg', '/room-banner.svg']) {
+    for (const svg of ['/labs/greenhouse.svg', '/labs/water-pump-station-diagram.svg']) {
       expect(manifest[svg]).toBeUndefined();
       expect(existsSync(path.join(ROOT, 'public', svg))).toBe(true);
     }

@@ -303,7 +303,7 @@ function RoomView() {
       ? <div className="rh-topic-art" aria-hidden="true" />
       : workshopHeader
       ? <div className="rh-workshop-art" aria-hidden="true" />
-      : <div className={`rh-bg${room.cover_url ? '' : ' art'}`} aria-hidden style={room.cover_url ? { backgroundImage: `url(${room.cover_url})` } : undefined} />}
+      : <div className="rh-bg" aria-hidden style={room.cover_url ? { backgroundImage: `url(${room.cover_url})` } : undefined} />}
     <div className="wrap rh-in">
       <Link className="rh-back" to={room.paths ? `/paths/${room.paths.slug}` : '/learn?tab=rooms'}><ArrowRight size={16} aria-hidden /> {room.paths ? `العودة إلى مسار ${levelName(room.paths.name_ar)}` : 'العودة إلى الغرف'}</Link>
       <div className="rh-main">

@@ -19,7 +19,7 @@ async function decode(file) {
   });
 }
 
-export async function optimizeImage(file) {
+async function optimizeImage(file) {
   if (!file || typeof document === 'undefined' || !/^image\/(jpeg|png|webp)$/i.test(file.type || '')) return file;
   try {
     const src = await decode(file);

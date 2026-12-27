@@ -8,7 +8,7 @@ AgriQuest serves every local photo in three formats from the same static folder:
 | `/labs/foo-<w>.webp` | Responsive WebP variant (`w` = 320 / 480 / 640 / 800 / 960 / 1200 / source width). |
 | `/labs/foo-<w>.avif` | Responsive AVIF variant, generated only when it is ≥8% smaller than the WebP variant. |
 
-SVG illustrations (`greenhouse.svg`, `water-pump-station-diagram.svg`, `room-banner.svg`) are kept as vector files and never converted.
+SVG illustrations (`greenhouse.svg`, `water-pump-station-diagram.svg`) are kept as vector files and never converted.
 
 ## How the app consumes them
 

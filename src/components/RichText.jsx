@@ -75,7 +75,7 @@ const CARD_LINE = /^\s*-\s+[^|]+\|/;
 const clean = (t) => t.replace(ICON_RUN, ' ').replace(/[ \t]+$/, '');
 // الأكواد وبلوكات Animation لا تُمسح منها الرموز/الإيموجي لأنها محتوى المستخدم الحرفي.
 const PROTECTED = /(```[\s\S]*?```|(?:^|\r?\n):::animation[ \t]*\r?\n[\s\S]*?\r?\n:::[ \t]*(?=\r?\n|$))/g;
-export function stripIcons(text) {
+function stripIcons(text) {
   return String(text).split(PROTECTED).map((part, i) => {
     if (i % 2) return part;
     return part.split('\n').map((line) => {

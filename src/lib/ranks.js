@@ -1,7 +1,7 @@
 // Arabic rank names for the 21 learner levels. The production `levels` table still stores the
 // original English labels (migration 057), so every UI that shows a rank maps it through here.
 // Unknown levels fall back to the database label and finally to «المستوى N».
-export const RANKS_AR = {
+const RANKS_AR = {
   1: 'مبتدئ',
   2: 'متعلّم',
   3: 'ممارس',
