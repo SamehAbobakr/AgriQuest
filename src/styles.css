@@ -2691,17 +2691,40 @@ html[data-theme=light] .room-rate{background:var(--bg2)}
 }
 
 /* مقاسات TryHackMe: صفوف المهام وأزرار الغرفة */
-.pane-content .task{margin:16px 0}
-.pane-content .task .task-h-row,.pane-content .task .task-h{min-height:64px}
-.task-share-wrap{align-self:stretch;padding-inline:12px}
-.task-h-row:hover .task-share-btn,.task-h-row:focus-within .task-share-btn{opacity:0}
-.task-share-wrap:hover .task-share-btn,.task-h-row .task-share-btn:focus-visible,.task.share-on .task-h-row .task-share-btn{opacity:1;pointer-events:auto}
-.task-share-wrap:not(:hover) .task-share-btn:not(:focus-visible){pointer-events:auto}
-@media (hover:none){.task-h-row .task-share-btn{opacity:1;pointer-events:auto}}
-.room-hero .rh-actions{gap:8px;align-items:center}
-.room-hero .rh-actions .btn{flex:0 0 auto;height:36px;min-height:36px;padding:0 14px;gap:8px;font-size:.875rem;font-weight:500;border-radius:5px}
+.pane-content .task{margin:18px 0}
+.pane-content .task .task-h-row,.pane-content .task .task-h{min-height:55px}
+.pane-content .task .task-h{padding-block:10px;font-size:1rem}
+.task-h-row>.task-lab-ic{align-self:center;margin-inline-end:8px}
+.task-h-acts{gap:0;align-self:stretch}
+.task-share-wrap{align-self:stretch}
+.task-h-row .task-share-btn{width:0;overflow:hidden;opacity:0;pointer-events:none;transition:width .18s ease,opacity .18s ease}
+.task-h-acts:hover .task-share-btn,.task-h-acts:focus-within .task-share-btn,.task.share-on .task-h-row .task-share-btn{width:34px;opacity:1;pointer-events:auto}
+.task-h-acts{padding-inline-start:18px}
+@media (hover:none){.task-h-row .task-share-btn{width:30px;opacity:1;pointer-events:auto}.task-h-acts{padding-inline-start:0}}
+.room-hero .rh-actions{gap:13px;align-items:center}
+.room-hero .rh-actions .btn{flex:0 0 auto;height:40px;min-height:40px;padding:0 20px;gap:9px;font-size:1rem;font-weight:500;border-radius:5px}
+.room-hero .rh-actions .btn svg{width:18px;height:18px}
 @media (max-width:900px){
   .pane-content .task{margin:10px 0}
-  .pane-content .task .task-h-row,.pane-content .task .task-h{min-height:56px}
-  .task-share-wrap{padding-inline:2px}
+  .pane-content .task .task-h-row,.pane-content .task .task-h{min-height:50px}
+  .room-hero .rh-actions{gap:8px}
+  .room-hero .rh-actions .btn{flex:1 1 auto;padding:0 12px;font-size:.9rem}
 }
+
+/* شكل زر المشاركة وقائمته */
+.task-h-acts .task-share-btn{height:40px;align-self:center;border:0;border-radius:6px;background:transparent;color:#8a94a8}
+.task-h-acts:hover .task-share-btn,.task-h-acts:focus-within .task-share-btn,.task.share-on .task-h-row .task-share-btn{width:40px}
+.task-h-acts .task-share-btn:hover,.task-h-acts .task-share-btn:focus-visible,.task.share-on .task-h-row .task-share-btn{background:#fff;color:#151c2b;box-shadow:inset 0 0 0 2px #719cf9}
+html[data-theme=light] .task-h-acts .task-share-btn:hover{background:#fff;color:#151c2b}
+.task-share-menu{min-width:232px;padding:10px 0;border:0;border-radius:5px}
+.task-share-menu a,.task-share-menu button{gap:12px;padding:8px 28px;border-radius:0;font-size:1rem;font-weight:500;direction:rtl}
+.task-share-menu svg{width:19px;height:19px;flex:none}
+@media (hover:none){.task-h-row .task-h-acts .task-share-btn{width:36px;height:36px}}
+
+/* خلفية صفحة الغرفة سادة زي TryHackMe */
+html body:has(.room-layout),html[data-theme] body:has(.room-layout){background-image:none;background-color:var(--bg)}
+
+/* لون رأس المهمة ثابت عند المرور والضغط والفتح زي TryHackMe */
+.pane-content .task .task-h-row,.pane-content .task .task-h-row:hover,.pane-content .task .task-h-row:active,.pane-content .task .task-h-row:focus-within{background:var(--elev)}
+.pane-content .task .task-h,.pane-content .task .task-h:hover,.pane-content .task .task-h:active,.pane-content .task .task-h:focus,.pane-content .task .task-chev-btn{background:transparent;-webkit-tap-highlight-color:transparent}
+html[data-theme=light] .pane-content .task .task-h-row{background:var(--elev)}

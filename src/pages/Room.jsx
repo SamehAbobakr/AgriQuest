@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AppWindow, ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, Facebook, FlaskConical, Info, Lightbulb, Link2, Linkedin, Lock, Maximize2, Minimize2, Minus, RotateCcw, Settings, ThumbsUp, Share2, Sprout, Trophy, Twitter, Video, X } from 'lucide-react';
+import { AppWindow, ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, Facebook, FlaskConical, Info, Lightbulb, Link2, Linkedin, Lock, Maximize2, Minimize2, Minus, RotateCcw, Settings, ThumbsUp, Sprout, Trophy, Twitter, Video, X } from 'lucide-react';
 import { supabase, DIFFICULTY, fmtMinutes } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { invalidateLeaderboard } from '../lib/queries';
@@ -96,7 +96,7 @@ function RoomView() {
   const [room, setRoom] = useState(null); const [st, setSt] = useState(null); const [joined, setJoined] = useState(null); const [tasks, setTasks] = useState([]);
   const [done, setDone] = useState(new Set()); const [ans, setAns] = useState({}); const [fb, setFb] = useState({}); const [err, setErr] = useState('');
   const [open, setOpen] = useState(null); const [active, setActive] = useState(null); const [labVals, setLabVals] = useState({}); const [labRes, setLabRes] = useState({}); const [busy, setBusy] = useState(null);
-  const [split, setSplit] = useState(46); const [sib, setSib] = useState(null); const [labOpen, setLabOpen] = useState(false); const [full, setFull] = useState(false);
+  const [split, setSplit] = useState(46); const [labOpen, setLabOpen] = useState(false); const [full, setFull] = useState(false);
   const [labTabs, setLabTabs] = useState([]);
   const box = useRef(null); const consoleEl = useRef(null);
   const loadSeq = useRef(0); const dragCleanup = useRef(null);
@@ -171,10 +171,6 @@ function RoomView() {
     setOpen((o) => o ?? (list.find((x) => !d.has(x.id)) || list[0])?.id ?? null);
   }, [slug, user, isAdmin]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => {
-    if (!room?.paths?.slug) { setSib(null); return; }
-    supabase.rpc('path_map', { p_slug: room.paths.slug }).then(({ data }) => setSib(data?.rooms || null));
-  }, [room?.paths?.slug, user?.id, done.size]);
   useEffect(() => { const f = () => setFull(!!document.fullscreenElement); document.addEventListener('fullscreenchange', f); return () => document.removeEventListener('fullscreenchange', f); }, []);
   // Close the room options menu on outside click / Escape.
   useEffect(() => {
@@ -403,10 +399,6 @@ function RoomView() {
       <span className="vc-src">المصدر: <bdi>YouTube</bdi></span></div>
     <div className="video"><iframe src={embed} title={`فيديو: ${room.video_title || room.title}`} loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>
   </section>);
-  const siblings = room.paths && sib && sib.length > 1 && (<details className="path-rooms"><summary>غرف المسار: {levelName(room.paths.name_ar)} <span className="chip"><bdi>{sib.filter((r) => r.state === 'completed').length}/{sib.length}</bdi></span></summary>
-    <ol>{sib.map((r) => (<li key={r.id} className={r.slug === room.slug ? 'cur' : ''}>{r.state === 'locked' || r.state === 'unavailable'
-      ? <span className="muted"><Lock size={14} aria-hidden /> {r.title}</span>
-      : <Link to={`/rooms/${r.slug}`} aria-current={r.slug === room.slug ? 'page' : undefined}>{r.state === 'completed' && <Check size={14} aria-hidden />} {r.title}</Link>}</li>))}</ol></details>);
 
   return (<>
     <div className={`room-layout${labOpen ? ' lab-pinned' : ''}`} style={{ '--s': `${split}%` }}>
@@ -469,7 +461,6 @@ function RoomView() {
             : <Link className="btn" to="/login" state={{ from: `/rooms/${slug}` }}>سجّل الدخول للانضمام</Link>}
         </div>)}
         {videoCard}
-        {siblings}
         {tasks.map((t, i) => {
           const isOpen = open === t.id; const ok = done.has(t.id);
           const list = qs[t.id] || [];
@@ -488,9 +479,9 @@ function RoomView() {
                 <span className="tn">المهمة <bdi>{i + 1}</bdi></span>
                 <span className="dot" aria-label={ok ? 'مكتملة' : 'غير مكتملة'}>{ok && <Check size={12} strokeWidth={3} aria-hidden />}</span>
                 <span className="tt">{t.title}</span>
+              </button>
                 {(t.kind === 'lab' || windowsPractice) &&
                   <span className="task-lab-ic" title="مهمة بها مختبر"><AppWindow size={17} aria-hidden /><span className="sr">تحتوي على مختبر</span></span>}
-              </button>
               <div className="task-h-acts">
                 <div className="task-share-wrap">
                   <button
@@ -502,7 +493,7 @@ function RoomView() {
                     aria-expanded={shareOpen === t.id}
                     onClick={() => { setShareOpen((cur) => (cur === t.id ? null : t.id)); setCopiedTask(null); }}
                   >
-                    <Share2 size={15} aria-hidden />
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 3.5 23 11.5l-9.5 8v-4.600C8 14.900 4.500 16.500 2 20.500 2 13.500 6 8.500 13.500 8z" /></svg>
                   </button>
                   {shareOpen === t.id && (
                     <div className="task-share-menu" role="menu" aria-label={`مشاركة المهمة ${i + 1}`}>
