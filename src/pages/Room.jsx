@@ -351,7 +351,7 @@ function RoomView() {
         <div className="rh-text">
           <h1>{room.title}</h1>
           {room.description && <p>{room.description}</p>}
-          <span className="meta"><Bars level={room.difficulty} /><span className={`tag ${room.difficulty}`}>{DIFFICULTY[room.difficulty]}</span>{!room.paths && !room.module_id && <span className="tag standalone-tag">{room.domains?.name_ar ? `غرفة مستقلة · ${room.domains.name_ar}` : 'غرفة مستقلة'}</span>}<span><Clock size={14} aria-hidden /> {fmtMinutes(room.est_minutes)}</span>{tasks.length > 0 && <span><FlaskConical size={14} aria-hidden /> <bdi>{tasks.length}</bdi> مهمة</span>}</span>
+          <span className="meta"><Bars level={room.difficulty} /><span className={`tag ${room.difficulty}`}>{DIFFICULTY[room.difficulty]}</span>{!room.paths && !room.module_id && <span className="tag standalone-tag">{room.domains?.name_ar ? `غرفة مستقلة · ${room.domains.name_ar}` : 'غرفة مستقلة'}</span>}<span><Clock size={14} aria-hidden /> {fmtMinutes(room.est_minutes)}</span></span>
           </div>
           <div className="rh-actions">
             {!user && <Link className="btn ghost" to="/login" state={{ from: `/rooms/${slug}` }}><Bookmark size={16} aria-hidden /> حفظ الغرفة</Link>}

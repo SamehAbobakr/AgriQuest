@@ -2766,3 +2766,9 @@ html:not([data-theme=light]) .pane-content .task{background:#212c42;border:0}
   .pane-content .task:first-of-type{margin-top:0}
   .pane-content .task .task-h-row,.pane-content .task .task-h{min-height:50px}
 }
+
+/* أيقونة التحدي زرقا، ومسافات متساوية بين السهم والمشاركة والأيقونة */
+.pane-content .task .task-lab-ic,html[data-theme=light] .pane-content .task .task-lab-ic{color:#388df2}
+.pane-content .task .task-h-acts{padding-inline-start:6px}
+.task-h-acts:hover .task-share-wrap,.task-h-acts:focus-within .task-share-wrap,.task.share-on .task-share-wrap{margin-inline-end:5px}
+@media (hover:none){.task-share-wrap{margin-inline-end:5px}.pane-content .task .task-h-acts{padding-inline-start:0}}
