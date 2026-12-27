@@ -145,13 +145,34 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(-
 .gutter{background:var(--bg2);cursor:col-resize;position:relative;touch-action:none;border-inline:1px solid var(--bd)}
 .gutter::after{content:'';position:absolute;inset-block:calc(50% - 22px) auto;inset-inline:3px;height:44px;border-radius:3px;background:var(--line)}
 .gutter:hover::after,.gutter:focus-visible::after{background:var(--lime)}
-.task{background:var(--elev);border:1px solid var(--bd);border-radius:8px;margin:12px 0;padding:0;overflow:hidden}
-.task-h{display:flex;align-items:center;gap:12px;width:100%;padding:10px 18px;background:var(--elev);border:0;color:var(--tx);font:inherit;cursor:pointer;text-align:start}
-.task-h .tn{color:var(--red);font-weight:500;white-space:nowrap}.task.done .tn{color:var(--lime2)}
-.task-h .dot{width:19px;height:19px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}.task.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
-.task-h .tt{flex:1;min-width:0}.task-h .tr{display:flex;align-items:center;gap:12px;color:var(--tx2)}
-.task-b{padding:20px 22px 22px;background:var(--bg2);border-left:3px solid var(--red)}.task.done .task-b{border-left-color:var(--lime2)}
-.task-wrap{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .35s ease,visibility .35s}
+.task{position:relative;background:var(--elev);border:1px solid var(--bd);border-radius:6px;margin:10px 0;padding:0;overflow:visible}
+.task.share-on{z-index:25}
+.task-h-row{display:flex;align-items:stretch;width:100%;min-height:52px;background:var(--elev);border-radius:6px;transition:background .15s ease}
+.task-h-row:hover{background:color-mix(in srgb,var(--elev) 88%,#fff)}
+html[data-theme=light] .task-h-row:hover{background:#f1f5f9}
+.task:has(.task-wrap.open) .task-h-row{border-radius:6px 6px 0 0}
+.task-h{display:flex;align-items:center;gap:14px;flex:1;min-width:0;min-height:52px;padding:12px 18px;padding-inline-end:8px;background:transparent;border:0;color:var(--tx);font:inherit;font-size:.96rem;line-height:1.4;cursor:pointer;text-align:start}
+.task-h .tn{color:var(--red);font-weight:600;white-space:nowrap;flex:none}.task.done .tn{color:var(--lime2)}
+.task-h .dot{width:18px;height:18px;border-radius:50%;border:1.8px solid var(--line);display:grid;place-items:center;flex:none}.task.done .dot{background:var(--lime2);border-color:var(--lime2);color:#0f1c08}
+html[data-theme=light] .task.done .dot{background:#4f9d12;border-color:#4f9d12;color:#fff}
+.task-h .tt{flex:1;min-width:0;font-weight:500}
+.task-lab-ic{display:inline-flex;flex:none;color:var(--lime2)}
+html[data-theme=light] .task-lab-ic{color:#4f9d12}
+.task-h-acts{display:flex;align-items:center;gap:4px;padding-inline-end:10px;flex:none}
+.task-share-wrap{position:relative;display:flex;align-items:center}
+.task-share-btn{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--tx2);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .16s ease,background .15s ease,color .15s ease}
+.task-h-row:hover .task-share-btn,.task-h-row:focus-within .task-share-btn,.task.share-on .task-share-btn{opacity:1;pointer-events:auto}
+.task-share-btn:hover,.task.share-on .task-share-btn{background:rgba(255,255,255,.1);color:var(--tx)}
+html[data-theme=light] .task-share-btn:hover,html[data-theme=light] .task.share-on .task-share-btn{background:#e2e8f0;color:#0f172a}
+.task-share-menu{position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:40;min-width:196px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--elev);box-shadow:0 14px 36px rgba(0,0,0,.42);display:flex;flex-direction:column;gap:2px}
+html[data-theme=light] .task-share-menu{background:#fff;box-shadow:0 12px 28px rgba(15,23,42,.16)}
+.task-share-menu a,.task-share-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:6px;background:transparent;color:var(--tx);font:inherit;font-size:.88rem;text-align:start;text-decoration:none;cursor:pointer;white-space:nowrap}
+.task-share-menu a:hover,.task-share-menu button:hover,.task-share-menu a:focus-visible,.task-share-menu button:focus-visible{background:rgba(255,255,255,.08);color:var(--lime2)}
+html[data-theme=light] .task-share-menu a:hover,html[data-theme=light] .task-share-menu button:hover{background:#f1f5f9;color:#3f7d12}
+.task-chev-btn{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--tx2);cursor:pointer;flex:none}
+.task-chev-btn:hover{color:var(--tx)}
+.task-b{padding:20px 22px 22px;background:var(--bg2);border-left:3px solid var(--red);border-radius:0 0 6px 6px}.task.done .task-b{border-left-color:var(--lime2)}
+.task-wrap{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .35s ease,visibility .35s;border-radius:0 0 6px 6px}
 .task-wrap.open{grid-template-rows:1fr;visibility:visible}.task-wrap>div{overflow:hidden;min-height:0}
 @media (prefers-reduced-motion:reduce){.task-wrap{transition:none}}
 .task-b p{margin:.6em 0}.task-top{display:flex;justify-content:flex-end;margin-bottom:6px}
@@ -671,14 +692,15 @@ img.avatar{object-fit:cover}
   .split.lab-on>.pane-lab:fullscreen{width:100vw;left:0;height:100dvh;max-height:100dvh}
 }
 
-/* ---------- task headers on phones: number+status+XP in one row, title full width below ---------- */
+/* ---------- task headers on phones: clean TryHackMe-style compact bar ---------- */
 @media (max-width:640px){
-  .task-h{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"tn dot tr" "tt tt tt";align-items:center;column-gap:8px;row-gap:6px;padding:10px 12px}
-  .task-h .tn{grid-area:tn;font-size:.9rem}
-  .task-h .dot{grid-area:dot}
-  .task-h .tr{grid-area:tr;justify-self:end;gap:8px;min-width:0}
-  .task-h .tr .chip{white-space:nowrap}
-  .task-h .tt{grid-area:tt;font-size:1rem;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+  .task-h-row{min-height:48px}
+  .task-h{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;min-height:48px;padding:10px 12px;padding-inline-end:6px;font-size:.93rem}
+  .task-h .tn{font-size:.86rem}
+  .task-h .tt{font-size:.94rem;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+  .task-h-acts{gap:2px;padding-inline-end:6px}
+  .task-share-btn{width:28px;height:28px}
+  .task-chev-btn{width:30px;height:30px}
 }
 
 /* ---------- tractor lab: real photos + power path + letter-count question ---------- */
@@ -2559,10 +2581,9 @@ html[data-theme=light] .room-rate{background:var(--bg2)}
   main.wrap{padding-block:14px 32px}
   .pane-content{padding:12px 12px 32px}
   .card{padding:14px;margin-block:10px}
-  .task{margin:10px 0}
-  .task-h{padding:10px 12px;gap:8px;font-size:.94rem}
-  .task-h .tr{gap:6px;flex:none}
-  .task-h .chip{padding:1px 8px;font-size:.76rem;margin-inline-start:0}
+  .task{margin:8px 0}
+  .task-h-row,.task-h{min-height:48px}
+  .task-h{padding:10px 12px;padding-inline-end:6px;gap:10px;font-size:.93rem}
   .task-b{padding:14px 12px 16px}
   .room-hero .rh-in{padding-block:14px 16px}
   .room-hero .rh-main{gap:12px}
@@ -2667,4 +2688,20 @@ html[data-theme=light] .room-rate{background:var(--bg2)}
   .an-funnel{grid-template-columns:repeat(2,minmax(0,1fr))}
   .an-utm-out{flex-direction:column}
   .an-utm-out .btn{width:100%}
+}
+
+/* مقاسات TryHackMe: صفوف المهام وأزرار الغرفة */
+.pane-content .task{margin:16px 0}
+.pane-content .task .task-h-row,.pane-content .task .task-h{min-height:64px}
+.task-share-wrap{align-self:stretch;padding-inline:12px}
+.task-h-row:hover .task-share-btn,.task-h-row:focus-within .task-share-btn{opacity:0}
+.task-share-wrap:hover .task-share-btn,.task-h-row .task-share-btn:focus-visible,.task.share-on .task-h-row .task-share-btn{opacity:1;pointer-events:auto}
+.task-share-wrap:not(:hover) .task-share-btn:not(:focus-visible){pointer-events:auto}
+@media (hover:none){.task-h-row .task-share-btn{opacity:1;pointer-events:auto}}
+.room-hero .rh-actions{gap:8px;align-items:center}
+.room-hero .rh-actions .btn{flex:0 0 auto;height:36px;min-height:36px;padding:0 14px;gap:8px;font-size:.875rem;font-weight:500;border-radius:5px}
+@media (max-width:900px){
+  .pane-content .task{margin:10px 0}
+  .pane-content .task .task-h-row,.pane-content .task .task-h{min-height:56px}
+  .task-share-wrap{padding-inline:2px}
 }

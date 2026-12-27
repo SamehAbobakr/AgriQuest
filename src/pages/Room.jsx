@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AppWindow, ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, FlaskConical, Info, Lightbulb, Lock, Maximize2, Minimize2, Minus, RotateCcw, Settings, Sprout, Trophy, Video, X } from 'lucide-react';
+import { AppWindow, ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, Facebook, FlaskConical, Info, Lightbulb, Link2, Linkedin, Lock, Maximize2, Minimize2, Minus, RotateCcw, Settings, ThumbsUp, Share2, Sprout, Trophy, Twitter, Video, X } from 'lucide-react';
 import { supabase, DIFFICULTY, fmtMinutes } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { invalidateLeaderboard } from '../lib/queries';
@@ -101,11 +101,28 @@ function RoomView() {
   const box = useRef(null); const consoleEl = useRef(null);
   const loadSeq = useRef(0); const dragCleanup = useRef(null);
   const [mine, setMine] = useState({}); const [saved, setSaved] = useState(false); const [saveBusy, setSaveBusy] = useState(false);
+  const [liked, setLiked] = useState(false); const [likes, setLikes] = useState(0); const [likeBusy, setLikeBusy] = useState(false);
   const [qs, setQs] = useState({}); const [qdone, setQdone] = useState({}); const [qans, setQans] = useState({}); const [qfb, setQfb] = useState({}); const [qbusy, setQbusy] = useState(null);
   const [hintOn, setHintOn] = useState({});
   const [rating, setRating] = useState(null); const [ratePick, setRatePick] = useState(null); const [rateBusy, setRateBusy] = useState(false); const [rateMsg, setRateMsg] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false); const [resetArmed, setResetArmed] = useState(false); const [resetBusy, setResetBusy] = useState(false); const [notice, setNotice] = useState('');
+  const [shareOpen, setShareOpen] = useState(null); const [copiedTask, setCopiedTask] = useState(null);
   const optsRef = useRef(null);
+  const shareUrl = useCallback((idx) => `${window.location.origin}/rooms/${slug}#task-${idx + 1}`, [slug]);
+  const copyTaskLink = useCallback(async (taskId, idx) => {
+    const url = shareUrl(idx);
+    try { await navigator.clipboard?.writeText(url); } catch { /* ignore clipboard block */ }
+    setCopiedTask(taskId);
+    setTimeout(() => { setCopiedTask((cur) => (cur === taskId ? null : cur)); setShareOpen((cur) => (cur === taskId ? null : cur)); }, 1200);
+  }, [shareUrl]);
+  useEffect(() => {
+    if (!shareOpen) return undefined;
+    const onDocClick = (e) => { if (!e.target?.closest?.('.task-share-wrap')) setShareOpen(null); };
+    const onKey = (e) => { if (e.key === 'Escape') setShareOpen(null); };
+    document.addEventListener('pointerdown', onDocClick);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('pointerdown', onDocClick); document.removeEventListener('keydown', onKey); };
+  }, [shareOpen]);
 
   const load = useCallback(async () => {
     const seq = ++loadSeq.current;
@@ -262,6 +279,12 @@ function RoomView() {
     invalidateLeaderboard();
     await load(); refreshProfile();
   }
+  async function toggleLike() {
+    const was = liked; setErr(''); setLikeBusy(true); setLiked(!was); setLikes((c) => c + (was ? -1 : 1));
+    const { error } = was ? await supabase.from('room_likes').delete().eq('room_id', room.id) : await supabase.from('room_likes').insert({ room_id: room.id });
+    setLikeBusy(false);
+    if (error && error.code !== '23505') { setLiked(was); setLikes((c) => c + (was ? 1 : -1)); setErr('تعذر تسجيل الإعجاب'); }
+  }
   async function toggleSave() {
     setErr(''); const was = saved; setSaved(!was); setSaveBusy(true);
     const { error } = was ? await supabase.from('saved_rooms').delete().eq('room_id', room.id) : await supabase.from('saved_rooms').insert({ room_id: room.id });
@@ -295,6 +318,15 @@ function RoomView() {
   const gkey = (e) => { if (e.key === 'ArrowLeft') setSplit((s) => Math.max(28, s - 3)); if (e.key === 'ArrowRight') setSplit((s) => Math.min(65, s + 3)); };
   const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : consoleEl.current?.requestFullscreen?.());
 
+  useEffect(() => {
+    setLiked(false); setLikes(0);
+    if (!room?.id) return undefined;
+    let live = true;
+    supabase.rpc('room_like_count', { p_room: room.id }).then(({ data }) => { if (live) setLikes(Number(data) || 0); });
+    if (user) supabase.from('room_likes').select('room_id').eq('room_id', room.id).maybeSingle().then(({ data }) => { if (live) setLiked(!!data); });
+    return () => { live = false; };
+  }, [room?.id, user?.id]);
+
   if (room === null) return <PageLoader />;
   if (room === false) return <NotFound title="الغرفة دي مش موجودة" text="ممكن الرابط اتغير أو الغرفة لسه مش منشورة." />;
   // `done` holds completions from every room, so count only this room's tasks.
@@ -327,6 +359,9 @@ function RoomView() {
           <div className="rh-actions">
             {!user && <Link className="btn ghost" to="/login" state={{ from: `/rooms/${slug}` }}><Bookmark size={16} aria-hidden /> حفظ الغرفة</Link>}
             {user && <button type="button" className={`btn ghost ${saved ? 'saved' : ''}`} aria-pressed={saved} disabled={saveBusy} onClick={toggleSave}><Bookmark size={16} aria-hidden fill={saved ? 'currentColor' : 'none'} /> {saved ? 'تم الحفظ' : 'حفظ الغرفة'}</button>}
+            {user
+              ? <button type="button" className={`btn ghost ${liked ? 'saved' : ''}`} aria-pressed={liked} disabled={likeBusy} onClick={toggleLike}><ThumbsUp size={14} aria-hidden fill={liked ? 'currentColor' : 'none'} /> <bdi>{likes}</bdi> إعجاب</button>
+              : <Link className="btn ghost" to="/login" state={{ from: `/rooms/${slug}` }}><ThumbsUp size={14} aria-hidden /> <bdi>{likes}</bdi> إعجاب</Link>}
             {user && joined && (
               <div className="room-opts" ref={optsRef}>
                 <button type="button" className="btn ghost" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => { setMenuOpen((o) => !o); setResetArmed(false); }}>
@@ -416,7 +451,6 @@ function RoomView() {
               <dl className="kv" style={{ marginTop: 14 }}>
                 <div><dt>المسار</dt><dd>{levelName(room.paths?.name_ar) || '—'}</dd></div>
                 <div><dt>الصعوبة</dt><dd>{DIFFICULTY[room.difficulty]}</dd></div>
-                <div><dt>النقاط المتاحة</dt><dd><Trophy size={14} aria-hidden /> <bdi>{tasks.reduce((n, t) => n + t.points, 0) + (room.completion_points || 0)} XP</bdi></dd></div>
                 <div><dt>التقدم</dt><dd style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Ring pct={pct} size={38} /> {doneHere}/{tasks.length} مهمة</dd></div></dl></div>
             <div className="banner"><Info size={18} aria-hidden /> هذه الغرفة أسئلة نصية فقط — أجب عنها من قائمة المهام.</div></>)}
         </div>
@@ -448,16 +482,44 @@ function RoomView() {
           const n = list.filter(solved).length + (hasMain && mainOk ? 1 : 0);
           const windowsPractice = isWindowsRoom(room) && i === 2;
           const isFlag = windowsPractice || t.kind !== 'question';
-          return (<article key={t.id} className={`task ${ok ? 'done' : ''}`}>
-            <button className="task-h" aria-expanded={isOpen} onClick={() => openTask(t)}>
-              <span className="tn">المهمة <bdi>{i + 1}</bdi></span>
-              <span className="dot" aria-label={ok ? 'مكتملة' : 'غير مكتملة'}>{ok && <Check size={12} aria-hidden />}</span>
-              <span className="tt">{t.title}</span>
-              <span className="tr">{total > 0 && <span className="chip" title="الأسئلة المحلولة"><bdi>{n}/{total}</bdi></span>}<span className="chip"><bdi>{t.points} XP</bdi></span>
+          return (<article key={t.id} id={`task-${i + 1}`} className={`task ${ok ? 'done' : ''}${shareOpen === t.id ? ' share-on' : ''}`}>
+            <div className="task-h-row">
+              <button type="button" className="task-h" aria-expanded={isOpen} onClick={() => openTask(t)}>
+                <span className="tn">المهمة <bdi>{i + 1}</bdi></span>
+                <span className="dot" aria-label={ok ? 'مكتملة' : 'غير مكتملة'}>{ok && <Check size={12} strokeWidth={3} aria-hidden />}</span>
+                <span className="tt">{t.title}</span>
                 {(t.kind === 'lab' || windowsPractice) &&
-                  <span title="مهمة بها مختبر" style={{ color: '#57aaff', display: 'inline-flex' }}><AppWindow size={18} aria-hidden /><span className="sr">تحتوي على مختبر</span></span>}
-                {isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}</span>
-            </button>
+                  <span className="task-lab-ic" title="مهمة بها مختبر"><AppWindow size={17} aria-hidden /><span className="sr">تحتوي على مختبر</span></span>}
+              </button>
+              <div className="task-h-acts">
+                <div className="task-share-wrap">
+                  <button
+                    type="button"
+                    className="task-share-btn"
+                    aria-label={`مشاركة المهمة ${i + 1}`}
+                    title="مشاركة"
+                    aria-haspopup="menu"
+                    aria-expanded={shareOpen === t.id}
+                    onClick={() => { setShareOpen((cur) => (cur === t.id ? null : t.id)); setCopiedTask(null); }}
+                  >
+                    <Share2 size={15} aria-hidden />
+                  </button>
+                  {shareOpen === t.id && (
+                    <div className="task-share-menu" role="menu" aria-label={`مشاركة المهمة ${i + 1}`}>
+                      <a role="menuitem" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl(i))}`} target="_blank" rel="noopener noreferrer" onClick={() => setShareOpen(null)}><Linkedin size={15} aria-hidden /> مشاركة على LinkedIn</a>
+                      <a role="menuitem" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`${room.title} — ${t.title}`)}&url=${encodeURIComponent(shareUrl(i))}`} target="_blank" rel="noopener noreferrer" onClick={() => setShareOpen(null)}><Twitter size={15} aria-hidden /> مشاركة على X</a>
+                      <a role="menuitem" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl(i))}`} target="_blank" rel="noopener noreferrer" onClick={() => setShareOpen(null)}><Facebook size={15} aria-hidden /> مشاركة على Facebook</a>
+                      <button type="button" role="menuitem" onClick={() => copyTaskLink(t.id, i)}>
+                        {copiedTask === t.id ? <><Check size={15} aria-hidden /> تم نسخ الرابط</> : <><Link2 size={15} aria-hidden /> نسخ الرابط</>}
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <button type="button" className="task-chev-btn" aria-label={isOpen ? 'إغلاق المهمة' : 'فتح المهمة'} aria-expanded={isOpen} onClick={() => openTask(t)}>
+                  {isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
+                </button>
+              </div>
+            </div>
             <div className={`task-wrap${isOpen ? ' open' : ''}`}><div><div className="task-b">
               {(t.kind === 'lab' || windowsPractice) && <div className="task-top"><button type="button" className="btn task-challenge-btn" disabled={!joined} onClick={() => toLab(t)}>{joined ? <AppWindow size={18} aria-hidden /> : <Lock size={16} aria-hidden />} {joined ? 'ابدأ التحدي' : 'انضم لبدء التحدي'}</button></div>}
               {t.body && <RichText text={t.body} />}
@@ -476,7 +538,7 @@ function RoomView() {
               )}
               {total > 0 && (!contentAck || windowsPractice) && (
                 <section className="qs" aria-label="أسئلة المهمة">
-                  <div className={`qs-h${n === total ? ' all' : ''}`}><h4>أجب عن الأسئلة التالية</h4><i className="qs-line" aria-hidden /><span className="chip"><bdi>{n}/{total}</bdi></span></div>
+                  <div className={`qs-h${n === total ? ' all' : ''}`}><h4>أجب عن الأسئلة التالية</h4><i className="qs-line" aria-hidden /></div>
                   {(contentAck && windowsPractice ? [] : list).map((q, qi) => { const sv = solved(q); const f = qfb[q.id]; const isAck = q.kind === 'ack'; const hk = `q${q.id}`;
                     const lcs = Array.isArray(q.letter_counts)
                       ? q.letter_counts.filter((x) => Number.isInteger(x) && x > 0)
