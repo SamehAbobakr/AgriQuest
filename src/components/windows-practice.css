@@ -79,9 +79,12 @@
   .wp-challenge { width:auto; margin:0; }
 }
 @media(max-width:520px) {
-  .wp-lab { border-radius:12px; padding:10px; }
-  .wp-stage { height:560px; }
-  .wp-window { width:96%; height:76%; left:2% !important; }
+  .wp-lab { border-radius:12px; padding:8px; }
+  .wp-stage { height:clamp(340px,54dvh,430px); }
+  .wp-intro { margin-bottom:10px; gap:8px; }
+  .wp-intro h1 { font-size:1.25rem; }
+  .wp-challenges { padding:10px; }
+  .wp-window { width:96%; height:78%; left:2% !important; }
   .wp-window.max { width:100%; left:0 !important; }
   .wp-desktop { left:4px; }
   .wp-desktop button { width:62px; }

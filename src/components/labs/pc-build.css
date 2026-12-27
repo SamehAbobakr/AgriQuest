@@ -110,20 +110,22 @@
   .pcb-q select{grid-column:1/-1;padding:10px}
 }
 @container (max-width:420px){
-  .pcb .pcb-hero img{height:170px}
-  .pcb-hero h3{font-size:21px}
-  .pcb-tabs span{min-height:40px;padding:7px 4px;font-size:11.5px}
-  .pcb-cards button{gap:6px 8px;padding:8px;border-radius:14px}
-  .pcb .pcb-cards img{height:94px;border-radius:10px}
-  .pcb-cards b{font-size:.86rem}
-  .pcb-cards small{font-size:.74rem}
-  .pcb-cards i{width:30px;height:30px;border-radius:9px}
-  .pcb-cards i svg{width:16px;height:16px}
-  .pcb-panel{padding:12px;border-radius:14px}
-  .pcb-q{padding:9px 10px}
-  .pcb-q select{padding:9px}
-  .pcb-list button{padding:8px 9px}
-  .pcb-art{width:36px;height:36px;font-size:13px}
+  .pcb .pcb-hero img{height:132px}
+  .pcb-hero h3{font-size:19px}
+  .pcb-hero div{padding:26px 12px 10px}
+  .pcb-tabs span{min-height:38px;padding:6px 4px;font-size:11.5px}
+  .pcb-cards button{gap:6px 8px;padding:7px;border-radius:12px}
+  .pcb .pcb-cards img{height:76px;border-radius:9px}
+  .pcb-cards .pcb-soft{height:76px}
+  .pcb-cards b{font-size:.82rem}
+  .pcb-cards small{font-size:.72rem}
+  .pcb-cards i{width:28px;height:28px;border-radius:8px}
+  .pcb-cards i svg{width:15px;height:15px}
+  .pcb-panel{padding:10px;border-radius:12px}
+  .pcb-q{padding:8px 9px}
+  .pcb-q select{padding:8px}
+  .pcb-list button{padding:7px 8px}
+  .pcb-art{width:34px;height:34px;font-size:12.5px}
   .pcb .pcb-pin{width:23px;height:23px;font-size:11px;box-shadow:0 0 0 3px #3193ff38}
   .pcb .pcb-pin[aria-pressed=true]{box-shadow:0 0 0 6px #3193ff66}
 }

@@ -2320,3 +2320,280 @@ html[data-theme=light] .room-rate{background:var(--bg2)}
       linear-gradient(105deg, #171f2f 0%, #1b263b 55%, #151d2d 100%);
   }
 }
+
+/* ============ TryHackMe-style Mobile Drawer + Global Mobile Polish + Compact Labs ============ */
+.mob-menu-btn{display:none;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:1px solid #303d56;border-radius:10px;background:rgba(255,255,255,.04);color:#f4f6fb;cursor:pointer;flex:none}
+.mob-menu-btn:hover{border-color:var(--lime);color:var(--lime)}
+.mob-drawer{display:none}
+
+@media (max-width:900px){
+  /* Remove the old fixed bottom tab bar gap — navigation now lives inside the TryHackMe-style drawer */
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  .main-nav,.usermenu,.desktop-login{display:none!important}
+  .mob-menu-btn{display:inline-flex}
+  .bar{gap:8px;height:var(--hdr)}
+  .stats-menu{gap:2px}
+  .hstat-lv,.hstat-cap{display:none}
+  .hstat-streak{padding:5px 8px;min-height:36px;min-width:0;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid #2d3a52}
+
+  /* Fullscreen TryHackMe-style mobile navigation drawer */
+  .mob-drawer{
+    position:fixed;
+    inset:0;
+    z-index:120;
+    display:flex;
+    flex-direction:column;
+    background:#141b2a;
+    color:#f4f6fb;
+    overflow:hidden;
+    animation:mobDrawerIn .18s ease-out;
+  }
+  @keyframes mobDrawerIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+  .mob-drawer-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 16px;
+    min-height:var(--hdr);
+    border-block-end:1px solid #263248;
+    background:#141b2a;
+    flex:none;
+  }
+  .mob-drawer-top .brand{color:#fff}
+  .mob-close-btn{
+    display:grid;
+    place-items:center;
+    width:40px;
+    height:40px;
+    padding:0;
+    border:0;
+    border-radius:10px;
+    background:transparent;
+    color:#e2e8f0;
+    cursor:pointer;
+  }
+  .mob-close-btn:hover{background:#212c42;color:#fff}
+  .mob-drawer-body{
+    flex:1;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:18px 16px calc(28px + env(safe-area-inset-bottom));
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .mob-profile-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    width:100%;
+    padding:6px 2px;
+    background:none;
+    border:0;
+    color:inherit;
+    font:inherit;
+    text-align:start;
+    cursor:pointer;
+  }
+  .mob-avatar{
+    width:52px;
+    height:52px;
+    border-radius:12px;
+    object-fit:cover;
+    display:grid;
+    place-items:center;
+    flex:none;
+    font-size:1.35rem;
+    font-weight:800;
+    color:#14290f;
+    text-transform:uppercase;
+    background:radial-gradient(circle at 30% 25%,#d9f99d,#84cc16 60%,#4d7c0f);
+    border:2px solid #354563;
+  }
+  .mob-profile-meta{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+  .mob-profile-meta strong{font-size:1.18rem;font-weight:700;color:#fff;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mob-profile-meta small{font-size:.86rem;color:#98a6be}
+  .mob-chev{color:#a9b4c9;transition:transform .2s;flex:none}
+  .mob-chev.open{transform:rotate(180deg)}
+
+  .mob-acct-links{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    padding:8px;
+    border-radius:12px;
+    background:#1c2538;
+    border:1px solid #2c3952;
+  }
+  .mob-acct-links a,.mob-acct-links button{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    width:100%;
+    min-height:44px;
+    padding:8px 12px;
+    border:0;
+    border-radius:8px;
+    background:none;
+    color:#e6edf7;
+    font:inherit;
+    font-size:.95rem;
+    text-align:start;
+    cursor:pointer;
+  }
+  .mob-acct-links a:hover,.mob-acct-links button:hover{background:#253149}
+  .mob-acct-links .mob-logout{color:#ff7b85}
+
+  .mob-stat-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+  }
+  .mob-stat-card{
+    background:#1b2436;
+    border:1px solid #2d3a52;
+    border-radius:12px;
+    padding:12px 8px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    text-align:center;
+    min-width:0;
+  }
+  .mob-stat-card strong{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-size:1.15rem;
+    font-weight:700;
+    color:#fff;
+    line-height:1.25;
+  }
+  .mob-stat-card .mob-flame{color:#a3ea2a}
+  .mob-stat-card span{font-size:.78rem;color:#9aa8c0;line-height:1.3}
+
+  .mob-guest-card{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding:16px;
+    border-radius:12px;
+    background:#1b2436;
+    border:1px solid #2d3a52;
+  }
+  .mob-guest-card p{margin:0;color:#cbd5e1;font-size:.92rem}
+  .mob-guest-card .btn{width:100%}
+  .mob-guest-theme{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 4px;background:none;border:0;color:#e2e8f0;font:inherit;cursor:pointer}
+
+  .mob-menu-label{margin:6px 4px 0;font-size:.82rem;color:#8e9db6;font-weight:600}
+  .mob-nav{display:flex;flex-direction:column;gap:4px}
+  .mob-nav a{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    min-height:52px;
+    padding:10px 14px;
+    border-radius:12px;
+    color:#edf2f9;
+    font-size:1.05rem;
+    font-weight:600;
+    transition:background .15s,color .15s;
+  }
+  .mob-nav a svg{color:#a3ea2a;flex:none}
+  .mob-nav a:hover{background:#1c2538}
+  .mob-nav a.active{background:#232f46;color:#fff}
+
+  /* Light theme support inside mobile drawer */
+  html[data-theme=light] .mob-drawer{background:#f4f7f2;color:#12212e}
+  html[data-theme=light] .mob-drawer-top{background:#1c2538;border-bottom-color:#263248}
+  html[data-theme=light] .mob-profile-meta strong{color:#12212e}
+  html[data-theme=light] .mob-profile-meta small,html[data-theme=light] .mob-menu-label,html[data-theme=light] .mob-stat-card span{color:#56677a}
+  html[data-theme=light] .mob-stat-card,html[data-theme=light] .mob-acct-links,html[data-theme=light] .mob-guest-card{background:#fff;border-color:#d4dfd0}
+  html[data-theme=light] .mob-stat-card strong{color:#12212e}
+  html[data-theme=light] .mob-stat-card .mob-flame,html[data-theme=light] .mob-nav a svg{color:#356f10}
+  html[data-theme=light] .mob-acct-links a,html[data-theme=light] .mob-acct-links button,html[data-theme=light] .mob-guest-theme{color:#12212e}
+  html[data-theme=light] .mob-nav a{color:#12212e}
+  html[data-theme=light] .mob-nav a.active{background:#e3edd9;color:#12212e}
+  html[data-theme=light] .mob-guest-card p{color:#415266}
+
+  /* Notifications / Stats popovers sit cleanly without leaving room for removed bottom bar */
+  .notif-pop,.stats-pop,.stats-pop.lv-pop,.stats-pop.sp-pop,.stats-pop.cap-pop{max-height:calc(100dvh - var(--hdr) - 24px)}
+
+  /* Global mobile spacing & overflow polish */
+  .wrap{padding-inline:12px}
+  main.wrap{padding-block:14px 32px}
+  .pane-content{padding:12px 12px 32px}
+  .card{padding:14px;margin-block:10px}
+  .task{margin:10px 0}
+  .task-h{padding:10px 12px;gap:8px;font-size:.94rem}
+  .task-h .tr{gap:6px;flex:none}
+  .task-h .chip{padding:1px 8px;font-size:.76rem;margin-inline-start:0}
+  .task-b{padding:14px 12px 16px}
+  .room-hero .rh-in{padding-block:14px 16px}
+  .room-hero .rh-main{gap:12px}
+  .room-hero h1{font-size:1.3rem;line-height:1.35}
+  .room-hero p{font-size:.9rem;line-height:1.55}
+  .rh-progress{height:20px}
+  .rh-progress span{line-height:20px;font-size:.78rem}
+
+  /* TryHackMe-style compact mobile lab panel (no sprawling vertical height!) */
+  .pane-lab{
+    padding:8px 8px 16px;
+    background:var(--bg);
+    overflow:visible;
+  }
+  .console-top{
+    border:1px solid #384661;
+    border-bottom:0;
+    border-radius:14px 14px 0 0;
+    overflow:hidden;
+    background:#263248;
+  }
+  .console-h{
+    background:#263248;
+    padding:10px 14px;
+    min-height:48px;
+    border-bottom:1px solid #364561;
+  }
+  .console-h .console-title h2{font-size:.96rem;color:#fff;margin:0}
+  .console-ic{width:34px;height:34px;border-radius:8px;border-color:#445473;color:#e2e8f0}
+  .console-b{
+    background:#172030;
+    border:1px solid #384661;
+    border-top:0;
+    border-radius:0 0 14px 14px;
+    padding:10px;
+    gap:10px;
+    max-height:calc(100dvh - var(--hdr) - 82px);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+  }
+  .lab-tabs{background:#1b2538;padding:6px 8px 0;gap:5px}
+  .lab-tab{padding:6px 4px 6px 8px;font-size:.78rem}
+  .rooms-filter-bar{gap:8px;margin-bottom:12px}
+  .rooms-domain-select{width:100%;min-width:0}
+  .crud-filters{gap:6px;margin:8px 0 2px}
+  .crud-filter{padding:6px 10px;font-size:.8rem}
+  .subtabs button,.subtabs a{padding:14px 12px 12px;font-size:.9rem}
+  .section-title{font-size:1.45rem;margin:28px 0 8px}
+  .section-sub{margin:0 auto 20px;font-size:.92rem}
+  .grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .tbl th,.tbl td{padding:8px 9px;font-size:.84rem}
+  .tabs{gap:6px}
+  .tabs a,.tabs .btn{padding:6px 12px;font-size:.86rem}
+  .home-footer{margin-bottom:-32px}
+  .ldr-page{padding-bottom:20px}
+}
+
+@media (max-width:480px){
+  .room-hero .rh-cover{width:56px;height:56px;min-height:0}
+  .rh-actions{gap:8px}
+  .rh-actions .btn{padding:7px 12px;font-size:.84rem}
+  .task-top .task-challenge-btn{width:100%}
+  .mob-stat-card{padding:10px 6px}
+  .mob-stat-card strong{font-size:1.05rem}
+  .mob-nav a{min-height:48px;font-size:.98rem;gap:12px}
+  .console-b{max-height:calc(100dvh - var(--hdr) - 70px);padding:8px}
+}
