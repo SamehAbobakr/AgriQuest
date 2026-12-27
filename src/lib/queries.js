@@ -68,16 +68,18 @@ export const getRoomsCatalog = () =>
   cachedQuery('rooms:catalog', TTL.CONTENT, () =>
     supabase.from('rooms').select(ROOM_CATALOG_COLS).eq('published', true).order('position'));
 
-// Latest released (published) rooms for the header notifications bell. published_at is set by the
-// rooms trigger from migration 059; older rows fall back to created_at.
-export const getRoomReleases = () =>
-  cachedQuery('rooms:releases', TTL.RELEASES, () =>
+// Latest released (published) rooms for the header notifications bell.
+// Fetches only the newest NOTIF_LIMIT rows and only the columns rendered in the dropdown
+// so Postgres can satisfy it from the covering partial index `rooms_releases_feed_idx` (migration 078).
+export const NOTIF_LIMIT = 8;
+export const getRoomReleases = (limit = NOTIF_LIMIT) =>
+  cachedQuery(`rooms:releases:${limit}`, TTL.RELEASES, () =>
     supabase.from('rooms')
-      .select('id,slug,title,description,cover_url,difficulty,est_minutes,published_at,created_at')
+      .select('id,slug,title,published_at,created_at')
       .eq('published', true)
       .order('published_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false })
-      .limit(20));
+      .limit(limit));
 
 export const getModulePaths = () =>
   cachedQuery('modules:paths', TTL.CONTENT, async () => {

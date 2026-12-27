@@ -50,11 +50,11 @@ describe('queries', () => {
     sb.from.mockReturnValue(b);
     const res = await getRoomReleases();
     expect(sb.from).toHaveBeenCalledWith('rooms');
-    expect(b.select.mock.calls[0][0]).toContain('published_at');
+    expect(b.select.mock.calls[0][0]).toBe('id,slug,title,published_at,created_at');
     expect(b.eq).toHaveBeenCalledWith('published', true);
     expect(b.order.mock.calls[0][0]).toBe('published_at');
     expect(b.order.mock.calls[0][1]).toMatchObject({ ascending: false, nullsFirst: false });
-    expect(b.limit).toHaveBeenCalledWith(20);
+    expect(b.limit).toHaveBeenCalledWith(8);
     expect(res.data).toHaveLength(1);
     expect(TTL.RELEASES).toBeLessThan(TTL.CONTENT);
   });

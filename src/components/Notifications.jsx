@@ -50,15 +50,20 @@ export default function Notifications() {
     setGuest((g) => g || loadGuestState());
   }, [ready, user]);
 
+  // Only check read marks for the visible release IDs (never pull the user's entire read history).
+  const releaseKey = useMemo(() => (releases || []).map((r) => r.id).join(','), [releases]);
   useEffect(() => {
     if (!uid) { setReads(null); return; }
+    if (!releases) return;
+    const ids = releaseKey ? releaseKey.split(',') : [];
+    if (!ids.length) { setReads(new Set()); return; }
     let alive = true;
-    supabase.from('notification_reads').select('room_id').eq('user_id', uid).then(({ data, error }) => {
+    supabase.from('notification_reads').select('room_id').eq('user_id', uid).in('room_id', ids).then(({ data, error }) => {
       if (!alive) return;
       setReads(error ? new Set() : new Set((data || []).map((r) => r.room_id)));
     });
     return () => { alive = false; };
-  }, [uid]);
+  }, [uid, releaseKey, releases]);
 
   useEffect(() => {
     if (!open) return;

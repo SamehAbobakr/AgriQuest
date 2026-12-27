@@ -21,8 +21,10 @@ const RELEASES = [
 const PROFILE = { id: 'u1', created_at: '2026-01-15T00:00:00Z' };
 
 function readsTable(rows = [], error = null) {
+  const inFn = vi.fn(() => Promise.resolve({ data: rows, error }));
   return {
-    select: vi.fn(() => ({ eq: vi.fn(() => Promise.resolve({ data: rows, error })) })),
+    inFn,
+    select: vi.fn(() => ({ eq: vi.fn(() => ({ in: inFn })) })),
     upsert: vi.fn(() => Promise.resolve({ error: null })),
   };
 }
@@ -58,6 +60,7 @@ describe('header notifications bell', () => {
     expect(items[1].querySelector('.notif-link')).toHaveTextContent('غرفة قديمة');
     expect(m.sb.from).toHaveBeenCalledWith('notification_reads');
     expect(reads.select).toHaveBeenCalledWith('room_id');
+    expect(reads.inFn).toHaveBeenCalledWith('room_id', ['r-new', 'r-old']);
 
     fireEvent.click(screen.getByRole('button', { name: /تحديد الكل كمقروء/ }));
     await waitFor(() => expect(container.querySelector('.hbell-badge')).toBeNull());

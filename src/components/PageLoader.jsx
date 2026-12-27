@@ -1,72 +1,101 @@
-// Full-page loading state inspired by the hooded-mascot splash screens:
-// a floating lime leaf-cloak character, a sliding progress bar and a short hint.
-// Used as the route/Suspense fallback, while auth or the profile is still resolving,
-// and (with compact) for inline loading placeholders inside pages, popovers and panels.
+import { useId } from 'react';
+
+// Cyber loading screen used across the entire platform:
+// Route/Suspense fallbacks, auth/profile gating, and (with compact) inline placeholders.
+// Adapted from the user's Cyber loader design (progress bar adapted from Uiverse.io by KSAplay, MIT).
 export default function PageLoader({ text = 'لحظة واحدة…', compact = false }) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const barGradId = `plBar-${uid}`;
+  const label = String(text || 'لحظة واحدة').replace(/[\s.…]+$/, '') || 'لحظة واحدة';
+
   return (
-    <div className={`page-loader${compact ? ' compact' : ''}`} role="status" aria-live="polite" aria-busy="true">
-      <div className="pl-stage" aria-hidden="true">
-        <svg className="pl-mascot" viewBox="0 0 220 220">
-          <defs>
-            <linearGradient id="plHood" x1=".12" y1=".05" x2=".88" y2=".95">
-              <stop offset="0" stopColor="#dcff74" />
-              <stop offset=".35" stopColor="#a8ee31" />
-              <stop offset=".72" stopColor="#7bc71b" />
-              <stop offset="1" stopColor="#4b8a0e" />
-            </linearGradient>
-            <linearGradient id="plLining" x1=".2" y1="0" x2=".9" y2="1">
-              <stop offset="0" stopColor="#79c31b" />
-              <stop offset="1" stopColor="#356607" />
-            </linearGradient>
-            <radialGradient id="plFace" cx=".34" cy=".28" r=".85">
-              <stop offset="0" stopColor="#1b2638" />
-              <stop offset=".6" stopColor="#0c1320" />
-              <stop offset="1" stopColor="#070b13" />
-            </radialGradient>
-            <radialGradient id="plGlow" cx=".5" cy=".5" r=".5">
-              <stop offset="0" stopColor="#a3ea2a" stopOpacity=".22" />
-              <stop offset="1" stopColor="#a3ea2a" stopOpacity="0" />
-            </radialGradient>
-            <filter id="plBlur" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="3" />
-            </filter>
-          </defs>
+    <div
+      className={`page-loader${compact ? ' compact' : ''}`}
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+    >
+      {!compact && <div className="pl-backdrop" aria-hidden="true" />}
+      {!compact && <div className="pl-grid" aria-hidden="true" />}
 
-          <circle cx="108" cy="108" r="104" fill="url(#plGlow)" />
-          <ellipse className="pl-shadow" cx="114" cy="200" rx="46" ry="7" fill="#04080f" opacity=".55" filter="url(#plBlur)" />
-
-          <g className="pl-body">
-            {/* leaf-cloak hood */}
+      <div className="pl-inner">
+        <div className="pl-stage" aria-hidden="true">
+          <svg className="pl-emblem" viewBox="0 0 200 200" fill="none">
+            <defs>
+              <linearGradient id={barGradId} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#b8f34a" />
+                <stop offset="1" stopColor="#65b817" />
+              </linearGradient>
+            </defs>
+            <circle
+              className="pl-ring-outer"
+              cx="100"
+              cy="100"
+              r="92"
+              strokeWidth="2"
+              strokeDasharray="4 10"
+            />
+            <g className="pl-ring-inner">
+              <path
+                className="pl-arc-lime"
+                d="M100 22A78 78 0 0 1 178 100"
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
+              <path
+                className="pl-arc-cyan"
+                d="M100 178A78 78 0 0 1 22 100"
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
+            </g>
             <path
-              d="M108 20C152 18 190 48 193 90c3 36-18 66-49 82-18 9-35 20-45 40-2-19-14-33-33-46-25-17-41-42-39-70 3-40 38-74 81-76Z"
-              fill="url(#plHood)"
-              stroke="#12260a"
-              strokeWidth="6"
+              className="pl-hex"
+              d="M100 46L146 73V127L100 154L54 127V73Z"
+              strokeWidth="3"
               strokeLinejoin="round"
             />
-            {/* inner hood lining on the right */}
             <path
-              d="M171 54c14 19 18 42 11 65-8 25-28 40-51 52 17-17 28-40 29-65 1-21 5-37 11-52Z"
-              fill="url(#plLining)"
-              opacity=".8"
+              className="pl-shackle"
+              d="M88 96V86a12 12 0 0 1 24 0v10"
+              strokeWidth="5"
+              strokeLinecap="round"
             />
-            {/* rim highlight */}
-            <path d="M54 60C70 40 92 30 120 29" fill="none" stroke="#f3ffc8" strokeWidth="5" strokeLinecap="round" opacity=".62" />
-            {/* face opening */}
-            <path
-              d="M104 60c28 0 49 17 50 40 1 24-18 41-44 43-26 2-47-11-49-32-2-24 15-49 43-51Z"
-              fill="url(#plFace)"
+            <rect
+              className="pl-lock-body"
+              x="80"
+              y="96"
+              width="40"
+              height="30"
+              rx="6"
+              fill={`url(#${barGradId})`}
             />
-            {/* eyes */}
-            <g className="pl-eyes">
-              <ellipse cx="85" cy="107" rx="13.5" ry="17.5" fill="#fff" transform="rotate(-12 85 107)" />
-              <ellipse cx="124" cy="100" rx="10.5" ry="13" fill="#fff" transform="rotate(16 124 100)" />
+            <g className="pl-keyhole">
+              <circle cx="100" cy="109" r="3.4" />
+              <path d="M98.4 111.5h3.2l.8 6.5h-4.8z" />
             </g>
-          </g>
-        </svg>
+          </svg>
+        </div>
+
+        {!compact && (
+          <div className="pl-brand" dir="ltr" aria-hidden="true">
+            AGRI<span className="pl-brand-accent">QUEST</span>
+          </div>
+        )}
+
+        <p className="pl-text">
+          {label}
+          <span className="pl-dots" aria-hidden="true">
+            <span className="pl-dot">.</span>
+            <span className="pl-dot">.</span>
+            <span className="pl-dot">.</span>
+          </span>
+        </p>
+
+        <div className="pl-bar" aria-hidden="true">
+          <div className="pl-bar-fill" />
+        </div>
       </div>
-      <div className="pl-bar" aria-hidden="true"><i /></div>
-      <p className="pl-text">{text}</p>
     </div>
   );
 }
