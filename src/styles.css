@@ -2728,3 +2728,41 @@ html body:has(.room-layout),html[data-theme] body:has(.room-layout){background-i
 .pane-content .task .task-h-row,.pane-content .task .task-h-row:hover,.pane-content .task .task-h-row:active,.pane-content .task .task-h-row:focus-within{background:var(--elev)}
 .pane-content .task .task-h,.pane-content .task .task-h:hover,.pane-content .task .task-h:active,.pane-content .task .task-h:focus,.pane-content .task .task-chev-btn{background:transparent;-webkit-tap-highlight-color:transparent}
 html[data-theme=light] .pane-content .task .task-h-row{background:var(--elev)}
+
+/* تلميح المشاركة */
+.task-h-acts .task-share-btn{position:relative;overflow:visible}
+.task-h-acts .task-share-btn:not([aria-expanded=true]):hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#111;color:#fff;padding:8px 14px;border-radius:5px;font-size:.85rem;z-index:50;pointer-events:none}
+/* رأس الغرفة بتوزيع TryHackMe */
+.room-hero .rh-in{padding-block:40px 34px}
+.room-hero .rh-back{margin-bottom:34px}
+.room-hero .rh-main{flex-wrap:wrap;align-items:center}
+.room-hero .rh-main>.rh-text{flex:1 1 0;min-width:0}
+.room-hero .rh-main>.rh-actions{flex-basis:100%;margin-top:40px}
+.room-hero .rh-main>.err,.room-hero .rh-main>.rh-note{flex-basis:100%}
+.pane-content{padding-top:32px}
+.pane-content .task:first-of-type{margin-top:0}
+@media (max-width:900px){
+  .room-hero .rh-in{padding-block:14px 20px}
+  .room-hero .rh-back{margin-bottom:16px}
+  .room-hero .rh-main>.rh-actions{margin-top:12px}
+  .pane-content{padding-top:16px}
+}
+
+/* كارت المهمة أزرق من غير إطار، ومسافات TryHackMe */
+html:not([data-theme=light]) .pane-content .task{background:#212c42;border:0}
+.pane-content .task{margin:18px 0}
+.pane-content .task:first-of-type{margin-top:0}
+.pane-content .task .task-h-row,.pane-content .task .task-h{min-height:55px}
+.pane-content{padding-top:32px}
+@media (min-width:901px){
+  .room-hero .rh-in{padding-block:36px 38px}
+  .room-hero .rh-back{margin-bottom:26px}
+  .room-hero .rh-main{row-gap:0}
+  .room-hero .rh-main>.rh-actions{margin-top:48px;gap:13px}
+}
+@media (max-width:900px){
+  .pane-content{padding-top:16px}
+  .pane-content .task{margin:10px 0}
+  .pane-content .task:first-of-type{margin-top:0}
+  .pane-content .task .task-h-row,.pane-content .task .task-h{min-height:50px}
+}

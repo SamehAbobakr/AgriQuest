@@ -352,6 +352,7 @@ function RoomView() {
           <h1>{room.title}</h1>
           {room.description && <p>{room.description}</p>}
           <span className="meta"><Bars level={room.difficulty} /><span className={`tag ${room.difficulty}`}>{DIFFICULTY[room.difficulty]}</span>{!room.paths && !room.module_id && <span className="tag standalone-tag">{room.domains?.name_ar ? `غرفة مستقلة · ${room.domains.name_ar}` : 'غرفة مستقلة'}</span>}<span><Clock size={14} aria-hidden /> {fmtMinutes(room.est_minutes)}</span>{tasks.length > 0 && <span><FlaskConical size={14} aria-hidden /> <bdi>{tasks.length}</bdi> مهمة</span>}</span>
+          </div>
           <div className="rh-actions">
             {!user && <Link className="btn ghost" to="/login" state={{ from: `/rooms/${slug}` }}><Bookmark size={16} aria-hidden /> حفظ الغرفة</Link>}
             {user && <button type="button" className={`btn ghost ${saved ? 'saved' : ''}`} aria-pressed={saved} disabled={saveBusy} onClick={toggleSave}><Bookmark size={16} aria-hidden fill={saved ? 'currentColor' : 'none'} /> {saved ? 'تم الحفظ' : 'حفظ الغرفة'}</button>}
@@ -387,7 +388,6 @@ function RoomView() {
           </div>
           {err && <p className="err" role="alert">{err}</p>}
           {notice && <p className="ok rh-note" role="status">{notice}</p>}
-        </div>
       </div>
     </div>
     <div className="rh-progress" role="progressbar" aria-label="تقدم الغرفة" aria-valuemin={0} aria-valuemax={100} aria-valuenow={shownPct}><i style={{ width: `${shownPct}%` }} /><span>تقدم الغرفة: <bdi>{shownPct}%</bdi></span></div>
@@ -488,7 +488,7 @@ function RoomView() {
                     type="button"
                     className="task-share-btn"
                     aria-label={`مشاركة المهمة ${i + 1}`}
-                    title="مشاركة"
+                    data-tip="مشاركة المهمة"
                     aria-haspopup="menu"
                     aria-expanded={shareOpen === t.id}
                     onClick={() => { setShareOpen((cur) => (cur === t.id ? null : t.id)); setCopiedTask(null); }}
