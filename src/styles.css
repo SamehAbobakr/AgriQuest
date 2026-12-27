@@ -2814,3 +2814,5 @@ html:not([data-theme=light]) .pane-content .task{background:#212c42;border:0}
 .ri-foot{display:flex;justify-content:flex-end;border-top:1px solid #3e475a;margin-top:26px;padding-top:20px}
 .ri-close{height:40px;padding:0 20px;border:1px solid #3e475a;border-radius:5px;background:transparent;color:#fff;font:inherit;cursor:pointer}
 .ri-close:hover{background:rgba(255,255,255,.07)}
+
+.ri-box a.ri-by{display:inline-flex;text-decoration:none}.ri-box a.ri-by:hover bdi{text-decoration:underline}

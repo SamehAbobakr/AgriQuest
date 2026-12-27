@@ -421,7 +421,7 @@ function RoomView() {
           <h3>نوع الغرفة</h3>
           <p>غرفة مجانية. يمكن لأي طالب الانضمام إليها وحل مهامها.</p>
           <h3>أنشأها:</h3>
-          <p className="ri-by"><span className="ri-av"><Sprout size={15} aria-hidden /></span><bdi>AgriQuest</bdi></p>
+          <p><Link className="ri-by" to="/u/sameh" onClick={() => setInfoOpen(false)}><span className="ri-av"><Sprout size={15} aria-hidden /></span><bdi>سامح</bdi></Link></p>
           {room.created_at && (<><h3>تاريخ الإنشاء</h3><p>منذ {Math.max(0, Math.floor((Date.now() - new Date(room.created_at).getTime()) / 86400000))} يوم</p></>)}
           <div className="ri-foot"><button type="button" className="ri-close" onClick={() => setInfoOpen(false)}>إغلاق</button></div>
         </div>
