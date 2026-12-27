@@ -11,7 +11,7 @@ export default function LabConsole({ task, solved, val, set, res, busy, onSend }
   if (!W) return <p className="err">نوع المختبر غير مدعوم.</p>;
   const flagReady = !solved && !!res?.ok && !!res?.flag;
   return (
-    <section className={'lab-box lab-studio' + (task.lab_type === 'pcbuild' ? ' lab-pcb' : '') + (task.lab_type === 'workshop_safety' ? ' lab-wslab' : '') + (task.lab_config?.theme === 'workshop' ? ' lab-workshop' : '')} dir="rtl" aria-label="المختبر التفاعلي">
+    <section className={'lab-box lab-studio' + (task.lab_type === 'pcbuild' ? ' lab-pcb' : '') + (task.lab_type === 'workshop_safety' ? ' lab-wslab' : '') + (task.lab_type === 'explore_network' ? ' lab-enlab' : '') + (task.lab_config?.theme === 'workshop' ? ' lab-workshop' : '')} dir="rtl" aria-label="المختبر التفاعلي">
       <header className="studio-header">
         <div className="studio-mark" aria-hidden="true"><FlaskConical size={22} strokeWidth={1.8} /></div>
         <div className="studio-heading">

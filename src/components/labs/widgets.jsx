@@ -12,6 +12,7 @@ import WaterCards from './WaterCards';
 import PathFinderLab from './PathFinderLab';
 import PcBuildLab from './PcBuildLab';
 import WorkshopSafetyLab from './WorkshopSafetyLab';
+import ExploreNetworkLab from './ExploreNetworkLab';
 
 function ImageMatch({ cfg, val, set }) {
   return (<div className="lab-grid">{cfg.items.map((it, i) => (
@@ -231,6 +232,35 @@ export const WIDGETS = {
       const p = Object.values(v.ppe || {}).filter(Boolean).length;
       const e = Object.values(v.emergency || {}).filter(Boolean).length;
       return i >= 4 && p >= 5 && e >= 4;
+    },
+    sendLabel: 'التحقق النهائي وإصدار العلم',
+    done: (c, v) => ({ ...v, _done: true }),
+  },
+  explore_network: {
+    C: ExploreNetworkLab,
+    init: (c) => ({
+      devices: { slots: {}, functions: {} },
+      ip: {},
+      route: { order: (c?.route?.steps || []).map((s) => s.id), packets: '' },
+      problem: {},
+      final: {},
+    }),
+    out: (v) => ({
+      devices: { slots: v.devices?.slots || {}, functions: v.devices?.functions || {} },
+      ip: v.ip || {},
+      route: { order: v.route?.order || [], packets: v.route?.packets || '' },
+      problem: v.problem || {},
+      final: v.final || {},
+    }),
+    canSend: (v) => {
+      const filled = (obj, n) => Object.values(obj || {}).filter((x) => typeof x === 'string' && x).length >= n;
+      return filled(v.devices?.slots, 4)
+        && filled(v.devices?.functions, 4)
+        && filled(v.ip, 2)
+        && (v.route?.order || []).length === 3
+        && !!v.route?.packets
+        && !!v.problem?.first_check
+        && filled(v.final, 4);
     },
     sendLabel: 'التحقق النهائي وإصدار العلم',
     done: (c, v) => ({ ...v, _done: true }),
