@@ -138,7 +138,7 @@ ${html}
         return k instanceof HTMLElement && getComputedStyle(k).position !== 'absolute';
       });
       var squeezed = kids.some(function (k) {
-        return k.textContent.trim().length > 12 && (k.offsetWidth < 110 || k.scrollWidth > k.clientWidth + 4);
+        return k.textContent.trim().length > 12 && (k.offsetWidth < 80 || k.scrollWidth > k.clientWidth + 4);
       });
       if (!squeezed) continue;
       if (grid) {

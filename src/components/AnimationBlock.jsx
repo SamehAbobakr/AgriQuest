@@ -27,12 +27,12 @@ export default function AnimationBlock({ data }) {
         <RotateCcw size={14} aria-hidden /> إعادة التشغيل
       </button>
     </div>
-    <div className="rt-anim-stage">
+    <div className="rt-anim-stage" style={{ display: 'block', width: '100%' }}>
       {image ? <img key={run} src={image} alt="رسم متحرك" /> : (
         <iframe
           key={run}
           ref={frame}
-          style={{ height }}
+          style={{ display: 'block', width: '100%', maxWidth: '100%', height, border: 0 }}
           title="رسم متحرك"
           sandbox="allow-scripts"
           referrerPolicy="no-referrer"
