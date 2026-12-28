@@ -1,23 +1,23 @@
 /* Workshop Safety Pro Lab — industrial steel header, warm-neutral inspection surface, safety amber accents */
 .lab-box.lab-studio.lab-wslab {
-  --ws-dark: #161f28;
-  --ws-dark2: #202c38;
-  --ws-surface: #f5f6f4;
-  --ws-card: #ffffff;
-  --ws-line: #d4dbe1;
-  --ws-line-strong: #b9c4ce;
-  --ws-tx: #17212b;
-  --ws-tx2: #4b5a68;
+  --ws-dark: #141c2b;
+  --ws-dark2: #1f2a3d;
+  --ws-surface: #1c2437;
+  --ws-card: #212c42;
+  --ws-line: #2e3a52;
+  --ws-line-strong: #3e475a;
+  --ws-tx: #f4f6fb;
+  --ws-tx2: #a9b4c9;
   --ws-amber: #d98218;
   --ws-amber-bright: #f59e0b;
-  --ws-amber-soft: #fef3de;
-  --ws-amber-ink: #8f4f05;
-  --ws-ok: #1d754a;
-  --ws-ok-soft: #e7f6ee;
-  --ws-danger: #b42318;
-  --ws-danger-soft: #fef2f2;
+  --ws-amber-soft: #322a18;
+  --ws-amber-ink: #f0c07a;
+  --ws-ok: #2f9e6b;
+  --ws-ok-soft: #173a2c;
+  --ws-danger: #f0626c;
+  --ws-danger-soft: #321f27;
   background: var(--ws-surface);
-  border: 1px solid #cbd3da;
+  border: 1px solid #2e3a52;
   color: var(--ws-tx);
 }
 
@@ -51,18 +51,18 @@
   box-shadow: 0 4px 14px rgba(23, 92, 58, 0.22);
 }
 .lab-studio.lab-wslab .studio-actions .btn:disabled {
-  background: #9aa7b2;
+  background: #3e4a5c;
   box-shadow: none;
   opacity: 0.72;
 }
 .lab-studio.lab-wslab .studio-actions .btn.solved-btn {
   background: var(--ws-ok-soft);
   color: var(--ws-ok);
-  border: 1px solid #a6dabf;
+  border: 1px solid #2d6b58;
   box-shadow: none;
 }
 .lab-studio.lab-wslab .studio-hint {
-  background: #fff;
+  background: #212c42;
   border-color: var(--ws-line);
 }
 .lab-studio.lab-wslab .studio-hint summary {
@@ -214,7 +214,7 @@
   display: grid;
   place-items: center;
   font-size: 0.74rem;
-  background: #e8edf2;
+  background: #2a364b;
   color: var(--ws-tx2);
 }
 .wsl-tab.on .wsl-tab-step {
@@ -230,7 +230,7 @@
   font-size: 0.74rem;
   padding: 2px 7px;
   border-radius: 999px;
-  background: #eef2f5;
+  background: #2a364b;
   color: var(--ws-tx2);
 }
 .wsl-tab.on .wsl-tab-count {
@@ -287,13 +287,13 @@
   gap: 6px;
   border: 1px solid var(--ws-line);
   border-radius: 11px;
-  background: #fafbfb;
+  background: #1b2334;
   padding: 4px;
   transition: border-color 0.15s, background 0.15s;
 }
 .wsl-prompt-card.marked {
-  border-color: #9bd2b4;
-  background: #f3fbf7;
+  border-color: #2d6b58;
+  background: #173a2c;
 }
 .wsl-prompt-card.on {
   border-color: var(--ws-amber);
@@ -323,7 +323,7 @@
   place-items: center;
   font-size: 0.78rem;
   font-weight: 800;
-  background: #e1e7ec;
+  background: #2a364b;
   color: var(--ws-tx);
   margin-top: 2px;
 }
@@ -355,7 +355,7 @@
   height: 30px;
   border-radius: 8px;
   border: 1px solid var(--ws-line);
-  background: #fff;
+  background: #212c42;
   color: var(--ws-tx2);
   display: grid;
   place-items: center;
@@ -393,7 +393,7 @@
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #eef2f5;
+  background: #2a364b;
   color: var(--ws-tx2);
 }
 .wsl-active-pill {
@@ -402,7 +402,7 @@
   border-radius: 999px;
   background: var(--ws-amber-soft);
   color: var(--ws-amber-ink);
-  border: 1px solid #f0c982;
+  border: 1px solid #8a6a2b;
 }
 .wsl-canvas {
   position: relative;
@@ -410,7 +410,7 @@
   aspect-ratio: 3 / 2;
   border-radius: 12px;
   overflow: hidden;
-  border: 2px solid #cbd3da;
+  border: 2px solid #2e3a52;
   background: #141c24;
   cursor: crosshair;
   user-select: none;
@@ -453,7 +453,7 @@
   margin: 0;
   padding: 9px 12px;
   border-radius: 10px;
-  background: #f1f4f7;
+  background: #182032;
   border: 1px solid var(--ws-line);
   font-size: 0.83rem;
   line-height: 1.5;
@@ -475,7 +475,7 @@
   padding: 5px;
   border: 1px solid var(--ws-line);
   border-radius: 10px;
-  background: #f7f9fa;
+  background: #1b2334;
   cursor: pointer;
   text-align: start;
   color: var(--ws-tx);
@@ -568,8 +568,8 @@
   color: var(--ws-tx2);
 }
 .wsl-sub-hero-emg {
-  border-color: #f0c2bc;
-  background: linear-gradient(95deg, #fff 0%, #fff7f6 100%);
+  border-color: #7a3a45;
+  background: linear-gradient(95deg, #2a2028 0%, #321f27 100%);
 }
 
 /* Scenario / Question Cards (Stages 2 & 3) */
@@ -587,7 +587,7 @@
   gap: 8px;
 }
 .wsl-q-card.answered {
-  border-color: #9bd2b4;
+  border-color: #2d6b58;
 }
 .wsl-q-legend {
   float: inline-start;
@@ -610,7 +610,7 @@
   place-items: center;
   font-size: 0.8rem;
   font-weight: 800;
-  background: #e6ecf0;
+  background: #2a364b;
   color: var(--ws-tx);
   margin-top: 2px;
 }
@@ -619,7 +619,7 @@
   color: #fff;
 }
 .wsl-q-emg .wsl-q-num {
-  background: #fde8e6;
+  background: #3a2028;
   color: var(--ws-danger);
 }
 .wsl-q-emg.answered .wsl-q-num {
@@ -658,7 +658,7 @@
   margin: 0;
   border-radius: 10px;
   border: 1px solid var(--ws-line);
-  background: #f9fafb;
+  background: #1b2334;
   color: var(--ws-tx);
   font-size: 0.84rem;
   line-height: 1.5;
@@ -667,7 +667,7 @@
 }
 .lab-studio.lab-wslab .wsl-opt:hover {
   border-color: var(--ws-amber);
-  background: #fffcf5;
+  background: #2a2f3d;
 }
 .lab-studio.lab-wslab .wsl-opt.on {
   border-color: var(--ws-ok);
@@ -766,7 +766,7 @@
   background: var(--ws-dark2);
 }
 .wsl-prev-btn {
-  background: #fff;
+  background: #212c42;
   color: var(--ws-tx);
   border: 1px solid var(--ws-line-strong);
 }
@@ -780,14 +780,14 @@
   padding: 10px 13px;
   border-radius: 11px;
   background: var(--ws-amber-soft);
-  border: 1px solid #f0c982;
+  border: 1px solid #8a6a2b;
   color: var(--ws-amber-ink);
   font-size: 0.83rem;
   font-weight: 600;
 }
 .wsl-ready-bar.ready {
   background: var(--ws-ok-soft);
-  border-color: #a6dabf;
+  border-color: #2d6b58;
   color: var(--ws-ok);
 }
 
@@ -907,7 +907,7 @@
   font-weight: 700;
 }
 .wsl-tab.verified:not(.on) {
-  border-color: #86c9a5;
+  border-color: #2d6b58;
   background: var(--ws-ok-soft);
   color: var(--ws-ok);
 }
@@ -916,7 +916,7 @@
   color: #fff;
 }
 .wsl-tab.has-err:not(.on) {
-  border-color: #e6a39d;
+  border-color: #7a3a45;
   background: var(--ws-danger-soft);
   color: var(--ws-danger);
 }
@@ -925,7 +925,7 @@
   color: #fff;
 }
 .wsl-tab.has-err .wsl-tab-count {
-  background: #fee2e2;
+  background: #3a2028;
   color: var(--ws-danger);
 }
 
@@ -936,8 +936,8 @@
   padding: 12px 14px;
   border-radius: 12px;
   background: var(--ws-danger-soft);
-  border: 1px solid #f0b5af;
-  color: #7f1d1d;
+  border: 1px solid #7a3a45;
+  color: #ffb3b3;
 }
 .wsl-summary-title {
   display: flex;
@@ -965,12 +965,12 @@
 }
 .wsl-sum-chip.ok {
   background: var(--ws-ok-soft);
-  border-color: #9bd2b4;
+  border-color: #2d6b58;
   color: var(--ws-ok);
 }
 .wsl-sum-chip.bad {
-  background: #fff;
-  border-color: #e6a39d;
+  background: #212c42;
+  border-color: #7a3a45;
   color: var(--ws-danger);
 }
 .wsl-sum-chip:hover {
@@ -983,7 +983,7 @@
   gap: 8px;
   padding: 12px;
   border-radius: 12px;
-  background: #eef1f4;
+  background: #182032;
   border: 1px solid var(--ws-line);
 }
 .wsl-check-row {
@@ -1034,17 +1034,17 @@
 }
 .wsl-stage-fb.ok {
   background: var(--ws-ok-soft);
-  border: 1px solid #a6dabf;
+  border: 1px solid #2d6b58;
   color: var(--ws-ok);
 }
 .wsl-stage-fb.bad {
   background: var(--ws-danger-soft);
-  border: 1px solid #f0b5af;
+  border: 1px solid #7a3a45;
   color: var(--ws-danger);
 }
 .wsl-stage-fb.warn {
   background: var(--ws-amber-soft);
-  border: 1px solid #f0c982;
+  border: 1px solid #8a6a2b;
   color: var(--ws-amber-ink);
 }
 .wsl-err-jumps {
@@ -1058,8 +1058,8 @@
   gap: 4px;
   padding: 3px 9px;
   border-radius: 999px;
-  border: 1px solid #e6a39d;
-  background: #fff;
+  border: 1px solid #7a3a45;
+  background: #212c42;
   color: var(--ws-danger);
   font: inherit;
   font-size: 0.74rem;
@@ -1070,8 +1070,8 @@
 /* Item-level state highlights (Stage 1 prompts, pins, Stage 2 & 3 cards) */
 .wsl-prompt-card.is-ok,
 .wsl-q-card.is-ok {
-  border-color: #6bc092;
-  background: #f2fbf6;
+  border-color: #2d6b58;
+  background: #173a2c;
 }
 .wsl-prompt-card.is-ok .wsl-prompt-num,
 .wsl-q-card.is-ok .wsl-q-num {
@@ -1080,8 +1080,8 @@
 }
 .wsl-prompt-card.is-bad,
 .wsl-q-card.is-bad {
-  border-color: #e28d85;
-  background: #fff5f4;
+  border-color: #7a3a45;
+  background: #321f27;
 }
 .wsl-prompt-card.is-bad .wsl-prompt-num,
 .wsl-q-card.is-bad .wsl-q-num {
@@ -1108,7 +1108,7 @@
 .lab-studio.lab-wslab .wsl-opt.opt-bad {
   border-color: var(--ws-danger);
   background: var(--ws-danger-soft);
-  color: #7f1d1d;
+  color: #ffb3b3;
 }
 .lab-studio.lab-wslab .wsl-opt.opt-bad input {
   accent-color: var(--ws-danger);

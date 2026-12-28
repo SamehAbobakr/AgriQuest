@@ -4,7 +4,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react';
 import RichText from '../../src/components/RichText.jsx';
 import RichEditor from '../../src/pages/admin/RichEditor.jsx';
 import {
-  buildAnimationDoc, decodeAnimation, encodeAnimation, findAnimationBlocks, updateAnimationBlock,
+  buildAnimationDoc, decodeAnimation, encodeAnimation, findAnimationBlocks, hasAnimationMotion, updateAnimationBlock,
 } from '../../src/lib/animationBlock.js';
 
 const ANIM = {
@@ -70,6 +70,52 @@ describe('Animation block storage and rendering', () => {
     expect(doc2).toContain('animation-iteration-count:1!important');
     expect(doc2).toContain('window.agriAnimation=Object.freeze({loop:false})');
     noLoop.unmount();
+  });
+
+  it('keeps static drawings visible on small screens without the old animated label, and hides moving ones', () => {
+    const STATIC_SVG = {
+      html: '<svg viewBox="0 0 120 60"><rect width="120" height="60" rx="8" fill="#273449" /></svg>',
+      css: '',
+      js: '',
+      loop: true,
+    };
+    expect(hasAnimationMotion(ANIM)).toBe(true);
+    expect(hasAnimationMotion({ ...STATIC_SVG, css: '.leaf { animation: pop 1s; }' })).toBe(true);
+    expect(hasAnimationMotion({ ...STATIC_SVG, html: '<svg viewBox="0 0 10 10"><animate /></svg>' })).toBe(true);
+    expect(hasAnimationMotion({ ...STATIC_SVG, html: '<div style="animation: pop 1s"></div>' })).toBe(true);
+    expect(hasAnimationMotion(STATIC_SVG)).toBe(false);
+
+    // شاشة كبيرة (الافتراضي في بيئة الاختبار): يظهر البلوك الثابت بدون كلمة "رسم متحرك" في الهيدر
+    const big = render(<RichText text={encodeAnimation(STATIC_SVG)} />);
+    expect(big.container.querySelector('.rt-anim')).toBeTruthy();
+    expect(big.container.querySelector('.rt-anim-head').textContent).not.toContain('رسم متحرك');
+    expect(big.container.querySelector('.rt-anim img')).toBeTruthy();
+    big.unmount();
+
+    // شاشة صغيرة: الرسم المتحرك يختفي تمامًا بينما يبقى الرسم الثابت ظاهرًا
+    const original = window.matchMedia;
+    window.matchMedia = (query) => ({
+      matches: query.includes('max-width'),
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    });
+    try {
+      const moving = render(<RichText text={encodeAnimation(ANIM)} />);
+      expect(moving.container.querySelector('.rt-anim')).toBeNull();
+      expect(moving.container.querySelector('iframe')).toBeNull();
+      moving.unmount();
+
+      const still = render(<RichText text={encodeAnimation(STATIC_SVG)} />);
+      const img = still.container.querySelector('.rt-anim img');
+      expect(img).toBeTruthy();
+      expect(img.getAttribute('src')).toContain('data:image/svg+xml');
+      expect(still.container.querySelector('.rt-anim-head').textContent).not.toContain('رسم متحرك');
+      still.unmount();
+    } finally {
+      if (original === undefined) delete window.matchMedia;
+      else window.matchMedia = original;
+    }
   });
 
   it('escapes closing script/style tags in user code and does not break older content types', () => {

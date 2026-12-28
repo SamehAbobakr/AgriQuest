@@ -856,7 +856,7 @@ img.avatar{object-fit:cover}
 .fac-detail{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.02)}
 .fac-photo{background:#0e1420}
 .fac-photo img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
-.fac-photo.contain{background:#fff}
+.fac-photo.contain{background:#141c2b}
 .fac-photo.contain img{object-fit:contain;padding:10px}
 .fac-meta{display:grid;gap:8px;padding:12px}
 .fac-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
@@ -1230,17 +1230,23 @@ html[data-theme=light] .stat-strip,html[data-theme=light] .panel,html[data-theme
 html[data-theme=light] .hm-cell{background:#e4ece1;border-color:#d2ddd0}
 html[data-theme=light] .ready .rb{background:#e1e8df}
 
-/* Room + lab console */
-html[data-theme=light] .pane-lab,html[data-theme=light] .pane-lab:fullscreen{background:#f1f5ee}
-html[data-theme=light] .console-h,html[data-theme=light] .console-foot,html[data-theme=light] .console-top,html[data-theme=light] .lab-tabs{background:var(--bg2)}
-html[data-theme=light] .lab-tab-wrap:not(.on){background:var(--elev)}
-html[data-theme=light] .lab-tab-wrap:not(.on) .lab-tab:hover{color:var(--tx)}
-html[data-theme=light] .console-h .eye{background:#e6f4dc}
-html[data-theme=light] .cbox,html[data-theme=light] .lab-box{background:#ffffff}
-html[data-theme=light] .console-foot .tabpill{background:var(--elev)}
-html[data-theme=light] .banner{background:#eaf5dc;border-color:#a7d16d;color:#27430f}
-html[data-theme=light] .status{border-color:#c39a1a;color:#7a5f06;background:rgba(245,197,66,.18)}
-html[data-theme=light] .status.done{color:var(--lime2);border-color:var(--ok);background:rgba(47,138,31,.1)}
+/* Room + lab console: labs keep the dark navy surface in both themes. */
+html[data-theme=light] .pane-lab,html[data-theme=light] .pane-lab:fullscreen{
+  --bg:#151c2b;--bg2:#1c2538;--elev:#212c42;--card:#2c3340;--card2:#262e3d;--line:#3e475a;--bd:#2e3a52;
+  --lime:#a3ea2a;--lime-ink:#a3ea2a;--lime2:#8ad950;--g:#a3ea2a;--g2:#a3ea2a;--ok:#37a326;
+  --tx:#f4f6fb;--tx2:#a9b4c9;--pill:#2d3d5f;--pillx:#c7d6f7;
+  --red:#ff5b67;--warn:#ccc560;--err:#ff5b67;--info:#719cf9;--blue:#1f5eea;
+  background:#172030;color:#f4f6fb;
+}
+html[data-theme=light] .console-h,html[data-theme=light] .console-foot,html[data-theme=light] .console-top,html[data-theme=light] .lab-tabs{background:#141c2b}
+html[data-theme=light] .lab-tab-wrap:not(.on){background:#1b2334}
+html[data-theme=light] .lab-tab-wrap:not(.on) .lab-tab:hover{color:#fff}
+html[data-theme=light] .console-h .eye{background:#1f3a23}
+html[data-theme=light] .cbox,html[data-theme=light] .lab-box{background:#1b2334;color:#f4f6fb}
+html[data-theme=light] .console-foot .tabpill{background:#2e2e3a}
+html[data-theme=light] .banner{background:#26361f;border-color:#4a6b2a;color:#e5f5cc}
+html[data-theme=light] .status{border-color:#8a6a1d;color:#f5c542;background:rgba(245,197,66,.08)}
+html[data-theme=light] .status.done{color:#8ad950;border-color:#37a326;background:rgba(55,163,38,.1)}
 html[data-theme=light] .room-hero{color:#f4f6fb}
 html[data-theme=light] .room-hero .rh-back{color:#c7d2e4}
 html[data-theme=light] .room-hero .rh-back:hover{color:#c9f36a}
@@ -1257,19 +1263,19 @@ html[data-theme=light] .ldr-mine,html[data-theme=light] .dash-link,html[data-the
 html[data-theme=light] .sp-time button{color:#1f5fc9}
 
 /* Tractor lab */
-html[data-theme=light] .tlab-path{background:#f5f9f1}
-html[data-theme=light] .tlab-nd,html[data-theme=light] .tlab-wh{fill:#ffffff}
-html[data-theme=light] .tlab-nd.on{fill:rgba(163,234,42,.3);stroke:var(--lime-ink)}
-html[data-theme=light] .tlab-ground,html[data-theme=light] .tlab-link{stroke:#a9bba9}
-html[data-theme=light] .tlab-nd,html[data-theme=light] .tlab-wh{stroke:#8fa595}
-html[data-theme=light] .tlab-run-badge{background:rgba(15,22,35,.8);color:#c9f36a}
-html[data-theme=light] .tlab-lock{background:rgba(18,33,46,.03)}
+html[data-theme=light] .tlab-path{background:#141c2b}
+html[data-theme=light] .tlab-nd,html[data-theme=light] .tlab-wh{fill:#212c42}
+html[data-theme=light] .tlab-nd.on{fill:rgba(163,234,42,.22);stroke:#a3ea2a}
+html[data-theme=light] .tlab-ground,html[data-theme=light] .tlab-link{stroke:#3e475a}
+html[data-theme=light] .tlab-nd,html[data-theme=light] .tlab-wh{stroke:#3e475a}
+html[data-theme=light] .tlab-run-badge{background:rgba(15,22,35,.82);color:#a3ea2a}
+html[data-theme=light] .tlab-lock{background:rgba(255,255,255,.02)}
 
 /* Engine lab */
-html[data-theme=light] .eng-anim{background:#f5f9f1}
-html[data-theme=light] .eng-case{stroke:#b9c9c0;fill:rgba(56,189,248,.06)}
-html[data-theme=light] .eng-lbl{fill:#3c4f63}
-html[data-theme=light] .eng-lead{stroke:#8fa595}
+html[data-theme=light] .eng-anim{background:#141c2b}
+html[data-theme=light] .eng-case{stroke:#3e475a;fill:rgba(56,189,248,.06)}
+html[data-theme=light] .eng-lbl{fill:#dbe7f5}
+html[data-theme=light] .eng-lead{stroke:#3e475a}
 
 /* Rich mission brief */
 html[data-theme=light] .rt-fig,html[data-theme=light] .rt-inline-img{background:#e9efe6}
@@ -1425,6 +1431,8 @@ html[data-theme=light] .rt-anim-replay{background:#f1f5f9;border-color:#cbd5e1;c
 .rt-anim-stage iframe{width:100%;border:0;display:block;overflow:hidden;background:#0f1726}
 html[data-theme=light] .rt-anim{background:#fff;border-color:#cbd5e1}
 html[data-theme=light] .rt-anim-head{background:linear-gradient(180deg,rgba(122,190,20,.1),transparent)}
+/* الأجهزة الصغيرة: بلوكات الحركة لا تظهر (الرسومات الثابتة تظل ظاهرة) */
+@media (max-width:768px){.rt-anim.rt-anim-motion{display:none!important}}
 .rt-hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .rt-ol{list-style:decimal}
 @media (max-width:640px){.rt-gallery{grid-template-columns:1fr}}
@@ -1598,6 +1606,11 @@ html[data-theme=light] .pl-bar-fill{box-shadow:none}
 @media (max-width:640px){
   .task-b .q-item .q-row .q-input-wrap{flex:1 1 100%}
   .task-b .q-item .q-row .btn:not(.hint-btn){min-width:0}
+  /* مهمة القراءة: النص والزر فوق بعض بعرض كامل بدل ما زر "تمت المهمة" ينعصر جنب النص */
+  .task-ack{flex-direction:column;align-items:stretch;gap:12px}
+  .task-ack p{flex:none;width:100%}
+  .task-ack .q-btn{flex:none;width:100%;min-width:0;min-height:46px;padding:10px 16px;white-space:normal;line-height:1.35;text-align:center;justify-content:center}
+  .task-ack .muted,.task-ack .fb{width:100%}
 }
 
 /* ============ Header — TryHackMe style: dark, taller, logo on the left, user stats on the right ============ */

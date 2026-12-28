@@ -60,6 +60,22 @@ export function updateAnimationBlock(text, index, replacement) {
   return left || right;
 }
 
+// هل يحتوي البلوك على حركة فعلية؟ الرسم الثابت (SVG/CSS بدون حركة وبدون JavaScript)
+// يظل ظاهرًا على الأجهزة الصغيرة، أما بلوكات الحركة فتختفي هناك.
+export function hasAnimationMotion(value) {
+  const { html, css, js } = normalizeAnimation(value);
+  if (String(js ?? '').trim()) return true;
+  const cssSrc = String(css ?? '');
+  if (/@(?:-webkit-)?keyframes\b/i.test(cssSrc)) return true;
+  if (/(?:^|[;{\s])(?:-webkit-)?animation(?:-name)?\s*:/i.test(cssSrc)) return true;
+  const htmlSrc = String(html ?? '');
+  if (/<(?:animate|animateTransform|animateMotion|set)\b/i.test(htmlSrc)) return true;
+  if (/<script\b/i.test(htmlSrc)) return true;
+  if (/\bstyle\s*=\s*["'][^"']*(?:animation|@keyframes)/i.test(htmlSrc)) return true;
+  if (/<style\b[^>]*>[\s\S]*?(?:@(?:-webkit-)?keyframes\b|animation\s*:)[\s\S]*?<\/style>/i.test(htmlSrc)) return true;
+  return false;
+}
+
 // رسمة SVG بدون JavaScript تتعرض كصورة: تاخد عرض المربع كله بدون iframe،
 // والمتصفح لا يشغل أي سكريبت داخل الصور، فتظل معزولة عن الموقع.
 export function buildAnimationImage(value, run = 0) {
