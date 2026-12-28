@@ -350,7 +350,6 @@ function RoomView() {
   const shownPct = joined ? pct : 0; // the bar is visible to everyone, it stays at 0% until the learner joins
   const labsOpen = tasks.filter((t) => (t.kind === 'lab' || isPracticeTask(t)) && labTabs.includes(t.id));
   const lab = tasks.find((t) => t.id === active);
-  const allDone = tasks.length > 0 && doneHere === tasks.length;
   const roomDone = !!joined?.completed_at;
 
   const embed = youtubeEmbed(room.video_url);
@@ -460,9 +459,8 @@ function RoomView() {
             })}
           </div>}
           <div className="console-h">
-            <span className="eye"><Sprout size={22} aria-hidden /></span>
-            <div className="console-title"><h2>{lab ? lab.title : room.title}</h2>{lab && <small>{room.title}</small>}</div>
-            {joined && <span className={`status ${allDone ? 'done' : ''}`}><i />{allDone ? 'اكتملت الغرفة' : 'تحد نشط'}</span>}
+            <span className="eye" aria-hidden="true"><Sprout size={22} /></span>
+            <div className="console-title sr"><h2>{lab ? lab.title : room.title}</h2>{lab && <small>{room.title}</small>}</div>
             <div className="console-acts">
               <button type="button" className="console-ic full" onClick={toggleFull} aria-label={full ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'} title={full ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}>{full ? <Minimize2 size={17} aria-hidden /> : <Maximize2 size={17} aria-hidden />}</button>
               <button type="button" className="console-ic" onClick={closeLab} aria-label="إغلاق المختبر" title="إغلاق المختبر"><X size={18} aria-hidden /></button>
