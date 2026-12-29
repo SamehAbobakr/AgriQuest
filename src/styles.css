@@ -2862,3 +2862,23 @@ html[data-theme=light] .rm-modal{background:var(--bg2)}
 .rt-side-img .rt-fig{margin:0;border:0;background:transparent}
 .rt-side-text{flex:1;min-width:0;align-content:center}
 @media (max-width:640px){.rt-side{flex-direction:column;align-items:stretch}.rt-side-img{max-width:100%}}
+
+/* غلاف الأيقونة كامل بدون قص */
+.thumb.thumb.fit-icon.fit-icon{object-fit:contain;padding:10px;box-sizing:border-box}
+.img-field .img-icon{display:flex;align-items:center;gap:8px}.img-field .img-icon input{width:auto}
+/* كارت الغرفة: عند المرور بالماوس يختفي الغلاف ويظهر الوصف */
+.grid>.card.room{height:310px}
+.grid>.room .thumb{flex:none;transition:height .25s,min-height .25s,padding .25s,opacity .2s}
+.grid>.room .body{flex:1;min-height:0;overflow:hidden}
+.grid>.room h3,.grid>.room p{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.grid>.room h3{-webkit-line-clamp:2;flex:none}
+.grid>.room p{-webkit-line-clamp:2;line-height:1.7}
+.grid>.room .meta{margin-top:auto;flex:none}
+@media (hover:hover){
+.grid>.room:hover .thumb.thumb.thumb{height:0;min-height:0;padding:0;opacity:0}
+.grid>.room:hover{gap:0}
+.grid>.room:hover p{-webkit-line-clamp:7}
+}
+.grid>.room:focus-visible .thumb.thumb.thumb{height:0;min-height:0;padding:0;opacity:0}
+.grid>.room:focus-visible p{-webkit-line-clamp:7}
+@media (prefers-reduced-motion:reduce){.grid>.room .thumb{transition:none}}

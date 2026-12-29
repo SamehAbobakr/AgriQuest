@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Bug, Droplets, Leaf, Sprout, Sun, Tractor, Wheat, CloudRain } from 'lucide-react';
 import ResponsiveImage from './ResponsiveImage';
+import { isIcon, withIcon } from '../lib/imageSize';
 
 const ICONS = [Sprout, Tractor, Droplets, Wheat, Bug, Leaf, Sun, CloudRain];
 const TONES = [['#14532d', '#a3ea2a'], ['#0c4a6e', '#38d9c8'], ['#713f12', '#f5c542'], ['#4a1d5c', '#e879a8'], ['#1e3a5f', '#8ab4ff'], ['#3f4a12', '#d4f04a']];
@@ -11,7 +12,7 @@ export function Thumb({ src, seed = '', className = '', sizes = '(max-width: 900
   // If a cover URL fails to load (deleted R2 object, offline), fall back to the generated agri tile.
   const [failedSrc, setFailedSrc] = useState(null);
   if (src && failedSrc !== src) {
-    return <ResponsiveImage className={`thumb ${className}`} src={src} alt="" loading="lazy" decoding="async" sizes={sizes}
+    return <ResponsiveImage className={`thumb ${className}${isIcon(src) ? ' fit-icon' : ''}`} src={withIcon(src, false)} alt="" loading="lazy" decoding="async" sizes={sizes}
       onError={() => setFailedSrc(src)} />;
   }
   const h = hash(seed); const Icon = ICONS[h % ICONS.length]; const [a, b] = TONES[(h >>> 3) % TONES.length];

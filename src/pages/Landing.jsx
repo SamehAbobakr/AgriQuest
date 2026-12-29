@@ -87,7 +87,7 @@ export default function Landing() {
       <div className="grid">{shownRooms.map((r) => (
         <Link key={r.id} to={`/rooms/${r.slug}`} className="card room">
           <Thumb src={r.cover_url} seed={r.slug} />
-          <div className="body"><h3>{r.title}</h3><p className="muted">{r.description}</p>
+          <div className="body"><h3 title={r.title}>{r.title}</h3><p className="muted">{r.description}</p>
             <span className="meta">
               {isStandalone(r) && <span className="room-type-pill">{r.domains?.name_ar ? `مستقلة · ${r.domains.name_ar}` : 'غرفة مستقلة'}</span>}
               <Bars level={r.difficulty} /><Clock size={14} aria-hidden /> {fmtMinutes(r.est_minutes)}
