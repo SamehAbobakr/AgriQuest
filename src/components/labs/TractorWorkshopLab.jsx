@@ -406,11 +406,13 @@ function BreakdownReport({ cfg, val, set, taskId, res }) {
     if (item) attemptInstall(item);
   }
 
-  const pts = res?.points ?? cfg?.reward_points ?? 0;
-  const evalText = res?.ok
+  const pts = (res?.points ?? 0) > 0 ? res.points : (cfg?.reward_points ?? 0);
+  const submittedDone = !!val?._done || (!!res?.ok && !res?.flag);
+  const flagRevealed = !!res?.ok && !!res?.flag && !val?._done;
+  const evalText = submittedDone
     ? (pts > 0 ? `ناجح — تم إنجاز المهمة وتسجيل ${pts} نقطة في سجل التدريب.` : 'ناجح — المهمة مُنجزة ومسجلة في سجل التدريب.')
-    : locked
-      ? 'ناجح — المهمة مُنجزة.'
+    : flagRevealed
+      ? `ناجح — ظهر العلم. انسخه وأدخله في إجابة المهمة بالأسفل لتسجيل النتيجة${pts > 0 ? ` (${pts} نقطة)` : ''}.`
       : `بانتظار التسليم — اضغط زر «تسليم تقرير العمل» بالأسفل للتحقق النهائي وتسجيل النتيجة (${cfg?.reward_points ?? 0} نقطة).`;
 
   return (
@@ -735,7 +737,7 @@ function BreakdownReport({ cfg, val, set, taskId, res }) {
               </div>
               <div>
                 <dt>نتيجة تقييم الطالب</dt>
-                <dd className={res?.ok || locked ? 'ok' : ''}>{evalText}</dd>
+                <dd className={submittedDone ? 'ok' : ''}>{evalText}</dd>
               </div>
             </dl>
           </article>

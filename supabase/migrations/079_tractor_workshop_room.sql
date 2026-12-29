@@ -1,4 +1,4 @@
--- 079: غرفة مستقلة جديدة «أول يوم في ورشة صيانة الجرارات» (شركة الوادي للمعدات الزراعية)
+-- 079: غرفة مستقلة جديدة «أول يوم في ورشة صيانة الجرارات» (AgriQuest)
 -- ونوع مختبر جديد tractor_workshop بوضعين:
 --   * engine_intro: استكشاف مكوّنات محرك الديزل (8 مكوّنات) ثم مطابقة الأسماء بالصور.
 --   * breakdown_report: بلاغ عطل جرار لا يعمل عبر 5 مشاهد (استلام، فحص، تشخيص، إصلاح، تسليم).
@@ -240,13 +240,14 @@ declare
   v_dom uuid;
   r uuid;
   t uuid;
-  v_room_desc text := 'تجربة عملية في شركة الوادي للمعدات الزراعية: تعرّف على مكوّنات محرك الديزل، ثم استلم بلاغ عطل جرار لا يعمل، افحصه بصريًا، شخّص العطل، نفّذ الإصلاح، وسلّم تقرير العمل.';
-  v_flag boolean := false;
+  v_room_desc text := 'تجربة عملية في AgriQuest: تعرّف على مكوّنات محرك الديزل، ثم استلم بلاغ عطل جرار لا يعمل، افحصه بصريًا، شخّص العطل، نفّذ الإصلاح، وسلّم تقرير العمل.';
+  flag1 text := 'AQ{ENGINE_EXPLORER}';
+  flag2 text := 'AQ{TRACTOR_TROUBLESHOOTER}';
   cfg1 jsonb := $cfg1${
     "mode": "engine_intro",
     "supervisor": {
       "name": "مسؤول الورشة",
-      "role": "قسم صيانة وإصلاح الجرارات — شركة الوادي للمعدات الزراعية",
+      "role": "قسم صيانة وإصلاح الجرارات — AgriQuest",
       "greeting": "صباح الخير! أنا مسؤول الورشة. اليوم أول يوم لك معنا في قسم صيانة وإصلاح الجرارات الزراعية. قبل أن نستلم أي بلاغ، خذ جولة قصيرة على محرك الديزل: تعرّف على مكوّناته الأساسية ثم اختبر معرفتك بمطابقة الأسماء بالصور."
     },
     "components": [
@@ -380,7 +381,7 @@ declare
     "reward_points": 60,
     "supervisor": {
       "name": "مسؤول الورشة",
-      "role": "قسم صيانة وإصلاح الجرارات — شركة الوادي للمعدات الزراعية",
+      "role": "قسم صيانة وإصلاح الجرارات — AgriQuest",
       "greeting": "صباح الخير. وصلنا بلاغ من أحد عملائنا بخصوص جرار زراعي لا يعمل. تم نقل الجرار إلى منطقة الفحص، وأريد منك مساعدتي في إجراء الفحص الأولي وتحديد سبب المشكلة."
     },
     "report": {
@@ -495,7 +496,7 @@ declare
 ### ماذا ستفعل في المختبر؟
 1. اضغط على النقاط المضيئة في صور المحرك لتقرأ عن كل مكوّن من المكوّنات الثمانية.
 2. بعد استكشاف جميع المكوّنات، أعد مطابقة كل اسم مع صورته الصحيحة.
-3. اضغط زر التسليم في نهاية المختبر لتنتقل إلى مهمة البلاغ العملي.$body1$;
+3. اضغط زر التسليم في نهاية المختبر ليظهر لك العلم، ثم انسخه وأدخله في إجابة المهمة لتكتمل وتنتقل إلى مهمة البلاغ العملي.$body1$;
   body2 text := $body2$## بلاغ عطل — الجرار لا يعمل
 
 **مسؤول الورشة:** «صباح الخير. وصلنا بلاغ من أحد عملائنا بخصوص جرار زراعي لا يعمل. تم نقل الجرار إلى منطقة الفحص، وأريد منك مساعدتي في إجراء الفحص الأولي وتحديد سبب المشكلة.»
@@ -505,7 +506,7 @@ declare
 2. **فحص الجرار:** افحص النقاط الثلاث في صورة الجرار (البطارية، فلتر الهواء، فلتر الوقود) وسجّل النتائج.
 3. **اكتشاف العطل:** راجع نتائج الفحص وحدّد العنصر المسبب للمشكلة وسببها.
 4. **تنفيذ الإصلاح:** أزل الجزء التالف واختر البديل الصحيح من الرف وركّبه.
-5. **تسليم المهمة:** اقرأ رسالة مسؤول الورشة وسلّم تقرير العمل النهائي.$body2$;
+5. **تسليم المهمة:** اقرأ رسالة مسؤول الورشة وسلّم تقرير العمل النهائي، ثم انسخ العلم الظاهر وأدخله في إجابة المهمة لتسجيل النقاط.$body2$;
   hint1 text := 'اضغط على كل النقاط المضيئة في صور المحرك (8 مكوّنات) لتفتح مرحلة المطابقة، ثم اختر اسم كل صورة واضغط «تحقق من المطابقة» قبل التسليم.';
   hint2 text := 'افحص النقاط الثلاث كلها أولًا، ثم استخدم نتائج الفحص للتشخيص. في الإصلاح أزل الفلتر القديم أولًا ثم ركّب البديل الصحيح، ولا تنسَ الإقرار بملاحظة السلامة.';
 begin
@@ -548,7 +549,7 @@ begin
   select id into t from tasks where room_id = r and position = 1 order by id limit 1;
   if t is null then
     insert into tasks(room_id, position, title, body, hint, kind, points, main_answer, lab_type, lab_config)
-    values (r, 1, 'تعرّف على محرك الجرار', body1, hint1, 'lab', 20, true, 'tractor_workshop', cfg1 || jsonb_build_object('flag', v_flag))
+    values (r, 1, 'تعرّف على محرك الجرار', body1, hint1, 'lab', 20, true, 'tractor_workshop', cfg1 || jsonb_build_object('flag', true))
     returning id into t;
   else
     update tasks
@@ -560,11 +561,11 @@ begin
         points = 20,
         main_answer = true,
         lab_type = 'tractor_workshop',
-        lab_config = cfg1 || jsonb_build_object('flag', v_flag)
+        lab_config = cfg1 || jsonb_build_object('flag', true)
     where id = t;
   end if;
   insert into task_answers(task_id, answer, lab_key)
-  values (t, '', key1)
+  values (t, flag1, key1)
   on conflict (task_id) do update
   set answer = excluded.answer, lab_key = excluded.lab_key;
 
@@ -572,7 +573,7 @@ begin
   select id into t from tasks where room_id = r and position = 2 order by id limit 1;
   if t is null then
     insert into tasks(room_id, position, title, body, hint, kind, points, main_answer, lab_type, lab_config)
-    values (r, 2, 'بلاغ عطل — الجرار لا يعمل', body2, hint2, 'lab', 60, true, 'tractor_workshop', cfg2 || jsonb_build_object('flag', v_flag))
+    values (r, 2, 'بلاغ عطل — الجرار لا يعمل', body2, hint2, 'lab', 60, true, 'tractor_workshop', cfg2 || jsonb_build_object('flag', true))
     returning id into t;
   else
     update tasks
@@ -584,11 +585,11 @@ begin
         points = 60,
         main_answer = true,
         lab_type = 'tractor_workshop',
-        lab_config = cfg2 || jsonb_build_object('flag', v_flag)
+        lab_config = cfg2 || jsonb_build_object('flag', true)
     where id = t;
   end if;
   insert into task_answers(task_id, answer, lab_key)
-  values (t, '', key2)
+  values (t, flag2, key2)
   on conflict (task_id) do update
   set answer = excluded.answer, lab_key = excluded.lab_key;
 end $mig$;

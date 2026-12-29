@@ -43,6 +43,8 @@ try {
   assert.equal(room.access_status, 'open');
   assert.equal(room.completion_points, 20);
   assert.ok(room.cover_url && room.cover_url.length > 0);
+  assert.ok(room.description.includes('AgriQuest'), 'company is AgriQuest');
+  assert.ok(!room.description.includes('الوادي'), 'old company name removed');
 
   const tasks = (await db.query('select * from tasks where room_id=$1 order by position', [room.id])).rows;
   assert.equal(tasks.length, 2, 'exactly two tasks');
@@ -54,7 +56,8 @@ try {
   assert.equal(t1.main_answer, true);
   assert.equal(t1.lab_type, 'tractor_workshop');
   assert.equal(t1.lab_config.mode, 'engine_intro');
-  assert.equal(t1.lab_config.flag, false);
+  assert.equal(t1.lab_config.flag, true);
+  assert.equal(t1.lab_config.supervisor.role, 'قسم صيانة وإصلاح الجرارات — AgriQuest');
   assert.equal(t1.lab_config.components.length, 8);
   assert.equal(t1.lab_config.explorer_images.length, 3);
   assert.equal(t1.lab_config.matching_items.length, 8);
@@ -68,7 +71,8 @@ try {
   assert.equal(t2.main_answer, true);
   assert.equal(t2.lab_type, 'tractor_workshop');
   assert.equal(t2.lab_config.mode, 'breakdown_report');
-  assert.equal(t2.lab_config.flag, false);
+  assert.equal(t2.lab_config.flag, true);
+  assert.equal(t2.lab_config.supervisor.role, 'قسم صيانة وإصلاح الجرارات — AgriQuest');
   assert.equal(t2.lab_config.report.id, 'AQ-TR-001');
   assert.equal(t2.lab_config.report.complaint, 'المحرك لا يبدأ التشغيل');
   assert.equal(t2.lab_config.scene.spots.length, 3);
@@ -80,8 +84,8 @@ try {
 
   const key1 = (await db.query('select answer, lab_key from task_answers where task_id=$1', [t1.id])).rows[0];
   const key2 = (await db.query('select answer, lab_key from task_answers where task_id=$1', [t2.id])).rows[0];
-  assert.equal(key1.answer, '', 'no-flag lab answer must be empty');
-  assert.equal(key2.answer, '', 'no-flag lab answer must be empty');
+  assert.equal(key1.answer, 'AQ{ENGINE_EXPLORER}', 'task 1 flag answer');
+  assert.equal(key2.answer, 'AQ{TRACTOR_TROUBLESHOOTER}', 'task 2 flag answer');
   assert.equal(key1.lab_key.mode, 'engine_intro');
   assert.equal(key1.lab_key.explored.length, 8);
   assert.deepEqual(key1.lab_key.matching, {
@@ -105,6 +109,11 @@ try {
     asUser(db, uid, async () => {
       await db.query('select join_room($1)', [room.id]);
       return (await db.query('select submit_lab($1,$2::jsonb) as v', [taskId, JSON.stringify(response)])).rows[0].v;
+    });
+  const answer = (uid, taskId, value) =>
+    asUser(db, uid, async () => {
+      await db.query('select join_room($1)', [room.id]);
+      return (await db.query('select submit_answer($1,$2) as v', [taskId, value])).rows[0].v;
     });
 
   /* ---------------- Task 1: engine_intro ---------------- */
@@ -164,12 +173,22 @@ try {
   const comp1Before = (await db.query('select 1 from task_completions where task_id=$1', [t1.id])).rows.length;
   assert.equal(comp1Before, 0, 'stage checks and failed attempts never record completion');
 
-  // full success for U(4) (first stage check records nothing before)
+  // Full success for U(4) reveals the task-1 flag only; completion happens via submit_answer.
   const ok1 = await submit(U(4), t1.id, { mode: 'engine_intro', explored: allComps, matching: goodMatch });
   assert.equal(ok1.correct, true);
-  assert.equal(ok1.points, 20);
+  assert.equal(ok1.flag, key1.answer, 'correct lab reveals the task flag');
+  assert.equal(ok1.flag, 'AQ{ENGINE_EXPLORER}');
+  assert.equal(ok1.points, 0, 'flag lab awards no points before the flag is submitted');
+  assert.equal(ok1.room_completed, false);
   assert.ok(ok1.explanation && ok1.explanation.includes('محرك الديزل'));
-  assert.equal(ok1.flag, '');
+  assert.equal((await db.query('select 1 from task_completions where user_id=$1 and task_id=$2', [U(4), t1.id])).rows.length, 0, 'task not completed before submit_answer');
+  assert.equal((await db.query('select 1 from score_ledger where user_id=$1 and room_id=$2', [U(4), room.id])).rows.length, 0);
+
+  const wrongFlag1 = await answer(U(4), t1.id, 'AQ{WRONG_FLAG}');
+  assert.equal(wrongFlag1.correct, false, 'wrong flag rejected');
+  const acc1 = await answer(U(4), t1.id, ok1.flag);
+  assert.equal(acc1.correct, true, 'revealed flag accepted as task answer');
+  assert.equal(acc1.points, 20, 'task 1 points awarded after flag submission');
   assert.equal((await db.query('select 1 from task_completions where user_id=$1 and task_id=$2', [U(4), t1.id])).rows.length, 1);
 
   /* ---------------- Task 2: breakdown_report ---------------- */
@@ -250,13 +269,22 @@ try {
   assert.equal(emptyAll.details.repair.installed.reason, 'missing');
   assert.equal(emptyAll.details.stage_ok.safety, false);
 
-  // Full journey for U(4): task 1 done earlier; task 2 now completes the room.
+  // Full journey for U(4): task 1 done earlier; task 2 reveals its flag, then accepting it completes the room.
   const ok2 = await submit(U(4), t2.id, good2);
   assert.equal(ok2.correct, true);
-  assert.equal(ok2.points, 60);
-  assert.equal(ok2.room_completed, true, 'completing the second task completes the room');
+  assert.equal(ok2.flag, key2.answer, 'correct lab reveals the task-2 flag');
+  assert.equal(ok2.flag, 'AQ{TRACTOR_TROUBLESHOOTER}');
+  assert.equal(ok2.points, 0);
+  assert.equal(ok2.room_completed, false);
   assert.ok(ok2.explanation && ok2.explanation.includes('فلتر الوقود'));
-  assert.equal(ok2.flag, '');
+  assert.equal((await db.query('select 1 from task_completions where user_id=$1 and task_id=$2', [U(4), t2.id])).rows.length, 0);
+
+  const wrongFlag2 = await answer(U(4), t2.id, 'AQ{NOT_THE_FLAG}');
+  assert.equal(wrongFlag2.correct, false, 'wrong task-2 flag rejected');
+  const acc2 = await answer(U(4), t2.id, ok2.flag);
+  assert.equal(acc2.correct, true, 'task-2 flag accepted');
+  assert.equal(acc2.points, 60, 'task 2 points awarded after flag submission');
+  assert.equal(acc2.room_completed, true, 'accepting the second flag completes the room');
   assert.equal((await db.query('select 1 from task_completions where user_id=$1 and task_id=$2', [U(4), t2.id])).rows.length, 1);
 
   const ledger = (await db.query("select reason, points from score_ledger where user_id=$1 and room_id=$2 order by id", [U(4), room.id])).rows;
@@ -270,6 +298,9 @@ try {
   const again = await submit(U(4), t2.id, good2);
   assert.equal(again.correct, true);
   assert.equal(again.points, 0, 'no duplicate points for an already completed task');
+  const againFlag = await answer(U(4), t2.id, again.flag);
+  assert.equal(againFlag.correct, true);
+  assert.equal(againFlag.points, 0, 're-submitting the accepted flag awards nothing extra');
   assert.equal((await db.query('select 1 from score_ledger where user_id=$1 and room_id=$2', [U(4), room.id])).rows.length, 3);
 
   // Anon blocked
@@ -281,7 +312,7 @@ try {
   }
   assert.ok(blocked, 'anon cannot submit lab');
 
-  console.log('ok 079: tractor_workshop standalone room, 2 no-flag tasks, stage checks, details, idempotency, existing content preserved');
+  console.log('ok 079: tractor_workshop standalone room (AgriQuest), 2 flag tasks, stage checks, details, flag acceptance, idempotency, existing content preserved');
 } finally {
   await closeDb(db);
 }

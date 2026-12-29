@@ -36,6 +36,19 @@ describe('Privacy page image credits', () => {
     expect(text).not.toContain('Vraj Acharya');
   });
 
+  it('lists the tractor workshop photo sources and credits page on the privacy page', () => {
+    const { container } = render(<Privacy />);
+    const text = container.textContent;
+    for (const name of [
+      'Garett Mizunaka', 'Dana60Cummins', 'Panoha', 'Ilya Plekhanov', 'Dvortygirl', 'Ivan Radic',
+      'Zafar24', 'Kat1100', 'Diego Torres Silvestre', 'Johann H. Addicks',
+    ]) expect(text).toContain(name);
+    expect(text).toContain('أول يوم في ورشة صيانة الجرارات');
+    expect(text).toContain('public/labs/CREDITS.md');
+    const link = container.querySelector('a[href="/labs/tractor-workshop-credits.html"]');
+    expect(link).toBeTruthy();
+  });
+
   it('adds credits found in room content automatically, without repeating the known ones', async () => {
     rpc.mockResolvedValue({ data: [
       { src: '/labs/x.jpg', label: 'جرار حديث', credit: 'Jane Doe، رخصة CC BY 4.0، ويكيميديا كومنز' },

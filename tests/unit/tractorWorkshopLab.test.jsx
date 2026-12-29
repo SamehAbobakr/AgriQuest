@@ -28,7 +28,7 @@ const COMPS = [
 
 const CFG1 = {
   mode: 'engine_intro',
-  flag: false,
+  flag: true,
   supervisor: { name: 'مسؤول الورشة', role: 'قسم صيانة وإصلاح الجرارات', greeting: 'أهلًا بك في أول يوم لك بالورشة.' },
   components: COMPS.map(([id, name_ar, name_en]) => ({
     id,
@@ -67,7 +67,7 @@ const GOOD_MATCH = {
 
 const CFG2 = {
   mode: 'breakdown_report',
-  flag: false,
+  flag: true,
   reward_points: 60,
   supervisor: { name: 'مسؤول الورشة', role: 'قسم صيانة وإصلاح الجرارات', greeting: 'صباح الخير. وصلنا بلاغ من أحد عملائنا بخصوص جرار زراعي لا يعمل. تم نقل الجرار إلى منطقة الفحص، وأريد منك مساعدتي في إجراء الفحص الأولي وتحديد سبب المشكلة.' },
   report: { id: 'AQ-TR-001', tractor_type: 'جرار زراعي ديزل', complaint: 'المحرك لا يبدأ التشغيل', department: 'الصيانة الميكانيكية', level: 'مبتدئ', status: 'قيد التنفيذ' },
@@ -371,7 +371,7 @@ describe('TractorWorkshopLab — Task 2 breakdown_report', () => {
     });
   });
 
-  it('shows the closing supervisor message and final report on step 5, and enables submission', () => {
+  it('shows the closing supervisor message and final report on step 5, and reveals the flag without claiming points yet', () => {
     const state = {
       ...WIDGETS.tractor_workshop.init(CFG2),
       step: 5,
@@ -393,7 +393,7 @@ describe('TractorWorkshopLab — Task 2 breakdown_report', () => {
     });
     expect(W.sendLabel(CFG2, state)).toBe('تسليم تقرير العمل');
 
-    render(<Harness cfg={CFG2} initial={state} res={{ ok: true, points: 60 }} />);
+    render(<Harness cfg={CFG2} initial={state} res={{ ok: true, flag: 'AQ{TRACTOR_TROUBLESHOOTER}', points: 0 }} />);
     const panel = screen.getByRole('region', { name: 'تسليم المهمة' });
     expect(within(panel).getByText(/عمل جيد\. تمكنت من تحديد سبب العطل/)).toBeInTheDocument();
     expect(within(panel).getByText('الشكوى الأصلية')).toBeInTheDocument();
@@ -405,7 +405,9 @@ describe('TractorWorkshopLab — Task 2 breakdown_report', () => {
     expect(within(panel).getByText('الإجراء التصحيحي')).toBeInTheDocument();
     expect(within(panel).getByText(/إزالة فلتر الوقود القديم وتركيب فلتر الوقود الجديد/)).toBeInTheDocument();
     expect(within(panel).getByText('نتيجة تقييم الطالب')).toBeInTheDocument();
-    expect(within(panel).getByText(/ناجح — تم إنجاز المهمة وتسجيل 60 نقطة/)).toBeInTheDocument();
+    // Flag revealed but not yet submitted as the task answer: do not claim the points were recorded.
+    expect(within(panel).getByText(/ناجح — ظهر العلم\. انسخه وأدخله في إجابة المهمة/)).toBeInTheDocument();
+    expect(within(panel).queryByText(/تم إنجاز المهمة وتسجيل/)).not.toBeInTheDocument();
   });
 
   it('shows the final report immediately when a solved task is reopened (done state)', () => {
@@ -415,10 +417,14 @@ describe('TractorWorkshopLab — Task 2 breakdown_report', () => {
     expect(solvedVal.step).toBe(5);
     expect(solvedVal.safetyAck).toBe(true);
     expect(W.canSend(solvedVal, CFG2)).toBe(true);
-    const { container } = render(<Harness cfg={CFG2} initial={solvedVal} />);
+    const { container } = render(
+      <Harness cfg={CFG2} initial={solvedVal} res={{ ok: true, flag: 'AQ{TRACTOR_TROUBLESHOOTER}', points: 0 }} />
+    );
     expect(container.querySelector('fieldset')).toBeNull(); // direct render, not LabConsole
     expect(screen.getByRole('region', { name: 'تسليم المهمة' })).toBeInTheDocument();
     expect(screen.getByText(/الإجراء التصحيحي/)).toBeInTheDocument();
+    // Solved: flag was accepted via submit_answer, so the configured reward is reported (res has no points from Room).
+    expect(screen.getByText(/ناجح — تم إنجاز المهمة وتسجيل 60 نقطة/)).toBeInTheDocument();
   });
 });
 
@@ -435,7 +441,7 @@ describe('tractor_workshop registration', () => {
     expect(W.doneLabel).toBe('تم إكمال المهمة');
   });
 
-  it('renders inside LabConsole with lab-twlab class, dynamic send label, and no flag lock', () => {
+  it('renders inside LabConsole with lab-twlab class, dynamic send label, and locks on the revealed flag until solved', () => {
     const task1 = { id: 't1', lab_type: 'tractor_workshop', lab_config: CFG1, points: 20 };
     const val1 = { ...WIDGETS.tractor_workshop.init(CFG1), explored: COMPS.map(([id]) => id), matching: GOOD_MATCH };
     const onSend = vi.fn();
@@ -449,20 +455,27 @@ describe('tractor_workshop registration', () => {
     expect(send).toBeEnabled();
     fireEvent.click(send);
     expect(onSend).toHaveBeenCalledWith(task1, { mode: 'engine_intro', explored: COMPS.map(([id]) => id), matching: GOOD_MATCH });
-    // A no-flag lab must never enter the "copy the flag" locked state after an ok response.
-    rerender(<LabConsole task={task1} solved={false} val={val1} set={vi.fn()} res={{ ok: true, text: 'ok', flag: '' }} busy={false} onSend={onSend} />);
-    expect(container.querySelector('fieldset')).not.toBeDisabled();
-    expect(within(container).queryByText(/تم فتح العلم/)).not.toBeInTheDocument();
+    // Correct lab solution reveals the flag and locks the lab until it is submitted as the task answer.
+    rerender(<LabConsole task={task1} solved={false} val={val1} set={vi.fn()} res={{ ok: true, text: 'إجابة صحيحة! ظهر لك العلم', flag: 'AQ{ENGINE_EXPLORER}' }} busy={false} onSend={onSend} />);
+    expect(container.querySelector('fieldset')).toBeDisabled();
+    expect(within(container).getByText(/تم فتح العلم/)).toBeInTheDocument();
+    expect(within(container).getByText('AQ{ENGINE_EXPLORER}')).toBeInTheDocument();
+    expect(within(container).queryByRole('button', { name: 'تسليم إجابات المطابقة' })).not.toBeInTheDocument();
 
     const task2 = { id: 't2', lab_type: 'tractor_workshop', lab_config: CFG2, points: 60 };
     const val2 = { ...WIDGETS.tractor_workshop.init(CFG2), step: 5, inspected: ['battery', 'air_filter', 'fuel_filter'], diagnosis: { cause: 'fuel_filter', reason: 'clogged' }, repair: { removed: 'old_fuel_filter', installed: 'new_fuel_filter' }, safetyAck: true };
     rerender(<LabConsole task={task2} solved={false} val={val2} set={vi.fn()} res={null} busy={false} onSend={onSend} />);
     expect(within(container).getByRole('button', { name: 'تسليم تقرير العمل' })).toBeEnabled();
 
-    rerender(<LabConsole task={task2} solved val={val2} set={vi.fn()} res={{ ok: true, text: 'إجابة صحيحة', flag: '' }} busy={false} onSend={onSend} />);
+    rerender(<LabConsole task={task2} solved={false} val={val2} set={vi.fn()} res={{ ok: true, text: 'إجابة صحيحة! ظهر لك العلم', flag: 'AQ{TRACTOR_TROUBLESHOOTER}' }} busy={false} onSend={onSend} />);
+    expect(container.querySelector('fieldset')).toBeDisabled();
+    expect(within(container).getByText(/ظهر العلم\. انسخه وأدخله في إجابة المهمة/)).toBeInTheDocument();
+
+    rerender(<LabConsole task={task2} solved val={val2} set={vi.fn()} res={{ ok: true, text: 'إجابة صحيحة! ظهر لك العلم', flag: 'AQ{TRACTOR_TROUBLESHOOTER}' }} busy={false} onSend={onSend} />);
     expect(container.querySelector('fieldset')).toBeDisabled();
     expect(within(container).getByText('تم إكمال المهمة')).toBeInTheDocument();
     expect(within(container).getByText(/الإجراء التصحيحي/)).toBeInTheDocument();
+    expect(within(container).getByText(/ناجح — تم إنجاز المهمة وتسجيل 60 نقطة/)).toBeInTheDocument();
   });
 
   it('warns instead of faking verification when no database task id is available', async () => {

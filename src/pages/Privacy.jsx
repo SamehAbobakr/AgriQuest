@@ -5,7 +5,9 @@ import { groupCredits } from '../lib/imageCredit';
 // أصحاب الصور المذكورون يدويا في الفقرات أدناه؛ أي مصدر جديد في المحتوى يُضاف تلقائيا من image_credits().
 const KNOWN = ['Bhaskaranaidu', 'Aathavan jaffna', 'Jessephu', 'IPPA photographer', 'Yahuzaishat', 'Thomas Fehring', 'Ctechmarketing', 'Li7618u',
   'Nikitha Jotheswari', 'MIR ABU KALAM', 'ABHIJEET', 'Spiritualfade', 'Deccantrap', 'KishanMalaviyaatCHETAK ELECTRICALS', 'Mar11',
-  'Le plombier du désert', 'Acroterion', 'MarkusHagenlocher', 'Tommi Nummelin', 'Flickr', 'Wikimedia', 'USAID in Africa'];
+  'Le plombier du désert', 'Acroterion', 'MarkusHagenlocher', 'Tommi Nummelin', 'Flickr', 'Wikimedia', 'USAID in Africa',
+  'Garett Mizunaka', 'Dana60Cummins', 'Panoha', 'Ilya Plekhanov', 'Dvortygirl', 'Ivan Radic', 'Zafar24', 'Kat1100',
+  'Diego Torres Silvestre', 'Johann H. Addicks'];
 
 const MAIL = 'samehmimo987@gmail.com';
 
@@ -19,7 +21,7 @@ export default function Privacy() {
   return (
     <article className="card" style={{ maxWidth: 720, margin: '32px auto', lineHeight: 1.9 }}>
       <h1>سياسة الخصوصية</h1>
-      <p className="muted">آخر تحديث: 19 ديسمبر 2026</p>
+      <p className="muted">آخر تحديث: 29 ديسمبر 2026</p>
 
       <h2>البيانات التي نجمعها</h2>
       <p>عند التسجيل نحفظ بريدك الإلكتروني واسمك واسم المستخدم. إذا دخلت بحساب Google نستلم منه اسمك وبريدك وبيانات ملفك الأساسية، ولا نطلع على كلمة مرورك.</p>
@@ -39,6 +41,7 @@ export default function Privacy() {
       <p>صور المانجو ومصنع العصائر من ويكيميديا كومنز: <bdi>Bhaskaranaidu</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Aathavan jaffna</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Jessephu</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>IPPA photographer</bdi> (<bdi>CC BY 4.0</bdi>)، و<bdi>Yahuzaishat</bdi> (<bdi>CC BY 4.0</bdi>)، و<bdi>Thomas Fehring</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>Ctechmarketing</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Li7618u</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Nikitha Jotheswari</bdi> (<bdi>CC BY-SA 4.0</bdi>). التفاصيل الكاملة في <bdi>public/labs/CREDITS.md</bdi>.</p>
       <p>صور غرفة هندسة نظم المياه والري من ويكيميديا كومنز: <bdi>MIR ABU KALAM</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>ABHIJEET</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Spiritualfade</bdi> (ملكية عامة)، و<bdi>Deccantrap</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>KishanMalaviyaatCHETAK ELECTRICALS</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>Mar11</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>Le plombier du désert</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>Acroterion</bdi> (<bdi>CC BY-SA 4.0</bdi>). التفاصيل الكاملة في <bdi>public/labs/CREDITS.md</bdi>.</p>
       <p>صور غرفة الجرار والمحرك من ويكيميديا كومنز: <bdi>Acroterion</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>MarkusHagenlocher</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Tommi Nummelin</bdi> (<bdi>CC BY-SA 3.0</bdi>)، وصور «قرص القابض» و«ناقل حركة Farmall F-20» و«Ford 8N» (<bdi>CC BY-SA</bdi>). ومن Flickr: «Kubota B2530» (<bdi>CC BY-ND</bdi>)، و«1968 John Deere 5020»، و«Fordson tractor engine»، و«Tractor ploughing potato field» (<bdi>CC BY</bdi>). التفاصيل الكاملة في <bdi>public/labs/CREDITS.md</bdi>.</p>
+      <p>صور غرفة «أول يوم في ورشة صيانة الجرارات» (مكوّنات محرك الديزل، والفلاتر، والبطارية، والمشع) من ويكيميديا كومنز وفليكر بتراخيص مفتوحة: <bdi>Garett Mizunaka</bdi> (<bdi>CC0 1.0</bdi>)، و<bdi>Dana60Cummins</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Panoha</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Ilya Plekhanov</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Dvortygirl</bdi> (<bdi>CC BY-SA 3.0</bdi>)، و<bdi>Ivan Radic</bdi> (<bdi>CC BY 2.0</bdi>)، و<bdi>Zafar24</bdi> (<bdi>CC BY-SA 4.0</bdi>)، و<bdi>Kat1100</bdi> (<bdi>CC BY 3.0</bdi>)، و<bdi>Diego Torres Silvestre</bdi> (<bdi>CC BY 2.0</bdi>)، و<bdi>Johann H. Addicks</bdi> (<bdi>CC BY-SA 3.0</bdi>)، إضافة إلى صور المحرك والجرار المذكورة أعلاه. التفاصيل الكاملة في <a href="/labs/tractor-workshop-credits.html">صفحة مصادر صور الورشة</a> و<bdi>public/labs/CREDITS.md</bdi>.</p>
       {extra.map((g) => (<p key={g.source}>صور أخرى في المحتوى من {g.source}: {g.items.map((x, i) => (<span key={x.author + x.license}>{i > 0 && '، '}<bdi>{x.author}</bdi>{x.license && <> (<bdi>{x.license}</bdi>)</>}{x.labels.length > 0 && <> — {x.labels.join('، ')}</>}</span>))}.</p>))}
     </article>
   );
