@@ -54,6 +54,19 @@ describe('PathDetail shared computer-fundamentals module', () => {
     }));
   });
 
+  it('keeps path details hidden by default and reveals them from the toggle', async () => {
+    const { container, unmount } = renderPath('agriculture-level-1');
+    await waitFor(() => expect(container.querySelectorAll('.mod')).toHaveLength(2));
+    expect(container.querySelector('.pd-details')).toBeNull();
+    const toggle = container.querySelector('.pd-toggle');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveTextContent('إظهار تفاصيل المسار');
+    fireEvent.click(toggle);
+    await waitFor(() => expect(container.querySelector('#pd-details')).toBeInTheDocument());
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    unmount();
+  });
+
   it.each(['agriculture-level-1', 'agri-eng-level-1'])('shows the shared module second with identical metadata on %s', async (slug) => {
     const { container, unmount } = renderPath(slug);
     await waitFor(() => expect(container.querySelectorAll('.mod')).toHaveLength(2));

@@ -87,7 +87,7 @@ function Module({ id, slug, title, desc, cover, seed, rooms, upcoming = 0, open,
 export default function PathDetail() {
   const { slug } = useParams(); const [sp] = useSearchParams(); const modSlug = sp.get('module');
   const { user, profile } = useAuth(); const nav = useNavigate();
-  const [data, setData] = useState(undefined); const [cert, setCert] = useState(null); const [open, setOpen] = useState(() => new Set()); const [details, setDetails] = useState(true); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
+  const [data, setData] = useState(undefined); const [cert, setCert] = useState(null); const [open, setOpen] = useState(() => new Set()); const [details, setDetails] = useState(false); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     // Both RPCs only need the slug / current user, so run them in the same round trip instead of a waterfall.
