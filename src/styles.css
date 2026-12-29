@@ -2899,20 +2899,37 @@ html[data-theme=light] .rm-modal{background:var(--bg2)}
   .rm-foot .btn{flex:0 1 auto;min-width:0;padding-inline:16px}
 }
 
-/* ---------- QestoLabX transparent logo ---------- */
+/* ---------- QestoLabX: one transparent logo across the platform ---------- */
 .brand .logo,
 html[data-theme=light] .brand .logo,
 .brand:hover .logo {
-  background: transparent;
-  box-shadow: none;
-  border: none;
-  overflow: visible;
+  background: transparent !important;
+  color: inherit;
+  box-shadow: none !important;
+  border: 0 !important;
   border-radius: 0;
+  overflow: visible;
 }
-
 .brand .logo img {
+  display: block;
   width: 100%;
   height: 100%;
+  padding: 0;
+  background: transparent !important;
+  border-radius: 0;
   object-fit: contain;
-  display: block;
 }
+.nf-code i {
+  background: transparent;
+  border-color: transparent;
+}
+.nf-code i img,
+.notif-ico img,
+.home-eyebrow img {
+  display: block;
+  padding: 0;
+  background: transparent !important;
+  border-radius: 0;
+  object-fit: contain;
+}
+.home-eyebrow img { vertical-align: middle; }

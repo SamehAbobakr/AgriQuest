@@ -50,8 +50,7 @@ export default function PageLoader({ text = 'لحظة واحدة…', compact = 
                 strokeLinecap="round"
               />
             </g>
-            <circle cx="100" cy="100" r="58" fill="#fff" />
-            <image href={brandLogo} x="51" y="51" width="98" height="98" />
+            <image href={brandLogo} x="36" y="42" width="128" height="116" preserveAspectRatio="xMidYMid meet" />
           </svg>
         </div>
 
