@@ -1,3 +1,5 @@
+import WorkshopChallengeLab from './WorkshopChallengeLab';
+import { correctIds } from '../../lib/workshopChallenge';
 import { useState } from 'react';
 import ResponsiveImage from '../ResponsiveImage';
 import { Cog, X } from 'lucide-react';
@@ -60,6 +62,7 @@ function Scene({ cfg, val, set }) {
 }
 
 function MultipleChoice({ cfg, val, set }) {
+  if (cfg.scene === 'workshop_challenge') return <WorkshopChallengeLab val={val} set={set} />;
   const sel = val.selected;
   const toggle = (id) => set({ ...val, selected: cfg.multiple ? (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]) : [id] });
   const solar = cfg.scene === 'solar_pump';
@@ -184,7 +187,9 @@ export const WIDGETS = {
   image_match: { C: ImageMatch, init: () => ({}), out: (v) => v },
   drag_drop: { C: DragDrop, init: () => ({}), out: (v) => v },
   multiple_choice: { C: MultipleChoice, init: () => ({ selected: [] }), out: (v) => v,
-    done: (c, v) => (c.scene === 'solar_pump' ? { ...v, hour: 12, pump: true }
+    canSend: (v, c) => c.scene !== 'workshop_challenge' || v.selected.length === correctIds().length,
+    sendLabel: (c) => (c.scene === 'workshop_challenge' ? 'سلّم المهمة واستلم العلم' : undefined),
+    done: (c, v) => (c.scene === 'workshop_challenge' ? { selected: correctIds() } : c.scene === 'solar_pump' ? { ...v, hour: 12, pump: true }
       : c.scene === 'livestock' ? { ...v, matched: ['cows', 'sheep', 'poultry', 'goats'] }
       : c.spots ? { ...v, found: c.spots.map((x) => x.id) } : v) },
   calc: { C: Calc, init: () => ({ value: '' }), out: (v) => v },

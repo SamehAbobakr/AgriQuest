@@ -16,7 +16,7 @@ export default function LabConsole({ task, solved, val, set, res, busy, onSend }
       <header className="studio-header">
         <div className="studio-mark" aria-hidden="true"><FlaskConical size={22} strokeWidth={1.8} /></div>
         <div className="studio-heading">
-          <h2>{LAB_TYPES[task.lab_type]}</h2>
+          <h2>{task.lab_config?.scene === 'workshop_challenge' ? 'تحدي ورشة المهندس' : LAB_TYPES[task.lab_type]}</h2>
           <div className="studio-status" role="status">
             <span className={'studio-dot' + (solved || flagReady ? ' complete' : '')} aria-hidden="true" />
             {solved ? 'المختبر مكتمل' : flagReady ? 'ظهر العلم — انسخه وأدخله في المهمة' : 'المختبر جاهز للتجربة'}

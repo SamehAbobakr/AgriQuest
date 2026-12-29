@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { ImageField } from './Crud';
 import { LAB_TYPES, evalFormula } from '../../lib/labs';
+import { presetTask } from '../../lib/workshopChallenge';
 import RichEditor from './RichEditor';
 import QuestionsEditor, { loadQuestions, saveQuestions, validateQuestions } from './QuestionsEditor';
 import PageLoader from '../../components/PageLoader';
@@ -20,7 +21,7 @@ const SPEC = {
     { k: 'slots', title: 'الأماكن أو الخطوات بالترتيب', fields: [TXT('label', 'الاسم'), T('k_item', 'العنصر الصحيح', { t: 'select', from: 'items' })] },
     { k: 'items', title: 'العناصر القابلة للسحب (يمكن إضافة مشتتات)', fields: [TXT()] }] },
   multiple_choice: { top: [T('scene', 'المشهد التفاعلي', { t: 'select', options: [
-      { value: '', label: 'بدون مشهد (سؤال اختيار من متعدد عادي)' },
+      { value: 'workshop_challenge', label: 'تحدي ورشة المهندس' }, { value: '', label: 'بدون مشهد (سؤال اختيار من متعدد عادي)' },
       { value: 'solar_pump', label: 'لعبة طلمبة الطاقة الشمسية' },
       { value: 'grain_silo', label: 'صومعة الحبوب — أنقذ شحنة القمح' },
       { value: 'livestock', label: 'منشآت الإنتاج الحيواني — وصّل الصور الحقيقية' }] }),
@@ -263,6 +264,7 @@ export default function LabEditor() {
       <span className="acts"><button className="btn ghost" onClick={() => open(r)}>تعديل</button><button className="btn ghost danger" onClick={() => remove(r)}>حذف</button></span></li>)}</ul>
     {f && (<form className="card form" onSubmit={save}>
       <h3>{editing ? 'تعديل لاب' : 'لاب جديد'}</h3>
+      {!editing && <button type="button" className="btn" onClick={() => setF({ ...f, ...presetTask() })}>تعبئة قالب تحدي ورشة المهندس</button>}
       <div className="field"><label htmlFor="lt">نوع اللاب</label><select id="lt" value={f.lab_type} disabled={!!editing} onChange={(e) => setF({ ...f, lab_type: e.target.value, draft: init(e.target.value) })}>
         {Object.entries(LAB_TYPES).filter(([k]) => SPEC[k] || k === f.lab_type).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
       <div className="field"><label htmlFor="lti">العنوان</label><input id="lti" required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
