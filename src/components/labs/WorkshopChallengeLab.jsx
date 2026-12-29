@@ -1,14 +1,15 @@
 import { useRef, useState } from 'react';
 import { BriefcaseBusiness, Grip, Hammer, Wrench, ZoomIn } from 'lucide-react';
-import { GROUPS, FIX, NAMES, JOBS, STEPS, HOLDS, correctIds } from '../../lib/workshopChallenge';
+import { GROUPS, FIX, NAMES, JOBS, STEPS, correctIds } from '../../lib/workshopChallenge';
 import { CARDS, HERO, PHOTOS } from '../../lib/workshopPhotos';
+import WorkshopHoldStage from './WorkshopHoldStage';
 import './workshop-challenge.css';
 
 const STAGES = [
   ['صندوق الأدوات', 'تعرف على العدد اليدوية', BriefcaseBusiness, 'حط كل أداة في مجموعتها: اختر الصورة ثم اضغط المجموعة، أو اسحبها.'],
   ['الربط والفك', 'المفكات والمفاتيح', Wrench, 'بص على المشكلة واختر الأداة المناسبة من الصور.'],
   ['القطع والتشكيل', 'المناشير والمبارد', Hammer, 'رتّب خطوات تجهيز القطعة المعدنية.'],
-  ['أدوات التثبيت', 'الملزمة والمشابك', Grip, 'اختر وسيلة التثبيت ثم الطريقة الصحيحة.'],
+  ['أدوات التثبيت', 'الملزمة والمشابك', Grip, 'اختر أداة التثبيت، اضبط القطعة على المنضدة، وبعدين جرّب.'],
 ];
 const STEP_PHOTO = { fix: 'vise', cut: 'saw', smooth: 'file' };
 
@@ -48,7 +49,7 @@ export default function WorkshopChallengeLab({ val, set }) {
   const zoomBtn = (id, name) => <button type="button" className="wc-zoom" aria-label={`كبّر صورة ${name}`} onClick={() => show(id, name)}><ZoomIn size={16} aria-hidden /></button>;
   const go = (i) => { setOpen(i); setHint(''); };
   const choice = (id, why, label, img) => (
-    <div className="wc-card" key={id}>
+    <div className="wc-item" key={id}>
       <button type="button" className={has(id) ? 'wc-pick ok' : 'wc-pick'} aria-pressed={has(id)} onClick={() => answer(id, why)}>{img && photo(img)}<span>{label}</span></button>
       {img && zoomBtn(img, label)}
     </div>);
@@ -68,7 +69,7 @@ export default function WorkshopChallengeLab({ val, set }) {
       const locked = i > 0 && !done[i - 1];
       return (
         <button type="button" key={name} className={done[i] ? 'done' : ''} disabled={locked} aria-current={open === i} onClick={() => go(i)}>
-          <span className="wc-top"><b>0{i + 1}</b><Icon size={18} aria-hidden /></span>
+          <span className="wc-head"><b>0{i + 1}</b><Icon size={18} aria-hidden /></span>
           <strong>{name}</strong><small>{sub}</small>
           <span className="wc-state">{done[i] ? '✓ تمت' : locked ? 'مقفولة' : 'ابدأ المرحلة'}</span>
         </button>);
@@ -82,7 +83,7 @@ export default function WorkshopChallengeLab({ val, set }) {
 
       {open === 0 && <>
         <div className="wc-grid">{CARDS.filter((c) => !placed(c)).map((c) => (
-          <div className="wc-card" key={c.key}>
+          <div className="wc-item" key={c.key}>
             <button type="button" draggable className={tool === c.key ? 'wc-tool sel' : 'wc-tool'} aria-pressed={tool === c.key}
               onClick={() => setTool(c.key)} onDragStart={(e) => e.dataTransfer.setData('text', c.key)}>{photo(c.key)}<span>{c.name}</span></button>
             {zoomBtn(c.key, c.name)}
@@ -106,10 +107,7 @@ export default function WorkshopChallengeLab({ val, set }) {
           <button type="button" key={s[0]} className="wc-pick" onClick={() => answer(`s3:${step}:${s[0]}`, 'قبل الخطوة دي فيه حاجة لازم تتعمل. ابدأ بالأمان.')}>{s[1]}</button>))}
         </div></>}
 
-      {open === 3 && HOLDS.map(([q, text, t, ways]) => <div key={q} className="wc-job"><strong>{text}</strong>
-        <div className="wc-grid">{['vise', 'clamp'].map((x) => choice(`s4:${q}:${x}`, 'الملزمة متثبتة في المنضدة، والمشبك خفيف ومتنقل.', NAMES[x], x))}</div>
-        {has(`s4:${q}:${t}`) && <div className="wc-grid">{Object.entries(ways).map(([w, label]) => choice(`s4:${q}:${w}`, 'القطعة لازم ما تتحركش وإيديك تفضل حرة.', label))}</div>}
-      </div>)}
+      {open === 3 && <WorkshopHoldStage has={has} answer={answer} />}
 
       {hint && <p className="wc-hint" role="alert">{hint}</p>}
       {done[open] && open < 3 && <button type="button" className="wc-go" onClick={() => go(open + 1)}>المرحلة التالية</button>}
