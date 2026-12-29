@@ -561,7 +561,7 @@ function RoomView() {
           const total = list.length + (hasMain ? 1 : 0);
           const n = list.filter(solved).length + (hasMain && mainOk ? 1 : 0);
           const windowsPractice = isWindowsRoom(room) && i === 2;
-          const isFlag = windowsPractice || t.kind !== 'question';
+          const isFlag = windowsPractice || isSafetyTask(t) || t.kind !== 'question';
           return (<article key={t.id} id={`task-${i + 1}`} className={`task ${ok ? 'done' : ''}${shareOpen === t.id ? ' share-on' : ''}`}>
             <div className="task-h-row"
               onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); const fromEnd = getComputedStyle(e.currentTarget).direction === 'rtl' ? e.clientX - r.left : r.right - e.clientX; e.currentTarget.classList.toggle('near', fromEnd < 180); }}
@@ -618,10 +618,10 @@ function RoomView() {
                   {qfb[contentAck.id] && !qfb[contentAck.id].ok && <p role="status" className="fb bad">{qfb[contentAck.id].text}</p>}
                 </section>
               )}
-              {total > 0 && (!contentAck || windowsPractice) && (
+              {total > 0 && (!contentAck || windowsPractice || isSafetyTask(t)) && (
                 <section className="qs" aria-label="أسئلة المهمة">
                   <div className={`qs-h${n === total ? ' all' : ''}`}><h4>أجب عن الأسئلة التالية</h4><i className="qs-line" aria-hidden /></div>
-                  {(contentAck && windowsPractice ? [] : list).map((q, qi) => { const sv = solved(q); const f = qfb[q.id]; const isAck = q.kind === 'ack'; const hk = `q${q.id}`;
+                  {(contentAck && (windowsPractice || isSafetyTask(t)) ? [] : list).map((q, qi) => { const sv = solved(q); const f = qfb[q.id]; const isAck = q.kind === 'ack'; const hk = `q${q.id}`;
                     const lcs = Array.isArray(q.letter_counts)
                       ? q.letter_counts.filter((x) => Number.isInteger(x) && x > 0)
                       : [];

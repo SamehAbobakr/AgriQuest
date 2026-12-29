@@ -1,8 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Check, FileText, Image, HardDrive, Cloud, Trash2, FlaskConical } from 'lucide-react';
+import { Check, FileText, Image, HardDrive, Cloud, Trash2, FlaskConical, Lock, Mail, ShieldCheck, Copy, Trophy } from 'lucide-react';
 import './digital-safety.css';
 
-const STEPS = ['تأمين الحساب', 'اكتشاف التهديدات', 'حماية الملفات', 'الخصوصية'];
+const STEPS = [['الحساب', Lock], ['التهديدات', Mail], ['الملفات', HardDrive], ['الخصوصية', ShieldCheck]];
+const FLAG = 'AQ{DIGITAL_SAFE}';
+
+function FlagCard() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => { try { await navigator.clipboard.writeText(FLAG); setCopied(true); } catch { setCopied(false); } };
+  return (<>
+    <p>انسخ العلم وضعه في سؤال المهمة</p>
+    <div className="dsl-flag">
+      <code dir="ltr">{FLAG}</code>
+      <button type="button" onClick={copy}>{copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />} {copied ? 'تم النسخ' : 'نسخ'}</button>
+    </div>
+  </>);
+}
 
 function Account({ done }) {
   const [pw, setPw] = useState(''); const [extra, setExtra] = useState(''); const [msg, setMsg] = useState('');
@@ -140,13 +153,15 @@ export default function DigitalSafetyLab({ storageKey }) {
   return (
     <section className="dsl" dir="rtl" aria-label="أمّن عالمك الرقمي">
       <header><h2><FlaskConical size={20} aria-hidden /> أمّن عالمك الرقمي</h2><bdi>{step} / {STEPS.length}</bdi></header>
+      <div className="dsl-bar" aria-hidden="true"><i style={{ width: `${(step / STEPS.length) * 100}%` }} /></div>
       <ol className="dsl-steps">
-        {STEPS.map((s, i) => <li key={s} className={i < step ? 'done' : i === step ? 'now' : ''} aria-current={i === step ? 'step' : undefined}><i>{i < step ? <Check size={14} aria-hidden /> : i + 1}</i>{s}</li>)}
+        {STEPS.map(([name, Icon], i) => <li key={name} className={i < step ? 'done' : i === step ? 'now' : ''} aria-current={i === step ? 'step' : undefined}><i>{i < step ? <Check size={18} aria-hidden /> : <Icon size={18} aria-hidden />}</i>{name}</li>)}
       </ol>
-      <div className="dsl-card">
+      <div className="dsl-card" key={`${step}-${!!win}`}>
         {!Screen ? (<div className="dsl-end">
-          <Check size={44} aria-hidden /><h3>أحسنت! أمّنت عالمك الرقمي</h3>
-          <button type="button" className="dsl-btn" onClick={() => setStep(0)}>إعادة</button>
+          <Trophy size={52} aria-hidden /><h3>أحسنت! عالمك الرقمي آمن</h3>
+          <FlagCard />
+          <button type="button" className="dsl-link" onClick={() => setStep(0)}>إعادة</button>
         </div>) : win ? (<div className="dsl-end">
           <Check size={44} aria-hidden /><p role="status">{win}</p>
           <button type="button" className="dsl-btn" onClick={() => { setWin(''); setStep(step + 1); }}>التالي</button>
