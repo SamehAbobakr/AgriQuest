@@ -633,7 +633,7 @@ function RoomView() {
                     const maskOnly = /^[_\-‐‑‒–—]+$/.test(givenPh);
                     const wordMask = q.kind === 'flag' ? '' : answerWordMask(q.word_lengths, maxLetters);
                     const autoMask = q.kind === 'flag'
-                      ? (maxLetters && maxLetters > 4 ? `AQ{${'_'.repeat(maxLetters - 4)}}` : 'AQ{________________}')
+                      ? (maxLetters && maxLetters > 5 ? `QLX{${'_'.repeat(maxLetters - 5)}}` : 'QLX{________________}')
                       : (wordMask || (maxLetters ? '_'.repeat(maxLetters) : '________'));
                     const qPh = isAck ? (givenPh || 'لا إجابة مطلوبة') : (givenPh && !maskOnly ? givenPh : autoMask);
                     const ph = !joined ? 'انضم إلى الغرفة أولا' : qPh;
@@ -670,7 +670,7 @@ function RoomView() {
                   {hasMain && (<form className={`q-item ${mainOk ? 'solved' : ''}`} onSubmit={(e) => { e.preventDefault(); if (!mainOk) submit(t); }}>
                     <div className="q-text"><p>{t.kind === 'lab' ? 'حل السؤال العملي في المختبر، ما العلم الذي ظهر لك؟' : isFlag ? 'ما العلم الذي وجدته؟' : 'ما إجابة المهمة؟'}</p></div>
                     <div className="q-row">
-                      <input className={`q-input ${mainOk ? 'solved' : ''}`} dir={isFlag ? 'ltr' : 'auto'} autoComplete="off" aria-label={isFlag ? 'إجابة العلم' : 'إجابة المهمة'} disabled={!joined || mainOk} placeholder={!joined ? 'انضم إلى الغرفة أولا' : isFlag ? 'AQ{________________}' : '________'} value={mainOk ? formatCase(mine[t.id] ?? '', isFlag ? '' : t.answer_case) : formatCase(ans[t.id] || '', isFlag ? '' : t.answer_case)} onChange={(e) => setAns((o) => ({ ...o, [t.id]: isFlag ? e.target.value : formatCase(e.target.value, t.answer_case) }))} required={!mainOk} />
+                      <input className={`q-input ${mainOk ? 'solved' : ''}`} dir={isFlag ? 'ltr' : 'auto'} autoComplete="off" aria-label={isFlag ? 'إجابة العلم' : 'إجابة المهمة'} disabled={!joined || mainOk} placeholder={!joined ? 'انضم إلى الغرفة أولا' : isFlag ? 'QLX{________________}' : '________'} value={mainOk ? formatCase(mine[t.id] ?? '', isFlag ? '' : t.answer_case) : formatCase(ans[t.id] || '', isFlag ? '' : t.answer_case)} onChange={(e) => setAns((o) => ({ ...o, [t.id]: isFlag ? e.target.value : formatCase(e.target.value, t.answer_case) }))} required={!mainOk} />
                       {mainOk ? <span className="btn solved-btn q-btn" role="status"><Check size={18} aria-hidden /> إجابة صحيحة</span> : <button className="btn check-btn q-btn" disabled={!joined}>تحقق</button>}
                       {!mainOk && t.kind !== 'lab' && t.hint && <button type="button" className="btn hint-btn" aria-label="تلميح" title="تلميح" aria-expanded={!!hintOn[`t${t.id}`]} onClick={() => setHintOn((o) => ({ ...o, [`t${t.id}`]: !o[`t${t.id}`] }))}><Lightbulb size={18} aria-hidden /></button>}
                     </div>

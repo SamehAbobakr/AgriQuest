@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, Eye, EyeOff, Sprout } from 'lucide-react';
+import { ArrowRight, Check, Eye, EyeOff } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import ResponsiveImage from '../components/ResponsiveImage';
 import { trackEvent } from '../lib/analytics';
+import brandLogo from '../assets/logo.png';
 
 function GoogleIcon() {
   return (<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden focusable="false">
@@ -62,16 +63,16 @@ export default function Auth() {
   return (<div className="auth-page">
     <section className="auth-form-side">
       <header className="auth-bar">
-        <Link to="/" className="brand" aria-label="AgriQuest — الرئيسية">
-          <span className="logo"><Sprout size={26} aria-hidden /></span>
-          <span><bdi>Agri</bdi><small><bdi>Quest</bdi></small></span>
+        <Link to="/" className="brand" aria-label="QestoLabX — الرئيسية">
+          <span className="logo"><img src={brandLogo} alt="" width="36" height="36" /></span>
+          <span><bdi>Qesto</bdi><small><bdi>LabX</bdi></small></span>
         </Link>
         <Link to="/" className="auth-back"><ArrowRight size={16} aria-hidden /> الرئيسية</Link>
       </header>
 
       <div className="auth-center">
         <div className="auth-intro">
-          <span className="auth-kicker">{mode === 'login' ? 'مرحبًا بعودتك' : 'انضم إلى AgriQuest'}</span>
+          <span className="auth-kicker">{mode === 'login' ? 'مرحبًا بعودتك' : 'انضم إلى QestoLabX'}</span>
           <h1>{mode === 'login' ? 'سجّل الدخول وواصل رحلتك الزراعية' : 'أنشئ حسابك وابدأ رحلة التعلّم'}</h1>
           <p>{mode === 'login' ? 'مهماتك ومختبراتك وتقدمك في انتظارك من حيث توقفت.' : 'حساب واحد يحفظ تقدمك ونقاط خبرتك وشاراتك في كل المسارات.'}</p>
         </div>
@@ -114,11 +115,11 @@ export default function Auth() {
       </div>
     </section>
 
-    <aside className="auth-visual" aria-label="عن AgriQuest">
+    <aside className="auth-visual" aria-label="عن QestoLabX">
       <ResponsiveImage src="/auth-farm.jpg" alt="" priority sizes="(max-width: 900px) 100vw, 460px" />
       <div className="auth-visual-shade" aria-hidden="true" />
       <div className="auth-visual-body">
-        <span className="auth-kicker">AgriQuest · تعلّم هندسة الزراعة</span>
+        <span className="auth-kicker">QestoLabX · تعلّم هندسة الزراعة</span>
         <h2>من الحقل إلى المختبر…<br />تعلّم بالممارسة.</h2>
         <p>جولات تفاعلية داخل الصوب والجرارات ومنشآت الإنتاج الحيواني، ومهام عملية تنقلك من المعرفة إلى التطبيق.</p>
         <ul className="auth-feats">

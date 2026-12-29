@@ -1,6 +1,6 @@
 // Browser-only practice filesystem. Paths are represented by stable node IDs.
 export const TYPES = ['jpg', 'pdf', 'txt', 'mp4', 'png', 'docx'];
-export const PRACTICE_FLAG = 'AQ{WINDOWS_FILES_MASTER}';
+export const PRACTICE_FLAG = 'QLX{WINDOWS_FILES_MASTER}';
 export function isWindowsRoom(room) {
   if (room?.slug === 'cf-operating-systems-windows') return true;
   const title = String(room?.title || '').trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');

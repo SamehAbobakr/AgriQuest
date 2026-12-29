@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
-import { Award, BookOpen, Bookmark, ChevronDown, Flame, LayoutDashboard, LogOut, Map as MapIcon, Menu, Monitor, Moon, Settings2, ShieldCheck, Sprout, Trophy, UserRound, X } from 'lucide-react';
+import { Award, BookOpen, Bookmark, ChevronDown, Flame, LayoutDashboard, LogOut, Map as MapIcon, Menu, Monitor, Moon, Settings2, ShieldCheck, Trophy, UserRound, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { getLevels } from '../lib/queries';
@@ -8,6 +8,7 @@ import { rankName } from '../lib/ranks';
 import Notifications from './Notifications';
 import HeaderStats from './HeaderStats';
 import PageLoader from './PageLoader';
+import brandLogo from '../assets/logo.png';
 
 const THEME_KEY = 'aq-theme';
 function readTheme() { try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } }
@@ -75,9 +76,9 @@ export function Layout() {
   const xpNum = Number(profile?.xp) || 0;
   return (<>
     {!bare && <header className="top"><div className="wrap bar">
-      <Link to="/" className="brand" aria-label="AgriQuest — الرئيسية">
-        <span className="logo"><Sprout size={26} aria-hidden /></span>
-        <span><bdi>Agri</bdi><small><bdi>Quest</bdi></small></span>
+      <Link to="/" className="brand" aria-label="QestoLabX — الرئيسية">
+        <span className="logo"><img src={brandLogo} alt="" width="36" height="36" /></span>
+        <span><bdi>Qesto</bdi><small><bdi>LabX</bdi></small></span>
       </Link>
       <nav className="main-nav" aria-label="التنقل الرئيسي">
         {user && <NavLink to="/dashboard"><LayoutDashboard size={26} aria-hidden />لوحتي</NavLink>}
@@ -117,9 +118,9 @@ export function Layout() {
     {!bare && mobOpen && (
       <div className="mob-drawer" id="mob-drawer" role="dialog" aria-modal="true" aria-label="القائمة الرئيسية" dir="rtl">
         <div className="mob-drawer-top" dir="ltr">
-          <Link to="/" className="brand" onClick={closeMob} aria-label="AgriQuest — الرئيسية">
-            <span className="logo"><Sprout size={24} aria-hidden /></span>
-            <span><bdi>Agri</bdi><small><bdi>Quest</bdi></small></span>
+          <Link to="/" className="brand" onClick={closeMob} aria-label="QestoLabX — الرئيسية">
+            <span className="logo"><img src={brandLogo} alt="" width="34" height="34" /></span>
+            <span><bdi>Qesto</bdi><small><bdi>LabX</bdi></small></span>
           </Link>
           <button type="button" className="mob-close-btn" aria-label="إغلاق القائمة" onClick={closeMob}>
             <X size={24} aria-hidden />

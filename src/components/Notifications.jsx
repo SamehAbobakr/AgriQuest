@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, BellRing, CheckCheck, Sprout } from 'lucide-react';
+import { Bell, BellRing, CheckCheck } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { getRoomReleases } from '../lib/queries';
 import { useAuth } from '../context/AuthContext';
 import { badgeCount, loadGuestState, timeAgo, unreadReleases, writeGuestState } from '../lib/notifications';
 import PageLoader from './PageLoader';
+import brandLogo from '../assets/logo.png';
 
 const POLL_MS = 30_000;
 
@@ -141,7 +142,7 @@ export default function Notifications() {
                     <Link to={`/rooms/${r.slug}`} className={`notif-item${isNew ? ' unread' : ''}`}
                       onClick={() => { markRead([r.id]); setOpen(false); }}>
                       <span className="notif-ico" aria-hidden>
-                        <Sprout size={20} />
+                        <img src={brandLogo} alt="" width="28" height="28" />
                         {isNew && <span className="notif-dot" />}
                       </span>
                       <span className="notif-txt">

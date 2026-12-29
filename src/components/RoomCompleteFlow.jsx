@@ -164,14 +164,14 @@ export default function RoomCompleteFlow({ room, tasks = [], result, user, profi
   }, [onClose, step, fbBusy]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/rooms/${room?.slug || ''}` : '';
-  const shareText = `أكملت غرفة «${room?.title || ''}» في AgriQuest! 🎉`;
+  const shareText = `أكملت غرفة «${room?.title || ''}» في QestoLabX! 🎉`;
   const linkedinHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`;
 
   async function moreShare() {
     try {
       if (typeof navigator !== 'undefined' && navigator.share) {
-        await navigator.share({ title: room?.title || 'AgriQuest', text: shareText, url: shareUrl });
+        await navigator.share({ title: room?.title || 'QestoLabX', text: shareText, url: shareUrl });
         return;
       }
     } catch { /* user cancelled */ return; }
@@ -246,7 +246,7 @@ export default function RoomCompleteFlow({ room, tasks = [], result, user, profi
             <section className="rcf-center">
               <div className="rcf-art-wrap rcf-art-share"><ShareArt /></div>
               <span className="rcf-room-chip"><Check size={14} aria-hidden /> {room?.title}</span>
-              <h2 id="rcf-title" className="rcf-title">شارك تقدمك وتميّز في مجتمع AgriQuest!</h2>
+              <h2 id="rcf-title" className="rcf-title">شارك تقدمك وتميّز في مجتمع QestoLabX!</h2>
               <p className="rcf-sub">أبرز إنجازك وشارك زملاءك ما تعلمته — كل غرفة تقربك من الاحتراف.</p>
               <div className="rcf-share-row">
                 <a className="rcf-share-btn li" href={linkedinHref} target="_blank" rel="noopener noreferrer"><Linkedin size={18} aria-hidden /> LinkedIn</a>

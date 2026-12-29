@@ -1,4 +1,4 @@
-// AgriQuest Capability Score — a 0–100 growth index inspired by TryHackMe's Capability Score.
+// QestoLabX Capability Score — a 0–100 growth index inspired by TryHackMe's Capability Score.
 // It is computed entirely in the browser from existing reads (activity_calendar, own room_joins,
 // published rooms and published paths), so no database/schema change is required.
 //

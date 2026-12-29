@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, Copy, Flag } from 'lucide-react';
 
 // Reveals a lab flag after a correct answer, in the same visual language as the task answer row
-// (large mono field + lime action button). Flags follow the platform pattern AQ{...}.
+// (large mono field + lime action button). Flags follow the platform pattern QLX{...}.
 export default function FlagBox({ flag }) {
   const [copied, setCopied] = useState(false);
   async function copy() {

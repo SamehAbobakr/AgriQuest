@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import brandLogo from '../assets/logo.png';
 
 // Cyber loading screen used across the entire platform:
 // Route/Suspense fallbacks, auth/profile gating, and (with compact) inline placeholders.
@@ -49,37 +50,14 @@ export default function PageLoader({ text = 'لحظة واحدة…', compact = 
                 strokeLinecap="round"
               />
             </g>
-            <path
-              className="pl-hex"
-              d="M100 46L146 73V127L100 154L54 127V73Z"
-              strokeWidth="3"
-              strokeLinejoin="round"
-            />
-            <path
-              className="pl-shackle"
-              d="M88 96V86a12 12 0 0 1 24 0v10"
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
-            <rect
-              className="pl-lock-body"
-              x="80"
-              y="96"
-              width="40"
-              height="30"
-              rx="6"
-              fill={`url(#${barGradId})`}
-            />
-            <g className="pl-keyhole">
-              <circle cx="100" cy="109" r="3.4" />
-              <path d="M98.4 111.5h3.2l.8 6.5h-4.8z" />
-            </g>
+            <circle cx="100" cy="100" r="58" fill="#fff" />
+            <image href={brandLogo} x="51" y="51" width="98" height="98" />
           </svg>
         </div>
 
         {!compact && (
           <div className="pl-brand" dir="ltr" aria-hidden="true">
-            AGRI<span className="pl-brand-accent">QUEST</span>
+            QESTO<span className="pl-brand-accent">LABX</span>
           </div>
         )}
 

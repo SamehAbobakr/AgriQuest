@@ -3,7 +3,7 @@ import { Check, FileText, Image, HardDrive, Cloud, Trash2, FlaskConical, Lock, M
 import './digital-safety.css';
 
 const STEPS = [['المفهوم', BookOpen], ['الحساب', Lock], ['الفيروسات', Bug], ['التصيد', Mail], ['الملفات', HardDrive], ['الخصوصية', ShieldCheck]];
-const FLAG = 'AQ{DIGITAL_SAFE}';
+const FLAG = 'QLX{DIGITAL_SAFE}';
 
 function FlagCard() {
   const [copied, setCopied] = useState(false);

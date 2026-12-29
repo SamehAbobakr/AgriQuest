@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Mail, Sprout } from 'lucide-react';
+import brandLogo from '../assets/logo.png';
 
 const MAIL = 'samehmimo987@gmail.com';
 const mail = (subject) => `mailto:${MAIL}?subject=${encodeURIComponent(subject)}`;
@@ -20,11 +21,11 @@ const COLS = [
   },
   {
     title: 'قانوني',
-    links: [['شروط الاستخدام', '/privacy'], ['الإبلاغ عن محتوى', mail('الإبلاغ عن محتوى في AgriQuest')], ['حذف الحساب والبيانات', mail('طلب حذف الحساب والبيانات')]],
+    links: [['شروط الاستخدام', '/privacy'], ['الإبلاغ عن محتوى', mail('الإبلاغ عن محتوى في QestoLabX')], ['حذف الحساب والبيانات', mail('طلب حذف الحساب والبيانات')]],
   },
   {
     title: 'تواصل معنا',
-    links: [['البريد الإلكتروني', `mailto:${MAIL}`], ['اقتراح أو ملاحظة', mail('اقتراح أو ملاحظة على AgriQuest')], ['مساهمة أو تعاون', mail('مساهمة أو تعاون مع AgriQuest')]],
+    links: [['البريد الإلكتروني', `mailto:${MAIL}`], ['اقتراح أو ملاحظة', mail('اقتراح أو ملاحظة على QestoLabX')], ['مساهمة أو تعاون', mail('مساهمة أو تعاون مع QestoLabX')]],
   },
 ];
 
@@ -33,9 +34,9 @@ export default function SiteFooter() {
   return (<footer className="home-footer bleed">
     <div className="wrap home-footer-grid">
       <div className="home-footer-brand">
-        <Link to="/" className="brand" aria-label="AgriQuest — الرئيسية">
-          <span className="logo"><Sprout size={26} aria-hidden /></span>
-          <span><bdi>Agri</bdi><small><bdi>Quest</bdi></small></span>
+        <Link to="/" className="brand" aria-label="QestoLabX — الرئيسية">
+          <span className="logo"><img src={brandLogo} alt="" width="36" height="36" /></span>
+          <span><bdi>Qesto</bdi><small><bdi>LabX</bdi></small></span>
         </Link>
         <p>منصة عربية تفاعلية لتعلّم الزراعة والهندسة الزراعية بالممارسة — مسارات ومختبرات ومهام عملية من الحقل إلى المختبر.</p>
         <a className="home-footer-mail" href={`mailto:${MAIL}`}><Mail size={16} aria-hidden /><bdi>{MAIL}</bdi></a>
@@ -50,7 +51,7 @@ export default function SiteFooter() {
       ))}
     </div>
     <div className="wrap home-footer-bottom">
-      <p>© <bdi>{year}</bdi> AgriQuest. جميع الحقوق محفوظة.</p>
+      <p>© <bdi>{year}</bdi> QestoLabX. جميع الحقوق محفوظة.</p>
       <p><Sprout size={14} aria-hidden /> تعلّم الزراعة بالممارسة.</p>
     </div>
   </footer>);

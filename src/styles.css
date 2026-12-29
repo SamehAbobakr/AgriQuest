@@ -1,4 +1,4 @@
-/* ============ AgriQuest — design system (dark navy + lime, after the reference) ============ */
+/* ============ QestoLabX — design system (dark navy + lime, after the reference) ============ */
 :root{
   --bg:#151c2b;--bg2:#1c2538;--elev:#212c42;--card:#2c3340;--card2:#262e3d;--line:#3e475a;--bd:#2e3a52;
   --lime:#a3ea2a;--lime-ink:#a3ea2a;--lime2:#8ad950;--g:#a3ea2a;--g2:#a3ea2a;--ok:#37a326;
@@ -2898,3 +2898,9 @@ html[data-theme=light] .rm-modal{background:var(--bg2)}
 @media (max-width:640px){
   .rm-foot .btn{flex:0 1 auto;min-width:0;padding-inline:16px}
 }
+
+/* ---------- QestoLabX logo ---------- */
+.brand .logo,html[data-theme=light] .brand .logo,.brand:hover .logo{background:#fff;overflow:hidden}
+.brand .logo img{width:92%;height:92%;object-fit:contain}
+.nf-code i img,.notif-ico img,.home-eyebrow img{background:#fff;border-radius:50%;padding:2px;object-fit:contain}
+.home-eyebrow img{vertical-align:middle}

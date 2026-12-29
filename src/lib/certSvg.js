@@ -1,5 +1,6 @@
 // One generator for the certificate artwork. Used by: the verify page (full certificate), the path page (preview card),
 // scripts/preview-cert.mjs and the Open Graph image. Light paper + dark diagonal band (same look as the reference path page).
+import brandLogo from './brandLogo.js';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const clip = (s, n) => { const t = String(s ?? '').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 export function fmtHoursAr(min) {
@@ -49,7 +50,7 @@ export function certificateSvg({ name = '', path = '', issuedAt, minutes = 0, co
   // title tag + english subtitle
   light.push(`<rect x="1170" y="92" width="330" height="68" rx="10" fill="#a3ea2a"/><text x="1335" y="140" font-size="38" font-weight="700" fill="${INK}" font-family="${SANS}" text-anchor="middle">شهادة إتمام</text>`);
   light.push(`<text x="1500" y="208" font-size="21" fill="${MUTED}" letter-spacing="6" font-family="${LAT}" direction="ltr" text-anchor="end">CERTIFICATE OF COMPLETION</text>`);
-  if (!preview) light.push(`<text x="1500" y="318" font-size="34" fill="${MUTED}" font-family="${SANS}" ${AR_}>تشهد منصة <tspan font-family="${LAT}" font-weight="700" fill="${GREEN}">AgriQuest</tspan> بأن</text>`);
+  if (!preview) light.push(`<text x="1500" y="318" font-size="34" fill="${MUTED}" font-family="${SANS}" ${AR_}>تشهد منصة <tspan font-family="${LAT}" font-weight="700" fill="${GREEN}">QestoLabX</tspan> بأن</text>`);
   // learner
   light.push(`<text x="1500" y="${preview ? 400 : 452}" font-size="${preview ? Math.min(nameSize, 96) : nameSize}" font-weight="700" fill="${hasName ? INK : '#2b3340'}" font-family="${hasName ? nameFont : AR}" ${AR_}>${hasName ? esc(who) : 'اسمك هنا'}</text>`);
   light.push(`<line x1="${preview ? 640 : 700}" y1="${preview ? 436 : 520}" x2="1500" y2="${preview ? 436 : 520}" stroke="#b6bfae" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>`);
@@ -88,8 +89,8 @@ export function certificateSvg({ name = '', path = '', issuedAt, minutes = 0, co
 <polygon points="684,0 688,0 468,1130 464,1130" fill="url(#${id('gold')})" opacity=".75"/>
 <rect x="22" y="22" width="1556" height="1086" rx="16" fill="none" stroke="url(#${id('gold')})" stroke-width="5"/>
 <rect x="38" y="38" width="1524" height="1054" rx="10" fill="none" stroke="#14532d" stroke-opacity=".35" stroke-width="1.5"/>
-<circle cx="250" cy="222" r="78" fill="#0a1f13" stroke="url(#${id('gold')})" stroke-width="4"/>${logo ? `<clipPath id="${id('lg')}"><circle cx="250" cy="222" r="72"/></clipPath><image href="${logo}" xlink:href="${logo}" x="178" y="150" width="144" height="144" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id('lg')})"/>` : `<use xlink:href="#${id('leaf')}" transform="translate(250 228) scale(1.9)"/>`}
-<text x="250" y="378" font-size="46" font-weight="700" fill="url(#${id('em')})" letter-spacing="6" font-family="${LAT}" direction="ltr">AgriQuest</text>
+<circle cx="250" cy="222" r="78" fill="#ffffff" stroke="url(#${id('gold')})" stroke-width="4"/>${logo ? `<clipPath id="${id('lg')}"><circle cx="250" cy="222" r="72"/></clipPath><image href="${logo}" xlink:href="${logo}" x="178" y="150" width="144" height="144" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id('lg')})"/>` : `<image href="${brandLogo}" xlink:href="${brandLogo}" x="190" y="162" width="120" height="120"/>`}
+<text x="250" y="378" font-size="46" font-weight="700" fill="url(#${id('em')})" letter-spacing="6" font-family="${LAT}" direction="ltr">QestoLabX</text>
 <text x="250" y="428" font-size="23" fill="#d6e2cd" font-family="${SANS}">منصة التعلم التفاعلي</text><text x="250" y="462" font-size="23" fill="#d6e2cd" font-family="${SANS}">للزراعة والهندسة الزراعية</text>
 ${seal ? `<image href="${seal}" xlink:href="${seal}" x="130" y="520" width="240" height="240" preserveAspectRatio="xMidYMid meet" opacity="${preview && !done ? 0.5 : 1}"/>` : `<g transform="translate(250 640)" opacity="${preview && !done ? 0.5 : 1}"><polygon points="${star}" fill="url(#${id('gold')})" transform="scale(1.35)"/><circle r="86" fill="#0a1f13"/><circle r="78" fill="none" stroke="url(#${id('gold')})" stroke-width="3"/>
  <use xlink:href="#${id('leaf')}" transform="translate(0 -12) scale(1)"/><text y="48" font-size="34" font-weight="700" fill="#f0d27a" font-family="${AR}" direction="rtl">موثقة</text></g>`}

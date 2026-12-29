@@ -1,4 +1,4 @@
-// Unified Marketing & Product Analytics for AgriQuest:
+// Unified Marketing & Product Analytics for QestoLabX:
 // 1) First-party Supabase tracking via RPC `track_event` (works out of the box once 077 SQL runs).
 // 2) Optional Google Analytics 4 (set VITE_GA_MEASUREMENT_ID=G-XXXXXXX in env).
 // 3) Optional Meta Pixel for Facebook/Instagram Ads (set VITE_META_PIXEL_ID=1234567890 in env).

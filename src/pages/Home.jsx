@@ -12,6 +12,7 @@ import { useAuth } from '../context/AuthContext';
 import { modulesLabel, roomsLabel, levelName } from '../lib/plural';
 import { DIFFS } from '../components/LearnCards';
 import PageLoader from '../components/PageLoader';
+import brandLogo from '../assets/logo.png';
 
 const DIFF_LABEL = { easy: 'سهل', medium: 'متوسط', hard: 'صعب', insane: 'مجنون' };
 const diffLabel = (d) => DIFF_LABEL[d] || DIFF_LABEL.easy;
@@ -74,7 +75,7 @@ function HomePage() {
     <section className="home-hero bleed" aria-labelledby="home-title">
       <div className="wrap home-hero-in">
         <div className="home-hero-copy">
-          <span className="home-eyebrow"><Sprout size={15} aria-hidden /> منصة عربية لتعلّم الزراعة والهندسة الزراعية</span>
+          <span className="home-eyebrow"><img src={brandLogo} alt="" width="20" height="20" /> منصة عربية لتعلّم الزراعة والهندسة الزراعية</span>
           <h1 id="home-title">تعلّم الزراعة <span>بالممارسة</span></h1>
           <p className="home-lead">مختبرات تفاعلية بصور حقيقية من الحقل والمزرعة، ومسارات ومهام عملية تنقلك من الأساسيات إلى الاحتراف — خطوة بخطوة، وبالمجان.</p>
           <ul className="home-checks">
@@ -93,7 +94,7 @@ function HomePage() {
           <span className="home-art-card c3"><Trophy size={16} aria-hidden /> نقاط وشارات</span>
         </div>
       </div>
-      <div className="wrap home-stats" role="list" aria-label="AgriQuest بالأرقام">
+      <div className="wrap home-stats" role="list" aria-label="QestoLabX بالأرقام">
         <div role="listitem"><strong><bdi>{rooms ? rooms.length : '—'}</bdi></strong><span>غرفة تدريب تفاعلية</span></div>
         <div role="listitem"><strong><bdi>{rm.paths ? rm.paths.length : '—'}</bdi></strong><span>مسار تعلم بشهادة</span></div>
         <div role="listitem"><strong><bdi>7</bdi></strong><span>أنواع مختبرات</span></div>
@@ -182,7 +183,7 @@ function HomePage() {
     <section className="home-section home-features" aria-labelledby="home-features-title">
       <div className="home-sec-head">
         <div>
-          <span className="home-kicker">لماذا AgriQuest؟</span>
+          <span className="home-kicker">لماذا QestoLabX؟</span>
           <h2 id="home-features-title">تعلّم بالممارسة لا بالحفظ</h2>
           <p>كل ما تحتاجه لبناء مهارة زراعية حقيقية: محتوى مرئي، تطبيق عملي، ومتابعة لتقدمك.</p>
         </div>
