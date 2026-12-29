@@ -1,37 +1,233 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" /><link rel="icon" type="image/png" sizes="32x32" href="favicon/icon-32.png" /><link rel="alternate icon" href="favicon/favicon.ico" sizes="any" /><link rel="apple-touch-icon" href="favicon/apple-touch-icon.png" />
-<title>AgriQuest — تعلم الزراعة بالتحدي</title><meta name="theme-color" content="#1c2538" /><meta name="description" content="AgriQuest — منصة عربية تفاعلية لتعلّم الزراعة والهندسة الزراعية بالممارسة: مسارات متدرجة، مختبرات بصور حقيقية، مهام عملية، شهادات وشارات." /><meta name="google-site-verification" content="Y_rsFa8ZnZMgKabgVhC6e473dH4rmvju_DypseP_9SQ" />
-<script>try{if(localStorage.getItem('aq-theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name="theme-color"]').setAttribute('content','#ffffff');}}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<!-- Third-party font CSS is loaded non-blocking (preload + media swap) so it never delays first paint; a fallback stack shows immediately. -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+<link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+
+<title>QestoLabX — Learn by Doing</title>
+<meta name="theme-color" content="#1c2538" />
+<meta name="description" content="QestoLabX — منصة تعليمية عربية تفاعلية تعتمد على التعلم بالممارسة والتحديات والمختبرات العملية." />
+<meta name="google-site-verification" content="Y_rsFa8ZnZMgKabgVhC6e473dH4rmvju_DypseP_9SQ" />
+
+<script>
+try {
+    if (localStorage.getItem('aq-theme') === 'light') {
+        document.documentElement.dataset.theme = 'light';
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff');
+    }
+} catch(e) {}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+<!-- Third-party font CSS is loaded non-blocking so it never delays first paint. -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Amiri:wght@400;700&display=swap" />
+
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-<noscript><link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet" /></noscript>
+
+<noscript>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
+</noscript>
+
 <style>
-#aq-boot{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#070b12 radial-gradient(circle at 50% 38%,rgba(155,230,45,.2),rgba(34,211,238,.05) 36%,transparent 64%);color:#e8f0fa;font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;text-align:center}
-#aq-boot svg{width:min(168px,44vw);height:auto;filter:drop-shadow(0 0 16px rgba(155,230,45,.18))}
-#aq-boot .bo{transform-origin:100px 100px;animation:bspin 9s linear infinite reverse}
-#aq-boot .bi{transform-origin:100px 100px;animation:bspin 2.4s linear infinite}
-#aq-boot .bg{font:700 clamp(1.2rem,4.5vw,1.5rem)/1.1 monospace;letter-spacing:5px;direction:ltr}
-#aq-boot .bg b{color:#9be62d}
-#aq-boot .bt{font-size:1rem;font-weight:600}
-#aq-boot .bd{animation:bdot 1.5s infinite;opacity:0}#aq-boot .bd:nth-child(2){animation-delay:.3s}#aq-boot .bd:nth-child(3){animation-delay:.6s}
-#aq-boot .bb{box-sizing:border-box;width:min(280px,78vw);height:26px;padding:5px;border-radius:13px;background:#212a3a;box-shadow:inset -2px 2px 5px #05070c;overflow:hidden;direction:ltr}
-#aq-boot .bb i{display:block;width:6%;height:100%;border-radius:8px;background-image:linear-gradient(-45deg,rgba(255,255,255,.30) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.30) 50%,rgba(255,255,255,.30) 75%,transparent 75%,transparent),linear-gradient(90deg,#4f9d12,#9be62d 55%,#c4f959);background-size:28px 28px,100% 100%;animation:bfill 3.4s ease-out infinite,bstr .9s linear infinite}
-html[data-theme=light] #aq-boot{background:#f6f9fc radial-gradient(circle at 50% 38%,rgba(101,184,23,.15),transparent 60%);color:#12212e}
-html[data-theme=light] #aq-boot .bb{background:#dbe4ee;box-shadow:inset 0 2px 4px rgba(18,33,46,.14)}
-html[data-theme=light] #aq-boot .bh{fill:#eef7e6;stroke:#4f9d12}
-html[data-theme=light] #aq-boot .bl{stroke:#4f9d12}
-html[data-theme=light] #aq-boot .bg b{color:#4f9d12}
-@keyframes bspin{to{transform:rotate(360deg)}}
-@keyframes bfill{0%{width:6%}78%,100%{width:100%}}
-@keyframes bstr{from{background-position:0 0,0 0}to{background-position:28px 0,0 0}}
-@keyframes bdot{0%,100%{opacity:0}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){#aq-boot .bo,#aq-boot .bi,#aq-boot .bd,#aq-boot .bb i{animation:none}#aq-boot .bd{opacity:1}#aq-boot .bb i{width:68%}}
+#aq-boot {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
+    background: #070b12 radial-gradient(circle at 50% 38%, rgba(155,230,45,.2), rgba(34,211,238,.05) 36%, transparent 64%);
+    color: #e8f0fa;
+    font-family: "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
+    text-align: center;
+}
+
+#aq-boot svg {
+    width: min(168px,44vw);
+    height: auto;
+    filter: drop-shadow(0 0 16px rgba(155,230,45,.18));
+}
+
+#aq-boot .bo {
+    transform-origin: 100px 100px;
+    animation: bspin 9s linear infinite reverse;
+}
+
+#aq-boot .bi {
+    transform-origin: 100px 100px;
+    animation: bspin 2.4s linear infinite;
+}
+
+#aq-boot .bg {
+    font: 700 clamp(1.2rem,4.5vw,1.5rem)/1.1 monospace;
+    letter-spacing: 5px;
+    direction: ltr;
+}
+
+#aq-boot .bg b {
+    color: #9be62d;
+}
+
+#aq-boot .bt {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+#aq-boot .bd {
+    animation: bdot 1.5s infinite;
+    opacity: 0;
+}
+
+#aq-boot .bd:nth-child(2) {
+    animation-delay: .3s;
+}
+
+#aq-boot .bd:nth-child(3) {
+    animation-delay: .6s;
+}
+
+#aq-boot .bb {
+    box-sizing: border-box;
+    width: min(280px,78vw);
+    height: 26px;
+    padding: 5px;
+    border-radius: 13px;
+    background: #212a3a;
+    box-shadow: inset -2px 2px 5px #05070c;
+    overflow: hidden;
+    direction: ltr;
+}
+
+#aq-boot .bb i {
+    display: block;
+    width: 6%;
+    height: 100%;
+    border-radius: 8px;
+    background-image:
+        linear-gradient(-45deg,rgba(255,255,255,.30) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.30) 50%,rgba(255,255,255,.30) 75%,transparent 75%,transparent),
+        linear-gradient(90deg,#4f9d12,#9be62d 55%,#c4f959);
+    background-size: 28px 28px,100% 100%;
+    animation: bfill 3.4s ease-out infinite,bstr .9s linear infinite;
+}
+
+html[data-theme=light] #aq-boot {
+    background: #f6f9fc radial-gradient(circle at 50% 38%,rgba(101,184,23,.15),transparent 60%);
+    color: #12212e;
+}
+
+html[data-theme=light] #aq-boot .bb {
+    background: #dbe4ee;
+    box-shadow: inset 0 2px 4px rgba(18,33,46,.14);
+}
+
+html[data-theme=light] #aq-boot .bh {
+    fill: #eef7e6;
+    stroke: #4f9d12;
+}
+
+html[data-theme=light] #aq-boot .bl {
+    stroke: #4f9d12;
+}
+
+html[data-theme=light] #aq-boot .bg b {
+    color: #4f9d12;
+}
+
+@keyframes bspin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes bfill {
+    0% {
+        width: 6%;
+    }
+    78%,100% {
+        width: 100%;
+    }
+}
+
+@keyframes bstr {
+    from {
+        background-position: 0 0,0 0;
+    }
+    to {
+        background-position: 28px 0,0 0;
+    }
+}
+
+@keyframes bdot {
+    0%,100% {
+        opacity: 0;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    #aq-boot .bo,
+    #aq-boot .bi,
+    #aq-boot .bd,
+    #aq-boot .bb i {
+        animation: none;
+    }
+
+    #aq-boot .bd {
+        opacity: 1;
+    }
+
+    #aq-boot .bb i {
+        width: 68%;
+    }
+}
 </style>
 </head>
-<body><div id="root"><div id="aq-boot" role="status" aria-live="polite" aria-busy="true"><svg viewBox="0 0 200 200" fill="none" aria-hidden="true"><circle class="bo" cx="100" cy="100" r="92" stroke="#9be62d" stroke-width="2" stroke-dasharray="4 10" opacity=".62"/><g class="bi"><path class="bl" d="M100 22A78 78 0 0 1 178 100" stroke="#9be62d" stroke-width="5" stroke-linecap="round"/><path d="M100 178A78 78 0 0 1 22 100" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/></g><path class="bh" d="M100 46L146 73V127L100 154L54 127V73Z" stroke="#9be62d" stroke-width="3" stroke-linejoin="round" fill="#0f1c14"/><path class="bl" d="M88 96V86a12 12 0 0 1 24 0v10" stroke="#9be62d" stroke-width="5" stroke-linecap="round"/><rect x="80" y="96" width="40" height="30" rx="6" fill="#9be62d"/><circle cx="100" cy="109" r="3.4" fill="#0c1710"/><path d="M98.4 111.5h3.2l.8 6.5h-4.8z" fill="#0c1710"/></svg><div class="bg" dir="ltr" aria-hidden="true">AGRI<b>QUEST</b></div><div class="bt">لحظة واحدة<span class="bd">.</span><span class="bd">.</span><span class="bd">.</span></div><div class="bb" aria-hidden="true"><i></i></div></div></div><script type="module" src="/src/main.jsx"></script></body>
+
+<body>
+<div id="root">
+    <div id="aq-boot" role="status" aria-live="polite" aria-busy="true">
+
+        <svg viewBox="0 0 200 200" fill="none" aria-hidden="true">
+            <circle class="bo" cx="100" cy="100" r="92" stroke="#9be62d" stroke-width="2" stroke-dasharray="4 10" opacity=".62"/>
+
+            <g class="bi">
+                <path class="bl" d="M100 22A78 78 0 0 1 178 100" stroke="#9be62d" stroke-width="5" stroke-linecap="round"/>
+                <path d="M100 178A78 78 0 0 1 22 100" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
+            </g>
+
+            <path class="bh" d="M100 46L146 73V127L100 154L54 127V73Z" stroke="#9be62d" stroke-width="3" stroke-linejoin="round" fill="#0f1c14"/>
+
+            <path class="bl" d="M88 96V86a12 12 0 0 1 24 0v10" stroke="#9be62d" stroke-width="5" stroke-linecap="round"/>
+
+            <rect x="80" y="96" width="40" height="30" rx="6" fill="#9be62d"/>
+
+            <circle cx="100" cy="109" r="3.4" fill="#0c1710"/>
+
+            <path d="M98.4 111.5h3.2l.8 6.5h-4.8z" fill="#0c1710"/>
+        </svg>
+
+        <div class="bg" dir="ltr" aria-hidden="true">QESTO<b>LABX</b></div>
+
+        <div class="bt">
+            لحظة واحدة<span class="bd">.</span><span class="bd">.</span><span class="bd">.</span>
+        </div>
+
+        <div class="bb" aria-hidden="true">
+            <i></i>
+        </div>
+
+    </div>
+</div>
+
+<script type="module" src="/src/main.jsx"></script>
+</body>
 </html>
