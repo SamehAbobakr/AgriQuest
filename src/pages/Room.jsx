@@ -9,6 +9,7 @@ import lazyRetry from '../lib/lazyRetry';
 import PageLoader from '../components/PageLoader';
 const LabConsole = lazyRetry(() => import('../components/labs/Lab'));
 const WindowsPractice = lazyRetry(() => import('../components/WindowsPractice'));
+const DigitalSafetyLab = lazyRetry(() => import('../components/labs/DigitalSafetyLab'));
 import RichText from '../components/RichText';
 import ZoomImage from '../components/ZoomImage';
 import { Bars, Ring, Thumb } from '../components/ui';
@@ -253,6 +254,11 @@ function RoomView() {
     if (!error && data?.correct && data.room_completed) openComplete(data);
   }
   function isPracticeTask(t) { return isWindowsRoom(room) && tasks[2]?.id === t?.id; }
+  // لاب «أمّن عالمك الرقمي»: المهمة السادسة في غرفة الأمان الرقمي (بدون تعديل محتواها)
+  function isSafetyTask(t) {
+    const title = String(room?.title || '').replace(/[أإآ]/g, 'ا');
+    return /(الامان|الامن) الرقمي/.test(title) && tasks[5]?.id === t?.id;
+  }
   function openTask(t) { setOpen(open === t.id ? null : t.id); }
   function addLabTab(id) { setLabTabs((prev) => (prev.includes(id) ? prev : [...prev, id])); }
   const showSplit = () => setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
@@ -320,7 +326,7 @@ function RoomView() {
     const next = labTabs.filter((x) => x !== id);
     setLabTabs(next);
     if (active !== id) return;
-    const allLabs = tasks.filter((x) => x.kind === 'lab' || isPracticeTask(x));
+    const allLabs = tasks.filter((x) => x.kind === 'lab' || isPracticeTask(x) || isSafetyTask(x));
     const remaining = allLabs.filter((x) => next.includes(x.id));
     const curIdx = allLabs.findIndex((x) => x.id === id);
     const fallback = remaining.slice(0, curIdx).pop() || remaining[0] || null;
@@ -369,7 +375,7 @@ function RoomView() {
   const doneHere = tasks.filter((t) => done.has(t.id)).length;
   const pct = tasks.length ? Math.min(100, Math.round((doneHere / tasks.length) * 100)) : 0;
   const shownPct = joined ? pct : 0; // the bar is visible to everyone, it stays at 0% until the learner joins
-  const labsOpen = tasks.filter((t) => (t.kind === 'lab' || isPracticeTask(t)) && labTabs.includes(t.id));
+  const labsOpen = tasks.filter((t) => (t.kind === 'lab' || isPracticeTask(t) || isSafetyTask(t)) && labTabs.includes(t.id));
   const lab = tasks.find((t) => t.id === active);
   const roomDone = !!joined?.completed_at;
 
@@ -513,7 +519,12 @@ function RoomView() {
               <WindowsPractice key={lab.id + ':' + user?.id} embedded storageKey={`aq-windows-practice:${user?.id}:${lab.id}`} />
             </Suspense>
           )}
-          {joined && lab && !isPracticeTask(lab) && (<>
+          {joined && lab && isSafetyTask(lab) && (
+            <Suspense fallback={<PageLoader compact text="جارٍ تحميل المختبر…" />}>
+              <DigitalSafetyLab key={lab.id + ':' + user?.id} storageKey={`aq-digital-safety:${user?.id}:${lab.id}`} />
+            </Suspense>
+          )}
+          {joined && lab && !isPracticeTask(lab) && !isSafetyTask(lab) && (<>
             <Suspense fallback={<PageLoader compact text="جارٍ تحميل المختبر…" />}><LabConsole task={lab} solved={done.has(lab.id)} val={labVals[lab.id]} set={(v) => setLabVals((s) => ({ ...s, [lab.id]: v }))} res={labRes[lab.id]} busy={busy === lab.id} onSend={submitLab} /></Suspense>
           </>)}
           {joined && !lab && (<>
@@ -560,7 +571,7 @@ function RoomView() {
                 <span className="dot" aria-label={ok ? 'مكتملة' : 'غير مكتملة'}>{ok && <Check size={12} strokeWidth={3} aria-hidden />}</span>
                 <span className="tt">{t.title}</span>
               </button>
-                {(t.kind === 'lab' || windowsPractice) &&
+                {(t.kind === 'lab' || windowsPractice || isSafetyTask(t)) &&
                   <span className="task-lab-ic" title="مهمة بها مختبر"><AppWindow size={17} aria-hidden /><span className="sr">تحتوي على مختبر</span></span>}
               <div className="task-h-acts">
                 <div className="task-share-wrap">
@@ -592,7 +603,7 @@ function RoomView() {
               </div>
             </div>
             <div className={`task-wrap${isOpen ? ' open' : ''}`}><div><div className="task-b">
-              {(t.kind === 'lab' || windowsPractice) && <div className="task-top"><button type="button" className="btn task-challenge-btn" disabled={!joined} onClick={() => toLab(t)}>{joined ? <AppWindow size={18} aria-hidden /> : <Lock size={16} aria-hidden />} {joined ? 'ابدأ التحدي' : 'انضم لبدء التحدي'}</button></div>}
+              {(t.kind === 'lab' || windowsPractice || isSafetyTask(t)) && <div className="task-top"><button type="button" className="btn task-challenge-btn" disabled={!joined} onClick={() => toLab(t)}>{joined ? <AppWindow size={18} aria-hidden /> : <Lock size={16} aria-hidden />} {joined ? 'ابدأ التحدي' : 'انضم لبدء التحدي'}</button></div>}
               {t.body && <RichText text={t.body} />}
               {t.image_url && <figure className="rt-fig task-fig"><ZoomImage src={t.image_url} alt="" loading="lazy" /></figure>}
               {parseLinks(t.links).length > 0 && <ul className="task-links">{parseLinks(t.links).map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} aria-hidden /> <bdi>{l.title}</bdi></a></li>)}</ul>}

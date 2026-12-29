@@ -1,0 +1,33 @@
+/* خلفية خاصة بهذا اللاب: أخضر بترولي بحلقات تشبه بصمة الإصبع */
+.dsl {
+  color-scheme: dark;
+  background:
+    repeating-radial-gradient(circle at 0 100%, transparent 0 22px, rgba(125, 240, 205, .09) 22px 24px),
+    linear-gradient(160deg, #0b3b3c, #072427);
+  color: #effffa; border-radius: 20px; padding: 18px; flex: none;
+}
+.dsl header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dsl h2 { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; margin: 0; color: inherit; }
+.dsl h3 { font-size: 1rem; margin: 0 0 10px; color: inherit; }
+.dsl-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; list-style: none; padding: 0; margin: 16px 0; font-size: .75rem; text-align: center; color: #9cc9c0; }
+.dsl-steps i { display: grid; place-items: center; width: 28px; height: 28px; margin: 0 auto 4px; border-radius: 50%; border: 2px solid currentColor; font-style: normal; }
+.dsl-steps .now { color: #ffd166; }
+.dsl-steps .done { color: #7df0cd; }
+.dsl-card { background: rgba(4, 25, 27, .82); border-radius: 16px; padding: 16px; }
+.dsl-list, .dsl-mail { display: grid; gap: 8px; margin-bottom: 16px; }
+.dsl button { font: inherit; color: inherit; cursor: pointer; }
+.dsl-opt, .dsl-mail button, .dsl-pair button, .dsl-tile { background: #103b3d; border: 2px solid #1f5a59; border-radius: 10px; padding: 10px 12px; }
+.dsl button[aria-pressed='true'] { border-color: #ffd166; background: #3b3a22; }
+.dsl button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+.dsl-mail button { text-align: start; }
+.dsl-pair { display: flex; align-items: center; gap: 8px; }
+.dsl-pair span { flex: 1; }
+.dsl-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 14px; min-height: 84px; }
+.dsl-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 110px; }
+.dsl-tile.drop { border-style: dashed; }
+.dsl-msg { min-height: 1.5em; margin: 8px 0; color: #ffd166; text-align: center; }
+.dsl button.dsl-btn { display: block; margin: 0 auto; background: #7df0cd; color: #06282a; border: 0; border-radius: 10px; padding: 10px 34px; font-weight: 700; }
+.dsl button.dsl-btn:disabled { opacity: .45; cursor: default; }
+.dsl-end { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 24px 0; }
+.dsl-end > svg { color: #7df0cd; }
+.dsl-end p { margin: 0; }
