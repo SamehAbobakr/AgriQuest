@@ -96,6 +96,13 @@ export const getModuleRooms = () =>
   cachedQuery('modules:rooms', TTL.CONTENT, () =>
     supabase.from('rooms').select('id,module_id,difficulty,position').eq('published', true));
 
+// A shared module can point at an unpublished/deleted path via modules.path_id while still
+// living in published paths through module_paths (which is what path_map serves). The Modules
+// list must follow module_paths so such a module is not dropped from the catalogue.
+export const getModulePathLinks = () =>
+  cachedQuery('modules:path-links', TTL.CONTENT, () =>
+    supabase.from('module_paths').select('module_id,path_id,position').order('position'));
+
 // The leaderboard RPC result includes a per-caller "me" row, so the cache key includes the caller id
 // (or "anon"). Short TTL keeps the UI responsive without serving noticeably stale rankings; the
 // server also expires its snapshot every 30 seconds.

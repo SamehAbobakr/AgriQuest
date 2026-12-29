@@ -6,7 +6,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
 const q = vi.hoisted(() => ({
   getRoomsCatalog: vi.fn(), getRoadmapPaths: vi.fn(), getDomains: vi.fn(), getSpecializations: vi.fn(),
-  getModulePaths: vi.fn(), getPublishedModules: vi.fn(), getModuleRooms: vi.fn(),
+  getModulePaths: vi.fn(), getPublishedModules: vi.fn(), getModuleRooms: vi.fn(), getModulePathLinks: vi.fn(),
 }));
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock('../../src/lib/supabase', () => ({
