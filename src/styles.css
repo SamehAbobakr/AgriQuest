@@ -2835,9 +2835,9 @@ html:not([data-theme=light]) .pane-content .task{background:#212c42;border:0}
 .rm-overlay{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;padding:18px;background:rgba(6,11,22,.72);backdrop-filter:blur(2px)}
 .rm-modal{width:min(520px,100%);padding:24px 26px 22px;border-radius:10px;border:1px solid var(--bd);background:#1a2338;color:var(--tx);box-shadow:0 24px 60px rgba(0,0,0,.5)}
 html[data-theme=light] .rm-modal{background:var(--bg2)}
-.rm-head{display:flex;align-items:center;gap:12px}
+.rst-head{display:flex;align-items:center;gap:12px}
 .rm-ico{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--err);color:#fff}
-.rm-head h2{margin:0;font-size:1.35rem;font-weight:600;flex:1;min-width:0}
+.rst-head h2{margin:0;font-size:1.35rem;font-weight:600;flex:1;min-width:0}
 .rm-x{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:8px;border:0;background:transparent;color:var(--tx);cursor:pointer}
 .rm-x:hover{background:rgba(255,255,255,.08)}
 .rm-text{margin:14px 0 0;color:var(--tx);font-size:.96rem;line-height:1.75}
@@ -2887,3 +2887,14 @@ html[data-theme=light] .rm-modal{background:var(--bg2)}
 .grid>.room .thumb.thumb.fit-icon{height:130px;min-height:0;padding:8px 0 0;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 48px) top/100% 108px no-repeat,linear-gradient(var(--band),var(--band)) top/100% 108px no-repeat;filter:none}
 @media (hover:hover){.grid>.room:hover .thumb.thumb.thumb.fit-icon{height:0;padding:0}}
 .grid>.room:focus-visible .thumb.thumb.thumb.fit-icon{height:0;padding:0}
+
+/* موبايل: أزرار الغرفة وقائمة الخيارات ونافذة إعادة الضبط زي TryHackMe */
+@media (max-width:900px){
+  .room-hero .rh-actions{flex-wrap:wrap;justify-content:center;gap:10px}
+  .room-hero .rh-actions .btn,.room-hero .rh-actions .room-opts{flex:0 0 auto}
+  .room-hero .rh-actions .room-opts>.btn{width:auto;min-width:0}
+  .room-hero .rh-actions .room-opts-menu{inset-inline:auto;left:50%;transform:translateX(-50%);top:calc(100% + 6px);width:max-content;min-width:180px;max-width:calc(100vw - 32px)}
+}
+@media (max-width:640px){
+  .rm-foot .btn{flex:0 1 auto;min-width:0;padding-inline:16px}
+}

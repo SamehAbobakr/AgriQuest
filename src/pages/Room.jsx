@@ -454,7 +454,7 @@ function RoomView() {
     {resetArmed && (
       <div className="rm-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) closeReset(); }}>
         <div className="rm-modal" role="dialog" aria-modal="true" aria-labelledby="rm-title">
-          <div className="rm-head">
+          <div className="rst-head">
             <span className="rm-ico" aria-hidden><CircleAlert size={20} /></span>
             <h2 id="rm-title">إعادة ضبط تقدمك</h2>
             <button type="button" className="rm-x" aria-label="إغلاق" disabled={resetBusy} onClick={closeReset}><X size={22} aria-hidden /></button>
