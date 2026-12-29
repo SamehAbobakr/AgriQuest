@@ -10,8 +10,9 @@ export default function LabConsole({ task, solved, val, set, res, busy, onSend }
   const W = WIDGETS[task.lab_type];
   if (!W) return <p className="err">نوع المختبر غير مدعوم.</p>;
   const flagReady = !solved && !!res?.ok && !!res?.flag;
+  const sendLabel = typeof W.sendLabel === 'function' ? W.sendLabel(task.lab_config, val) : W.sendLabel;
   return (
-    <section className={'lab-box lab-studio' + (task.lab_type === 'pcbuild' ? ' lab-pcb' : '') + (task.lab_type === 'workshop_safety' ? ' lab-wslab' : '') + (task.lab_type === 'explore_network' ? ' lab-enlab' : '') + (task.lab_config?.theme === 'workshop' ? ' lab-workshop' : '')} dir="rtl" aria-label="المختبر التفاعلي">
+    <section className={'lab-box lab-studio' + (task.lab_type === 'pcbuild' ? ' lab-pcb' : '') + (task.lab_type === 'workshop_safety' ? ' lab-wslab' : '') + (task.lab_type === 'explore_network' ? ' lab-enlab' : '') + (task.lab_type === 'tractor_workshop' ? ' lab-twlab' : '') + (task.lab_config?.theme === 'workshop' ? ' lab-workshop' : '')} dir="rtl" aria-label="المختبر التفاعلي">
       <header className="studio-header">
         <div className="studio-mark" aria-hidden="true"><FlaskConical size={22} strokeWidth={1.8} /></div>
         <div className="studio-heading">
@@ -34,7 +35,7 @@ export default function LabConsole({ task, solved, val, set, res, busy, onSend }
         <div className="studio-actions">
           {solved ? <span className="btn solved-btn"><Check size={16} aria-hidden /> {W.doneLabel || 'إجابة صحيحة'}</span>
             : flagReady ? <span className="btn solved-btn"><Check size={16} aria-hidden /> تم فتح العلم — انسخه للإجابة</span>
-            : <button className="btn" onClick={() => onSend(task, W.out(val))} disabled={busy || (W.canSend && !W.canSend(val))}>{busy ? 'جار التحقق…' : W.sendLabel || 'تحقق من الإجابة'}</button>}
+            : <button className="btn" onClick={() => onSend(task, W.out(val))} disabled={busy || (W.canSend && !W.canSend(val, task.lab_config))}>{busy ? 'جار التحقق…' : sendLabel || 'تحقق من الإجابة'}</button>}
         </div>
         {res && <p role="status" className={`fb ${res.ok ? 'good' : 'bad'}`}>{res.text}</p>}
         {res?.flag && <FlagBox flag={res.flag} />}

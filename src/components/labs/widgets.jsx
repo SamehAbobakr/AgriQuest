@@ -13,6 +13,7 @@ import PathFinderLab from './PathFinderLab';
 import PcBuildLab from './PcBuildLab';
 import WorkshopSafetyLab from './WorkshopSafetyLab';
 import ExploreNetworkLab from './ExploreNetworkLab';
+import TractorWorkshopLab from './TractorWorkshopLab';
 
 function ImageMatch({ cfg, val, set }) {
   return (<div className="lab-grid">{cfg.items.map((it, i) => (
@@ -264,5 +265,71 @@ export const WIDGETS = {
     },
     sendLabel: 'التحقق النهائي وإصدار العلم',
     done: (c, v) => ({ ...v, _done: true }),
+  },
+  tractor_workshop: {
+    C: TractorWorkshopLab,
+    init: (c) => ({
+      mode: c?.mode || 'breakdown_report',
+      explored: [],
+      matching: {},
+      inspected: [],
+      diagnosis: { cause: '', reason: '' },
+      repair: { removed: '', installed: '' },
+      safetyAck: false,
+      step: 1,
+    }),
+    out: (v) => (v?.mode === 'engine_intro'
+      ? { mode: 'engine_intro', explored: v.explored || [], matching: v.matching || {} }
+      : {
+        mode: 'breakdown_report',
+        inspected: v?.inspected || [],
+        diagnosis: v?.diagnosis || {},
+        repair: v?.repair || {},
+        safety_ack: !!v?.safetyAck,
+      }),
+    canSend: (v, c) => {
+      if (v?.mode === 'engine_intro') {
+        const comps = c?.components || [];
+        const items = c?.matching_items || [];
+        return comps.length > 0
+          && comps.every((x) => (v.explored || []).includes(x.id))
+          && items.length > 0
+          && items.every((it) => typeof v.matching?.[it.id] === 'string' && v.matching[it.id] !== '');
+      }
+      const spots = c?.scene?.spots || [];
+      const need = spots.length || 3;
+      return Number(v?.step) === 5
+        && (v?.inspected || []).length >= need
+        && !!v?.diagnosis?.cause
+        && !!v?.diagnosis?.reason
+        && !!v?.repair?.installed
+        && !!v?.safetyAck;
+    },
+    sendLabel: (c, v) => (v?.mode === 'engine_intro' ? 'تسليم إجابات المطابقة' : 'تسليم تقرير العمل'),
+    doneLabel: 'تم إكمال المهمة',
+    done: (c, v) => {
+      if (v?.mode === 'engine_intro') {
+        const comps = c?.components || [];
+        return {
+          ...v,
+          _done: true,
+          explored: comps.length ? comps.map((x) => x.id) : (v.explored || []),
+        };
+      }
+      const spots = c?.scene?.spots || [];
+      return {
+        ...v,
+        _done: true,
+        step: 5,
+        inspected: spots.length ? spots.map((s) => s.id) : (v?.inspected || []),
+        diagnosis: v?.diagnosis?.cause && v?.diagnosis?.reason
+          ? v.diagnosis
+          : { cause: 'fuel_filter', reason: 'clogged' },
+        repair: v?.repair?.installed
+          ? v.repair
+          : { removed: c?.repair?.old?.id || 'old_fuel_filter', installed: c?.repair?.new?.id || 'new_fuel_filter' },
+        safetyAck: true,
+      };
+    },
   },
 };

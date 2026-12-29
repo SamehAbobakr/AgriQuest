@@ -42,5 +42,18 @@
 - water-pump-station.jpg — "Station de pompage pour irrigation en agriculture" — Le plombier du désert — CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — https://commons.wikimedia.org/wiki/File:Station_de_pompage_pour_irrigation_en_agriculture.jpg (resized from the original)
 - water-pump-station-diagram.svg — رسم توضيحي أصلي من إعداد AgriQuest لمكونات محطة رفع مياه زراعية (ليس صورة فوتوغرافية)
 
+# صور مهمة «بلاغ عطل — الجرار لا يعمل» وغرفة «أول يوم في ورشة صيانة الجرارات» (صور حقيقية بترخيص مفتوح)
+
+- tw-engine-block.jpg — "Engine block (Unsplash)" — Garett Mizunaka — CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) — https://commons.wikimedia.org/wiki/File:Engine_block_(Unsplash).jpg (resized from the original)
+- tw-cylinder-head.jpg — "Cylinder head of a small Kubota indirect injection diesel engine" — Dana60Cummins — CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) — https://commons.wikimedia.org/wiki/File:Cylinder_head_of_a_small_Kubota_indirect_injection_diesel_engine.jpg (resized from the original)
+- tw-injector.jpg — "Common rail D7E" (diesel fuel injector) — Panoha — CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) — https://commons.wikimedia.org/wiki/File:Common_rail_D7E.jpg (resized from the original)
+- tw-air-filter.jpg — "Air filter Toyota 1KR-FE" — Ilya Plekhanov — CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) — https://commons.wikimedia.org/wiki/File:Air_filter_Toyota_1KR-FE.jpg (resized from the original)
+- tw-oil-filter.jpg — "Engine oil filter" — Dvortygirl — CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) — https://commons.wikimedia.org/wiki/File:Engine_oil_filter.jpg (resized from the original)
+- tw-radiator.jpg — "Pouring water into the old tractor's radiator" — Ivan Radic — CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/) — https://www.flickr.com/photo.gne?id=48195697912 (resized from the original)
+- tw-battery.jpg — crop and resize of "12 Volts Battery for vehicles and UPS" — Zafar24 — CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — https://commons.wikimedia.org/wiki/File:12_Volts_Battery_for_vehicles_and_UPS.jpg
+- tw-fuel-filter-clogged.jpg — "Fuelfilter open" — Kat1100 — CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) — https://commons.wikimedia.org/wiki/File:Fuelfilter_open.jpg (resized from the original)
+- tw-fuel-filter-old.jpg — "Just a fuel filter... (22493933238)" — Diego Torres Silvestre — CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/) — https://commons.wikimedia.org/wiki/File:Just_a_fuel_filter..._(22493933238).jpg (resized from the original)
+- tw-fuel-filter-new.jpg — "Dieselfilter PKW VAG" — Johann H. Addicks — CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) — https://commons.wikimedia.org/wiki/File:Dieselfilter_PKW_VAG.jpg (resized from the original)
+
 # صور أخرى
 - `public/auth-farm.jpg` — "20150827-NRCS-LSC-0366" (USDA NRCS, Public Domain / Flickr) — https://live.staticflickr.com/702/23235232651_7d08d558b5_b.jpg

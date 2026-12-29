@@ -778,6 +778,301 @@
   "signature": "28d7228aff0f3d5515dc92dfbc46ace82c196c08ec61caf8f8411c554a6e5938",
   "updatedAt": "2026-12-20T11:17:09.691Z"
  },
+ "/labs/tw-air-filter.jpg": {
+  "url": "/labs/tw-air-filter.jpg",
+  "w": 1280,
+  "h": 853,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200
+  ],
+  "originalBytes": 169875,
+  "optimizedBytes": 159796,
+  "webpBytes": 378348,
+  "avifBytes": 194842,
+  "originalHash": "3bf2c102a48f3a20d8c9f6f0f59afd7d21f383835de7ba6894a57a9e2169f05f",
+  "optimizedHash": "e19edae9de15ab1f20e95fce87bccf99b946bb2299ae4e61d3a6a241bc0ba9f6",
+  "signature": "7f0ad2b3ed177f1d40f330cb7d9c73ef08850861048ced988fdde8f7a805d166",
+  "updatedAt": "2026-12-29T05:10:26.590Z"
+ },
+ "/labs/tw-battery.jpg": {
+  "url": "/labs/tw-battery.jpg",
+  "w": 1000,
+  "h": 820,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   1000
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   1000
+  ],
+  "originalBytes": 164250,
+  "optimizedBytes": 152779,
+  "webpBytes": 313308,
+  "avifBytes": 255930,
+  "originalHash": "82f649d4fcbdac5215e1ff656292b61aa8b0de13ef2d5ddf645213bd44ca0140",
+  "optimizedHash": "71576027817d440b15c782ac83960e124e62a0524c413177b3b5b14a764bec39",
+  "signature": "7f0ad2b3ed177f1d40f330cb7d9c73ef08850861048ced988fdde8f7a805d166",
+  "updatedAt": "2026-12-29T05:10:28.208Z"
+ },
+ "/labs/tw-cylinder-head.jpg": {
+  "url": "/labs/tw-cylinder-head.jpg",
+  "w": 1100,
+  "h": 825,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1100
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1100
+  ],
+  "originalBytes": 213530,
+  "optimizedBytes": 213530,
+  "webpBytes": 731016,
+  "avifBytes": 529107,
+  "originalHash": "e0c80a5760a216035ed5f79dfc4537c2dd486c712f5083ea9db0af56ed02a270",
+  "optimizedHash": "e0c80a5760a216035ed5f79dfc4537c2dd486c712f5083ea9db0af56ed02a270",
+  "signature": "7f0ad2b3ed177f1d40f330cb7d9c73ef08850861048ced988fdde8f7a805d166",
+  "updatedAt": "2026-12-29T05:10:30.971Z"
+ },
+ "/labs/tw-engine-block.jpg": {
+  "url": "/labs/tw-engine-block.jpg",
+  "w": 1200,
+  "h": 800,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200
+  ],
+  "originalBytes": 117819,
+  "optimizedBytes": 117819,
+  "webpBytes": 301100,
+  "avifBytes": 217385,
+  "originalHash": "cf26edebf6a655591b33d44c84fa286aa3b00d6068dd10dc73b52ad64c7f5a8f",
+  "optimizedHash": "cf26edebf6a655591b33d44c84fa286aa3b00d6068dd10dc73b52ad64c7f5a8f",
+  "signature": "7f0ad2b3ed177f1d40f330cb7d9c73ef08850861048ced988fdde8f7a805d166",
+  "updatedAt": "2026-12-29T05:10:30.027Z"
+ },
+ "/labs/tw-fuel-filter-clogged.jpg": {
+  "url": "/labs/tw-fuel-filter-clogged.jpg",
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "originalBytes": 304132,
+  "optimizedBytes": 282313,
+  "webpBytes": 915396,
+  "avifBytes": 661578,
+  "originalHash": "f9e110aa4710458f53ed19f7d3b96672a4348d0f29676309228a943e7c3d720f",
+  "optimizedHash": "8a0143be9380cd5dfcdc9d9dbf055c1276619cdf60edccaf0281dc21e62e138c",
+  "signature": "7f0ad2b3ed177f1d40f330cb7d9c73ef08850861048ced988fdde8f7a805d166",
+  "updatedAt": "2026-12-29T05:10:34.295Z"
+ },
+ "/labs/tw-fuel-filter-new.jpg": {
+  "url": "/labs/tw-fuel-filter-new.jpg",
+  "w": 1280,
+  "h": 767,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "originalBytes": 153526,
+  "optimizedBytes": 141324,
+  "webpBytes": 368312,
+  "avifBytes": 281985,
+  "originalHash": "607595212b3a74db35396d819be8c051a6a2626e6c78bc08b4a8b1adef18e476",
+  "optimizedHash": "0b90200202946c6dc5aac6a1fdbaa2b431e8b27205ccf12fc9a395676b1ad568",
+  "signature": "7f0ad2b3ed177f1d40f330cb7d9c73ef08850861048ced988fdde8f7a805d166",
+  "updatedAt": "2026-12-29T05:10:34.149Z"
+ },
+ "/labs/tw-fuel-filter-old.jpg": {
+  "url": "/labs/tw-fuel-filter-old.jpg",
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "originalBytes": 238494,
+  "optimizedBytes": 223233,
+  "webpBytes": 645560,
+  "avifBytes": 499250,
+  "originalHash": "22e94300b4713029c70cd8412a40b6e6d302a005649a90ab69f85cf301a75044",
+  "optimizedHash": "37fcd51d9a52de9ad521403860af42b296738c5f8e6e332052dfb68acdba57eb",
+  "signature": "7f0ad2b3ed177f1d40f330cb7d9c73ef08850861048ced988fdde8f7a805d166",
+  "updatedAt": "2026-12-29T05:10:37.332Z"
+ },
+ "/labs/tw-injector.jpg": {
+  "url": "/labs/tw-injector.jpg",
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "originalBytes": 135321,
+  "optimizedBytes": 125687,
+  "webpBytes": 238142,
+  "avifBytes": 209120,
+  "originalHash": "b64eaa5bcafe7969e6b4c42a68ff57ae79386eacf9f9097b9cecd67eb9ed2734",
+  "optimizedHash": "0623f9df61f584efc3247f6850e58cda4cb68377f1209498feff108e7b6924ee",
+  "signature": "7f0ad2b3ed177f1d40f330cb7d9c73ef08850861048ced988fdde8f7a805d166",
+  "updatedAt": "2026-12-29T05:10:39.734Z"
+ },
+ "/labs/tw-oil-filter.jpg": {
+  "url": "/labs/tw-oil-filter.jpg",
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   800,
+   960,
+   1200,
+   1280
+  ],
+  "originalBytes": 195503,
+  "optimizedBytes": 182657,
+  "webpBytes": 484944,
+  "avifBytes": 382607,
+  "originalHash": "273079f19ec43fbc90f810903d7c102796b84c431ff744ddd34f71344867dc1a",
+  "optimizedHash": "8f536ec3304246ad3ca4207c7899bed040879d45078c24fe6102a62cb71496be",
+  "signature": "7f0ad2b3ed177f1d40f330cb7d9c73ef08850861048ced988fdde8f7a805d166",
+  "updatedAt": "2026-12-29T05:10:41.481Z"
+ },
+ "/labs/tw-radiator.jpg": {
+  "url": "/labs/tw-radiator.jpg",
+  "w": 684,
+  "h": 1024,
+  "widths": [
+   320,
+   480,
+   640,
+   684
+  ],
+  "avif": [
+   320,
+   480,
+   640,
+   684
+  ],
+  "originalBytes": 112031,
+  "optimizedBytes": 103279,
+  "webpBytes": 206590,
+  "avifBytes": 155170,
+  "originalHash": "781b37e08af051bd0fd05efa5d1b5a4ba116b2fc97b014d5d71fd4c9331a58ce",
+  "optimizedHash": "7f90bb5429b40b402083ecd0c942235e47a5bb3363c6292adf49b1092c67a908",
+  "signature": "7f0ad2b3ed177f1d40f330cb7d9c73ef08850861048ced988fdde8f7a805d166",
+  "updatedAt": "2026-12-29T05:10:38.723Z"
+ },
  "/labs/water-bore-well-pump.jpg": {
   "url": "/labs/water-bore-well-pump.jpg",
   "w": 1138,
