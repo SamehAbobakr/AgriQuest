@@ -1,3 +1,4 @@
+import { Search, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { uploadImage } from '../../lib/upload';
@@ -26,7 +27,8 @@ export function ImageField({ value, onChange, resizable = false, cover = false }
 }
 const blank = (fields, d) => Object.fromEntries(fields.map((f) => [f.key, d?.[f.key] ?? (f.type === 'checkbox' ? false : f.type === 'multi' ? [] : '')]));
 
-export default function Crud({ table, fields, pk = 'id', order = 'position', label, rowBadge, listFilters, defaults, scope, extraLoad, extraSave, onFieldChange, noDelete, toolbar, filter, select = '*' }) {
+export default function Crud({ table, fields, pk = 'id', order = 'position', label, rowBadge, listFilters, defaults, scope, extraLoad, extraSave, onFieldChange, noDelete, toolbar, filter, browse, select = '*' }) {
+  const [q, setQ] = useState(''); const [picks, setPicks] = useState({});
   const [rows, setRows] = useState(null); const [opts, setOpts] = useState({}); const [scopeVal, setScopeVal] = useState('');
   const [activeFilter, setActiveFilter] = useState(() => listFilters?.[0]?.key || '');
   const [form, setForm] = useState(null); const [editing, setEditing] = useState(null); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
@@ -118,7 +120,10 @@ export default function Crud({ table, fields, pk = 'id', order = 'position', lab
     }
   }
   const activeFilterObj = listFilters?.find((x) => x.key === activeFilter);
-  const shownRows = rows && activeFilterObj?.match ? rows.filter(activeFilterObj.match) : rows;
+  const tabRows = rows && activeFilterObj?.match ? rows.filter(activeFilterObj.match) : rows;
+  const norm = (s) => String(s || '').toLowerCase().replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
+  const shownRows = browse && tabRows ? tabRows.filter((r) => norm(browse.text(r)).includes(norm(q))
+    && browse.selects.every((s) => !picks[s.key] || s.get(r) === picks[s.key])) : tabRows;
   return (<section>
     <div className="row">
       {scope && <label className="inline">{scope.label}<select value={scopeVal} onChange={(e) => setScopeVal(e.target.value)}>{(opts[scope.key] || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>}
@@ -136,6 +141,23 @@ export default function Crud({ table, fields, pk = 'id', order = 'position', lab
             </button>
           );
         })}
+      </div>
+    )}
+    {browse && rows && (
+      <div className="lc-tools">
+        <div className="lc-search">
+          <Search size={18} aria-hidden />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={browse.placeholder} aria-label={browse.placeholder} />
+          {q && <button type="button" className="lc-clear" onClick={() => setQ('')} aria-label="مسح البحث"><X size={16} aria-hidden /></button>}
+        </div>
+        <div className="lc-filters">
+          {browse.selects.map((s) => (
+            <select key={s.key} value={picks[s.key] || ''} onChange={(e) => setPicks({ ...picks, [s.key]: e.target.value })} aria-label={`تصفية حسب ${s.label}`}>
+              <option value="">{`${s.label}: الكل`}</option>
+              {s.options(rows).map(([v, l]) => <option key={v} value={v}>{`${s.label}: ${l}`}</option>)}
+            </select>
+          ))}
+        </div>
       </div>
     )}
     {msg && !form && <p className="err" role="alert">{msg}</p>}

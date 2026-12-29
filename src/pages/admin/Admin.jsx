@@ -114,6 +114,15 @@ const SECTIONS = {
       { key: 'path', label: 'تابعة لمسارات', match: (r) => !!(r.path_id || r.module_id) },
       { key: 'standalone', label: 'غرف مستقلة', match: (r) => !r.path_id && !r.module_id },
     ],
+    browse: {
+      placeholder: 'ابحث في الغرف...',
+      text: (r) => `${r.title} ${r.slug} ${r.paths?.name_ar || ''} ${r.domains?.name_ar || ''}`,
+      selects: [
+        { key: 'diff', label: 'الصعوبة', options: () => DIFF.map((d) => [d.value, d.label]), get: (r) => r.difficulty },
+        { key: 'pub', label: 'الحالة', options: () => [['yes', 'منشورة'], ['no', 'مسودة']], get: (r) => (r.published ? 'yes' : 'no') },
+        { key: 'path', label: 'المسار', options: (rows) => [...new Map(rows.filter((r) => r.path_id && r.paths).map((r) => [String(r.path_id), r.paths.name_ar]))], get: (r) => String(r.path_id || '') },
+      ],
+    },
     defaults: { difficulty: 'easy', est_minutes: 30, completion_points: 20, position: 0, published: false, access_status: 'open', creators: 'sameh' },
     onFieldChange: (k, v, f) => (k === 'difficulty' && (f.completion_points === '' || Number(f.completion_points) === REC[f.difficulty]) ? { completion_points: REC[v] } : null),
     extraLoad: async (r) => { const { data } = await supabase.from('room_prereqs').select('requires_room_id').eq('room_id', r.id); return { prereqs: (data || []).map((x) => x.requires_room_id) }; },
