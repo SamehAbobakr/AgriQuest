@@ -19,6 +19,7 @@ import { resolveRoomPath } from '../lib/roomPath';
 import { answerWordLengths, answerWordMask, limitAnswerLetters, placeholderForAnswer, remainingAnswerMask } from '../lib/answerMask';
 import NotFound from '../components/NotFound';
 import { isWindowsRoom } from '../lib/windowsPractice';
+import RoomCompleteFlow from '../components/RoomCompleteFlow';
 
 // Number of letters the same way submit_question counts them: no spaces, tashkeel or tatweel.
 const countLetters = (v) => [...String(v || '').replace(/[\s\u064B-\u065F\u0670\u0640]/g, '')].length;
@@ -108,6 +109,7 @@ function RoomView() {
   const [rating, setRating] = useState(null); const [ratePick, setRatePick] = useState(null); const [rateBusy, setRateBusy] = useState(false); const [rateMsg, setRateMsg] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false); const [resetArmed, setResetArmed] = useState(false); const [resetBusy, setResetBusy] = useState(false); const [notice, setNotice] = useState('');
   const [shareOpen, setShareOpen] = useState(null); const [copiedTask, setCopiedTask] = useState(null);
+  const [complete, setComplete] = useState(null);
   const optsRef = useRef(null);
   const shareUrl = useCallback((idx) => `${window.location.origin}/rooms/${slug}#task-${idx + 1}`, [slug]);
   const copyTaskLink = useCallback(async (taskId, idx) => {
@@ -197,6 +199,11 @@ function RoomView() {
     const bn = data.new_badges?.length ? ` — شارة جديدة: ${data.new_badges.map((b) => b.name).join('، ')}` : '';
     return (data.room_completed ? `${text} — أكملت الغرفة!` : text) + bn;
   };
+  // TryHackMe-style completion sequence opens right after the submission that completed the room.
+  const openComplete = (data) => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    setComplete({ key: Date.now(), points: Number(data?.points) || 0, badges: Array.isArray(data?.new_badges) ? data.new_badges : [] });
+  };
   async function submit(t) {
     const { data, error } = await supabase.rpc('submit_answer', { p_task: t.id, p_answer: ans[t.id] || '' });
     if (error) return setFb((s) => ({ ...s, [t.id]: { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } }));
@@ -206,6 +213,7 @@ function RoomView() {
       setMine((o) => ({ ...o, [t.id]: (ans[t.id] || '').trim() })); invalidateLeaderboard();
     }
     await load(); refreshProfile();
+    if (data.correct && data.room_completed) openComplete(data);
   }
   async function submitQuestion(t, q) {
     setQbusy(q.id);
@@ -225,6 +233,7 @@ function RoomView() {
     }
     setQfb((s) => ({ ...s, [q.id]: { ok: data.correct, text } }));
     if (data.correct) { setQdone((o) => ({ ...o, [q.id]: q.kind === 'ack' ? '' : (qans[q.id] || '').trim() })); invalidateLeaderboard(); await load(); refreshProfile(); }
+    if (data.correct && data.room_completed) openComplete(data);
   }
   async function submitLab(t, response) {
     setBusy(t.id);
@@ -241,6 +250,7 @@ function RoomView() {
       }
       await load(); refreshProfile();
     }
+    if (!error && data?.correct && data.room_completed) openComplete(data);
   }
   function isPracticeTask(t) { return isWindowsRoom(room) && tasks[2]?.id === t?.id; }
   function openTask(t) { setOpen(open === t.id ? null : t.id); }
@@ -425,6 +435,17 @@ function RoomView() {
   </section>);
 
   return (<>
+    {complete && (
+      <RoomCompleteFlow
+        key={complete.key}
+        room={room}
+        tasks={tasks}
+        result={complete}
+        user={user}
+        profile={profile}
+        onClose={() => setComplete(null)}
+      />
+    )}
     {infoOpen && (
       <dialog className="ri-modal" aria-labelledby="ri-title" ref={(d) => { if (d && !d.open) d.showModal(); }} onClose={() => setInfoOpen(false)} onClick={(e) => { if (e.target === e.currentTarget) setInfoOpen(false); }}>
         <div className="ri-box">
