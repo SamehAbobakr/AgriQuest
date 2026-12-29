@@ -168,7 +168,7 @@ describe('Room rating + reset progress', () => {
     expect(screen.getByRole('button', { name: /الخيارات/ })).toBeInTheDocument();
   });
 
-  it('arms and confirms Reset Progress: calls reset_room_progress, clears progress and reloads the room', async () => {
+  it('arms and confirms Reset Progress in a dialog: calls reset_room_progress, clears progress and reloads the room', async () => {
     sb.rpc.mockImplementation((fn) => {
       if (fn === 'room_status') return Promise.resolve({ data: { unavailable: false, missing: [] }, error: null });
       if (fn === 'my_answers') return Promise.resolve({ data: {}, error: null });
@@ -183,25 +183,29 @@ describe('Room rating + reset progress', () => {
     fireEvent.click(screen.getByRole('button', { name: /الخيارات/ }));
     const menu = screen.getByRole('menu', { name: 'خيارات الغرفة' });
     fireEvent.click(within(menu).getByRole('menuitem', { name: /إعادة ضبط التقدم/ }));
-    // nothing is reset until the learner confirms
+    // nothing is reset until the learner confirms in the modal
     expect(sb.rpc).not.toHaveBeenCalledWith('reset_room_progress', expect.anything());
-    const confirm = within(menu).getByRole('group', { name: 'تأكيد إعادة ضبط التقدم' });
-    fireEvent.click(within(confirm).getByRole('button', { name: 'إلغاء' }));
     expect(screen.queryByRole('menu')).toBeNull();
+    const dialog = screen.getByRole('dialog', { name: 'إعادة ضبط تقدمك' });
+    expect(dialog).toHaveTextContent('ستحتفظ بنقاطك في بقية الغرف');
+    expect(within(dialog).getByText(/سيتم حذف جميع إجاباتك/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'إلغاء' }));
+    expect(screen.queryByRole('dialog', { name: 'إعادة ضبط تقدمك' })).toBeNull();
     expect(sb.rpc).not.toHaveBeenCalledWith('reset_room_progress', expect.anything());
 
     fireEvent.click(screen.getByRole('button', { name: /الخيارات/ }));
     fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: /إعادة ضبط التقدم/ }));
-    fireEvent.click(screen.getByRole('button', { name: /تأكيد إعادة الضبط/ }));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'إعادة ضبط تقدمك' })).getByRole('button', { name: /نعم، أعد ضبط تقدمي/ }));
     await waitFor(() => expect(sb.rpc).toHaveBeenCalledWith('reset_room_progress', { p_room: 'r1' }));
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('تمت إعادة ضبط تقدمك في هذه الغرفة'));
+    expect(screen.queryByRole('dialog', { name: 'إعادة ضبط تقدمك' })).toBeNull();
     // reloaded room is back in progress: task is not marked done, widget is hidden
     await waitFor(() => expect(container.querySelector('.task').classList.contains('done')).toBe(false));
     expect(container.querySelector('.room-rate')).toBeNull();
     expect(refreshProfile).toHaveBeenCalled();
   });
 
-  it('keeps progress untouched and shows an error when reset_room_progress fails', async () => {
+  it('keeps progress untouched and shows an error inside the reset dialog when reset_room_progress fails', async () => {
     sb.rpc.mockImplementation((fn) => {
       if (fn === 'room_status') return Promise.resolve({ data: { unavailable: false, missing: [] }, error: null });
       if (fn === 'my_answers') return Promise.resolve({ data: {}, error: null });
@@ -213,8 +217,9 @@ describe('Room rating + reset progress', () => {
     await waitFor(() => expect(container.querySelectorAll('.task')).toHaveLength(1));
     fireEvent.click(screen.getByRole('button', { name: /الخيارات/ }));
     fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: /إعادة ضبط التقدم/ }));
-    fireEvent.click(screen.getByRole('button', { name: /تأكيد إعادة الضبط/ }));
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('066_room_ratings_reset_progress.sql'));
+    const dialog = screen.getByRole('dialog', { name: 'إعادة ضبط تقدمك' });
+    fireEvent.click(within(dialog).getByRole('button', { name: /نعم، أعد ضبط تقدمي/ }));
+    await waitFor(() => expect(within(dialog).getByRole('alert')).toHaveTextContent('066_room_ratings_reset_progress.sql'));
     expect(container.querySelector('.task').classList.contains('done')).toBe(true);
     expect(container.querySelector('.room-rate')).toBeTruthy();
     expect(refreshProfile).not.toHaveBeenCalled();

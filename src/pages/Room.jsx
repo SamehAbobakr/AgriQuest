@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AppWindow, ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, ExternalLink, Facebook, FlaskConical, Info, Lightbulb, Link2, Linkedin, Lock, LogOut, Maximize2, Minimize2, Minus, RotateCcw, Settings, ThumbsUp, Sprout, Trophy, Twitter, Video, X } from 'lucide-react';
+import { AppWindow, ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, CircleAlert, Clock, ExternalLink, Facebook, FlaskConical, Info, Lightbulb, Link2, Linkedin, Lock, LogOut, Maximize2, Minimize2, Minus, RotateCcw, Settings, ThumbsUp, Sprout, Trophy, Twitter, Video, X } from 'lucide-react';
 import { supabase, DIFFICULTY } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { invalidateLeaderboard } from '../lib/queries';
@@ -107,7 +107,7 @@ function RoomView() {
   const [qs, setQs] = useState({}); const [qdone, setQdone] = useState({}); const [qans, setQans] = useState({}); const [qfb, setQfb] = useState({}); const [qbusy, setQbusy] = useState(null);
   const [hintOn, setHintOn] = useState({});
   const [rating, setRating] = useState(null); const [ratePick, setRatePick] = useState(null); const [rateBusy, setRateBusy] = useState(false); const [rateMsg, setRateMsg] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false); const [resetArmed, setResetArmed] = useState(false); const [resetBusy, setResetBusy] = useState(false); const [notice, setNotice] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false); const [resetArmed, setResetArmed] = useState(false); const [resetBusy, setResetBusy] = useState(false); const [resetErr, setResetErr] = useState(''); const [notice, setNotice] = useState('');
   const [shareOpen, setShareOpen] = useState(null); const [copiedTask, setCopiedTask] = useState(null);
   const [complete, setComplete] = useState(null);
   const optsRef = useRef(null);
@@ -271,13 +271,14 @@ function RoomView() {
     setRateMsg({ ok: true, text: data?.updated ? 'تم تحديث تقييمك، شكرًا لك!' : 'تم إرسال تقييمك، شكرًا لك!' });
   }
   async function resetProgress() {
-    setResetBusy(true); setErr(''); setNotice('');
+    setResetBusy(true); setResetErr(''); setErr(''); setNotice('');
     const { error } = await supabase.rpc('reset_room_progress', { p_room: room.id });
-    setResetBusy(false); setResetArmed(false); setMenuOpen(false);
+    setResetBusy(false);
     if (error) {
-      setErr(migMissing(error.message) ? 'ميزة إعادة الضبط غير مفعّلة بعد. نفّذ ملف 066_room_ratings_reset_progress.sql في Supabase أولا.' : 'تعذرت إعادة ضبط التقدم، حاول مرة أخرى.');
+      setResetErr(migMissing(error.message) ? 'ميزة إعادة الضبط غير مفعّلة بعد. نفّذ ملف 066_room_ratings_reset_progress.sql في Supabase أولا.' : 'تعذرت إعادة ضبط التقدم، حاول مرة أخرى.');
       return;
     }
+    setResetArmed(false); setMenuOpen(false);
     // Clear local progress so the reloaded room starts fresh (answers, feedback, labs...).
     setDone(new Set()); setMine({}); setAns({}); setFb({}); setQdone({}); setQans({}); setQfb({}); setLabVals({}); setLabRes({});
     if (document.fullscreenElement) document.exitFullscreen();
@@ -286,6 +287,16 @@ function RoomView() {
     invalidateLeaderboard();
     await load(); refreshProfile();
   }
+  function closeReset() {
+    if (resetBusy) return;
+    setResetArmed(false); setResetErr('');
+  }
+  useEffect(() => {
+    if (!resetArmed) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape' && !resetBusy) { setResetArmed(false); setResetErr(''); } };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [resetArmed, resetBusy]);
   async function toggleLike() {
     const was = liked; setErr(''); setLikeBusy(true); setLiked(!was); setLikes((c) => c + (was ? -1 : 1));
     const { error } = was ? await supabase.from('room_likes').delete().eq('room_id', room.id) : await supabase.from('room_likes').insert({ room_id: room.id });
@@ -400,21 +411,9 @@ function RoomView() {
                   <button type="button" role="menuitem" className="room-opts-item danger" onClick={() => (leaveArmed ? leaveRoom() : setLeaveArmed(true))}>
                     <LogOut size={18} aria-hidden /> {leaveArmed ? 'اضغط للتأكيد' : 'مغادرة الغرفة'}
                   </button>
-                  {!resetArmed ? (
-                      <button type="button" role="menuitem" className="room-opts-item danger" onClick={() => setResetArmed(true)}>
-                        <RotateCcw size={16} aria-hidden /> إعادة ضبط التقدم
-                      </button>
-                    ) : (
-                      <div className="room-opts-confirm" role="group" aria-label="تأكيد إعادة ضبط التقدم">
-                        <p>سيُحذف تقدمك في هذه الغرفة (الإجابات والمحاولات والنقاط والشارات المرتبطة بها). لا يمكن التراجع.</p>
-                        <div className="row">
-                          <button type="button" className="btn danger solid sm" disabled={resetBusy} onClick={resetProgress}>
-                            <RotateCcw size={16} aria-hidden /> {resetBusy ? 'جارٍ إعادة الضبط…' : 'تأكيد إعادة الضبط'}
-                          </button>
-                          <button type="button" className="btn ghost sm" disabled={resetBusy} onClick={() => { setResetArmed(false); setMenuOpen(false); }}>إلغاء</button>
-                        </div>
-                      </div>
-                    )}
+                  <button type="button" role="menuitem" className="room-opts-item danger" onClick={() => { setMenuOpen(false); setResetArmed(true); setResetErr(''); }}>
+                    <RotateCcw size={16} aria-hidden /> إعادة ضبط التقدم
+                  </button>
                   </div>
                 )}
               </div>
@@ -445,6 +444,25 @@ function RoomView() {
         profile={profile}
         onClose={() => setComplete(null)}
       />
+    )}
+    {resetArmed && (
+      <div className="rm-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) closeReset(); }}>
+        <div className="rm-modal" role="dialog" aria-modal="true" aria-labelledby="rm-title">
+          <div className="rm-head">
+            <span className="rm-ico" aria-hidden><CircleAlert size={20} /></span>
+            <h2 id="rm-title">إعادة ضبط تقدمك</h2>
+            <button type="button" className="rm-x" aria-label="إغلاق" disabled={resetBusy} onClick={closeReset}><X size={22} aria-hidden /></button>
+          </div>
+          <p className="rm-text">ستحتفظ بنقاطك في بقية الغرف، ولكن سيتم حذف جميع إجاباتك ومحاولاتك في هذه الغرفة مع نقاطها وشاراتها المرتبطة بها.</p>
+          {resetErr && <p className="rm-err" role="alert">{resetErr}</p>}
+          <div className="rm-foot">
+            <button type="button" className="btn ghost rm-cancel" disabled={resetBusy} onClick={closeReset}>إلغاء</button>
+            <button type="button" className="btn danger solid rm-confirm" disabled={resetBusy} onClick={resetProgress}>
+              {resetBusy ? 'جارٍ إعادة الضبط…' : 'نعم، أعد ضبط تقدمي'}
+            </button>
+          </div>
+        </div>
+      </div>
     )}
     {infoOpen && (
       <dialog className="ri-modal" aria-labelledby="ri-title" ref={(d) => { if (d && !d.open) d.showModal(); }} onClose={() => setInfoOpen(false)} onClick={(e) => { if (e.target === e.currentTarget) setInfoOpen(false); }}>
