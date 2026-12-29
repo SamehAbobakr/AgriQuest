@@ -256,7 +256,7 @@ function RoomView() {
   function isPracticeTask(t) { return isWindowsRoom(room) && tasks[2]?.id === t?.id; }
   // لاب «أمّن عالمك الرقمي»: المهمة السادسة في غرفة الأمان الرقمي (بدون تعديل محتواها)
   function isSafetyTask(t) {
-    const title = String(room?.title || '').replace(/[أإآ]/g, 'ا');
+    const title = String(room?.title || '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي');
     return /(الامان|الامن) الرقمي/.test(title) && tasks[5]?.id === t?.id;
   }
   function openTask(t) { setOpen(open === t.id ? null : t.id); }

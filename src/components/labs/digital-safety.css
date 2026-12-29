@@ -12,7 +12,7 @@
 .dsl header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .dsl h2 { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; margin: 0; color: inherit; }
 .dsl h3 { font-size: 1rem; margin: 0 0 10px; color: inherit; }
-.dsl-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; list-style: none; padding: 0; margin: 16px 0; font-size: .75rem; text-align: center; color: #5b668f; }
+.dsl-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; list-style: none; padding: 0; margin: 16px 0; font-size: .7rem; text-align: center; color: #5b668f; }
 .dsl-steps i { display: grid; place-items: center; width: 28px; height: 28px; margin: 0 auto 4px; border-radius: 50%; border: 2px solid currentColor; font-style: normal; }
 .dsl-steps .now { color: #a35a00; }
 .dsl-steps .done { color: #3f4fd8; }
@@ -48,3 +48,10 @@
 .dsl .dsl-flag button { display: inline-flex; align-items: center; gap: 6px; background: #a35a00; color: #fff; border: 0; border-radius: 8px; padding: 6px 14px; }
 .dsl button.dsl-link { background: none; border: 0; text-decoration: underline; color: #5b668f; }
 @media (prefers-reduced-motion: reduce) { .dsl * { animation: none !important; transition: none !important; } }
+
+.dsl-tile small { min-height: 1.2em; color: #3f4fd8; font-weight: 700; }
+.dsl-tile.drop.over { border-style: solid; border-color: #3f4fd8; background: #e3e8ff; transform: scale(1.05); }
+.dsl button.dsl-tile.full { border-color: #1d8a5b; background: #e6f7ee; cursor: default; transform: none; }
+.dsl-count { text-align: center; margin: 0; font-size: .85rem; color: #5b668f; }
+.dsl-stars { display: flex; gap: 6px; color: #cfd7f5; }
+.dsl-stars .on { color: #f2a20c; fill: #f2a20c; }
