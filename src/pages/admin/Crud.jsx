@@ -4,7 +4,7 @@ import { uploadImage } from '../../lib/upload';
 import { invalidateCache } from '../../lib/dataCache';
 import RichEditor from './RichEditor';
 import ImageHeight from './ImageHeight';
-import { isIcon, withIcon } from '../../lib/imageSize';
+import { iconColor, isIcon, withIcon } from '../../lib/imageSize';
 import QuestionsEditor from './QuestionsEditor';
 import PageLoader from '../../components/PageLoader';
 
@@ -21,6 +21,7 @@ export function ImageField({ value, onChange, resizable = false, cover = false }
     <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
     <input dir="ltr" placeholder="أو الصق رابط الصورة" value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
     {cover && value && <label className="img-icon"><input type="checkbox" checked={isIcon(value)} onChange={(e) => onChange(withIcon(value, e.target.checked))} /> دي أيقونة: اعرضها كاملة من غير قص</label>}
+    {cover && isIcon(value) && <label className="img-icon">لون الشريط <input type="color" value={iconColor(value)} onChange={(e) => onChange(withIcon(value, true, e.target.value))} /></label>}
     {state && <span className="note" role="status">{state}</span>}</div>);
 }
 const blank = (fields, d) => Object.fromEntries(fields.map((f) => [f.key, d?.[f.key] ?? (f.type === 'checkbox' ? false : f.type === 'multi' ? [] : '')]));

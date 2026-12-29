@@ -67,11 +67,11 @@ export default function Landing() {
       {!rooms && !err && <PageLoader compact text="جار التحميل…" />}
       {rooms && rooms.length > 0 && (
         <div className="rooms-filter-bar" role="region" aria-label="تصفية الغرف">
-          <div className="crud-filters" role="tablist" aria-label="نوع الغرفة">
-            <button type="button" role="tab" aria-selected={roomFilter === 'all'} className={`crud-filter${roomFilter === 'all' ? ' on' : ''}`} onClick={() => setRoomFilter('all')}>الكل <bdi className="chip">{rooms.length}</bdi></button>
-            <button type="button" role="tab" aria-selected={roomFilter === 'standalone'} className={`crud-filter${roomFilter === 'standalone' ? ' on' : ''}`} onClick={() => setRoomFilter('standalone')}>غرف مستقلة <bdi className="chip">{standaloneCount}</bdi></button>
-            <button type="button" role="tab" aria-selected={roomFilter === 'path'} className={`crud-filter${roomFilter === 'path' ? ' on' : ''}`} onClick={() => setRoomFilter('path')}>ضمن مسارات <bdi className="chip">{pathRoomCount}</bdi></button>
-          </div>
+          <select aria-label="تصفية حسب نوع الغرفة" className="rooms-domain-select" value={roomFilter} onChange={(e) => setRoomFilter(e.target.value)}>
+            <option value="all">{`كل الغرف (${rooms.length})`}</option>
+            <option value="standalone">{`غرف مستقلة (${standaloneCount})`}</option>
+            <option value="path">{`ضمن مسارات (${pathRoomCount})`}</option>
+          </select>
           {domainOpts.length > 0 && (
             <select aria-label="تصفية حسب المجال" className="rooms-domain-select" value={domainFilter} onChange={(e) => setDomainFilter(e.target.value)}>
               <option value="">كل المجالات</option>
