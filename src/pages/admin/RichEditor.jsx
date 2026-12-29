@@ -9,7 +9,7 @@ const TABLE = '| العمود الأول | العمود الثاني | العم�
 
 // محرر شرح المهمة: أزرار إدراج (عناوين، جدول، صور، ملاحظة…) + معاينة حية بنفس شكل ما يراه المتعلم.
 export default function RichEditor({ id, value, onChange, rows = 16 }) {
-  const ta = useRef(null); const file = useRef(null);
+  const ta = useRef(null); const file = useRef(null); const sideFile = useRef(null);
   const [tab, setTab] = useState('edit'); const [msg, setMsg] = useState('');
   const [animOpen, setAnimOpen] = useState(false);
   const text = value ?? '';
@@ -35,6 +35,14 @@ export default function RichEditor({ id, value, onChange, rows = 16 }) {
       put(urls.map((u) => `![وصف الصورة](${u} "تعليق اختياري")`).join('\n'), '', '', true); setMsg('');
     } catch (er) { setMsg(er.message); }
   }
+  async function pickSide(e) {
+    const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
+    setMsg('جار رفع الصورة…');
+    try {
+      const url = await uploadImage(f, 'tasks');
+      put(`:::side\n![وصف الصورة](${url}#h=260)\n`, '\n:::', 'اكتب الكلام اللي جنب الصورة هنا', true); setMsg('');
+    } catch (er) { setMsg(er.message); }
+  }
   const btn = (Icon, label, fn) => <button type="button" className="re-btn" title={label} aria-label={label} onClick={fn}><Icon size={16} aria-hidden /><span>{label}</span></button>;
 
   return (<div className="re">
@@ -46,6 +54,7 @@ export default function RichEditor({ id, value, onChange, rows = 16 }) {
       {btn(ListOrdered, 'مرقمة', () => line('1. ', 'الخطوة الأولى'))}
       {btn(Table, 'جدول', () => put(TABLE, '', '', true))}
       {btn(ImageIcon, 'صور', () => file.current?.click())}
+      {btn(ImageIcon, 'صورة + كلام', () => sideFile.current?.click())}
       {btn(Quote, 'ملاحظة', () => line('> ', 'ملاحظة مهمة للمتعلم'))}
       {btn(Code, 'كود', () => put('```\n', '\n```', 'الكود هنا', true))}
       {btn(Video, 'فيديو', () => line('@[video](', 'https://www.youtube.com/watch?v=...)'))}
@@ -56,6 +65,7 @@ export default function RichEditor({ id, value, onChange, rows = 16 }) {
       <button type="button" className={`re-tab ${tab === 'preview' ? 'on' : ''}`} aria-pressed={tab === 'preview'} onClick={() => setTab('preview')}>معاينة</button>
     </div>
     <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" multiple hidden onChange={pickImages} />
+    <input ref={sideFile} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={pickSide} />
     {animOpen && <AnimationEditor id={id} text={text} onChange={onChange} onClose={() => setAnimOpen(false)} />}
     {tab === 'edit'
       ? <textarea ref={ta} id={id} className="re-ta" rows={rows} dir="auto" value={text} onChange={(e) => onChange(e.target.value)}
@@ -69,6 +79,10 @@ export default function RichEditor({ id, value, onChange, rows = 16 }) {
 - عنصر في قائمة    1. خطوة مرقمة     > صندوق ملاحظة     ---  فاصل
 ![وصف](رابط-الصورة "تعليق")   (عدة صور متتالية تظهر جنب بعض)
 @[video](رابط يوتيوب)
+:::side
+![وصف](رابط-الصورة)
+الكلام اللي جنب الصورة
+:::
 :::animation
 {"html":"...","css":"...","js":"...","loop":true}
 :::

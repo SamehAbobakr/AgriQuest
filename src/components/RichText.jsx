@@ -43,7 +43,8 @@ const IMG = /^!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)\s*$/;
 const VID = /^@\[video\]\(([^)\s]+)\)\s*$/;
 const CARDS_OPEN = /^:::cards\s*$/;
 const CARDS_CLOSE = /^:::\s*$/;
-const isSpecial = (lines, i) => /^#{2,3}\s+/.test(lines[i]) || IMG.test(lines[i]) || CARDS_OPEN.test(lines[i]) || ANIMATION_OPEN.test(lines[i]) || VID.test(lines[i]) || /^```/.test(lines[i])
+const SIDE_OPEN = /^:::side\s*$/;
+const isSpecial = (lines, i) => /^#{2,3}\s+/.test(lines[i]) || IMG.test(lines[i]) || CARDS_OPEN.test(lines[i]) || SIDE_OPEN.test(lines[i]) || ANIMATION_OPEN.test(lines[i]) || VID.test(lines[i]) || /^```/.test(lines[i])
   || /^>\s?/.test(lines[i]) || /^-\s+/.test(lines[i]) || /^\d+[.)]\s+/.test(lines[i]) || /^-{3,}\s*$/.test(lines[i]) || isTableStart(lines, i);
 
 function ImageBlock({ alt, src, caption }) {
@@ -123,6 +124,24 @@ function parse(text) {
       i += 1;
       const data = decodeAnimation(raw.join('\n'));
       blocks.push(data ? <AnimationBlock key={k++} data={data} /> : <p key={k++} className="muted">تعذر عرض الرسم المتحرك.</p>);
+      continue;
+    }
+    if (SIDE_OPEN.test(line)) {
+      // صورة وبجانبها كلام: الصورة أول سطر = على اليمين، آخر سطر = على الشمال.
+      rich = true; const inner = []; let depth = 0; i += 1;
+      while (i < lines.length && !(depth === 0 && CARDS_CLOSE.test(lines[i]))) {
+        if (/^:::\w+/.test(lines[i])) depth += 1; else if (CARDS_CLOSE.test(lines[i])) depth -= 1;
+        inner.push(lines[i]); i += 1;
+      }
+      i += 1;
+      const body = inner.filter((l) => l.trim());
+      const last = body.length > 1 && !IMG.test(body[0]) && IMG.test(body[body.length - 1]);
+      const at = last ? body.length - 1 : body.findIndex((l) => IMG.test(l));
+      const img = at >= 0 ? body[at].match(IMG) : null;
+      const rest = parse(inner.filter((l) => l !== body[at]).join('\n')).blocks;
+      const fig = img && <div key="img" className="rt-side-img"><ImageBlock alt={img[1]} src={img[2]} caption={img[3]} /></div>;
+      const words = <div key="txt" className="rt-side-text rt">{rest}</div>;
+      blocks.push(<div key={k++} className="rt-side">{last ? [words, fig] : [fig, words]}</div>);
       continue;
     }
     if (CARDS_OPEN.test(line)) {

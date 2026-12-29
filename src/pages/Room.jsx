@@ -594,7 +594,7 @@ function RoomView() {
             <div className={`task-wrap${isOpen ? ' open' : ''}`}><div><div className="task-b">
               {(t.kind === 'lab' || windowsPractice) && <div className="task-top"><button type="button" className="btn task-challenge-btn" disabled={!joined} onClick={() => toLab(t)}>{joined ? <AppWindow size={18} aria-hidden /> : <Lock size={16} aria-hidden />} {joined ? 'ابدأ التحدي' : 'انضم لبدء التحدي'}</button></div>}
               {t.body && <RichText text={t.body} />}
-              {t.image_url && <ZoomImage className="task-img" src={t.image_url} alt="" loading="lazy" />}
+              {t.image_url && <figure className="rt-fig task-fig"><ZoomImage src={t.image_url} alt="" loading="lazy" /></figure>}
               {parseLinks(t.links).length > 0 && <ul className="task-links">{parseLinks(t.links).map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} aria-hidden /> <bdi>{l.title}</bdi></a></li>)}</ul>}
               {t.kind === 'lab' && labRes[t.id]?.ok && labRes[t.id].explanation && <div className="note-ok"><strong>الشرح:</strong> {labRes[t.id].explanation}</div>}
               {contentAck && (

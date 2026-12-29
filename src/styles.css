@@ -2854,3 +2854,11 @@ html[data-theme=light] .rm-modal{background:var(--bg2)}
 .img-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px;border:1px solid var(--bd);border-radius:8px}
 .img-h img,.img-field .img-h img{width:64px;height:48px;object-fit:contain;border-radius:6px}
 .img-h label{flex:1;min-width:180px;margin:0}.img-h input[type=range]{width:100%}
+
+/* إطار صورة المهمة بعرض الشاشة، وصورة بجانبها كلام */
+.rt-fig.task-fig,html[data-theme=light] .rt-fig.task-fig{background:transparent}
+.rt-side{display:flex;align-items:center;gap:20px;width:100%;box-sizing:border-box;margin:12px 0;padding:14px;border:1px solid var(--bd);border-radius:12px}
+.rt-side-img{flex:0 1 auto;min-width:0;max-width:55%}
+.rt-side-img .rt-fig{margin:0;border:0;background:transparent}
+.rt-side-text{flex:1;min-width:0;align-content:center}
+@media (max-width:640px){.rt-side{flex-direction:column;align-items:stretch}.rt-side-img{max-width:100%}}
