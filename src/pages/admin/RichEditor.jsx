@@ -3,6 +3,7 @@ import { Bold, Code, Film, Heading2, Heading3, Image as ImageIcon, List, ListOrd
 import RichText from '../../components/RichText';
 import { uploadImage } from '../../lib/upload';
 import AnimationEditor from './AnimationEditor';
+import ImageHeight from './ImageHeight';
 
 const TABLE = '| العمود الأول | العمود الثاني | العمود الثالث |\n| --- | --- | --- |\n| صف 1 | قيمة | قيمة |\n| صف 2 | قيمة | قيمة |';
 
@@ -12,6 +13,9 @@ export default function RichEditor({ id, value, onChange, rows = 16 }) {
   const [tab, setTab] = useState('edit'); const [msg, setMsg] = useState('');
   const [animOpen, setAnimOpen] = useState(false);
   const text = value ?? '';
+  // كل صور الشرح، مع موضع رابط كل واحدة داخل النص لتعديله وحده.
+  const images = [...text.matchAll(/(!\[[^\]]*\]\()([^)\s]+)/g)].map((m) => ({ at: m.index + m[1].length, url: m[2] }));
+  const setUrl = (img, url) => onChange(text.slice(0, img.at) + url + text.slice(img.at + img.url.length));
 
   function put(before, after = '', placeholder = '', block = false) {
     const el = ta.current; const s = el ? el.selectionStart : text.length; const e = el ? el.selectionEnd : text.length;
@@ -57,6 +61,7 @@ export default function RichEditor({ id, value, onChange, rows = 16 }) {
       ? <textarea ref={ta} id={id} className="re-ta" rows={rows} dir="auto" value={text} onChange={(e) => onChange(e.target.value)}
           placeholder={'اكتب شرح المهمة هنا…\n\nاستخدم الأزرار أعلاه لإدراج العناوين والجداول والصور.'} />
       : <div className="re-preview task-b">{text.trim() ? <RichText text={text} /> : <p className="muted">لا يوجد شرح بعد.</p>}</div>}
+    {images.length > 0 && <div className="img-h-list">{images.map((img, i) => <ImageHeight key={i} url={img.url} onChange={(u) => setUrl(img, u)} />)}</div>}
     {msg && <small className="note" role="status">{msg}</small>}
     <details className="re-help"><summary>دليل الصيغ</summary>
       <pre dir="ltr">{`## عنوان قسم        ### عنوان فرعي

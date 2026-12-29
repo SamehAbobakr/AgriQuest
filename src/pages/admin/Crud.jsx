@@ -3,19 +3,20 @@ import { supabase } from '../../lib/supabase';
 import { uploadImage } from '../../lib/upload';
 import { invalidateCache } from '../../lib/dataCache';
 import RichEditor from './RichEditor';
+import ImageHeight from './ImageHeight';
 import QuestionsEditor from './QuestionsEditor';
 import PageLoader from '../../components/PageLoader';
 
 const PUBLISH_MIGRATION_MSG = 'عمود النشر غير متاح بعد. نفّذ ملف supabase/migrations/060_publish_domains_specializations.sql في Supabase SQL Editor أولا.';
 const isMissingPublishedColumn = (er) => er?.code === '42703' && /published/i.test(er?.message || '');
 
-export function ImageField({ value, onChange }) {
+export function ImageField({ value, onChange, resizable = false }) {
   const [state, setState] = useState('');
   async function pick(e) {
     const file = e.target.files[0]; if (!file) return; setState('جار الرفع…');
     try { onChange(await uploadImage(file)); setState(''); } catch (er) { setState(er.message); }
   }
-  return (<div className="img-field">{value && <img src={value} alt="" />}
+  return (<div className="img-field">{value && (resizable ? <ImageHeight url={value} onChange={onChange} /> : <img src={value} alt="" />)}
     <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
     <input dir="ltr" placeholder="أو الصق رابط الصورة" value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
     {state && <span className="note" role="status">{state}</span>}</div>);
@@ -109,7 +110,7 @@ export default function Crud({ table, fields, pk = 'id', order = 'position', lab
       case 'checkbox': return <input {...c} type="checkbox" checked={!!v} onChange={(e) => setF(f.key, e.target.checked)} />;
       case 'multi': return <div className="checks">{(opts[f.key] || []).filter((o) => o.value !== editing?.id).map((o) => (
         <label key={o.value} className="inline"><input type="checkbox" checked={v.includes(o.value)} onChange={(e) => setF(f.key, e.target.checked ? [...v, o.value] : v.filter((x) => x !== o.value))} />{o.label}</label>))}</div>;
-      case 'image': return <ImageField value={v} onChange={(x) => setF(f.key, x)} />;
+      case 'image': return <ImageField value={v} resizable={f.key === 'image_url'} onChange={(x) => setF(f.key, x)} />;
       default: return <input {...c} type={f.type === 'number' ? 'number' : 'text'} step={f.type === 'number' ? 'any' : undefined} pattern={f.pattern} dir={f.ltr ? 'ltr' : undefined} value={v ?? ''} onChange={on} />;
     }
   }

@@ -269,7 +269,7 @@ export default function LabEditor() {
       <div className="field"><label htmlFor="lb">شرح المهمة (يظهر بجانب التطبيق، ويقبل جداول وصورا ورسوم Animation)</label><RichEditor id="lb" value={f.body} onChange={(x) => setF((o) => ({ ...o, body: x }))} /></div>
       <div className="field"><QuestionsEditor value={f.questions} onChange={(x) => setF((o) => ({ ...o, questions: x }))} /></div>
       <div className="field"><label htmlFor="lh">تلميح مجاني (اختياري)</label><textarea id="lh" rows={2} value={f.hint} onChange={(e) => setF({ ...f, hint: e.target.value })} /></div>
-      <div className="field"><label>صورة المهمة (اختياري)</label><ImageField value={f.image_url} onChange={(x) => setF({ ...f, image_url: x })} /></div>
+      <div className="field"><label>صورة المهمة (اختياري)</label><ImageField resizable value={f.image_url} onChange={(x) => setF({ ...f, image_url: x })} /></div>
       <div className="field"><label htmlFor="ll">روابط (اختياري)</label><textarea id="ll" rows={3} dir="auto" value={f.links} onChange={(e) => setF({ ...f, links: e.target.value })} /><small className="muted">رابط في كل سطر بصيغة: العنوان | https://example.com</small></div>
       <div className="row"><label>النقاط<input type="number" min="0" required value={f.points} onChange={(e) => setF({ ...f, points: e.target.value })} /></label>
         <label>الترتيب<input type="number" value={f.position} onChange={(e) => setF({ ...f, position: e.target.value })} /></label></div>

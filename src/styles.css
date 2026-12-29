@@ -2848,3 +2848,9 @@ html[data-theme=light] .rm-modal{background:var(--bg2)}
   .rm-modal{padding:20px 16px 18px}
   .rm-foot .btn{flex:1}
 }
+
+/* التحكم في ارتفاع الصور من لوحة الإدارة */
+.img-h-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.img-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px;border:1px solid var(--bd);border-radius:8px}
+.img-h img,.img-field .img-h img{width:64px;height:48px;object-fit:contain;border-radius:6px}
+.img-h label{flex:1;min-width:180px;margin:0}.img-h input[type=range]{width:100%}

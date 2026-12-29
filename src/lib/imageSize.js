@@ -1,0 +1,5 @@
+// ارتفاع الصورة يُحفظ داخل رابطها نفسه (…/photo.webp#h=300) فلا يحتاج أي تعديل في قاعدة البيانات.
+const TAG = /#h=(\d+)$/;
+export const imageHeight = (url) => Number(String(url || '').match(TAG)?.[1]) || 0;
+export const bareImage = (url) => String(url || '').replace(TAG, '');
+export const withHeight = (url, h) => (h ? `${bareImage(url)}#h=${h}` : bareImage(url));

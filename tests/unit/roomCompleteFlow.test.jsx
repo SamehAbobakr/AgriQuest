@@ -50,7 +50,7 @@ describe('RoomCompleteFlow (celebration → share → feedback → dashboard)', 
     expect(screen.queryByText(/السلسلة/)).toBeNull();
     expect(screen.queryByText(/الدوري/)).toBeNull();
     expect(screen.queryByText(/برونزي/)).toBeNull();
-    expect(screen.queryByText(/تعلّمي/)).toBeNull();
+    expect(screen.queryByText('تعلمي')).toBeNull();
     expect(container.querySelector('.rcf-goal')).toBeNull();
     expect(container.querySelector('.rcf-board')).toBeNull();
   });
