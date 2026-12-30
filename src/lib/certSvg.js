@@ -25,9 +25,10 @@ export function trainingLevel(path) {
 }
 
 // All views use the same reference artwork and the same positions.
-export function certificateSvg({ name = '', path = '', specialty = '', preview = false, settings = {} } = {}) {
+export function certificateSvg({ name = '', path = '', specialty = '', preview = false, done = true, settings = {} } = {}) {
   const st = settings || {};
-  const title = String(name || (preview ? 'اسم المتعلم' : '')).trim();
+  const lockedPreview = preview && !done;
+  const title = lockedPreview ? 'اسمك هنا' : String(name || (preview ? 'اسم المتعلم' : '')).trim();
   const level = trainingLevel(path);
   const text = (value, y, maxSize, minSize = 32) => {
     const clean = String(value || '').trim().slice(0, 64);
@@ -56,8 +57,9 @@ export function certificateSvg({ name = '', path = '', specialty = '', preview =
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" width="1536" height="1024" role="img">
     ${artwork}
     ${text(title, 425, 106, 40)}
-    ${text(specialty, 610, 64, 30)}
-    ${text(level, 765, 60, 30)}
+    ${lockedPreview
+      ? '<g fill="#b8c1bd"><rect x="1135" y="565" width="320" height="20" rx="10"/><rect x="1295" y="605" width="160" height="16" rx="8"/></g>'
+      : text(specialty, 610, 64, 30) + text(level, 765, 60, 30)}
     ${signature(2, 663, 314)}${signature(1, 1123, 335)}
   </svg>`;
 }

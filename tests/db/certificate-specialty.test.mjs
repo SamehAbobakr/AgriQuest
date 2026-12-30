@@ -52,6 +52,14 @@ try {
   });
   for (const value of ['أحمد محمود', 'شبكات الري', 'هندسة الري']) assert.ok(svg.includes(value));
   assert.ok(!svg.includes('اسم المتعلم'));
+  const locked = certificateSvg({
+    name: payload.learner_name, path: 'Level 1', specialty: payload.specialty_name,
+    preview: true, done: false,
+  });
+  for (const value of [payload.learner_name, payload.specialty_name, 'Level 1']) {
+    assert.ok(!locked.includes(value));
+  }
+  assert.ok(locked.includes('اسمك هنا'));
   console.log('Certificate issuance, stored specialty, legacy preservation and SVG rendering passed.');
 } finally {
   if (vite) await vite.close();
