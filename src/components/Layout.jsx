@@ -84,8 +84,8 @@ export function Layout() {
       </Link>
       <nav className="main-nav" aria-label="التنقل الرئيسي">
         {user && <NavLink to="/dashboard"><LayoutDashboard size={26} aria-hidden />لوحتي</NavLink>}
-        <NavLink to="/learn"><BookOpen size={26} aria-hidden /><span className="nav-label"><span>غرف تدريب</span><span>تفاعلية</span></span></NavLink>
-        <NavLink to="/paths"><MapIcon size={26} aria-hidden /><span className="nav-label"><span>مسارات تعليمية</span><span>بشهادة</span></span></NavLink>
+        <NavLink to="/learn"><BookOpen size={26} aria-hidden />تعلم</NavLink>
+        <NavLink to="/paths"><MapIcon size={26} aria-hidden />المسارات</NavLink>
         <NavLink to="/leaderboard"><Trophy size={26} aria-hidden />المتصدرون</NavLink>
         <NavLink to="/verify"><ShieldCheck size={26} aria-hidden />تحقق</NavLink>
         {adminAccess?.is_admin && <NavLink to="/admin"><Settings2 size={26} aria-hidden />الإدارة</NavLink>}
@@ -183,8 +183,8 @@ export function Layout() {
           <p className="mob-menu-label">القائمة</p>
           <nav className="mob-nav" aria-label="روابط القائمة">
             {user && <NavLink to="/dashboard" onClick={closeMob}><LayoutDashboard size={22} aria-hidden /><span>لوحتي</span></NavLink>}
-            <NavLink to="/learn" onClick={closeMob}><BookOpen size={22} aria-hidden /><span className="nav-label"><span>غرف تدريب</span><span>تفاعلية</span></span></NavLink>
-            <NavLink to="/paths" onClick={closeMob}><MapIcon size={22} aria-hidden /><span className="nav-label"><span>مسارات تعليمية</span><span>بشهادة</span></span></NavLink>
+            <NavLink to="/learn" onClick={closeMob}><BookOpen size={22} aria-hidden /><span>تعلم</span></NavLink>
+            <NavLink to="/paths" onClick={closeMob}><MapIcon size={22} aria-hidden /><span>المسارات</span></NavLink>
             <NavLink to="/leaderboard" onClick={closeMob}><Trophy size={22} aria-hidden /><span>المتصدرون</span></NavLink>
             <NavLink to="/verify" onClick={closeMob}><ShieldCheck size={22} aria-hidden /><span>تحقق</span></NavLink>
             <NavLink to="/practice/windows" onClick={closeMob}><Monitor size={22} aria-hidden /><span>مختبر Windows</span></NavLink>

@@ -10,8 +10,8 @@ export function deriveHeroCounts(rooms, paths, stats) {
 export default function LearnHero({ rooms, paths, stats, roomsError, pathsError }) {
   const { available, certified } = deriveHeroCounts(rooms, paths, stats);
   const items = [
-    [available, roomsError, 'غرف تدريب تفاعلية'],
-    [certified, pathsError, 'مسارات تعليمية بشهادة'],
+    [available, roomsError, <span className="learn-hero-stat-label"><span>غرف تدريب</span><span>تفاعلية</span></span>],
+    [certified, pathsError, <span className="learn-hero-stat-label"><span>مسارات تعليمية</span><span>بشهادة</span></span>],
   ];
   return (
     <section className="learn-hero bleed" aria-labelledby="learn-hero-title">
@@ -20,10 +20,10 @@ export default function LearnHero({ rooms, paths, stats, roomsError, pathsError 
           <h1 id="learn-hero-title">تعلم الهندسة الزراعية والزراعة</h1>
           <p>تعلم الزراعة والهندسة الزراعية بطريقة ممتعة وتفاعلية. شخص الأعطال، واحسب الري، وابن مهارات عملية من خلال المهام والمختبرات التعليمية.</p>
           <div className="learn-hero-stats" aria-label="إحصائيات المنصة" aria-live="polite">
-            {items.map(([count, error, label]) => (
-              <div className="learn-hero-stat" key={label}>
+            {items.map(([count, error, label], index) => (
+              <div className="learn-hero-stat" key={index}>
                 <strong><bdi>{error ? '—' : count == null ? '…' : count.toLocaleString('ar-EG')}</bdi></strong>
-                <span>{label}</span>
+                {label}
                 {error && <small>تعذر التحميل</small>}
               </div>
             ))}

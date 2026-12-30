@@ -41,6 +41,7 @@
 .learn-hero-stat { display: flex; align-items: center; gap: 10px; }
 .learn-hero-stat strong { font-size: clamp(1.8rem, 3vw, 2.8rem); line-height: 1.15; font-weight: 700; }
 .learn-hero-stat span { color: #c3d2e3; font-size: clamp(.75rem, 1.1vw, 1rem); line-height: 1.4; }
+.learn-hero-stat-label { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; line-height: 1.35; white-space: nowrap; }
 .learn-hero-stat small { color: #f3b6a8; font-size: .72rem; }
 .learn-hero-art { position: relative; width: 100%; height: clamp(300px, 34vw, 500px); min-width: 0; }
 .learn-hero-art canvas, .learn-hero-fallback { display: block; width: 100%; height: 100%; transform: scaleX(-1); }
