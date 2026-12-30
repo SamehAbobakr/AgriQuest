@@ -85,21 +85,33 @@ export function mountLearnHero(host) {
   face.scale.set(0.78, 0.78, 0.55);
   face.position.z = 0.075;
   shield.add(face);
-  // A raised central ridge catches light across the two metal facets.
+  // A gently curved metal surface catches the studio lights across the shield.
   const facetMaterial = keep(new THREE.MeshStandardMaterial({
-    color: 0x84bac9, metalness: 0.8, roughness: 0.24, side: THREE.DoubleSide,
+    color: 0x76a9b9, metalness: 0.86, roughness: 0.28, side: THREE.DoubleSide,
   }));
-  for (const side of [-1, 1]) {
-    const facet = keep(new THREE.BufferGeometry());
-    const vertices = new Float32Array([
-      0, 0.53, 0.16, side * 0.34, 0.35, 0.15, side * 0.32, 0.01, 0.15,
-      0, 0.53, 0.16, side * 0.32, 0.01, 0.15, 0, -0.02, 0.24,
-      side * 0.32, 0.01, 0.15, 0, -0.51, 0.15, 0, -0.02, 0.24,
-    ]);
-    facet.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
-    facet.computeVertexNormals();
-    shield.add(new THREE.Mesh(facet, facetMaterial));
+  const surface = keep(new THREE.BufferGeometry());
+  const vertices = [], indices = [];
+  const rows = 28, columns = 24;
+  for (let row = 0; row <= rows; row++) {
+    const t = row / rows;
+    const halfWidth = Math.max(0.001, 0.34 * (1 - Math.pow(t, 2.4)));
+    for (let col = 0; col <= columns; col++) {
+      const u = col / columns * 2 - 1;
+      vertices.push(
+        u * halfWidth,
+        0.35 * (1 - t) - 0.51 * t + 0.18 * Math.pow(1 - t, 4) * (1 - Math.abs(u)),
+        0.15 + 0.065 * (1 - u * u) * Math.sin(Math.PI * (0.15 + 0.7 * t)),
+      );
+      if (row < rows && col < columns) {
+        const a = row * (columns + 1) + col, b = a + columns + 1;
+        indices.push(a, b, a + 1, a + 1, b, b + 1);
+      }
+    }
   }
+  surface.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  surface.setIndex(indices);
+  surface.computeVertexNormals();
+  shield.add(new THREE.Mesh(surface, facetMaterial));
   const glow = new THREE.Mesh(keep(new THREE.PlaneGeometry(5.5, 3.8)), keep(new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
@@ -109,33 +121,7 @@ export function mountLearnHero(host) {
   glow.position.y = -1.02;
   scene.add(glow);
   host.appendChild(renderer.domElement);
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let frame = 0, last = 0, elapsed = 0, visible = true;
-  let x = 0, y = 0, targetX = 0, targetY = 0;
-  function draw(dt) {
-    elapsed += dt;
-    const ease = reduced.matches ? 1 : 1 - Math.exp(-dt * 5);
-    x += (targetX - x) * ease;
-    y += (targetY - y) * ease;
-    laptop.rotation.set(reduced.matches ? 0 : y * 0.09 + Math.sin(elapsed * 0.7) * 0.018,
-      -0.13 + (reduced.matches ? 0 : x * 0.14), 0);
-    shield.rotation.y = reduced.matches ? 0 : x * 0.12;
-    renderer.render(scene, camera);
-  }
-  function tick(now) {
-    frame = 0;
-    if (!visible || document.hidden) return;
-    const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
-    last = now;
-    draw(dt);
-    if (!reduced.matches) frame = requestAnimationFrame(tick);
-  }
-  function resume() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    last = 0;
-    if (visible && !document.hidden) frame = requestAnimationFrame(tick);
-  }
+  laptop.rotation.y = -0.13;
   function resize() {
     const w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
@@ -144,32 +130,13 @@ export function mountLearnHero(host) {
     camera.position.set(3.3, 2.2, 6.9);
     if (camera.aspect < 1.15) camera.position.multiplyScalar(1.15 / camera.aspect);
     camera.updateProjectionMatrix();
-    resume();
+    renderer.render(scene, camera);
   }
-  function move(event) {
-    if (reduced.matches || event.pointerType === 'touch') return;
-    const rect = host.getBoundingClientRect();
-    targetX = (event.clientX - rect.left) / rect.width * 2 - 1;
-    targetY = (event.clientY - rect.top) / rect.height * 2 - 1;
-  }
-  function reset() { targetX = 0; targetY = 0; }
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(host);
-  const intersection = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; resume(); });
-  intersection.observe(host);
-  host.addEventListener('pointermove', move);
-  host.addEventListener('pointerleave', reset);
-  reduced.addEventListener('change', resume);
-  document.addEventListener('visibilitychange', resume);
   resize();
   return () => {
-    cancelAnimationFrame(frame);
     resizeObserver.disconnect();
-    intersection.disconnect();
-    host.removeEventListener('pointermove', move);
-    host.removeEventListener('pointerleave', reset);
-    reduced.removeEventListener('change', resume);
-    document.removeEventListener('visibilitychange', resume);
     resources.forEach((resource) => resource.dispose());
     environment.dispose();
     renderer.dispose();

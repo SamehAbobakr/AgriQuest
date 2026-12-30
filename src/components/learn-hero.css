@@ -37,19 +37,17 @@
   line-height: 1.85;
   margin: 0 0 25px;
 }
-.learn-hero-stats { display: flex; align-items: stretch; color: #fff; }
-.learn-hero-stat { display: flex; flex-direction: column; gap: 6px; padding-inline: clamp(12px, 2vw, 28px); }
-.learn-hero-stat:first-child { padding-inline-start: 0; }
-.learn-hero-stat + .learn-hero-stat { border-inline-start: 1px solid #43566c; }
+.learn-hero-stats { display: flex; align-items: center; flex-wrap: wrap; gap: clamp(24px, 4vw, 64px); color: #fff; }
+.learn-hero-stat { display: flex; align-items: center; gap: 10px; }
 .learn-hero-stat strong { font-size: clamp(1.8rem, 3vw, 2.8rem); line-height: 1.15; font-weight: 700; }
 .learn-hero-stat span { color: #c3d2e3; font-size: clamp(.75rem, 1.1vw, 1rem); line-height: 1.4; }
 .learn-hero-stat small { color: #f3b6a8; font-size: .72rem; }
-.learn-hero-art { position: relative; width: 100%; height: clamp(260px, 27vw, 440px); min-width: 0; }
-.learn-hero-art canvas, .learn-hero-fallback { display: block; width: 100%; height: 100%; }
+.learn-hero-art { position: relative; width: 100%; height: clamp(300px, 34vw, 500px); min-width: 0; }
+.learn-hero-art canvas, .learn-hero-fallback { display: block; width: 100%; height: 100%; transform: scaleX(-1); }
 @media (max-width: 760px) {
   .learn-hero-inner { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block: 28px 12px; }
   .learn-hero-art { height: clamp(220px, 65vw, 340px); max-width: 480px; margin-inline: auto; }
   .learn-hero-copy h1 { margin-bottom: 14px; }
   .learn-hero-copy p { margin-bottom: 18px; }
-  .learn-hero-stat { flex: 1; padding-inline: 10px; }
+  .learn-hero-stats { gap: 18px 26px; }
 }
