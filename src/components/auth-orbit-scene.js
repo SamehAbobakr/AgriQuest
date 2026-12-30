@@ -72,7 +72,6 @@ export function mountOrbitScene(container, panel) {
   }
   const red = makeRing(1.43, 0.115, 0xf01836, 0x650414, 1.18, 0.82);
   const blue = makeRing(1.46, 0.105, 0x087de9, 0x002c79, 1.18, 0.82);
-  const green = makeRing(1.77, 0.014, 0x75ff32, 0x4bff17, 1.13, 0.75);
 
   // The floor glow is a fixed procedural shader, independent of pointer input.
   const glowMaterial = keep(new THREE.ShaderMaterial({
@@ -96,16 +95,6 @@ export function mountOrbitScene(container, panel) {
   glow.rotation.x = -Math.PI / 2;
   glow.position.y = -1.72;
   scene.add(glow);
-  const floorMaterial = keep(new THREE.MeshBasicMaterial({
-    color: 0x5cff34, transparent: true, opacity: 0.3,
-  }));
-  for (const radius of [0.68, 1.05, 1.42]) {
-    const ring = new THREE.Mesh(keep(new THREE.TorusGeometry(radius, 0.008, 8, 100)), floorMaterial);
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = -1.7;
-    scene.add(ring);
-  }
-
   // Deterministic, sparse particles, rendered in a single draw call.
   const positions = new Float32Array(24 * 3);
   let seed = 37;
@@ -150,7 +139,6 @@ export function mountOrbitScene(container, panel) {
     globe.rotation.set(0.12 + y * 0.25, t * 0.19 + x * 0.3, 0.04);
     red.rotation.set(0.75 + t * 0.11 + y * 0.18, 0.35 + x * 0.23, 0.65 + t * 0.07);
     blue.rotation.set(-0.68 + y * 0.16, -0.4 + t * 0.14 + x * 0.2, -0.7 - t * 0.09);
-    green.rotation.set(1.12, 0.2 + t * 0.06, 0.25 + t * 0.035);
     particles.position.y = Math.sin(t * 0.4) * 0.08;
     renderer.render(scene, camera);
   }
