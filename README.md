@@ -12,7 +12,7 @@
 
 ### المرحلة 2 — الإدارة والصور
 7. Cloudflare R2: أنشئ Bucket وفعل الوصول العام (r2.dev أو دومين).
-8. Cloudflare Workers ← Settings ← Bindings: الـ Bucket `agriquest` مربوط بالمتغير `MEDIA` في `wrangler.jsonc`، وأضف المتغيرات/الأسرار `SUPABASE_URL` و`SUPABASE_ANON_KEY` و`R2_PUBLIC_URL`.
+8. Cloudflare Workers ← Settings ← Bindings: الـ Bucket `agriquest` مربوط بالمتغير `MEDIA` في `wrangler.jsonc`، وأضف المتغيرات/الأسرار `SUPABASE_URL` و`SUPABASE_ANON_KEY` و`R2_PUBLIC_URL` للـ Worker runtime. وبالنسبة للواجهة الأمامية (Vite) أضف `VITE_SUPABASE_URL` و`VITE_SUPABASE_ANON_KEY` في **Workers Builds ← Settings ← Build ← Build variables and secrets** (لازم يكونوا موجودين وقت البناء، مش وقت التشغيل فقط).
 9. محليا للرفع: انسخ `.dev.vars.example` إلى `.dev.vars` ثم `npm run cf:dev` (بدونه الصق رابط الصورة يدويا).
 10. النشر: `npm run build` ثم `npm run deploy` (يشغّل `wrangler deploy --config wrangler.jsonc --autoconfig=false`) ← Worker `questolabx` ← `https://questolabx.samehabobakr.workers.dev`.
 

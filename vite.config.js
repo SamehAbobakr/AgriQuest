@@ -6,9 +6,30 @@ import { visualizer } from 'rollup-plugin-visualizer';
 // plus its small polyfills), vendor-icons (lucide-react), and every page/lab is already a dynamic import (lazyRetry),
 // so its code is emitted as its own chunk and only downloaded when the page is visited.
 // `npm run analyze` (vite build --mode analyze) writes artifacts/bundle-stats.html; normal builds skip the plugin.
+function requireSupabaseEnvPlugin() {
+  return {
+    name: 'require-supabase-env',
+    apply: 'build',
+    configResolved(config) {
+      const required = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'];
+      const missing = required.filter((key) => !String(config.env[key] ?? '').trim());
+      if (missing.length) {
+        throw new Error(
+          `Missing required Supabase build variable(s): ${missing.join(', ')}. ` +
+          'Set them in Cloudflare Workers Builds -> Settings -> Build -> Build variables and secrets ' +
+          '(or in .env locally), then rebuild.',
+        );
+      }
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
+  envPrefix: 'VITE_',
+  envDir: '.',
   plugins: [
     react(),
+    requireSupabaseEnvPlugin(),
     mode === 'analyze' && visualizer({ filename: 'artifacts/bundle-stats.html', gzipSize: true, brotliSize: true, template: 'treemap' }),
   ].filter(Boolean),
   build: {
