@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, Eye, EyeOff } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import ResponsiveImage from '../components/ResponsiveImage';
+import AuthOrbitVisual from '../components/AuthOrbitVisual';
 import { trackEvent } from '../lib/analytics';
 import brandLogo from '../assets/logo.png';
 
@@ -15,12 +15,6 @@ function GoogleIcon() {
     <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.5l6.2 5.2C36.9 40.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z" />
   </svg>);
 }
-
-const FEATS = [
-  'مختبرات تفاعلية بصور حقيقية من المزارع',
-  'مسارات ومهام متدرجة في الهندسة الزراعية',
-  'نقاط خبرة وشارات وإنجازات تحفزك على الاستمرار',
-];
 
 export default function Auth() {
   const { user } = useAuth(); const nav = useNavigate(); const loc = useLocation();
@@ -115,17 +109,6 @@ export default function Auth() {
       </div>
     </section>
 
-    <aside className="auth-visual" aria-label="عن QestoLabX">
-      <ResponsiveImage src="/auth-farm.jpg" alt="" priority sizes="(max-width: 900px) 100vw, 460px" />
-      <div className="auth-visual-shade" aria-hidden="true" />
-      <div className="auth-visual-body">
-        <span className="auth-kicker">QestoLabX · تعلم هندسة الزراعة</span>
-        <h2>من الحقل إلى المختبر…<br />تعلم بالممارسة.</h2>
-        <p>جولات تفاعلية داخل الصوب والجرارات ومنشآت الإنتاج الحيواني، ومهام عملية تنقلك من المعرفة إلى التطبيق.</p>
-        <ul className="auth-feats">
-          {FEATS.map((t) => <li key={t}><span className="auth-check"><Check size={14} aria-hidden /></span>{t}</li>)}
-        </ul>
-      </div>
-    </aside>
+    <AuthOrbitVisual />
   </div>);
 }
