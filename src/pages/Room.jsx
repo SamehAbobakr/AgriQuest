@@ -1,7 +1,8 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AppWindow, ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, CircleAlert, Clock, ExternalLink, Facebook, FlaskConical, Info, Lightbulb, Link2, Linkedin, Lock, LogOut, Maximize2, Minimize2, Minus, RotateCcw, Settings, ThumbsUp, Sprout, Trophy, Twitter, Video, X } from 'lucide-react';
+import { AppWindow, ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, CircleAlert, Clock, ExternalLink, Facebook, FlaskConical, Info, Lightbulb, Link2, Linkedin, Lock, LogOut, Maximize2, Minimize2, Minus, RotateCcw, Settings, ThumbsUp, Sprout, Twitter, Video, X } from 'lucide-react';
 import { supabase, DIFFICULTY } from '../lib/supabase';
+import { isMissingFunctionError } from '../lib/supabaseErrors';
 import { useAuth } from '../context/AuthContext';
 import { invalidateLeaderboard } from '../lib/queries';
 import { trackEvent } from '../lib/analytics';
@@ -30,8 +31,6 @@ const TOPIC_HEADERS = new Map([
   ['cf-operating-systems-windows', 'windows'],
   ['cf-internet-search', 'internet'],
 ]);
-// True when the RPC/table is missing because migration 066 was not applied yet.
-const migMissing = (m) => /could not find the function|does not exist|schema cache/i.test(m || '');
 
 const QUESTION_FIELDS = 'id,task_id,position,prompt,hint,placeholder,kind,letter_count,letter_counts,answer_case,word_lengths';
 const QUESTION_FIELDS_NO_WORD_LENGTHS = 'id,task_id,position,prompt,hint,placeholder,kind,letter_count,letter_counts,answer_case';
@@ -270,7 +269,7 @@ function RoomView() {
     const { data, error } = await supabase.rpc('rate_room', { p_room: room.id, p_score: ratePick });
     setRateBusy(false);
     if (error) {
-      setRateMsg({ ok: false, text: migMissing(error.message) ? 'ميزة التقييم غير مفعلة بعد. نفذ ملف 066_room_ratings_reset_progress.sql في Supabase أولا.' : 'تعذر إرسال التقييم، حاول مرة أخرى.' });
+      setRateMsg({ ok: false, text: isMissingFunctionError(error.message) ? 'ميزة التقييم غير مفعلة بعد. نفذ ملف 066_room_ratings_reset_progress.sql في Supabase أولا.' : 'تعذر إرسال التقييم، حاول مرة أخرى.' });
       return;
     }
     const score = data?.score ?? ratePick;
@@ -282,7 +281,7 @@ function RoomView() {
     const { error } = await supabase.rpc('reset_room_progress', { p_room: room.id });
     setResetBusy(false);
     if (error) {
-      setResetErr(migMissing(error.message) ? 'ميزة إعادة الضبط غير مفعلة بعد. نفذ ملف 066_room_ratings_reset_progress.sql في Supabase أولا.' : 'تعذرت إعادة ضبط التقدم، حاول مرة أخرى.');
+      setResetErr(isMissingFunctionError(error.message) ? 'ميزة إعادة الضبط غير مفعلة بعد. نفذ ملف 066_room_ratings_reset_progress.sql في Supabase أولا.' : 'تعذرت إعادة ضبط التقدم، حاول مرة أخرى.');
       return;
     }
     setResetArmed(false); setMenuOpen(false);

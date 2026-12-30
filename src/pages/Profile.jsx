@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { getLevels } from '../lib/queries';
 import { rankName } from '../lib/ranks';
 import { linkedInAddUrl } from '../lib/linkedin';
+import { unsaveRoom } from '../lib/savedRooms';
 import { useAuth } from '../context/AuthContext';
 import PageLoader from '../components/PageLoader';
 import Heatmap from '../components/Heatmap';
@@ -54,11 +55,6 @@ export default function Profile() {
     }
     return () => { alive = false; };
   }, [pid, own, ver]);
-
-  async function unsave(id) {
-    setSaved((l) => (l || []).filter((x) => x.room_id !== id));
-    await supabase.from('saved_rooms').delete().eq('room_id', id);
-  }
 
   if (p === undefined) return <PageLoader />;
   if (!p) return <p className="err">لا يوجد مستخدم بهذا الاسم.</p>;
@@ -119,7 +115,7 @@ export default function Profile() {
           {saved === null ? <PageLoader compact text="جار التحميل…" /> : saved.length === 0 && <p className="muted">لم تحفظ أي غرفة بعد. اضغط «حفظ الغرفة» داخل أي غرفة لتجدها هنا.</p>}
           <div className="grid">{(saved || []).map((x) => (<div key={x.room_id} className="saved-card">
             <Link to={`/rooms/${x.rooms.slug}`} className="card room"><Thumb src={x.rooms.cover_url} seed={x.rooms.slug} /><div className="body"><h3>{x.rooms.title}</h3></div></Link>
-            <button type="button" className="unsave" onClick={() => unsave(x.room_id)} aria-label={`إزالة ${x.rooms.title} من المحفوظات`} title="إزالة من المحفوظات"><Bookmark size={16} fill="currentColor" aria-hidden /></button></div>))}</div></section>}
+            <button type="button" className="unsave" onClick={() => unsaveRoom(x.room_id, setSaved)} aria-label={`إزالة ${x.rooms.title} من المحفوظات`} title="إزالة من المحفوظات"><Bookmark size={16} fill="currentColor" aria-hidden /></button></div>))}</div></section>}
         {own && <section className="panel"><h2>غرفي</h2>
           {joins === null ? <PageLoader compact text="جار التحميل…" /> : myJoins.length === 0 && <p className="muted">لم تنضم إلى أي غرفة بعد. <Link to="/learn?tab=rooms">استعرض الغرف</Link></p>}
           <div className="grid">{myJoins.map((j) => (

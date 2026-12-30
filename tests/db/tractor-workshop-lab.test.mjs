@@ -21,6 +21,10 @@ try {
   const sql79 = await readFile(path.join(MIGRATIONS_DIR, '079_tractor_workshop_room.sql'), 'utf8');
   await db.exec(sql79);
   await db.exec(sql79); // idempotent
+  // 079 is reapplied after the base migrations in this isolated test; run the later diacritics cleanup
+  // migration too so the seed matches the production order (079 then 081).
+  const sql81 = await readFile(path.join(MIGRATIONS_DIR, '081_remove_arabic_diacritics.sql'), 'utf8');
+  await db.exec(sql81);
 
   const roomsAfter = (await db.query('select id, path_id, module_id, slug, title, published, access_status from rooms where id = any($1::uuid[]) order by id', [roomsBefore.map((r) => r.id)])).rows;
   assert.deepEqual(roomsAfter, roomsBefore, 'existing rooms must be untouched');

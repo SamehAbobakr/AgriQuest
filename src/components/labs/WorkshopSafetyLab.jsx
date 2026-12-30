@@ -18,6 +18,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { clearLabItemFeedback } from '../../lib/labFeedback';
 import './workshop-safety.css';
 
 const TABS = [
@@ -130,15 +131,7 @@ export default function WorkshopSafetyLab({ cfg, val, set, taskId, res }) {
   };
   const verifiedStagesCount = Object.values(stageStatus).filter((x) => x === 'ok').length;
 
-  const clearItemFeedback = (stage, id) => {
-    setItemFb((prev) => {
-      if (!prev[stage]?.[id]) return prev;
-      const nextStage = { ...prev[stage] };
-      delete nextStage[id];
-      return { ...prev, [stage]: nextStage };
-    });
-    setStageMsg((prev) => (prev[stage] ? { ...prev, [stage]: null } : prev));
-  };
+  const clearItemFeedback = (stage, id) => clearLabItemFeedback(stage, id, setItemFb, setStageMsg);
 
   async function verifyStage(stageId) {
     if (locked || checking) return;

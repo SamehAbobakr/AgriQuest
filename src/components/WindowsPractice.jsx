@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AppWindow, ArrowLeft, ArrowRight, Check, ChevronRight, ClipboardPaste, Copy, File, FileImage, FileText, Folder, FolderPlus, Grid2X2, HardDrive, Image, Maximize2, Minus, Monitor, MousePointer2, Pencil, RotateCcw, Scissors, Search, Trash2, Video, X } from 'lucide-react';
+import { AppWindow, ArrowLeft, ArrowRight, Check, ClipboardPaste, Copy, File, FileImage, FileText, Folder, FolderPlus, Grid2X2, HardDrive, Maximize2, Minus, Monitor, MousePointer2, Pencil, RotateCcw, Scissors, Search, Trash2, Video, X } from 'lucide-react';
 import { CHALLENGES, PRACTICE_FLAG, TYPES, TYPE_NAMES, children, extension, getNode, initialPractice, operate, progress } from '../lib/windowsPractice';
 import FlagBox from './FlagBox';
 import brandLogo from '../assets/logo.png';

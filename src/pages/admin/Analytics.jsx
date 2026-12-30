@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { BarChart3, Check, Copy, Link2, RefreshCw } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { analyticsStatus } from '../../lib/analytics';
+import { isMissingFunctionError } from '../../lib/supabaseErrors';
 import PageLoader from '../../components/PageLoader';
 
 const EVENT_LABELS = {
@@ -43,7 +44,7 @@ export default function Analytics() {
     setBusy(false);
     if (error) {
       setMsg(
-        /could not find the function|does not exist|schema cache/i.test(error.message)
+        isMissingFunctionError(error.message)
           ? 'قسم التحليلات غير مفعل بعد. نفذ ملف supabase/migrations/077_analytics_tracking.sql في Supabase SQL Editor أولا.'
           : error.message.includes('forbidden')
             ? 'هذا القسم للمشرفين فقط.'

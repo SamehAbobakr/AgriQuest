@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, useParams } from 'react-router-dom';
 import { RotateCcw, TriangleAlert } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { isMissingFunctionError } from '../../lib/supabaseErrors';
 import { useAuth } from '../../context/AuthContext';
 import Crud from './Crud';
 import LabEditor from './LabEditor';
@@ -240,7 +241,7 @@ function Ratings() {
     setMsg('');
     supabase.rpc('room_ratings_report').then(({ data, error }) => {
       if (error) {
-        setMsg(/could not find the function|does not exist|schema cache/i.test(error.message)
+        setMsg(isMissingFunctionError(error.message)
           ? 'قسم التقييمات غير مفعل بعد. نفذ ملف supabase/migrations/066_room_ratings_reset_progress.sql في Supabase SQL Editor أولا.'
           : error.message.includes('forbidden') ? 'هذا القسم للمشرفين فقط.' : 'تعذر تحميل تقييمات الغرف.');
         return;

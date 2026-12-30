@@ -29,7 +29,7 @@
 
 ### المرحلة 6 — الشهادات
 21. تأكد أن Cloudflare Pages يحول كل المسارات إلى `index.html` (الملف `public/_redirects` موجود) حتى يعمل رابط `/verify/الكود`.
-22. جرب: أكمل كل غرف مسار ← في صفحة المسار اضغط «احصل على شهادتك» ← صفحة الشهادة (طباعة / حفظ PDF). للمعاينة بدون قاعدة بيانات: `node scripts/preview-cert.mjs`.
+22. جرب: أكمل كل غرف مسار ← في صفحة المسار اضغط «احصل على شهادتك» ← صفحة الشهادة (طباعة / حفظ PDF). للمعاينة بدون قاعدة بيانات: `npm run cert:preview` (يكتب الملفات داخل `artifacts/`).
 23. للإلغاء أو إعادة التفعيل: `/admin/certs`.
 
 ## ما تم
@@ -61,7 +61,7 @@
 ## المرحلة 13 — صفحة المسار الجديدة + الشهادة + LinkedIn
 28. «متطلبات» المسار تُكتب من `/admin/paths` (نقطة في كل سطر)، وإن تركتها فارغة تظهر عبارة «لا تحتاج معرفة سابقة».
 29. صفحة المسار `/paths/:slug`: هيدر فيه الغلاف والعنوان ومفتاح «فتح كل الموديولات» وزر «إخفاء تفاصيل المسار»، ثم الوصف وقسم «المتطلبات»، ثم الموديولات (مطوية افتراضيا) وعلى يسارها كارت الشهادة.
-30. الشهادة: تصميم واحد (ورقة فاتحة + شريط قطري أخضر) من `src/lib/certSvg.js` يستخدمه الكارت في صفحة المسار والشهادة الكاملة في `/verify/:code` والطباعة (A4 أفقي) وصورة المشاركة. معاينة الشهادة صارت مطابقة للشهادة الفعلية. معاينة سريعة: `node scripts/preview-cert.mjs`.
+30. الشهادة: تصميم واحد (ورقة فاتحة + شريط قطري أخضر) من `src/lib/certSvg.js` يستخدمه الكارت في صفحة المسار والشهادة الكاملة في `/verify/:code` والطباعة (A4 أفقي) وصورة المشاركة. معاينة الشهادة صارت مطابقة للشهادة الفعلية. معاينة سريعة: `npm run cert:preview`.
 31. LinkedIn: زر «أضف إلى LinkedIn» (يفتح نموذج الشهادات في ملفه الشخصي معبأ بالاسم والجهة وتاريخ الإصدار ورابط التحقق ورقم الشهادة) يظهر لصاحب الشهادة فقط، وزر «شارك على LinkedIn» و«نسخ رابط التحقق» لأي زائر. موجودة في صفحة المسار وصفحة التحقق ولوحتي. اختياري: ضع `VITE_LINKEDIN_ORG_ID` (رقم صفحة AgriQuest على LinkedIn) في `.env` ليظهر شعار المنصة على الشهادة في ملفه.
 32. معاينة الرابط عند المشاركة: الملف `functions/verify/[code].js` يضيف وسوم Open Graph للشهادة الصحيحة (اسم المتعلم والمسار) وصورة `public/og-certificate.png`. يستخدم نفس متغيرات `SUPABASE_URL` و`SUPABASE_ANON_KEY` الموجودة على Cloudflare Pages.
 
@@ -143,6 +143,7 @@
 - اتشال الملفات الميتة: `src/__engtest2.jsx` و`engtest2.html` و`supabase/reset_now.sql` (سكربت خطير بيصفّر البيانات — متشغلوش أبدًا).
 - اتشال الكود غير المستخدم: `hasFreshCache`/`getCacheStats`/`resetCacheStats` من `dataCache.js`، وتصديرات مش مستخدمة من `LearnCards`/`Social`/`QuestionsEditor`/`Modules`/`queries`، والحزم `@playwright/test` و`eslint-plugin-react-refresh`.
 - اتصلح ترتيب كروت المتصدرين على التليفون: عمود واحد بعرض كامل لكل لاعب على الشاشات ≤640px مع مسافة سفلية كافية (`env(safe-area-inset-bottom)` + `viewport-fit=cover`) فمفيش كارت بيتداخل تحت شريط التبويبات أو مع الكارت اللي تحته. في اختبار حماية جديد `tests/unit/leaderboardLayout.test.js`.
+- حملة تنظيم إضافية: اتشالت الملفات الميتة (`src.zip`، `sitemap-check.xml`، مجلد `favicon/` القديم، `public/icon-192.png`، `public/icon-512.png`، `public/logo.png` المكرر)، وتوحيد شعار الشهادة من `src/assets/logo.png` بدل ملف data URI مكرر، وتوحيد حفظ/إزالة الغرف المحفوظة ورسائل الميجريشن ودوال مختبرات الشبكة/السلامة، و`npm run test:db` بقى يكتشف كل ملفات `tests/db/*.test.mjs` تلقائيًا (ويقبل فلتر بالاسم: `npm run test:db -- notifications`).
 
 ### أوامر جديدة
 ```bash
@@ -153,10 +154,12 @@ npm run typecheck      # فحص الصياغة والاستيراد عبر tsc
 npm run test           # اختبارات الوحدة (Vitest + Testing Library)
 npm run test:db        # اختبارات قاعدة البيانات والترقيات عبر PGlite (بدون لمس الإنتاج)
 npm run test:all       # الاثنان معا
+npm run cert:preview   # معاينة الشهادة → artifacts/certificate-preview.svg و certificate-card.svg
 npm run analyze        # تقرير حجم الحزم → artifacts/bundle-stats.html
 npm run loadtest:k6    # k6 smoke (يتطلب تثبيت k6)
 npm run images:optimize   # تحسين صور جديدة/معدلة (WebP + AVIF + بديل محسّن) وتحديث manifest
 npm run images:check      # التأكد أن كل الصور المحلية محسّنة وكل نسخها موجودة
+npm run verify:live       # التحقق من الدوال المنشورة (sitemap/robots/upload)
 ```
 - تحسين الصور: كل الصور المحلية تُقدَّم بـ `<picture>` (AVIF ← WebP ← الرابط الأصلي المحسّن) مع `srcset`/`sizes` و`width`/`height` وLazy Loading، والصور المهمة أول الصفحة بأولوية تحميل، مع بديل تلقائي للأغلفة الفاشلة. راجع `docs/IMAGE_OPTIMIZATION.md`. رفع R2 يُحفظ بـ Cache-Control لسنة (أسماء UUID ثابتة) ويُحوَّل تلقائيًا إلى WebP بحد 1920px قبل الرفع.
 - تحسينات الواجهة: طبقة كاش ذاكرة (`src/lib/dataCache.js` و`src/lib/queries.js`) بمدد 5 دقائق للبيانات الثابتة، 60 ثانية للمحتوى، 10 ثوانٍ للمتصدرين حسب المستخدم، مع منع الطلبات المكررة المتزامنة، وعدم تخزين بيانات تقدم المتعلم أو أي خطأ. تسجيل الخروج ينظف الكاش.

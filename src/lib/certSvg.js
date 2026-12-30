@@ -1,6 +1,6 @@
 // One generator for the certificate artwork. Used by: the verify page (full certificate), the path page (preview card),
 // scripts/preview-cert.mjs and the Open Graph image. Light paper + dark diagonal band (same look as the reference path page).
-import brandLogo from './brandLogo.js';
+import brandLogo from '../assets/logo.png?inline';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const clip = (s, n) => { const t = String(s ?? '').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 export function fmtHoursAr(min) {

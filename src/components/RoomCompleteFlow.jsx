@@ -4,6 +4,7 @@ import {
   AlertCircle, ArrowLeft, ArrowRight, Check, Linkedin, ListChecks, MessageCircle, Share2, Sparkles, X, Zap,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { isMissingFunctionError } from '../lib/supabaseErrors';
 import '../room-complete.css';
 
 const STEPS = [
@@ -127,8 +128,6 @@ function Stat({ icon: Icon, label, value, tone }) {
   );
 }
 
-function migMissing(m) { return /could not find the function|does not exist|schema cache/i.test(m || ''); }
-
 export default function RoomCompleteFlow({ room, tasks = [], result, user, profile, onClose }) {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
@@ -192,7 +191,7 @@ export default function RoomCompleteFlow({ room, tasks = [], result, user, profi
     });
     setFbBusy(false);
     if (error) {
-      setFbErr(migMissing(error.message)
+      setFbErr(isMissingFunctionError(error.message)
         ? 'ميزة الملاحظات غير مفعلة بعد. نفذ ملف 080_room_feedback.sql في Supabase أولا.'
         : 'تعذر إرسال الملاحظات، حاول مرة أخرى.');
       return;

@@ -6,7 +6,8 @@ import { seedFixture, U } from './fixture.mjs';
 
 const files = (await migrationFiles()).filter(
   (f) => f !== '070_workshop_technology.sql' && f !== '072_workshop_safety_lab.sql'
-    && f !== '077_internet_task5_explore_network.sql' && !f.startsWith('067_') && !f.startsWith('069_')
+    && f !== '077_internet_task5_explore_network.sql' && f !== '079_tractor_workshop_room.sql'
+    && !f.startsWith('067_') && !f.startsWith('069_')
 );
 const db = await createAppDb({ only: files });
 

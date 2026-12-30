@@ -11,6 +11,7 @@ import { Bars, Thumb } from '../components/ui';
 import { levelName } from '../lib/plural';
 import { rankName } from '../lib/ranks';
 import { getLevels, getPublishedPaths, getRoomsCatalog, getLeaderboard } from '../lib/queries';
+import { unsaveRoom } from '../lib/savedRooms';
 
 const DAY = 86400000;
 const STATE_CHIP = {
@@ -172,11 +173,6 @@ export default function Dashboard() {
     .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')) || (b.position ?? 0) - (a.position ?? 0))
     .slice(0, 4), [rooms]);
 
-  async function unsave(id) {
-    setSaved((l) => (l || []).filter((x) => x.room_id !== id));
-    await supabase.from('saved_rooms').delete().eq('room_id', id);
-  }
-
   // ---- derived learner state (safe while profile is loading) ----
   const streak = { cur: 0, best: 0, total: 0, ...(cal?.streak || {}) };
   const days = Array.isArray(cal?.days) ? cal.days : [];
@@ -297,7 +293,7 @@ export default function Dashboard() {
           : saved.length === 0 ? <p className="muted dash-empty">لم تحفظ أي غرفة بعد. اضغط «حفظ الغرفة» داخل أي غرفة لتجدها هنا.</p>
             : <ul className="dash-list">{saved.map((x) => (
               <LearnRow key={x.room_id} room={x.rooms} state={stateOf(x.rooms)} pct={pctOf(x.rooms)}
-                action={<button type="button" className="dash-x" onClick={() => unsave(x.room_id)} aria-label={`إزالة ${x.rooms.title} من المحفوظات`} title="إزالة من المحفوظات"><Bookmark size={16} fill="currentColor" aria-hidden /></button>} />
+                action={<button type="button" className="dash-x" onClick={() => unsaveRoom(x.room_id, setSaved)} aria-label={`إزالة ${x.rooms.title} من المحفوظات`} title="إزالة من المحفوظات"><Bookmark size={16} fill="currentColor" aria-hidden /></button>} />
             ))}</ul>)}
       </section>
 

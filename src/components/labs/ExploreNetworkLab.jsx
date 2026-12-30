@@ -23,6 +23,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { clearLabItemFeedback } from '../../lib/labFeedback';
 import DeviceArt from './exploreNetworkArt';
 import './explore-network.css';
 
@@ -137,18 +138,7 @@ export default function ExploreNetworkLab({ cfg, val, set, taskId, res }) {
   ]));
   const verifiedChallenges = STAGES.filter((s) => stageVerifiedOk(s.id, stageItems[s.id])).length;
 
-  const clearItemFeedback = (stage, ids) => {
-    const list = Array.isArray(ids) ? ids : [ids];
-    setItemFb((prev) => {
-      let changed = false;
-      const nextStage = { ...prev[stage] };
-      for (const id of list) {
-        if (nextStage[id]) { delete nextStage[id]; changed = true; }
-      }
-      return changed ? { ...prev, [stage]: nextStage } : prev;
-    });
-    setStageMsg((prev) => (prev[stage] ? { ...prev, [stage]: null } : prev));
-  };
+  const clearItemFeedback = (stage, ids) => clearLabItemFeedback(stage, ids, setItemFb, setStageMsg);
 
   async function verifyStage(stageId) {
     if (locked || checking) return;
