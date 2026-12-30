@@ -184,8 +184,6 @@ const SECTIONS = {
 };
 
 const CERT_FIELDS = [
-  ['logo_url', 'الشعار (دائرة أعلى اليسار)', 'مربع بخلفية شفافة أو داكنة أفضل. يقص داخل دائرة.'],
-  ['seal_url', 'ختم «موثقة»', 'يستبدل الختم الذهبي الافتراضي. PNG شفاف مقاس مربع مناسب.'],
   ['sig1_url', 'توقيع 1 (يمين)', 'صورة التوقيع بخلفية شفافة. اتركها فارغة للتوقيع الافتراضي.'],
   ['sig2_url', 'توقيع 2 (يسار)', 'اتركها فارغة للتوقيع الافتراضي.'],
 ];
@@ -197,7 +195,7 @@ function CertDesign() {
   async function save(e) {
     e.preventDefault(); setBusy(true); setMsg('');
     const row = { id: 1, updated_at: new Date().toISOString() };
-    for (const k of ['logo_url', 'seal_url', 'sig1_url', 'sig1_label', 'sig2_url', 'sig2_label']) row[k] = String(f[k] ?? '').trim() || null;
+    for (const k of ['sig1_url', 'sig1_label', 'sig2_url', 'sig2_label']) row[k] = String(f[k] ?? '').trim() || null;
     const { error } = await supabase.from('certificate_settings').upsert(row);
     setBusy(false);
     if (error) setMsg(error.message.includes('certificate_settings') ? 'نفذ جدول certificate_settings (قسم 021_certificate_settings.sql في 000_baseline_001_034.sql) في Supabase أولا' : error.message);
