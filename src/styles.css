@@ -3038,3 +3038,10 @@ html[data-theme=light] .brand .logo,
 .ax-scroll{overflow-x:auto}.ax table{width:100%;border-collapse:collapse}.ax th,.ax td{padding:9px;text-align:start;border-bottom:1px solid var(--bd)}
 .ax-heat{display:inline-block;min-width:54px;padding:3px 8px;border-radius:4px;background:rgb(31 94 234 / var(--v))}
 @media(max-width:600px){.ax-funnel li{grid-template-columns:1fr auto}.ax-funnel i{grid-column:1/-1;order:3}}
+
+.cert-sample { display: grid; gap: 14px; }
+.cert-sample h4, .cert-sample p { margin: 0; }
+.cert-sample-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.cert-sample-fields label { display: grid; gap: 6px; }
+.cert-sample-fields input { width: 100%; min-width: 0; }
+.cert-sample > button { justify-self: start; }

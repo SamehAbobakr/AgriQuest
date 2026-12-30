@@ -19,9 +19,16 @@ const OTHER = 'other';
 
 // Same generator as the real certificate (admin design settings), with placeholders: what the learner sees here is what they will get.
 // The path's certificate_url image is only the thumbnail on the paths map and never replaces this preview.
-function CertPreview({ name, pathName, done }) {
+function CertPreview({ name, pathName, pathId, done }) {
   const settings = useCertSettings();
-  const svg = useMemo(() => certificateSvg({ preview: true, name, path: pathName, done, settings }), [name, pathName, done, settings]);
+  const [specialty, setSpecialty] = useState('');
+  useEffect(() => {
+    let active = true;
+    supabase.from('paths').select('specializations(name_ar)').eq('id', pathId).maybeSingle()
+      .then(({ data }) => { if (active) setSpecialty(data?.specializations?.name_ar || ''); });
+    return () => { active = false; };
+  }, [pathId]);
+  const svg = useMemo(() => certificateSvg({ preview: true, name, path: pathName, specialty, done, settings }), [name, pathName, specialty, done, settings]);
   return <div className="cert-art" role="img" aria-label={`معاينة شهادة إتمام ${pathName}`} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
@@ -29,7 +36,7 @@ function CertCard({ path, user, profile, total, done, cert, onIssue, busy, msg }
   const nav = useNavigate();
   const pct = total ? Math.round((done / total) * 100) : 0; const complete = user && total > 0 && done === total;
   return (<aside className="pd-cert card" aria-label="شهادة المسار">
-    <CertPreview name={user ? (profile?.full_name || profile?.username) : ''} pathName={path.name} done={complete} />
+    <CertPreview name={user ? (profile?.full_name || profile?.username) : ''} pathName={path.name} pathId={path.id} done={complete} />
     <div className="pc-body">
       {!user && <><p>سجل الدخول لتتبع تقدمك في المسار والحصول على شهادة إتمام تحمل اسمك.</p>
         <button className="btn" onClick={() => nav('/login', { state: { from: `/paths/${path.slug}` } })}>تسجيل الدخول</button></>}

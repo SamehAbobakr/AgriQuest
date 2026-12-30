@@ -13,7 +13,7 @@ import { loadQuestions, saveQuestions, validateQuestions } from './QuestionsEdit
 import { ICON_NAMES } from '../../components/BadgeGrid';
 import { ImageField } from './Crud';
 import { loadCertSettings, resetCertSettingsCache } from '../../lib/certSettings';
-import { certificateSvg } from '../../lib/certSvg';
+import CertificateSample from '../../components/CertificateSample';
 import PageLoader from '../../components/PageLoader';
 
 const slug = { key: 'slug', label: 'Slug (إنجليزي صغير وشرطات)', required: true, pattern: '[a-z0-9\\-]+', ltr: true };
@@ -203,7 +203,6 @@ function CertDesign() {
     if (error) setMsg(error.message.includes('certificate_settings') ? 'نفذ جدول certificate_settings (قسم 021_certificate_settings.sql في 000_baseline_001_034.sql) في Supabase أولا' : error.message);
     else { resetCertSettingsCache(); setMsg('تم الحفظ. ستظهر الصور على كل الشهادات.'); }
   }
-  const preview = certificateSvg({ preview: true, name: 'اسم المتعلم', path: 'اسم المسار', settings: f });
   return (<form className="card form" onSubmit={save}>
     <h3>تصميم الشهادة</h3>
     <p className="muted">هذه الإعدادات تتحكم في شكل الشهادة نفسها: المعاينة في صفحة المسار، والشهادة عند عرضها والتحقق منها والطباعة. أما صورة بطاقة «شهادة: ...» في خريطة المسارات فتضبط لكل مسار على حدة من حقل «صورة بطاقة الشهادة في خريطة المسارات» في قسم المسارات.</p>
@@ -211,7 +210,7 @@ function CertDesign() {
       {k === 'sig1_url' && <><label htmlFor="sig1_label">اسم صاحب التوقيع 1</label><input id="sig1_label" value={f.sig1_label} onChange={(e) => set('sig1_label')(e.target.value)} placeholder="مؤسس المنصة" /></>}
       {k === 'sig2_url' && <><label htmlFor="sig2_label">اسم صاحب التوقيع 2</label><input id="sig2_label" value={f.sig2_label} onChange={(e) => set('sig2_label')(e.target.value)} placeholder="الإدارة الأكاديمية" /></>}
     </div>))}
-    <div className="field"><label>المعاينة</label><div className="cert-art" dangerouslySetInnerHTML={{ __html: preview }} /></div>
+    <CertificateSample settings={f} />
     {msg && <p className="note" role="status">{msg}</p>}
     <div className="row"><button className="btn" disabled={busy}>حفظ</button></div>
   </form>);

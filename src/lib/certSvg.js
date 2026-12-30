@@ -32,7 +32,7 @@ const SIG1 = 'M0 34c12-30 22-36 28-18s10 14 20-8c4 16 18 16 30-6m-6 18c24-2 44-6
 const SIG2 = 'M0 30c8-24 14-30 20-14 6-20 14-20 20 0s14 6 22-8c6 14 18 10 28-10m-8 24c22 2 40-2 62-10';
 // kind: 'full' = the real certificate; 'preview' = card on the path page (placeholders instead of data)
 const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '').trim()) ? esc(String(u).trim()) : '');
-export function certificateSvg({ name = '', path = '', issuedAt, minutes = 0, code = '', url = '', qr, preview = false, done = true, ids = preview ? 'p' : 'f', settings = {} } = {}) {
+export function certificateSvg({ name = '', path = '', issuedAt, minutes = 0, code = '', url = '', qr, specialty = '', sample = false, preview = false, done = true, ids = preview ? 'p' : 'f', settings = {} } = {}) {
   const st = settings || {}; const logo = safeUrl(st.logo_url); const seal = safeUrl(st.seal_url); const sig1 = safeUrl(st.sig1_url); const sig2 = safeUrl(st.sig2_url);
   const who = clip(name, 56); const pth = clip(path, 64); const hasName = !!who; const id = (s) => `${ids}-${s}`;
   const date = issuedAt ? new Date(issuedAt).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
@@ -42,8 +42,8 @@ export function certificateSvg({ name = '', path = '', issuedAt, minutes = 0, co
   const nameSize = fit(who, isLat(who) ? 92 : 104, 40); const pathSize = fit(pth, 70, 34);
   let guil = ''; for (let i = 0; i < 30; i++) guil += `<ellipse rx="470" ry="150" transform="rotate(${i * 6})"/>`;
   let star = ''; for (let i = 0; i < 48; i++) { const r = i % 2 ? 60 : 74; const a = (i * Math.PI) / 24; star += `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)} `; }
-  const col = (x, label, value, ltr) => `<text x="${x}" y="792" font-size="22" fill="${MUTED}" font-family="${SANS}" ${AR_}>${label}</text>
-    <text x="${x}" y="842" font-size="${ltr ? 28 : 33}" font-weight="700" fill="${INK}" font-family="${ltr ? LAT : SANS}" ${ltr ? 'direction="ltr" text-anchor="end" letter-spacing="1.5"' : AR_}>${esc(value)}</text>`;
+  const col = (x, label, value, ltr) => `<text x="${x}" y="824" font-size="22" fill="${MUTED}" font-family="${SANS}" ${AR_}>${label}</text>
+    <text x="${x}" y="866" font-size="${ltr ? 28 : 33}" font-weight="700" fill="${INK}" font-family="${ltr ? LAT : SANS}" ${ltr ? 'direction="ltr" text-anchor="end" letter-spacing="1.5"' : AR_}>${esc(value)}</text>`;
   const bars = (x, y, w1, w2) => `<g fill="#cfd6c8"><rect x="${x - w1}" y="${y}" width="${w1}" height="16" rx="8"/><rect x="${x - w2}" y="${y + 30}" width="${w2}" height="16" rx="8"/></g>`;
 
   const light = [];
@@ -53,22 +53,30 @@ export function certificateSvg({ name = '', path = '', issuedAt, minutes = 0, co
   if (!preview) light.push(`<text x="1500" y="318" font-size="34" fill="${MUTED}" font-family="${SANS}" ${AR_}>تشهد منصة <tspan font-family="${LAT}" font-weight="700" fill="${GREEN}">QestoLabX</tspan> بأن</text>`);
   // learner
   light.push(`<text x="1500" y="${preview ? 400 : 452}" font-size="${preview ? Math.min(nameSize, 96) : nameSize}" font-weight="700" fill="${hasName ? INK : '#2b3340'}" font-family="${hasName ? nameFont : AR}" ${AR_}>${hasName ? esc(who) : 'اسمك هنا'}</text>`);
-  light.push(`<line x1="${preview ? 640 : 700}" y1="${preview ? 436 : 520}" x2="1500" y2="${preview ? 436 : 520}" stroke="#b6bfae" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>`);
-  if (!preview) light.push(`<text x="1500" y="590" font-size="32" fill="${MUTED}" font-family="${SANS}" ${AR_}>قد أتم بنجاح جميع غرف المسار التعليمي</text>`);
+  light.push(`<line x1="${preview ? 640 : 700}" y1="${preview ? 436 : 520}" x2="1500" y2="${preview ? 436 : 520}" stroke="#91c92d" stroke-width="3" stroke-linecap="round"/>`);
   // path
-  if (preview) light.push(hasName && pth ? `<text x="1500" y="500" font-size="${Math.min(pathSize, 48)}" font-weight="700" fill="${GREEN}" font-family="${AR}" ${AR_}>${esc(pth)}</text>` : bars(1500, 470, 640, 380));
-  else light.push(`<text x="1500" y="690" font-size="${pathSize}" font-weight="700" fill="${GREEN}" font-family="${pathFont}" ${AR_}>${esc(pth)}</text><rect x="1380" y="718" width="120" height="6" rx="3" fill="#a3ea2a"/>`);
-  // facts
   if (!preview) {
+    light.push(`<rect x="1170" y="570" width="330" height="58" rx="18" fill="#d6edb6"/><text x="1470" y="610" font-size="29" font-weight="700" fill="${GREEN}" font-family="${SANS}" ${AR_}>اسم المسار</text>`);
+    light.push(`<text x="1500" y="687" font-size="${pathSize}" font-weight="700" fill="${GREEN}" font-family="${pathFont}" ${AR_}>${esc(pth)}</text>`);
+    if (specialty) {
+      light.push(`<rect x="1170" y="704" width="330" height="48" rx="16" fill="#d6edb6"/><text x="1470" y="738" font-size="26" font-weight="700" fill="${GREEN}" font-family="${SANS}" ${AR_}>اسم التخصص</text>`);
+      light.push(`<text x="1500" y="803" font-size="${fit(specialty, 48, 28)}" font-weight="700" fill="${GREEN}" font-family="${AR}" ${AR_}>${esc(clip(specialty, 64))}</text>`);
+    }
+  } else {
+    light.push(hasName && pth ? `<text x="1500" y="500" font-size="${Math.min(pathSize, 48)}" font-weight="700" fill="${GREEN}" font-family="${AR}" ${AR_}>${esc(pth)}</text>` : bars(1500, 470, 640, 380));
+    if (specialty) light.push(`<text x="1500" y="565" font-size="32" fill="${GREEN}" font-family="${AR}" ${AR_}>${esc(clip(specialty, 64))}</text>`);
+  }
+  // facts
+  if (!preview && !sample) {
     light.push(col(1500, 'تاريخ الإتمام', date), col(1215, 'مدة التعلم المقدرة', fmtHoursAr(minutes)), col(960, 'رقم الشهادة', code, true));
-    light.push(`<path d="M1240 770v90M985 770v90" stroke="#c7cfbe" stroke-width="2"/>`);
-    light.push(`<text x="1500" y="880" font-size="18" fill="#7b8491" font-family="${SANS}" ${AR_}>* مدة التعلم تقدير وضعه المشرفون وليس وقتا مقاسا.</text>`);
+    light.push(`<path d="M1240 815v60M985 815v60" stroke="#c7cfbe" stroke-width="2"/>`);
+    light.push(`<text x="1500" y="905" font-size="17" fill="#7b8491" font-family="${SANS}" ${AR_}>* مدة التعلم تقدير وضعه المشرفون وليس وقتا مقاسا.</text>`);
   }
   // signatures
   const sy = preview ? 884 : 972; const sg = (cx, d, label, img) => `${img ? `<image href="${img}" xlink:href="${img}" x="${cx - 110}" y="${sy - 96}" width="220" height="90" preserveAspectRatio="xMidYMid meet" opacity="${done ? 1 : 0.55}"/>` : `<g transform="translate(${cx - 78} ${sy - 62})" fill="none" stroke="#374151" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="${done ? 1 : 0.55}"><path d="${d}"/></g>`}
     <line x1="${cx - 150}" y1="${sy}" x2="${cx + 150}" y2="${sy}" stroke="#9aa391" stroke-width="2"/><text x="${cx}" y="${sy + 36}" font-size="23" fill="${MUTED}" font-family="${SANS}" text-anchor="middle">${label}</text>`;
   light.push(sg(1350, SIG1, esc(clip(st.sig1_label, 40) || 'مؤسس المنصة'), sig1), sg(1010, SIG2, esc(clip(st.sig2_label, 40) || 'الإدارة الأكاديمية'), sig2));
-  if (!preview) {
+  if (!preview && !sample) {
     light.push(`<text x="1500" y="1046" font-size="19" fill="${MUTED}" font-family="${SANS}" ${AR_}>للتحقق من صحة الشهادة امسح الرمز أو افتح الرابط:</text>`);
     light.push(`<text x="1500" y="1076" font-size="20" font-weight="700" fill="${GREEN}" font-family="${LAT}" direction="ltr" text-anchor="end">${esc(url)}</text>`);
   }
@@ -95,7 +103,7 @@ export function certificateSvg({ name = '', path = '', issuedAt, minutes = 0, co
 ${seal ? `<image href="${seal}" xlink:href="${seal}" x="130" y="520" width="240" height="240" preserveAspectRatio="xMidYMid meet" opacity="${preview && !done ? 0.5 : 1}"/>` : `<g transform="translate(250 640)" opacity="${preview && !done ? 0.5 : 1}"><polygon points="${star}" fill="url(#${id('gold')})" transform="scale(1.35)"/><circle r="86" fill="#0a1f13"/><circle r="78" fill="none" stroke="url(#${id('gold')})" stroke-width="3"/>
  <use xlink:href="#${id('leaf')}" transform="translate(0 -12) scale(1)"/><text y="48" font-size="34" font-weight="700" fill="#f0d27a" font-family="${AR}" direction="rtl">موثقة</text></g>`}
 ${qrBox}
-${preview ? '' : `<text x="250" y="1074" font-size="20" fill="#d6e2cd" font-family="${SANS}">امسح للتحقق</text>`}
+${sample ? `<text x="250" y="1074" font-size="20" fill="#d6e2cd" font-family="${SANS}">نموذج تجريبي</text>` : preview ? '' : `<text x="250" y="1074" font-size="20" fill="#d6e2cd" font-family="${SANS}">امسح للتحقق</text>`}
 ${light.join('\n')}
 </svg>`;
 }
