@@ -1,8 +1,6 @@
 -- 079: غرفة مستقلة جديدة «أول يوم في ورشة صيانة الجرارات» (AgriQuest)
 -- ونوع مختبر جديد tractor_workshop بوضعين:
---   * engine_intro: استكشاف مكوّنات محرك الديزل (8 مكوّنات) ثم مطابقة الأسماء بالصور.
 --   * breakdown_report: بلاغ عطل جرار لا يعمل عبر 5 مشاهد (استلام، فحص، تشخيص، إصلاح، تسليم).
--- لا يعدّل الغرف أو المهام الموجودة ولا يحذف محتوى، وآمن للإعادة (idempotent).
 
 -- 1) السماح بنوع المختبر الجديد tractor_workshop
 alter table tasks drop constraint if exists tasks_lab_type_check;
