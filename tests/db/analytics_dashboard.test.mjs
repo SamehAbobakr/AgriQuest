@@ -90,8 +90,8 @@ try {
   // Paginated user directory: stable total, bounded page, sorting works.
   const page1 = await asUser(db, U(2), async () => {
     const { rows } = await db.query(
-      'select admin_analytics_users_page($1, $2, null, null, null, null, $3, $4, $5, 2, 0) as r',
-      [start, end, '', 'activity', 'desc']
+      'select admin_analytics_users_page($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) as r',
+      [start, end, null, null, null, null, '', 'activity', 'desc', 2, 0]
     );
     return rows[0].r;
   });
@@ -101,13 +101,35 @@ try {
 
   const page2 = await asUser(db, U(2), async () => {
     const { rows } = await db.query(
-      'select admin_analytics_users_page($1, $2, null, null, null, null, $3, $4, $5, 2, 2) as r',
-      [start, end, '', 'activity', 'desc']
+      'select admin_analytics_users_page($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) as r',
+      [start, end, null, null, null, null, '', 'activity', 'desc', 2, 2]
     );
     return rows[0].r;
   });
   assert.equal(page2.meta.offset, 2);
+  assert.equal(page2.meta.total, page1.meta.total);
   assert.ok(page2.users.length <= 2);
+
+  const searched = await asUser(db, U(2), async () => {
+    const { rows } = await db.query(
+      'select admin_analytics_users_page($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) as r',
+      [start, end, null, null, null, null, 'charlie', 'xp', 'desc', 2, 0]
+    );
+    return rows[0].r;
+  });
+  assert.equal(searched.meta.total, 1);
+  assert.equal(searched.users.length, 1);
+  assert.equal(searched.users[0].username, 'charlie');
+
+  const sorted = await asUser(db, U(2), async () => {
+    const { rows } = await db.query(
+      'select admin_analytics_users_page($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) as r',
+      [start, end, null, null, null, null, '', 'xp', 'desc', 2, 0]
+    );
+    return rows[0].r;
+  });
+  assert.equal(sorted.users[0].xp, 1800);
+  assert.equal(sorted.users[1].xp, 1500);
 
   console.log('ok 083: admin analytics aggregates, RLS, filters, pagination, and PII exclusion verified');
 } finally {

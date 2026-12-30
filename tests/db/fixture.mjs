@@ -154,6 +154,23 @@ export async function seedFixture(db) {
     await db.query(`insert into task_completions(user_id, task_id, completed_at) values ($1,$2, now() - interval '2 days')`, [U(u), T(t)]);
   }
 
+  // --- attempts ---
+  const attempts = [
+    [1, 1, true, '2 hours'], [1, 2, false, '2 hours'], [1, 3, true, '2 hours'],
+    [2, 1, false, '5 hours'], [2, 3, true, '5 hours'], [2, 4, true, '5 hours'],
+    [3, 1, true, '2 hours'], [3, 2, true, '2 hours'], [3, 3, false, '2 hours'],
+    [3, 4, true, '2 hours'], [3, 5, true, '2 hours'],
+    [4, 1, true, '4 days'], [4, 2, false, '4 days'], [4, 3, true, '4 days'], [4, 4, true, '4 days'],
+    [5, 1, true, '1 hour'], [5, 2, false, '1 hour'],
+  ];
+  for (const [u, t, correct, ago] of attempts) {
+    await db.query(
+      `insert into attempts(user_id, task_id, correct, created_at)
+       values ($1,$2,$3, now() - $4::interval)`,
+      [U(u), T(t), correct, ago],
+    );
+  }
+
   // --- score ledger ---
   // helper to insert a ledger row with custom created_at
   const ledger = async (u, points, ago, reason, task = null, room = null) => {

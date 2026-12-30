@@ -91,6 +91,7 @@ begin
   drop table if exists pg_temp.tmp_analytics_rooms;
   drop table if exists pg_temp.tmp_analytics_tasks;
   drop table if exists pg_temp.tmp_analytics_paths;
+  drop table if exists pg_temp.tmp_analytics_path_rooms;
   drop table if exists pg_temp.tmp_analytics_modules;
   drop table if exists pg_temp.tmp_analytics_activity;
 
@@ -1390,7 +1391,7 @@ begin
             where a.at >= v_start_ts and a.at < v_end_excl_ts
             group by a.user_id
           ) d
-          group by 1, 2
+          group by 1, 3
         ) fb
       ), '[]'::jsonb),
       'avgActiveDays', round((
@@ -1420,7 +1421,6 @@ begin
         group by a.user_id
       ) act
       join profiles pr on pr.id = act.user_id
-      order by act.n desc, pr.xp desc
       limit 20
     ), '[]'::jsonb),
     'badges', jsonb_build_object(
@@ -1449,7 +1449,6 @@ begin
     'xpLeaderboard', coalesce((
       select jsonb_agg(jsonb_build_object('username', pr.username, 'level', pr.level, 'xp', pr.xp) order by pr.xp desc, pr.username)
       from profiles pr
-      order by pr.xp desc, pr.username
       limit 50
     ), '[]'::jsonb),
     'pointsLeaderboard', coalesce((
@@ -1462,7 +1461,6 @@ begin
         group by sl.user_id
       ) p
       join profiles pr on pr.id = p.user_id
-      order by p.points desc, pr.username
       limit 50
     ), '[]'::jsonb)
   ) into v_engagement;
@@ -1601,14 +1599,13 @@ begin
       left join lateral (select count(*) as n from task_completions tc where tc.user_id = pr.id) cc on true
       left join lateral (select count(*) as n from attempts a where a.user_id = pr.id) ac on true
       where coalesce(act.n, 0) = 0 or pr.created_at < v_start_ts
-      order by coalesce(act.n, 0) asc, pr.xp asc
       limit 100
     ), '[]'::jsonb),
     'pathsBest', coalesce((
       select jsonb_agg(jsonb_build_object('id', p.id, 'name', p.name_ar, 'slug', p.slug,
-        'entered', entered.n, 'completed', completed.n,
-        'completion', case when entered.n > 0 then round(completed.n::numeric / entered.n, 4) else 0 end)
-      order by completion desc, entered desc)
+        'entered', p.entered, 'completed', p.completed,
+        'completion', case when p.entered > 0 then round(p.completed::numeric / p.entered, 4) else 0 end)
+      order by p.completion desc, p.entered desc)
       from (
         select p.id, p.name_ar, p.slug,
           count(rj.room_id) filter (where rj.joined_at >= v_start_ts and rj.joined_at < v_end_excl_ts) as entered,
@@ -1626,10 +1623,10 @@ begin
     ), '[]'::jsonb),
     'roomsWorst', coalesce((
       select jsonb_agg(jsonb_build_object('id', r.id, 'title', r.title, 'slug', r.slug,
-        'entered', entered.n, 'completed', completed.n,
-        'completion', case when entered.n > 0 then round(completed.n::numeric / entered.n, 4) else 0 end,
-        'drop', case when entered.n > 0 then round(1 - completed.n::numeric / entered.n, 4) else 0 end)
-      order by completion asc, entered desc)
+        'entered', r.entered, 'completed', r.completed,
+        'completion', case when r.entered > 0 then round(r.completed::numeric / r.entered, 4) else 0 end,
+        'drop', case when r.entered > 0 then round(1 - r.completed::numeric / r.entered, 4) else 0 end)
+      order by r.completion asc, r.entered desc)
       from (
         select r.id, r.title, r.slug,
           count(rj.room_id) filter (where rj.joined_at >= v_start_ts and rj.joined_at < v_end_excl_ts) as entered,
@@ -1646,26 +1643,25 @@ begin
       limit 50
     ), '[]'::jsonb),
     'tasksHardest', coalesce((
-      select jsonb_agg(jsonb_build_object('id', t.id, 'title', t.title, 'roomTitle', rt.title,
+      select jsonb_agg(jsonb_build_object('id', x.id, 'title', x.title, 'roomTitle', x.room_title,
         'difficulty', x.difficulty, 'attempts', x.attempts, 'correct', x.correct,
         'success', case when x.attempts > 0 then round(x.correct::numeric / x.attempts, 4) else 0 end)
       order by (x.correct::numeric / nullif(x.attempts, 0)) asc, x.attempts desc)
       from (
-        select t.id, t.title, t.difficulty, count(a.id)::int as attempts,
+        select t.id, t.title, rt.title as room_title, t.difficulty, count(a.id)::int as attempts,
           count(a.id) filter (where a.correct)::int as correct
         from tmp_analytics_tasks t
         join attempts a on a.task_id = t.id
           and a.created_at >= v_start_ts and a.created_at < v_end_excl_ts
+        join rooms rt on rt.id = t.room_id
         where not exists (select 1 from task_questions q where q.task_id = t.id)
-        group by t.id, t.title, t.difficulty
+        group by t.id, t.title, rt.title, t.difficulty
       ) x
-      join tasks t on t.id = x.id
-      left join rooms rt on rt.id = t.room_id
       where x.attempts >= 3
       limit 50
     ), '[]'::jsonb),
     'labsMost', coalesce((
-      select jsonb_agg(jsonb_build_object('type', t.lab_type, 'tasks', x.tasks, 'attempts', x.attempts, 'correct', x.correct)
+      select jsonb_agg(jsonb_build_object('type', x.lab_type, 'tasks', x.tasks, 'attempts', x.attempts, 'correct', x.correct)
       order by x.attempts desc)
       from (
         select coalesce(t.lab_type, 'none') as lab_type, count(distinct t.id)::int as tasks,
@@ -1733,17 +1729,17 @@ grant execute on function admin_analytics_report(date, date, uuid, uuid, uuid, t
 -- Returns only non-sensitive aggregates; no email, password or tokens.
 -- ---------------------------------------------------------------------------
 create or replace function admin_analytics_users_page(
-  p_start date default null,
-  p_end date default null,
-  p_path uuid default null,
-  p_module uuid default null,
-  p_room uuid default null,
-  p_task_kind text default null,
-  p_query text default null,
-  p_sort text default 'activity',
-  p_dir text default 'desc',
-  p_limit int default 50,
-  p_offset int default 0
+  p_start date,
+  p_end date,
+  p_path uuid,
+  p_module uuid,
+  p_room uuid,
+  p_task_kind text,
+  p_query text,
+  p_sort text,
+  p_dir text,
+  p_limit int,
+  p_offset int
 )
 returns jsonb
 language plpgsql
@@ -1769,7 +1765,6 @@ declare
   v_offset int := greatest(0, coalesce(p_offset, 0));
   v_total int;
   v_users_json jsonb;
-  v_order text;
   v_sql text;
 begin
   if not has_admin_permission('analytics.view') then
@@ -1806,44 +1801,56 @@ begin
 
   select count(*) into v_total
   from profiles pr
-  where (v_query = '' or pr.username ilike '%' || v_query || '%' or coalesce(pr.full_name, '') ilike '%' || v_query || '%')
-    and (v_sort not in ('activity', 'joins', 'completions', 'attempts', 'xp')
-      or exists (select 1 from tmp_user_activity a
-        where a.user_id = pr.id and a.at >= v_start_ts and a.at < v_end_excl_ts)
-      or pr.created_at < v_start_ts);
+  where (v_query = '' or pr.username ilike '%' || v_query || '%' or coalesce(pr.full_name, '') ilike '%' || v_query || '%');
 
-  v_order := case v_sort
-    when 'joins' then 'coalesce(jc.n, 0)'
-    when 'completions' then 'coalesce(cc.n, 0)'
-    when 'attempts' then 'coalesce(ac.n, 0)'
-    when 'xp' then 'pr.xp'
-    else 'coalesce(act.n, 0)'
-  end;
+  v_sql := $sql$
+with filtered as (
+  select pr.id,
+         pr.username,
+         pr.level,
+         pr.xp,
+         coalesce(act.n, 0) as activity,
+         coalesce(jc.n, 0) as joins,
+         coalesce(cc.n, 0) as completions,
+         coalesce(ac.n, 0) as attempts,
+         case $sort
+           when 'joins' then coalesce(jc.n, 0)
+           when 'completions' then coalesce(cc.n, 0)
+           when 'attempts' then coalesce(ac.n, 0)
+           when 'xp' then coalesce(pr.xp, 0)
+           else coalesce(act.n, 0)
+         end as sort_value
+  from profiles pr
+  left join lateral (
+    select count(*)::int as n from tmp_user_activity a
+    where a.user_id = pr.id and a.at >= $1 and a.at < $2
+  ) act on true
+  left join lateral (select count(*) as n from room_joins rj where rj.user_id = pr.id) jc on true
+  left join lateral (select count(*) as n from task_completions tc where tc.user_id = pr.id) cc on true
+  left join lateral (select count(*) as n from attempts a where a.user_id = pr.id) ac on true
+  where ($3 = '' or pr.username ilike '%' || $3 || '%' or coalesce(pr.full_name, '') ilike '%' || $3 || '%')
+),
+paged as (
+  select * from filtered
+  order by sort_value $dir, username asc
+  limit $4 offset $5
+)
+select coalesce(jsonb_agg(jsonb_build_object(
+  'username', username,
+  'level', level,
+  'xp', xp,
+  'activity', activity,
+  'joins', joins,
+  'completions', completions,
+  'attempts', attempts
+) order by sort_value $dir, username asc), '[]'::jsonb)
+from paged
+$sql$;
 
-  v_sql := 'select coalesce(jsonb_agg(jsonb_build_object(
-      ''username'', pr.username,
-      ''level'', pr.level,
-      ''xp'', pr.xp,
-      ''activity'', coalesce(act.n, 0),
-      ''joins'', coalesce(jc.n, 0),
-      ''completions'', coalesce(cc.n, 0),
-      ''attempts'', coalesce(ac.n, 0)
-    ) order by ' || v_order || ' ' || v_dir || ', pr.username asc), ''[]''::jsonb)
-    from profiles pr
-    left join lateral (
-      select count(*)::int as n from tmp_user_activity a
-      where a.user_id = pr.id and a.at >= $1 and a.at < $2
-    ) act on true
-    left join lateral (select count(*) as n from room_joins rj where rj.user_id = pr.id) jc on true
-    left join lateral (select count(*) as n from task_completions tc where tc.user_id = pr.id) cc on true
-    left join lateral (select count(*) as n from attempts a where a.user_id = pr.id) ac on true
-    where ($3 = '' or pr.username ilike ''%'' || $3 || ''%'' or coalesce(pr.full_name, '''') ilike ''%'' || $3 || ''%'')
-      and (not ($4 in (''activity'', ''joins'', ''completions'', ''attempts'', ''xp''))
-        or coalesce(act.n, 0) > 0
-        or pr.created_at < ($1::date))
-    limit $5 offset $6';
+  v_sql := replace(v_sql, '$sort', quote_literal(v_sort));
+  v_sql := replace(v_sql, '$dir', v_dir);
 
-  execute v_sql using v_start_ts, v_end_excl_ts, v_query, v_sort, v_limit, v_offset into v_users_json;
+  execute v_sql using v_start_ts, v_end_excl_ts, v_query, v_limit, v_offset into v_users_json;
 
   return jsonb_build_object(
     'ok', true,
