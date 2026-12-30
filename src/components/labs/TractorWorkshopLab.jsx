@@ -31,7 +31,7 @@ const VERIFY_WARN = 'التحقق من المرحلة يعمل عند فتح ا�
 
 const errText = (msg) => (String(msg || '').includes('too many')
   ? 'محاولات كثيرة، انتظر دقيقة ثم أعد المحاولة.'
-  : 'تعذر التحقق من المرحلة حاليًا، حاول مرة أخرى.');
+  : 'تعذر التحقق من المرحلة حاليا، حاول مرة أخرى.');
 
 async function callStage(taskId, payload) {
   if (!taskId || taskId === 't1') return { warn: true };
@@ -62,7 +62,7 @@ function CreditsLink() {
   );
 }
 
-/* ------------------------------- المهمة 1: تعرّف على محرك الجرار ------------------------------- */
+/* ------------------------------- المهمة 1: تعرف على محرك الجرار ------------------------------- */
 
 function EngineIntro({ cfg, val, set, taskId, res }) {
   const comps = useMemo(() => cfg?.components || [], [cfg]);
@@ -132,11 +132,11 @@ function EngineIntro({ cfg, val, set, taskId, res }) {
       <div className="tw-hero">
         <div className="tw-hero-copy">
           <span className="tw-eyebrow"><HardHat size={14} aria-hidden /> أول يوم في الورشة · مهمة تمهيدية</span>
-          <h3>تعرّف على محرك الجرار</h3>
+          <h3>تعرف على محرك الجرار</h3>
           <p>{cfg?.supervisor?.greeting}</p>
         </div>
         <div className="tw-progress-card" aria-label="تقدم الاستكشاف">
-          <div className="tw-progress-top"><span>المكوّنات المستكشفة</span><bdi>{explored.length}/{comps.length}</bdi></div>
+          <div className="tw-progress-top"><span>المكونات المستكشفة</span><bdi>{explored.length}/{comps.length}</bdi></div>
           <div className="tw-bar" role="progressbar" aria-valuemin={0} aria-valuemax={comps.length} aria-valuenow={explored.length}>
             <i style={{ width: `${pct}%` }} />
           </div>
@@ -144,9 +144,9 @@ function EngineIntro({ cfg, val, set, taskId, res }) {
         </div>
       </div>
 
-      <section className="tw-section" aria-label="استكشاف مكوّنات المحرك">
-        <h4 className="tw-sec-title"><Search size={15} aria-hidden /> 1) استكشف المكوّنات: اضغط على النقاط المضيئة</h4>
-        <p className="tw-hint">كل نقطة تفتح بطاقة فيها صورة مقربة واسم المكوّن بالعربية والإنجليزية وشرح مبسّط.</p>
+      <section className="tw-section" aria-label="استكشاف مكونات المحرك">
+        <h4 className="tw-sec-title"><Search size={15} aria-hidden /> 1) استكشف المكونات: اضغط على النقاط المضيئة</h4>
+        <p className="tw-hint">كل نقطة تفتح بطاقة فيها صورة مقربة واسم المكون بالعربية والإنجليزية وشرح مبسط.</p>
         <div className="tw-explorers">
           {explorer.map((img) => (
             <figure key={img.id} className="tw-explorer">
@@ -175,20 +175,20 @@ function EngineIntro({ cfg, val, set, taskId, res }) {
           ))}
         </div>
 
-        <div className="tw-comp-card" role="region" aria-live="polite" aria-label="بطاقة المكوّن">
+        <div className="tw-comp-card" role="region" aria-live="polite" aria-label="بطاقة المكون">
           {activeComp ? (
             <>
               <div className="tw-comp-media">
                 <ResponsiveImage src={activeComp.image_url} alt={activeComp.image_alt || activeComp.name_ar} sizes="(max-width: 700px) 100vw, 320px" />
               </div>
               <div className="tw-comp-body">
-                <span className="tw-comp-tag"><CheckCircle2 size={14} aria-hidden /> مكوّن مستكشف</span>
+                <span className="tw-comp-tag"><CheckCircle2 size={14} aria-hidden /> مكون مستكشف</span>
                 <h5>{activeComp.name_ar} <bdi className="tw-en">{activeComp.name_en}</bdi></h5>
                 <p>{activeComp.explanation}</p>
               </div>
             </>
           ) : (
-            <p className="tw-comp-empty"><Info size={16} aria-hidden /> اختر أي نقطة مضيئة في الصور أعلاه لتظهر بطاقة المكوّن هنا.</p>
+            <p className="tw-comp-empty"><Info size={16} aria-hidden /> اختر أي نقطة مضيئة في الصور أعلاه لتظهر بطاقة المكون هنا.</p>
           )}
         </div>
       </section>
@@ -197,11 +197,11 @@ function EngineIntro({ cfg, val, set, taskId, res }) {
         <h4 className="tw-sec-title"><ClipboardCheck size={15} aria-hidden /> 2) طابق كل اسم مع الصورة الصحيحة</h4>
         {!allExplored ? (
           <p className="tw-lock-note" role="status">
-            <CircleHelp size={16} aria-hidden /> استكشف جميع المكوّنات أولًا (<bdi>{explored.length}/{comps.length}</bdi>) لتفتح مرحلة المطابقة.
+            <CircleHelp size={16} aria-hidden /> استكشف جميع المكونات أولا (<bdi>{explored.length}/{comps.length}</bdi>) لتفتح مرحلة المطابقة.
           </p>
         ) : (
           <>
-            <p className="tw-hint">اختر من القائمة اسم المكوّن الظاهر في كل صورة، ثم اضغط «تحقق من المطابقة».</p>
+            <p className="tw-hint">اختر من القائمة اسم المكون الظاهر في كل صورة، ثم اضغط «تحقق من المطابقة».</p>
             <div className="tw-match-grid">
               {matchItems.map((it, i) => {
                 const f = fb?.[it.id];
@@ -209,14 +209,14 @@ function EngineIntro({ cfg, val, set, taskId, res }) {
                 return (
                   <div key={it.id} className={`tw-match-card${f ? (f.ok ? ' is-ok' : ' is-bad') : ''}`}>
                     <div className="tw-match-media">
-                      <ResponsiveImage src={it.image_url} alt={it.alt || `صورة المكوّن ${i + 1}`} sizes="(max-width: 640px) 46vw, 220px" />
+                      <ResponsiveImage src={it.image_url} alt={it.alt || `صورة المكون ${i + 1}`} sizes="(max-width: 640px) 46vw, 220px" />
                     </div>
                     <label className="tw-match-pick">
                       <span>الصورة {i + 1}</span>
                       <select
                         value={value}
                         disabled={locked}
-                        aria-label={`اسم المكوّن في الصورة ${i + 1}`}
+                        aria-label={`اسم المكون في الصورة ${i + 1}`}
                         onChange={(e) => pick(it.id, e.target.value)}
                       >
                         <option value="">اختر الاسم…</option>
@@ -228,7 +228,7 @@ function EngineIntro({ cfg, val, set, taskId, res }) {
                         {f.ok
                           ? <><Check size={13} aria-hidden /> مطابقة صحيحة</>
                           : f.reason === 'missing'
-                            ? 'اختر اسمًا لهذه الصورة'
+                            ? 'اختر اسما لهذه الصورة'
                             : <><X size={13} aria-hidden /> الاسم غير مطابق</>}
                       </small>
                     )}
@@ -239,7 +239,7 @@ function EngineIntro({ cfg, val, set, taskId, res }) {
             <div className="tw-check-row">
               <button type="button" className="tw-btn" disabled={!matchFilled || busy || locked} onClick={verifyMatching}>
                 {busy ? <Loader2 size={15} className="spin" aria-hidden /> : <ShieldCheck size={15} aria-hidden />}
-                {busy ? 'جارٍ التحقق…' : 'تحقق من المطابقة'}
+                {busy ? 'جار التحقق…' : 'تحقق من المطابقة'}
               </button>
               {!matchFilled && !locked && <small>أكمل اختيار اسم لكل صورة لتفعيل التحقق.</small>}
             </div>
@@ -319,8 +319,8 @@ function BreakdownReport({ cfg, val, set, taskId, res }) {
         ? 'تحقق من التشخيص الصحيح لتفعيل الانتقال إلى الإصلاح.'
         : step === 4
           ? !installed
-            ? 'أزل الفلتر القديم وركّب البديل الصحيح لتفعيل الانتقال.'
-            : 'أقرّ بملاحظة السلامة لتفعيل الانتقال إلى التسليم.'
+            ? 'أزل الفلتر القديم وركب البديل الصحيح لتفعيل الانتقال.'
+            : 'أقر بملاحظة السلامة لتفعيل الانتقال إلى التسليم.'
           : ''
     : '';
 
@@ -374,7 +374,7 @@ function BreakdownReport({ cfg, val, set, taskId, res }) {
   async function attemptInstall(item) {
     if (locked || repairBusy || installed || !item) return;
     if (!removed) {
-      setRepairMsg({ ok: false, text: 'أزل فلتر الوقود القديم أولًا ثم اختر البديل وركّبه في موضعه.' });
+      setRepairMsg({ ok: false, text: 'أزل فلتر الوقود القديم أولا ثم اختر البديل وركبه في موضعه.' });
       return;
     }
     setRepairBusy(true);
@@ -410,7 +410,7 @@ function BreakdownReport({ cfg, val, set, taskId, res }) {
   const submittedDone = !!val?._done || (!!res?.ok && !res?.flag);
   const flagRevealed = !!res?.ok && !!res?.flag && !val?._done;
   const evalText = submittedDone
-    ? (pts > 0 ? `ناجح — تم إنجاز المهمة وتسجيل ${pts} نقطة في سجل التدريب.` : 'ناجح — المهمة مُنجزة ومسجلة في سجل التدريب.')
+    ? (pts > 0 ? `ناجح — تم إنجاز المهمة وتسجيل ${pts} نقطة في سجل التدريب.` : 'ناجح — المهمة منجزة ومسجلة في سجل التدريب.')
     : flagRevealed
       ? `ناجح — ظهر العلم. انسخه وأدخله في إجابة المهمة بالأسفل لتسجيل النتيجة${pts > 0 ? ` (${pts} نقطة)` : ''}.`
       : `بانتظار التسليم — اضغط زر «تسليم تقرير العمل» بالأسفل للتحقق النهائي وتسجيل النتيجة (${cfg?.reward_points ?? 0} نقطة).`;
@@ -456,7 +456,7 @@ function BreakdownReport({ cfg, val, set, taskId, res }) {
               <div><dt>مستوى المهمة</dt><dd>{report.level}</dd></div>
               <div><dt>الحالة</dt><dd>{report.status}</dd></div>
             </dl>
-            <p className="tw-order-note"><Info size={15} aria-hidden /> مهمتك: افحص الجرار بصريًا، اجمع الأدلة، حدّد سبب العطل، نفّذ الإصلاح، ثم سلّم تقريرك.</p>
+            <p className="tw-order-note"><Info size={15} aria-hidden /> مهمتك: افحص الجرار بصريا، اجمع الأدلة، حدد سبب العطل، نفذ الإصلاح، ثم سلم تقريرك.</p>
           </div>
         </section>
       )}
@@ -464,7 +464,7 @@ function BreakdownReport({ cfg, val, set, taskId, res }) {
       {step === 2 && (
         <section className="tw-panel" aria-label="فحص الجرار">
           <div className="tw-panel-head">
-            <h4><Search size={16} aria-hidden /> فحص الجرار بصريًا</h4>
+            <h4><Search size={16} aria-hidden /> فحص الجرار بصريا</h4>
             <span className="tw-count"><bdi>{inspectedCount}/{spots.length}</bdi> نقاط مفحوصة</span>
           </div>
           <p className="tw-hint">اضغط على نقاط الفحص الثلاث في صورة الجرار لتفحص كل جزء. لا يمكن الانتقال قبل فحص جميع النقاط.</p>
@@ -554,7 +554,7 @@ function BreakdownReport({ cfg, val, set, taskId, res }) {
                 </label>
               ))}
               {diagFb?.cause && !diagFb.cause.ok && (
-                <small className="tw-item-msg bad"><X size={13} aria-hidden /> {diagFb.cause.reason === 'missing' ? 'اختر عنصرًا' : 'هذا العنصر ليس المسبب للمشكلة'}</small>
+                <small className="tw-item-msg bad"><X size={13} aria-hidden /> {diagFb.cause.reason === 'missing' ? 'اختر عنصرا' : 'هذا العنصر ليس المسبب للمشكلة'}</small>
               )}
             </fieldset>
             <fieldset className={`tw-opts${diagFb?.reason && !diagFb.reason.ok ? ' has-err' : ''}${diagFb?.reason?.ok ? ' is-ok' : ''}`}>
@@ -566,7 +566,7 @@ function BreakdownReport({ cfg, val, set, taskId, res }) {
                 </label>
               ))}
               {diagFb?.reason && !diagFb.reason.ok && (
-                <small className="tw-item-msg bad"><X size={13} aria-hidden /> {diagFb.reason.reason === 'missing' ? 'اختر سببًا' : 'هذا السبب غير صحيح'}</small>
+                <small className="tw-item-msg bad"><X size={13} aria-hidden /> {diagFb.reason.reason === 'missing' ? 'اختر سببا' : 'هذا السبب غير صحيح'}</small>
               )}
             </fieldset>
           </div>
@@ -578,7 +578,7 @@ function BreakdownReport({ cfg, val, set, taskId, res }) {
               onClick={verifyDiagnosis}
             >
               {diagBusy ? <Loader2 size={15} className="spin" aria-hidden /> : diagOk ? <CheckCircle2 size={15} aria-hidden /> : <ShieldCheck size={15} aria-hidden />}
-              {diagBusy ? 'جارٍ التحقق…' : diagOk ? 'تم التحقق من التشخيص ✓' : 'تحقق من التشخيص'}
+              {diagBusy ? 'جار التحقق…' : diagOk ? 'تم التحقق من التشخيص ✓' : 'تحقق من التشخيص'}
             </button>
           </div>
           <Fb msg={diagMsg} />
@@ -606,7 +606,7 @@ function BreakdownReport({ cfg, val, set, taskId, res }) {
                       <ResponsiveImage src={newItem.image_url} alt={newItem.image_alt || newItem.name_ar} sizes="(max-width: 640px) 60vw, 220px" />
                     </span>
                     <strong>{newItem.name_ar}</strong>
-                    <span className="tw-pill ok"><CheckCircle2 size={13} aria-hidden /> مركّب في الموضع</span>
+                    <span className="tw-pill ok"><CheckCircle2 size={13} aria-hidden /> مركب في الموضع</span>
                   </div>
                 ) : !removed ? (
                   <div className="tw-old">
@@ -621,7 +621,7 @@ function BreakdownReport({ cfg, val, set, taskId, res }) {
                 ) : (
                   <div className="tw-empty">
                     <span className="tw-empty-ico" aria-hidden><Wrench size={22} /></span>
-                    <p>{selShelf ? 'اضغط لتثبيت الفلتر المحدد من الرف في موضعه.' : 'موضع التركيب فارغ. اختر الفلتر البديل من الرف أولًا.'}</p>
+                    <p>{selShelf ? 'اضغط لتثبيت الفلتر المحدد من الرف في موضعه.' : 'موضع التركيب فارغ. اختر الفلتر البديل من الرف أولا.'}</p>
                     <button
                       type="button"
                       className="tw-btn"
@@ -632,7 +632,7 @@ function BreakdownReport({ cfg, val, set, taskId, res }) {
                       }}
                     >
                       {repairBusy ? <Loader2 size={15} className="spin" aria-hidden /> : <Wrench size={15} aria-hidden />}
-                      {selShelf ? `ركّب ${shelf.find((x) => x.id === selShelf)?.name_ar || 'الفلتر'} هنا` : 'اختر فلترًا من الرف'}
+                      {selShelf ? `ركب ${shelf.find((x) => x.id === selShelf)?.name_ar || 'الفلتر'} هنا` : 'اختر فلترا من الرف'}
                     </button>
                   </div>
                 )}
@@ -640,7 +640,7 @@ function BreakdownReport({ cfg, val, set, taskId, res }) {
             </div>
             {!showInstalled && (
               <div className="tw-shelf-wrap">
-                <span className="tw-ws-label"><GripVertical size={14} aria-hidden /> رف الفلاتر — اسحب الفلتر إلى موضع التركيب أو اضغطه ثم اضغط «ركّب هنا»</span>
+                <span className="tw-ws-label"><GripVertical size={14} aria-hidden /> رف الفلاتر — اسحب الفلتر إلى موضع التركيب أو اضغطه ثم اضغط «ركب هنا»</span>
                 <div className="tw-shelf" aria-label="رف الفلاتر">
                   {shelf.map((item) => (
                     <button
@@ -688,7 +688,7 @@ function BreakdownReport({ cfg, val, set, taskId, res }) {
                     disabled={locked}
                     onChange={(e) => set({ ...val, safetyAck: e.target.checked })}
                   />
-                  <span>أقرّ بأنني قرأت الملاحظة وفهمت أن هذه بيئة تدريبية، وأن الصيانة الفعلية تتطلب دليل الشركة المصنعة واحتياطات السلامة وإشراف مختص.</span>
+                  <span>أقر بأنني قرأت الملاحظة وفهمت أن هذه بيئة تدريبية، وأن الصيانة الفعلية تتطلب دليل الشركة المصنعة واحتياطات السلامة وإشراف مختص.</span>
                 </label>
               </div>
             </>

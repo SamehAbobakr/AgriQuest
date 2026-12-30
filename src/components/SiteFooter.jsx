@@ -8,7 +8,7 @@ const mail = (subject) => `mailto:${MAIL}?subject=${encodeURIComponent(subject)}
 // Multi-column footer for the public intro page (TryHackMe-style): brand blurb + five link columns.
 const COLS = [
   {
-    title: 'التعلّم',
+    title: 'التعلم',
     links: [['خريطة التعلم', '/learn'], ['المسارات', '/paths'], ['الغرف التفاعلية', '/learn?tab=rooms'], ['الموديولات', '/learn?tab=modules']],
   },
   {
@@ -38,7 +38,7 @@ export default function SiteFooter() {
           <span className="logo"><img src={brandLogo} alt="" width="36" height="36" /></span>
           <span><bdi>Qesto</bdi><small><bdi>LabX</bdi></small></span>
         </Link>
-        <p>منصة عربية تفاعلية لتعلّم الزراعة والهندسة الزراعية بالممارسة — مسارات ومختبرات ومهام عملية من الحقل إلى المختبر.</p>
+        <p>منصة عربية تفاعلية لتعلم الزراعة والهندسة الزراعية بالممارسة — مسارات ومختبرات ومهام عملية من الحقل إلى المختبر.</p>
         <a className="home-footer-mail" href={`mailto:${MAIL}`}><Mail size={16} aria-hidden /><bdi>{MAIL}</bdi></a>
       </div>
       {COLS.map((col) => (
@@ -52,7 +52,7 @@ export default function SiteFooter() {
     </div>
     <div className="wrap home-footer-bottom">
       <p>© <bdi>{year}</bdi> QestoLabX. جميع الحقوق محفوظة.</p>
-      <p><Sprout size={14} aria-hidden /> تعلّم الزراعة بالممارسة.</p>
+      <p><Sprout size={14} aria-hidden /> تعلم الزراعة بالممارسة.</p>
     </div>
   </footer>);
 }

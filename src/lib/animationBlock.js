@@ -61,7 +61,7 @@ export function updateAnimationBlock(text, index, replacement) {
 }
 
 // هل يحتوي البلوك على حركة فعلية؟ الرسم الثابت (SVG/CSS بدون حركة وبدون JavaScript)
-// يظل ظاهرًا على الأجهزة الصغيرة، أما بلوكات الحركة فتختفي هناك.
+// يظل ظاهرا على الأجهزة الصغيرة، أما بلوكات الحركة فتختفي هناك.
 export function hasAnimationMotion(value) {
   const { html, css, js } = normalizeAnimation(value);
   if (String(js ?? '').trim()) return true;
@@ -157,7 +157,7 @@ ${html}
   var busy = false;
   var lastKey = '';
 
-  // افتح أي حاوية مقصوصة رأسيًا (مثل height:100vh أو overflow:hidden) على كل الأجهزة
+  // افتح أي حاوية مقصوصة رأسيا (مثل height:100vh أو overflow:hidden) على كل الأجهزة
   // حتى لا ينقطع الأنميشن في المنتصف داخل الـ iframe.
   function openClipped() {
     var vh = window.innerHeight || 200;
@@ -175,13 +175,13 @@ ${html}
         el.style.setProperty('max-height', 'none', 'important');
         el.style.setProperty('overflow-y', 'visible', 'important');
         el.style.setProperty('overflow-x', 'visible', 'important');
-        // عناصر كل محتواها position:absolute تنهار مع height:auto فنُرجعها فورًا
+        // عناصر كل محتواها position:absolute تنهار مع height:auto فنرجعها فورا
         if (el.offsetHeight < 60 && el.scrollHeight < 60) el.style.cssText = prev;
       }
     }
   }
 
-  // على الشاشات الضيقة فقط: لفّ صفوف flex/grid المعصورة حتى تظل النصوص مقروءة.
+  // على الشاشات الضيقة فقط: لف صفوف flex/grid المعصورة حتى تظل النصوص مقروءة.
   function reflowNarrow() {
     var all = box.querySelectorAll('*');
     for (var i = 0; i < all.length; i++) {
@@ -209,7 +209,7 @@ ${html}
     }
   }
 
-  // إن كان الأنميشن عبارة عن بطاقة واحدة، وسّطها أفقيًا في جميع الأحجام.
+  // إن كان الأنميشن عبارة عن بطاقة واحدة، وسطها أفقيا في جميع الأحجام.
   function centerRoot() {
     if (box.children.length !== 1) return;
     var root = box.firstElementChild;
@@ -261,7 +261,7 @@ ${html}
       var natW = m.w;
       var natH = m.h;
 
-      // لو ظل المحتوى أعرض من الشاشة (مثل لوحة ثابتة العرض) نصغّره بنسبته ونوسّطه تمامًا
+      // لو ظل المحتوى أعرض من الشاشة (مثل لوحة ثابتة العرض) نصغره بنسبته ونوسطه تماما
       var scale = natW > avail + 2 ? (avail / natW) : 1;
       if (scale < 0.999) {
         box.style.setProperty('width', natW + 'px', 'important');

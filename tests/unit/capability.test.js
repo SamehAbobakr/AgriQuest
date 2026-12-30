@@ -37,10 +37,10 @@ const JOINS = [
 describe('Arabic rank names', () => {
   it('maps the 21 levels to Arabic names regardless of the stored English labels', () => {
     expect(rankName(1)).toBe('مبتدئ');
-    expect(rankName(2, 'Apprentice')).toBe('متعلّم');
+    expect(rankName(2, 'Apprentice')).toBe('متعلم');
     expect(rankName(3, 'Pathfinder')).toBe('ممارس');
     expect(rankName(13, 'Legend')).toBe('أسطورة');
-    expect(rankName(21, 'GRANDMASTER')).toBe('سيّد الأساطير');
+    expect(rankName(21, 'GRANDMASTER')).toBe('سيد الأساطير');
   });
 
   it('falls back to a custom label or «المستوى N» for unknown levels and keeps hex codes', () => {

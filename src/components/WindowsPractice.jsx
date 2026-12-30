@@ -127,7 +127,7 @@ export default function WindowsPractice({ embedded = false, storageKey = key }) 
     return { onDragOver: e => { if (e.dataTransfer.types.includes('application/x-aq-files')) e.preventDefault(); }, onDrop: e => drop(e, id) };
   }
   return <div className="wp-lab" dir="rtl">
-    <div className="wp-intro"><div><span className="wp-eyebrow">QestoLabX · مختبر المهارات الرقمية</span><h1>Windows Practice Lab</h1><p>تدرّب على سطح المكتب وإدارة الملفات في بيئة افتراضية.</p></div>
+    <div className="wp-intro"><div><span className="wp-eyebrow">QestoLabX · مختبر المهارات الرقمية</span><h1>Windows Practice Lab</h1><p>تدرب على سطح المكتب وإدارة الملفات في بيئة افتراضية.</p></div>
       <button className="wp-secondary" onClick={() => setDialog({ type: 'reset' })}><RotateCcw size={16} /> إعادة البدء</button></div>
     <div className="wp-layout">
       <aside className="wp-challenges">
@@ -212,13 +212,13 @@ export default function WindowsPractice({ embedded = false, storageKey = key }) 
       {!embedded && <form onSubmit={e => {
         e.preventDefault();
         if (flagAnswer.trim() === PRACTICE_FLAG) {
-          setFs(s => ({ ...s, flagSubmitted: true })); setFlagFeedback('الإجابة صحيحة وتم حفظ النتيجة محليًا.');
-        } else setFlagFeedback('العلم غير مطابق. انسخه من الحقل أعلاه وحاول مجددًا.');
+          setFs(s => ({ ...s, flagSubmitted: true })); setFlagFeedback('الإجابة صحيحة وتم حفظ النتيجة محليا.');
+        } else setFlagFeedback('العلم غير مطابق. انسخه من الحقل أعلاه وحاول مجددا.');
       }}>
         <label>إجابة المهمة<input dir="ltr" value={flagAnswer} onChange={e => setFlagAnswer(e.target.value)} placeholder="QLX{...}" required /></label>
         <button type="submit">إرسال الإجابة</button>
       </form>}
-      {!embedded && (flagFeedback || fs.flagSubmitted) && <p role="status">{flagFeedback || 'تم حفظ الإجابة الصحيحة محليًا.'}</p>}
+      {!embedded && (flagFeedback || fs.flagSubmitted) && <p role="status">{flagFeedback || 'تم حفظ الإجابة الصحيحة محليا.'}</p>}
     </section>}
   </div>;
 }

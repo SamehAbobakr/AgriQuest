@@ -24,7 +24,7 @@ const SPEC = {
       { value: 'workshop_challenge', label: 'تحدي ورشة المهندس' }, { value: '', label: 'بدون مشهد (سؤال اختيار من متعدد عادي)' },
       { value: 'solar_pump', label: 'لعبة طلمبة الطاقة الشمسية' },
       { value: 'grain_silo', label: 'صومعة الحبوب — أنقذ شحنة القمح' },
-      { value: 'livestock', label: 'منشآت الإنتاج الحيواني — وصّل الصور الحقيقية' }] }),
+      { value: 'livestock', label: 'منشآت الإنتاج الحيواني — وصل الصور الحقيقية' }] }),
     T('flag', 'إظهار العلم بعد الحل الصحيح', { t: 'checkbox' }), T('multiple', 'السماح بأكثر من إجابة صحيحة', { t: 'checkbox' }), EXPL], arrays: [
     { k: 'options', title: 'الخيارات', fields: [TXT(), CORRECT] }] },
   calc: { top: [T('unit', 'الوحدة (مثل kW)', { ltr: true }), T('decimals', 'المنازل العشرية المطلوبة', { t: 'number' }),
@@ -55,11 +55,11 @@ const SPEC = {
   factory: { top: [T('flag', 'إظهار العلم بعد الحل الصحيح', { t: 'checkbox' }), EXPL], arrays: [
     { k: 'stations', title: 'محطات المصنع (حدد لكل محطة ترتيبها الصحيح في خط الإنتاج من 1 إلى عدد المحطات)', fields: [
       T('id', 'المعرف (إنجليزي)', { ltr: true }), T('name', 'الاسم بالعربي'), T('en', 'الاسم بالإنجليزي', { ltr: true }),
-      T('image_url', 'صورة المعدة الحقيقية', { t: 'image' }), T('short', 'وصف قصير جدًا للوظيفة (يظهر في خيارات التحدي المصغّر)'),
+      T('image_url', 'صورة المعدة الحقيقية', { t: 'image' }), T('short', 'وصف قصير جدا للوظيفة (يظهر في خيارات التحدي المصغر)'),
       T('info', 'شرح وظيفة المعدة', { t: 'textarea' }), T('fit', 'طريقة العرض: cover أو contain (اختياري)', { ltr: true }),
       T('k_step', 'الترتيب الصحيح في خط الإنتاج (1-5)', { t: 'number' })] },
     { k: 'faults', title: 'سيناريوهات الأعطال (اختبر نفسك)', fields: [
-      T('id', 'المعرف (إنجليزي)', { ltr: true }), T('text', 'وصف العطل أو العَرَض', { t: 'textarea' }),
+      T('id', 'المعرف (إنجليزي)', { ltr: true }), T('text', 'وصف العطل أو العرض', { t: 'textarea' }),
       T('k_station', 'المحطة المسؤولة', { t: 'select', from: 'stations' })] }] },
 };
 
@@ -145,9 +145,9 @@ function validate(type, d) {
       if (new Set(st.map((s) => s.id)).size !== st.length) return 'معرفات المحطات لازم تكون فريدة';
       if (st.some((s) => !String(s.name || '').trim() || !String(s.en || '').trim() || !s.image_url || !String(s.short || '').trim() || !String(s.info || '').trim())) return 'املأ لكل محطة: الاسم بالعربي والإنجليزي والصورة والوصف القصير والشرح';
       const steps = st.map((s) => Number(s.k_step));
-      if (st.some((s, i) => !num(s.k_step) || !Number.isInteger(steps[i]) || steps[i] < 1 || steps[i] > st.length) || new Set(steps).size !== st.length) return `حدد ترتيبًا صحيحًا فريدًا لكل محطة من 1 إلى ${st.length}`;
+      if (st.some((s, i) => !num(s.k_step) || !Number.isInteger(steps[i]) || steps[i] < 1 || steps[i] > st.length) || new Set(steps).size !== st.length) return `حدد ترتيبا صحيحا فريدا لكل محطة من 1 إلى ${st.length}`;
       const fl = A('faults');
-      if (!fl.length) return 'أضف سيناريو عطل واحدًا على الأقل';
+      if (!fl.length) return 'أضف سيناريو عطل واحدا على الأقل';
       if (fl.some((f) => !/^[a-z_][a-z0-9_]*$/.test(String(f.id || '').trim()))) return 'معرفات الأعطال لازم تكون بحروف إنجليزية صغيرة وأرقام وشرطة سفلية';
       if (new Set(fl.map((f) => f.id)).size !== fl.length) return 'معرفات الأعطال لازم تكون فريدة';
       if (fl.some((f) => !String(f.text || '').trim() || !st.some((s) => s.id === f.k_station))) return 'لكل عطل اكتب الوصف واختر المحطة المسؤولة';
@@ -278,7 +278,7 @@ export default function LabEditor() {
       {spec.top.map((t) => <Cell key={t.k} f={t} r={f.draft} draft={f.draft} onChange={(v) => setD({ [t.k]: v })} />)}
       {spec.custom === 'receiving' ? <ReceivingEditor draft={f.draft} setD={setD} /> : spec.arrays.map((a) => <Rows key={a.k} a={a} draft={f.draft} setD={setD} />)}
       {spec.visual && <HotspotDraw draft={f.draft} setD={setD} />}
-      {spec.locked ? <small className="muted">إعدادات هذا النوع (الجولات ومفتاح الإجابة) تُعدَّل من ملف SQL، ويمكنك هنا تعديل الشرح والأسئلة والتلميح فقط.</small> : <small className="muted">الحقول الخاصة بالإجابة الصحيحة تحفظ في جدول سري ولا تصل للمتعلمين.</small>}
+      {spec.locked ? <small className="muted">إعدادات هذا النوع (الجولات ومفتاح الإجابة) تعدل من ملف SQL، ويمكنك هنا تعديل الشرح والأسئلة والتلميح فقط.</small> : <small className="muted">الحقول الخاصة بالإجابة الصحيحة تحفظ في جدول سري ولا تصل للمتعلمين.</small>}
       {msg && <p className="err" role="alert">{msg}</p>}
       <div className="row"><button className="btn" disabled={busy}>حفظ</button><button type="button" className="btn ghost" onClick={() => setF(null)}>إلغاء</button></div>
     </form>)}

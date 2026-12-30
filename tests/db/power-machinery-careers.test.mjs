@@ -37,8 +37,8 @@ assert.ok(!body.includes('!['), 'task 3 has no markdown images');
 assert.ok(!body.includes('هذه مجرد البداية'), 'the old conclusion text is gone');
 assert.ok(!body.includes('ماذا أنجزت في هذه الغرفة'), 'the old conclusion summary is gone');
 assert.ok(body.includes('## ماذا يدرس مهندس القوى والآلات الزراعية؟'), 'intro heading present');
-assert.ok(body.includes('## أولًا: المواد التي يدرسها (ماذا يدرس؟)'), 'study section present');
-assert.ok(body.includes('## ثانيًا: أين يعمل مهندس القوى والآلات الزراعية؟ (المسارات المهنية)'), 'careers section present');
+assert.ok(body.includes('## أولا: المواد التي يدرسها (ماذا يدرس؟)'), 'study section present');
+assert.ok(body.includes('## ثانيا: أين يعمل مهندس القوى والآلات الزراعية؟ (المسارات المهنية)'), 'careers section present');
 assert.ok(body.includes('## الخلاصة'), 'conclusion section present');
 assert.ok(body.includes('زر **«أنهيت قراءة المهمة»**'), 'body mentions the reading-complete button');
 assert.equal((body.match(/^:::cards$/gm) || []).length, 3, 'three icon-card blocks');
@@ -46,14 +46,14 @@ assert.equal((body.match(/^:::cards$/gm) || []).length, (body.match(/^:::$/gm) |
 assert.equal((body.match(/^---$/gm) || []).length, 0, 'no stray horizontal rules inside card blocks (would break parsing)');
 
 // Study subjects (exactly 5 cards).
-const studyBlock = body.split('## أولًا:')[1].split('## ثانيًا:')[0];
+const studyBlock = body.split('## أولا:')[1].split('## ثانيا:')[0];
 for (const topic of [
   'محركات الاحتراق الداخلي', 'التصميم الهندسي', 'الجرارات الزراعية', 'الآلات الزراعية', 'الهيدروليك',
 ]) assert.ok(studyBlock.includes(topic), `study card exists: ${topic}`);
 assert.equal((studyBlock.match(/^- /gm) || []).length, 5, 'exactly 5 study cards');
 
 // Career paths (exactly 7 cards) + the companies cards (2).
-const careersBlock = body.split('## ثانيًا:')[1].split('## الخلاصة')[0];
+const careersBlock = body.split('## ثانيا:')[1].split('## الخلاصة')[0];
 for (const career of [
   'مهندس ميكنة زراعية', 'مهندس معدات ثقيلة', 'مهندس صيانة جرارات', 'مهندس آلات زراعية',
   'مهندس صيانة وتشغيل', 'مهندس خدمة فنية', 'مشرف على أعمال الميكنة والصيانة',

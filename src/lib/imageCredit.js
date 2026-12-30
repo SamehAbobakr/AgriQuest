@@ -1,5 +1,5 @@
 // تعليقات الصور في المحتوى قد تحمل سطر المصدر والترخيص («— صورة: فلان، CC BY-SA 4.0، ويكيميديا كومنز»).
-// المصادر كلها تُعرض في صفحة الخصوصية («مصادر الصور»)، فنحذف هذا الجزء من النص الظاهر تحت الصورة.
+// المصادر كلها تعرض في صفحة الخصوصية («مصادر الصور»)، فنحذف هذا الجزء من النص الظاهر تحت الصورة.
 const DASH_CREDIT = /\s*[—–-]\s*(?:الصورة|صورة)\s*:.*$/u;
 const PAREN_CREDIT = /\s*\([^()]*(?:CC\s*BY|Flickr|Wikimedia|ويكيميديا|فليكر)[^()]*\)\s*$/iu;
 export function stripCredit(text) {
@@ -18,7 +18,7 @@ export function parseCredit(credit) {
   return { author, license, source };
 }
 
-// يجمّع نتائج image_credits() حسب المصدر ثم صاحب الصورة والرخصة، ويتجاهل من ذُكر مسبقا في `known`.
+// يجمع نتائج image_credits() حسب المصدر ثم صاحب الصورة والرخصة، ويتجاهل من ذكر مسبقا في `known`.
 export function groupCredits(rows, known = []) {
   const map = new Map();
   (Array.isArray(rows) ? rows : []).forEach((r) => {

@@ -2,7 +2,7 @@ import { ICON_NAMES, RARITY } from '../lib/badgeIcons';
 import BadgeEmblem from './BadgeEmblem';
 
 export { ICON_NAMES };
-// شبكة مصغّرة للشارات (تُستخدم في الملف الشخصي)؛ الصفحة الكاملة في pages/Badges.jsx
+// شبكة مصغرة للشارات (تستخدم في الملف الشخصي)؛ الصفحة الكاملة في pages/Badges.jsx
 export default function BadgeGrid({ badges }) {
   if (!badges?.length) return <p className="muted">لا توجد شارات بعد.</p>;
   return (<ul className="badges-mini list">{badges.map((b) => { const got = !!b.awarded_at;

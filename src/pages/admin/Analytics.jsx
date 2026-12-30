@@ -44,7 +44,7 @@ export default function Analytics() {
     if (error) {
       setMsg(
         /could not find the function|does not exist|schema cache/i.test(error.message)
-          ? 'قسم التحليلات غير مفعّل بعد. نفّذ ملف supabase/migrations/077_analytics_tracking.sql في Supabase SQL Editor أولًا.'
+          ? 'قسم التحليلات غير مفعل بعد. نفذ ملف supabase/migrations/077_analytics_tracking.sql في Supabase SQL Editor أولا.'
           : error.message.includes('forbidden')
             ? 'هذا القسم للمشرفين فقط.'
             : 'تعذر تحميل بيانات التحليلات.'
@@ -108,7 +108,7 @@ export default function Analytics() {
       <div className="an-head">
         <div>
           <h2><BarChart3 size={22} aria-hidden /> التحليلات والتسويق</h2>
-          <p className="muted">تتبّع الزوار ومصادر الحملات (UTM) ونشاط المستخدمين المسجلين داخل المنصة.</p>
+          <p className="muted">تتبع الزوار ومصادر الحملات (UTM) ونشاط المستخدمين المسجلين داخل المنصة.</p>
         </div>
         <div className="an-controls">
           {[7, 30, 90].map((d) => (
@@ -227,7 +227,7 @@ export default function Analytics() {
       <div className="an-two">
         <div className="card an-card">
           <h3>الحملات التسويقية (UTM Campaigns)</h3>
-          {!campaigns.length ? <p className="muted">شارك رابطًا يحتوي على <code>utm_campaign</code> لتظهر النتائج هنا.</p> : (
+          {!campaigns.length ? <p className="muted">شارك رابطا يحتوي على <code>utm_campaign</code> لتظهر النتائج هنا.</p> : (
             <div className="scroll">
               <table className="tbl">
                 <thead><tr><th>الحملة</th><th>المصدر</th><th>زوار</th><th>تسجيلات</th></tr></thead>

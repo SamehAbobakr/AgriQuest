@@ -3,15 +3,15 @@ import ResponsiveImage from '../ResponsiveImage';
 import { Check, Droplets, Eye, Factory, Filter, Flame, Package, RotateCcw, Route, Scissors, Search, Wrench, X } from 'lucide-react';
 
 // «جولة داخل مصنع العصائر»: ثلاثة أنماط داخل نفس اللاب:
-//   1) استكشف: خريطة مصنع تفاعلية + صورة حقيقية واسم ووظيفة + تحدٍّ مصغّر لكل محطة.
-//   2) تتبّع: ترتيب المحطات الخمس حسب مسار المانجو من الاستلام إلى العبوة.
+//   1) استكشف: خريطة مصنع تفاعلية + صورة حقيقية واسم ووظيفة + تحد مصغر لكل محطة.
+//   2) تتبع: ترتيب المحطات الخمس حسب مسار المانجو من الاستلام إلى العبوة.
 //   3) اختبر نفسك: تشخيص أعطال/أعراض وتحديد المحطة المسؤولة.
 // التحقق النهائي (ترتيب المراحل الصحيح وإجابات الأعطال) يتم في submit_lab بقاعدة البيانات.
 const ICONS = { washing: Droplets, peeling: Scissors, extraction: Filter, thermal: Flame, packaging: Package };
 const FALLBACK_ICON = Factory;
 const MODES = [
   { id: 'explore', label: 'استكشف', icon: Search },
-  { id: 'trace', label: 'تتبّع', icon: Route },
+  { id: 'trace', label: 'تتبع', icon: Route },
   { id: 'quiz', label: 'اختبر نفسك', icon: Wrench },
 ];
 const rotate = (arr, n) => (arr.length ? [...arr.slice(n % arr.length), ...arr.slice(0, n % arr.length)] : arr);
@@ -78,18 +78,18 @@ export default function FactoryTourLab({ cfg, val, set }) {
 
   const missing = [];
   if (visitedCount < stations.length) missing.push(`زيارة ${stations.length - visitedCount} محطة`);
-  if (masteredCount < stations.length) missing.push(`إتقان تحدّي ${stations.length - masteredCount} محطة`);
-  if (orderCount < stations.length) missing.push(`ترتيب ${stations.length - orderCount} محطة في «تتبّع»`);
+  if (masteredCount < stations.length) missing.push(`إتقان تحدي ${stations.length - masteredCount} محطة`);
+  if (orderCount < stations.length) missing.push(`ترتيب ${stations.length - orderCount} محطة في «تتبع»`);
   if (faultCount < faults.length) missing.push(`تشخيص ${faults.length - faultCount} عطل في «اختبر نفسك»`);
   const ready = missing.length === 0 && stations.length > 0 && faults.length > 0;
 
   const tabCounts = { explore: masteredCount, trace: orderCount, quiz: faultCount };
   const tabTotals = { explore: stations.length, trace: stations.length, quiz: faults.length };
 
-  // ترتيب خيارات التحدي المصغّر يتغيّر مع كل محطة حتى لا تكون الإجابة دائمًا أول خيار
+  // ترتيب خيارات التحدي المصغر يتغير مع كل محطة حتى لا تكون الإجابة دائما أول خيار
   const activeIdx = activeStation ? stations.findIndex((s) => s.id === activeStation.id) : 0;
   const miniOpts = rotate(stations, activeIdx + 1);
-  // ترتيب عرض المحطات في نمط «تتبّع» مبدئي ومبعثر (ثابت أثناء الحل)
+  // ترتيب عرض المحطات في نمط «تتبع» مبدئي ومبعثر (ثابت أثناء الحل)
   const scrambled = rotate(stations, 2);
   const tracePool = scrambled.filter((s) => !order.includes(s.id));
 
@@ -102,7 +102,7 @@ export default function FactoryTourLab({ cfg, val, set }) {
       )}
 
       <div className="fac-head">
-        <p className="muted fac-intro">{cfg?.intro || 'جولة داخل مصنع العصائر: خمس محطات على خط الإنتاج، جرّب الاستكشاف والتتبّع وتشخيص الأعطال.'}</p>
+        <p className="muted fac-intro">{cfg?.intro || 'جولة داخل مصنع العصائر: خمس محطات على خط الإنتاج، جرب الاستكشاف والتتبع وتشخيص الأعطال.'}</p>
         <ModeTabs mode={mode} setMode={setMode} counts={tabCounts} total={tabTotals} />
       </div>
 
@@ -125,9 +125,9 @@ export default function FactoryTourLab({ cfg, val, set }) {
               return (
                 <li key={s.id}>
                   <button type="button" className={`fac-item${seen ? ' seen' : ''}${mode === 'explore' && active === s.id ? ' on' : ''}`} onClick={() => visit(s.id)}
-                    aria-label={`${s.name} — ${done ? 'أتقنت المحطة' : seen ? 'تمت الزيارة' : 'لم تُزر بعد'}`}>
+                    aria-label={`${s.name} — ${done ? 'أتقنت المحطة' : seen ? 'تمت الزيارة' : 'لم تزر بعد'}`}>
                     <span className="fac-item-ico"><Ico size={16} aria-hidden /></span>
-                    <span className="fac-item-tx"><b>{s.name}</b><small>{done ? '✓ أتقنت المحطة' : seen ? 'تمت الزيارة' : 'لم تُزر بعد'}</small></span>
+                    <span className="fac-item-tx"><b>{s.name}</b><small>{done ? '✓ أتقنت المحطة' : seen ? 'تمت الزيارة' : 'لم تزر بعد'}</small></span>
                   </button>
                 </li>
               );
@@ -172,7 +172,7 @@ export default function FactoryTourLab({ cfg, val, set }) {
                     </div>
                     <p className="fac-info">{activeStation.info}</p>
                     <div className="fac-mini">
-                      <p className="fac-mini-q"><strong>تحدي مصغّر:</strong> ما الوظيفة الأساسية لهذه المعدة؟</p>
+                      <p className="fac-mini-q"><strong>تحدي مصغر:</strong> ما الوظيفة الأساسية لهذه المعدة؟</p>
                       <div className="fac-mini-opts" role="radiogroup" aria-label={`تحدي ${activeStation.name}`}>
                         {miniOpts.map((o) => {
                           const picked = mini[activeStation.id] === o.id;
@@ -201,16 +201,16 @@ export default function FactoryTourLab({ cfg, val, set }) {
                 <div className="fac-empty">
                   <Factory size={28} aria-hidden />
                   <p>اختر محطة من خريطة المصنع أو من القائمة الجانبية لتبدأ الاستكشاف.</p>
-                  <small className="muted">سترى صورة حقيقية للمعدة، اسمها بالعربية والإنجليزية، ووظيفتها، ثم تحدٍّ صغيرًا.</small>
+                  <small className="muted">سترى صورة حقيقية للمعدة، اسمها بالعربية والإنجليزية، ووظيفتها، ثم تحد صغيرا.</small>
                 </div>
               )}
             </section>
           )}
 
           {mode === 'trace' && (
-            <section role="tabpanel" aria-label="تتبّع مسار المانجو" className="fac-panel">
-              <h4 className="tlab-title"><span className="tlab-badge">2</span> تتبّع مسار حبة المانجو</h4>
-              <p className="muted fac-p">رتّب المحطات الخمس بالترتيب الصحيح من دخول المانجو إلى خروج العبوة. اضغط على المحطة لإضافتها إلى المسار، واضغط على الخطوة في المسار لإزالتها.</p>
+            <section role="tabpanel" aria-label="تتبع مسار المانجو" className="fac-panel">
+              <h4 className="tlab-title"><span className="tlab-badge">2</span> تتبع مسار حبة المانجو</h4>
+              <p className="muted fac-p">رتب المحطات الخمس بالترتيب الصحيح من دخول المانجو إلى خروج العبوة. اضغط على المحطة لإضافتها إلى المسار، واضغط على الخطوة في المسار لإزالتها.</p>
               <ol className="fac-slots" aria-label="ترتيب مراحل الإنتاج">
                 {stations.map((_, i) => {
                   const s = findStation(order[i]);
@@ -248,9 +248,9 @@ export default function FactoryTourLab({ cfg, val, set }) {
           )}
 
           {mode === 'quiz' && (
-            <section role="tabpanel" aria-label="اختبر نفسك وشخّص الأعطال" className="fac-panel">
-              <h4 className="tlab-title"><span className="tlab-badge">3</span> اختبر نفسك — شخّص العطل</h4>
-              <p className="muted fac-p">ظهرت أعراض عطل أو خلل في المصنع. حدّد المحطة المسؤولة عن كل حالة.</p>
+            <section role="tabpanel" aria-label="اختبر نفسك وشخص الأعطال" className="fac-panel">
+              <h4 className="tlab-title"><span className="tlab-badge">3</span> اختبر نفسك — شخص العطل</h4>
+              <p className="muted fac-p">ظهرت أعراض عطل أو خلل في المصنع. حدد المحطة المسؤولة عن كل حالة.</p>
               <div className="fac-faults">
                 {faults.map((f, i) => {
                   const picked = answers[f.id] || '';

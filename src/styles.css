@@ -649,7 +649,7 @@ img.avatar{object-fit:cover}
 .gs-risks li{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--elev)}
 .gs-risks b{color:var(--tx)}
 
-/* لاب منشآت الإنتاج الحيواني: صور حقيقية + وصّل بالمناسب */
+/* لاب منشآت الإنتاج الحيواني: صور حقيقية + وصل بالمناسب */
 .lb{display:grid;gap:10px}
 .lb-pool{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lb-pill{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;font-size:.95rem;min-height:40px}

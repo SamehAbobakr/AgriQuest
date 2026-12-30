@@ -9,7 +9,7 @@ import { iconColor, isIcon, withIcon } from '../../lib/imageSize';
 import QuestionsEditor from './QuestionsEditor';
 import PageLoader from '../../components/PageLoader';
 
-const PUBLISH_MIGRATION_MSG = 'عمود النشر غير متاح بعد. نفّذ ملف supabase/migrations/060_publish_domains_specializations.sql في Supabase SQL Editor أولا.';
+const PUBLISH_MIGRATION_MSG = 'عمود النشر غير متاح بعد. نفذ ملف supabase/migrations/060_publish_domains_specializations.sql في Supabase SQL Editor أولا.';
 const isMissingPublishedColumn = (er) => er?.code === '42703' && /published/i.test(er?.message || '');
 
 export function ImageField({ value, onChange, resizable = false, cover = false }) {
@@ -166,7 +166,7 @@ export default function Crud({ table, fields, pk = 'id', order = 'position', lab
     <ul className="list">{shownRows?.map((r) => (<li key={r[pk]} className="card row">
       <span className="crud-row-label">{label(r)}{rowBadge && rowBadge(r)}</span>
       <span className="acts">
-        {hasPublished && <button type="button" className="btn ghost pub-toggle" disabled={pubBusy === r[pk]} onClick={() => togglePublished(r)} title={`${r.published ? 'إلغاء نشر' : 'نشر'}: ${label(r)}`}>{pubBusy === r[pk] ? 'جارٍ…' : r.published ? 'إلغاء النشر' : 'نشر'}</button>}
+        {hasPublished && <button type="button" className="btn ghost pub-toggle" disabled={pubBusy === r[pk]} onClick={() => togglePublished(r)} title={`${r.published ? 'إلغاء نشر' : 'نشر'}: ${label(r)}`}>{pubBusy === r[pk] ? 'جار…' : r.published ? 'إلغاء النشر' : 'نشر'}</button>}
         <button type="button" className="btn ghost" onClick={() => open(r)}>تعديل</button>
         {!noDelete && <button type="button" className="btn ghost danger" onClick={() => remove(r)}>حذف</button>}</span></li>))}</ul>
     {form && (<form className="card form" onSubmit={save}>

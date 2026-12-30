@@ -66,12 +66,12 @@ describe('FactoryTourLab — juice factory tour lab', () => {
 
   it('trace mode orders the five stages and lets the learner remove a step', () => {
     const { container } = render(<Harness />);
-    fireEvent.click(screen.getByRole('tab', { name: /تتبّع/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /تتبع/ }));
     for (const name of ['منطقة الغسيل والتنظيف', 'منطقة التقشير ونزع النواة', 'منطقة استخلاص اللب', 'منطقة المعالجة الحرارية', 'منطقة التعبئة والتغليف']) {
       fireEvent.click(screen.getByRole('button', { name }));
     }
     expect(out().order).toEqual(['washing', 'peeling', 'extraction', 'thermal', 'packaging']);
-    expect(screen.getByRole('tab', { name: /تتبّع/ })).toHaveTextContent('5/5');
+    expect(screen.getByRole('tab', { name: /تتبع/ })).toHaveTextContent('5/5');
     expect(screen.getByText(/أكملت ترتيب المحطات الخمس/)).toBeInTheDocument();
     expect(container.querySelectorAll('.fac-slot.filled')).toHaveLength(5);
 

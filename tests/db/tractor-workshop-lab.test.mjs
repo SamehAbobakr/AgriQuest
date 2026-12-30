@@ -49,7 +49,7 @@ try {
   const tasks = (await db.query('select * from tasks where room_id=$1 order by position', [room.id])).rows;
   assert.equal(tasks.length, 2, 'exactly two tasks');
   const [t1, t2] = tasks;
-  assert.equal(t1.title, 'تعرّف على محرك الجرار');
+  assert.equal(t1.title, 'تعرف على محرك الجرار');
   assert.equal(t1.position, 1);
   assert.equal(t1.kind, 'lab');
   assert.equal(t1.points, 20);

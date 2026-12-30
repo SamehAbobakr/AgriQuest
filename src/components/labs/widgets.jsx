@@ -69,7 +69,7 @@ function MultipleChoice({ cfg, val, set }) {
   const grain = cfg.scene === 'grain_silo';
   const livestock = cfg.scene === 'livestock';
   const locked = solar ? !val.pump : livestock ? (val.matched?.length || 0) < 4 : cfg.spots && (val.found?.length || 0) < cfg.spots.length;
-  const question = (<fieldset className="opts" disabled={locked}><legend className="muted">{solar ? 'ما مصدر الكهرباء التي شغلت الطلمبة؟' : grain ? 'وصلت شحنة القمح إلى المخزن، لكن حساس الرطوبة يشير إلى ارتفاع الرطوبة داخل الحبوب. ما التصرف الأنسب؟' : livestock ? 'لاحظت ارتفاع درجة الحرارة داخل المنشأة، وأصبحت الحيوانات تعاني من الإجهاد الحراري. ما العنصر الذي يجب الانتباه إليه أولًا؟' : cfg.spots ? 'التحدي: ما الجزء المسؤول عن حماية النباتات وتوفير بيئة نمو مناسبة؟' : cfg.multiple ? 'اختر كل الإجابات الصحيحة' : 'اختر إجابة واحدة'}</legend>
+  const question = (<fieldset className="opts" disabled={locked}><legend className="muted">{solar ? 'ما مصدر الكهرباء التي شغلت الطلمبة؟' : grain ? 'وصلت شحنة القمح إلى المخزن، لكن حساس الرطوبة يشير إلى ارتفاع الرطوبة داخل الحبوب. ما التصرف الأنسب؟' : livestock ? 'لاحظت ارتفاع درجة الحرارة داخل المنشأة، وأصبحت الحيوانات تعاني من الإجهاد الحراري. ما العنصر الذي يجب الانتباه إليه أولا؟' : cfg.spots ? 'التحدي: ما الجزء المسؤول عن حماية النباتات وتوفير بيئة نمو مناسبة؟' : cfg.multiple ? 'اختر كل الإجابات الصحيحة' : 'اختر إجابة واحدة'}</legend>
     {cfg.options.map((o) => <label key={o.id} className="inline"><input type={cfg.multiple ? 'checkbox' : 'radio'} name="mc" checked={sel.includes(o.id)} onChange={() => toggle(o.id)} />{o.text}</label>)}</fieldset>);
   if (solar) return <><SolarPump val={val} set={set} />{question}</>;
   if (grain) return <><GrainSilo cfg={cfg} val={val} set={set} />{question}</>;
@@ -158,7 +158,7 @@ function Receiving({ cfg, val, set }) {
   const chosen = groups.filter((g) => decisions[g.id]).length;
   const pick = (gid, oid) => set({ ...val, decisions: { ...decisions, [gid]: oid } });
   return (<div>
-    <p className="muted">اختر قرارًا مناسبًا لكل مجموعة من مجموعات الشحنة، ثم احسب الكمية التي يمكن قبولها <b>مباشرة</b> للتصنيع.</p>
+    <p className="muted">اختر قرارا مناسبا لكل مجموعة من مجموعات الشحنة، ثم احسب الكمية التي يمكن قبولها <b>مباشرة</b> للتصنيع.</p>
     <div className="recv">
       {groups.map((g, i) => (<fieldset className="recv-group" key={g.id}>
         <legend><span className="recv-n">{i + 1}</span>{g.title} <bdi className="chip">{g.weight} كجم</bdi></legend>
@@ -188,7 +188,7 @@ export const WIDGETS = {
   drag_drop: { C: DragDrop, init: () => ({}), out: (v) => v },
   multiple_choice: { C: MultipleChoice, init: () => ({ selected: [] }), out: (v) => v,
     canSend: (v, c) => c.scene !== 'workshop_challenge' || v.selected.length === correctIds().length,
-    sendLabel: (c) => (c.scene === 'workshop_challenge' ? 'سلّم المهمة واستلم العلم' : undefined),
+    sendLabel: (c) => (c.scene === 'workshop_challenge' ? 'سلم المهمة واستلم العلم' : undefined),
     done: (c, v) => (c.scene === 'workshop_challenge' ? { selected: correctIds() } : c.scene === 'solar_pump' ? { ...v, hour: 12, pump: true }
       : c.scene === 'livestock' ? { ...v, matched: ['cows', 'sheep', 'poultry', 'goats'] }
       : c.spots ? { ...v, found: c.spots.map((x) => x.id) } : v) },
@@ -219,11 +219,11 @@ export const WIDGETS = {
     out: (v) => ({ firsts: v.firsts || {} }),
     canSend: (v) => v.phase === 'won',
     done: (c, v) => ({ ...v, phase: 'won', reveal: null, _done: true }) },
-  // اختبار ميول بلا إجابة صحيحة: يُرسل بعد عرض النتيجة، ويظل قابلًا للإعادة حتى بعد إنجاز المهمة.
+  // اختبار ميول بلا إجابة صحيحة: يرسل بعد عرض النتيجة، ويظل قابلا للإعادة حتى بعد إنجاز المهمة.
   pathfinder: { C: PathFinderLab, init: (c) => ({ phase: 'welcome', idx: 0, answers: Array((c?.questions || []).length).fill(null) }),
     out: (v) => ({ answers: v.answers || [] }),
     canSend: (v) => v.phase === 'results' && (v.answers || []).length > 0 && v.answers.every((a) => Number.isInteger(a)),
-    sendLabel: 'سجّل النتيجة وأكمل المهمة', doneLabel: 'تم تسجيل نتيجتك', replayable: true,
+    sendLabel: 'سجل النتيجة وأكمل المهمة', doneLabel: 'تم تسجيل نتيجتك', replayable: true,
     done: (c, v) => ({ ...v, _done: true }) },
   workshop_safety: {
     C: WorkshopSafetyLab,

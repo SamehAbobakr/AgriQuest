@@ -147,7 +147,7 @@ export default function Paths() {
   return (<>
     <header className="learn-head">
       <h1>مسارات التعلم</h1>
-      <p>تعلم الزراعة والهندسة الزراعية وطوّر مهاراتك باتباع مسار تعلم منظم — من الأساسيات إلى الاحتراف، خطوة بخطوة.</p>
+      <p>تعلم الزراعة والهندسة الزراعية وطور مهاراتك باتباع مسار تعلم منظم — من الأساسيات إلى الاحتراف، خطوة بخطوة.</p>
     </header>
     <BrowseToolbar q={q} setQ={setQ} diff={diff} setDiff={setDiff} status={status} setStatus={setStatus} placeholder="ابحث في مسارات التعلم..." searchLabel="ابحث في مسارات التعلم" />
     {err && <p className="err" role="alert">{err}</p>}

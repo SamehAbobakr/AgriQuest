@@ -254,7 +254,7 @@ function RoomView() {
     if (!error && data?.correct && data.room_completed) openComplete(data);
   }
   function isPracticeTask(t) { return isWindowsRoom(room) && tasks[2]?.id === t?.id; }
-  // لاب «أمّن عالمك الرقمي»: المهمة السادسة في غرفة الأمان الرقمي (بدون تعديل محتواها)
+  // لاب «أمن عالمك الرقمي»: المهمة السادسة في غرفة الأمان الرقمي (بدون تعديل محتواها)
   function isSafetyTask(t) {
     const title = String(room?.title || '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي');
     return /(الامان|الامن) الرقمي/.test(title) && tasks[5]?.id === t?.id;
@@ -269,19 +269,19 @@ function RoomView() {
     const { data, error } = await supabase.rpc('rate_room', { p_room: room.id, p_score: ratePick });
     setRateBusy(false);
     if (error) {
-      setRateMsg({ ok: false, text: migMissing(error.message) ? 'ميزة التقييم غير مفعّلة بعد. نفّذ ملف 066_room_ratings_reset_progress.sql في Supabase أولا.' : 'تعذر إرسال التقييم، حاول مرة أخرى.' });
+      setRateMsg({ ok: false, text: migMissing(error.message) ? 'ميزة التقييم غير مفعلة بعد. نفذ ملف 066_room_ratings_reset_progress.sql في Supabase أولا.' : 'تعذر إرسال التقييم، حاول مرة أخرى.' });
       return;
     }
     const score = data?.score ?? ratePick;
     setRating(score); setRatePick(score);
-    setRateMsg({ ok: true, text: data?.updated ? 'تم تحديث تقييمك، شكرًا لك!' : 'تم إرسال تقييمك، شكرًا لك!' });
+    setRateMsg({ ok: true, text: data?.updated ? 'تم تحديث تقييمك، شكرا لك!' : 'تم إرسال تقييمك، شكرا لك!' });
   }
   async function resetProgress() {
     setResetBusy(true); setResetErr(''); setErr(''); setNotice('');
     const { error } = await supabase.rpc('reset_room_progress', { p_room: room.id });
     setResetBusy(false);
     if (error) {
-      setResetErr(migMissing(error.message) ? 'ميزة إعادة الضبط غير مفعّلة بعد. نفّذ ملف 066_room_ratings_reset_progress.sql في Supabase أولا.' : 'تعذرت إعادة ضبط التقدم، حاول مرة أخرى.');
+      setResetErr(migMissing(error.message) ? 'ميزة إعادة الضبط غير مفعلة بعد. نفذ ملف 066_room_ratings_reset_progress.sql في Supabase أولا.' : 'تعذرت إعادة ضبط التقدم، حاول مرة أخرى.');
       return;
     }
     setResetArmed(false); setMenuOpen(false);
@@ -464,7 +464,7 @@ function RoomView() {
           <div className="rm-foot">
             <button type="button" className="btn ghost rm-cancel" disabled={resetBusy} onClick={closeReset}>إلغاء</button>
             <button type="button" className="btn danger solid rm-confirm" disabled={resetBusy} onClick={resetProgress}>
-              {resetBusy ? 'جارٍ إعادة الضبط…' : 'نعم، أعد ضبط تقدمي'}
+              {resetBusy ? 'جار إعادة الضبط…' : 'نعم، أعد ضبط تقدمي'}
             </button>
           </div>
         </div>
@@ -520,12 +520,12 @@ function RoomView() {
             </Suspense>
           )}
           {joined && lab && isSafetyTask(lab) && (
-            <Suspense fallback={<PageLoader compact text="جارٍ تحميل المختبر…" />}>
+            <Suspense fallback={<PageLoader compact text="جار تحميل المختبر…" />}>
               <DigitalSafetyLab key={lab.id + ':' + user?.id} storageKey={`aq-digital-safety:${user?.id}:${lab.id}`} />
             </Suspense>
           )}
           {joined && lab && !isPracticeTask(lab) && !isSafetyTask(lab) && (<>
-            <Suspense fallback={<PageLoader compact text="جارٍ تحميل المختبر…" />}><LabConsole task={lab} solved={done.has(lab.id)} val={labVals[lab.id]} set={(v) => setLabVals((s) => ({ ...s, [lab.id]: v }))} res={labRes[lab.id]} busy={busy === lab.id} onSend={submitLab} /></Suspense>
+            <Suspense fallback={<PageLoader compact text="جار تحميل المختبر…" />}><LabConsole task={lab} solved={done.has(lab.id)} val={labVals[lab.id]} set={(v) => setLabVals((s) => ({ ...s, [lab.id]: v }))} res={labRes[lab.id]} busy={busy === lab.id} onSend={submitLab} /></Suspense>
           </>)}
           {joined && !lab && (<>
             <div className="cbox"><span className="eyebrow">لوحة الغرفة</span><h3>{room.title}</h3>
@@ -541,13 +541,13 @@ function RoomView() {
       <section className="pane-content" aria-label="التعليمات والمهام">
         {!joined && (<div className="join-bar" role="region" aria-label="الانضمام إلى الغرفة">
           <div className="jb-text">
-            <p>{user ? 'للوصول إلى المحتوى والإجابة عن الأسئلة وفتح المختبرات، يجب عليك الانضمام إلى هذه الغرفة!' : 'للوصول إلى المحتوى والإجابة عن الأسئلة وفتح المختبرات، سجّل الدخول ثم انضم إلى هذه الغرفة!'}</p>
+            <p>{user ? 'للوصول إلى المحتوى والإجابة عن الأسئلة وفتح المختبرات، يجب عليك الانضمام إلى هذه الغرفة!' : 'للوصول إلى المحتوى والإجابة عن الأسئلة وفتح المختبرات، سجل الدخول ثم انضم إلى هذه الغرفة!'}</p>
             {st?.unavailable && <p className="jb-note" role="note">هذه الغرفة غير متاحة مؤقتا.</p>}
             {st?.missing?.length > 0 && <p className="jb-note" role="note">أكمل أولا: {st.missing.map((m, i) => <span key={m.id}>{i > 0 && '، '}<Link to={`/rooms/${m.slug}`}>{m.title}</Link></span>)}</p>}
           </div>
           {user
             ? <button type="button" className="btn" onClick={join} disabled={!!st?.unavailable || st?.missing?.length > 0}>انضم إلى الغرفة</button>
-            : <Link className="btn" to="/login" state={{ from: `/rooms/${slug}` }}>سجّل الدخول للانضمام</Link>}
+            : <Link className="btn" to="/login" state={{ from: `/rooms/${slug}` }}>سجل الدخول للانضمام</Link>}
         </div>)}
         {videoCard}
         {tasks.map((t, i) => {
@@ -613,7 +613,7 @@ function RoomView() {
                   <p>{contentAck.prompt}</p>
                   {solved(contentAck)
                     ? <span className="btn solved-btn q-btn" role="status"><Check size={18} aria-hidden /> تمت المهمة</span>
-                    : <button type="button" className="btn check-btn q-btn" disabled={!joined || qbusy === contentAck.id} onClick={() => submitQuestion(t, contentAck)}>{!joined ? 'انضم إلى الغرفة لإكمال المهمة' : qbusy === contentAck.id ? 'جارٍ الحفظ…' : contentAck.placeholder === 'finish_task' ? 'إنهاء المهمة' : 'أنهيت قراءة المهمة'}</button>}
+                    : <button type="button" className="btn check-btn q-btn" disabled={!joined || qbusy === contentAck.id} onClick={() => submitQuestion(t, contentAck)}>{!joined ? 'انضم إلى الغرفة لإكمال المهمة' : qbusy === contentAck.id ? 'جار الحفظ…' : contentAck.placeholder === 'finish_task' ? 'إنهاء المهمة' : 'أنهيت قراءة المهمة'}</button>}
                   {!joined && <span className="muted">اقرأ المهمة براحتك، وانضم إلى الغرفة لتأكيد إكمالها.</span>}
                   {qfb[contentAck.id] && !qfb[contentAck.id].ok && <p role="status" className="fb bad">{qfb[contentAck.id].text}</p>}
                 </section>
@@ -691,9 +691,9 @@ function RoomView() {
               ))}
             </div>
             <div className="rate-foot">
-              <button type="button" className="btn rate-submit" disabled={!ratePick || rateBusy} onClick={submitRating}>{rateBusy ? 'جارٍ الإرسال…' : rating ? 'تحديث التقييم' : 'أرسل الآن'}</button>
+              <button type="button" className="btn rate-submit" disabled={!ratePick || rateBusy} onClick={submitRating}>{rateBusy ? 'جار الإرسال…' : rating ? 'تحديث التقييم' : 'أرسل الآن'}</button>
             </div>
-            {rating && !rateMsg && <p className="rate-thanks">شكرًا لتقييمك! تقييمك الحالي: <bdi>{rating}</bdi> من 10 — يمكنك اختيار درجة أخرى ثم تحديث التقييم.</p>}
+            {rating && !rateMsg && <p className="rate-thanks">شكرا لتقييمك! تقييمك الحالي: <bdi>{rating}</bdi> من 10 — يمكنك اختيار درجة أخرى ثم تحديث التقييم.</p>}
             {rateMsg && <p className={rateMsg.ok ? 'ok rate-msg' : 'err rate-msg'} role={rateMsg.ok ? 'status' : 'alert'}>{rateMsg.text}</p>}
           </section>
         )}

@@ -137,8 +137,8 @@ describe('WorkshopSafetyLab', () => {
       });
     });
     expect(await screen.findByText(/يوجد خطأ في رقم/)).toBeInTheDocument();
-    expect(screen.getByText(/اخترت مشهدًا غير صحيح/)).toBeInTheDocument();
-    expect(screen.getByText(/العلامة بعيدة قليلًا/)).toBeInTheDocument();
+    expect(screen.getByText(/اخترت مشهدا غير صحيح/)).toBeInTheDocument();
+    expect(screen.getByText(/العلامة بعيدة قليلا/)).toBeInTheDocument();
   });
 
   it('renders final verification summary chips and marks failing items across stages', () => {

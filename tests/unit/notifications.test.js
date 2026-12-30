@@ -19,7 +19,7 @@ describe('room-release notification helpers', () => {
     expect(timeAgo(ago(5 * H), NOW)).toBe('قبل 5 ساعات');
     expect(timeAgo(ago(2 * D), NOW)).toBe('قبل يومين');
     expect(timeAgo(ago(4 * D), NOW)).toBe('قبل 4 أيام');
-    expect(timeAgo(ago(15 * D), NOW)).toBe('قبل 15 يوماً');
+    expect(timeAgo(ago(15 * D), NOW)).toBe('قبل 15 يوما');
     expect(timeAgo(ago(60 * D), NOW)).toBe('قبل شهرين');
     expect(timeAgo(ago(240 * D), NOW)).toBe('قبل 8 أشهر');
     expect(timeAgo(ago(400 * D), NOW)).toBe('قبل سنة');

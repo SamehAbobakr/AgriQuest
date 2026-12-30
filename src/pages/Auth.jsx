@@ -19,7 +19,7 @@ function GoogleIcon() {
 const FEATS = [
   'مختبرات تفاعلية بصور حقيقية من المزارع',
   'مسارات ومهام متدرجة في الهندسة الزراعية',
-  'نقاط خبرة وشارات وإنجازات تحفّزك على الاستمرار',
+  'نقاط خبرة وشارات وإنجازات تحفزك على الاستمرار',
 ];
 
 export default function Auth() {
@@ -72,8 +72,8 @@ export default function Auth() {
 
       <div className="auth-center">
         <div className="auth-intro">
-          <span className="auth-kicker">{mode === 'login' ? 'مرحبًا بعودتك' : 'انضم إلى QestoLabX'}</span>
-          <h1>{mode === 'login' ? 'سجّل الدخول وواصل رحلتك الزراعية' : 'أنشئ حسابك وابدأ رحلة التعلّم'}</h1>
+          <span className="auth-kicker">{mode === 'login' ? 'مرحبا بعودتك' : 'انضم إلى QestoLabX'}</span>
+          <h1>{mode === 'login' ? 'سجل الدخول وواصل رحلتك الزراعية' : 'أنشئ حسابك وابدأ رحلة التعلم'}</h1>
           <p>{mode === 'login' ? 'مهماتك ومختبراتك وتقدمك في انتظارك من حيث توقفت.' : 'حساب واحد يحفظ تقدمك ونقاط خبرتك وشاراتك في كل المسارات.'}</p>
         </div>
 
@@ -87,7 +87,7 @@ export default function Auth() {
                 <input id="auth-name" autoComplete="name" placeholder="مثال: أحمد محمود" value={f.full_name} onChange={set('full_name')} required /></div>
               <div className="auth-field"><label htmlFor="auth-username">اسم المستخدم</label>
                 <input id="auth-username" dir="ltr" autoComplete="username" placeholder="ahmed_agri" value={f.username} onChange={set('username')} required />
-                <small>3–20 حرفًا إنجليزيًا أو أرقامًا أو _</small></div>
+                <small>3–20 حرفا إنجليزيا أو أرقاما أو _</small></div>
             </>)}
             <div className="auth-field"><label htmlFor="auth-email">البريد الإلكتروني</label>
               <input id="auth-email" dir="ltr" type="email" autoComplete="email" placeholder="name@example.com" value={f.email} onChange={set('email')} required /></div>
@@ -103,13 +103,13 @@ export default function Auth() {
               </div>
             </div>
             {msg && <p role="alert" className={`auth-msg${ok ? ' ok' : ''}`}>{msg}</p>}
-            <button className="btn auth-submit" disabled={busy}>{busy ? 'جارٍ التنفيذ…' : mode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب'}</button>
+            <button className="btn auth-submit" disabled={busy}>{busy ? 'جار التنفيذ…' : mode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب'}</button>
           </form>
         </div>
 
         <p className="auth-switch">
           {mode === 'login' ? 'ليس لديك حساب؟ ' : 'لديك حساب بالفعل؟ '}
-          <button type="button" className="link" onClick={() => swap(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'أنشئ حسابًا جديدًا' : 'سجّل الدخول'}</button>
+          <button type="button" className="link" onClick={() => swap(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'أنشئ حسابا جديدا' : 'سجل الدخول'}</button>
         </p>
         <p className="auth-terms">بالمتابعة أنت توافق على <Link to="/privacy">سياسة الخصوصية</Link>.</p>
       </div>
@@ -119,8 +119,8 @@ export default function Auth() {
       <ResponsiveImage src="/auth-farm.jpg" alt="" priority sizes="(max-width: 900px) 100vw, 460px" />
       <div className="auth-visual-shade" aria-hidden="true" />
       <div className="auth-visual-body">
-        <span className="auth-kicker">QestoLabX · تعلّم هندسة الزراعة</span>
-        <h2>من الحقل إلى المختبر…<br />تعلّم بالممارسة.</h2>
+        <span className="auth-kicker">QestoLabX · تعلم هندسة الزراعة</span>
+        <h2>من الحقل إلى المختبر…<br />تعلم بالممارسة.</h2>
         <p>جولات تفاعلية داخل الصوب والجرارات ومنشآت الإنتاج الحيواني، ومهام عملية تنقلك من المعرفة إلى التطبيق.</p>
         <ul className="auth-feats">
           {FEATS.map((t) => <li key={t}><span className="auth-check"><Check size={14} aria-hidden /></span>{t}</li>)}

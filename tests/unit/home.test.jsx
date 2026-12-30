@@ -22,7 +22,7 @@ const PATHS = [
   { id: 'p2', slug: 'tractor-repair', name_ar: 'صيانة الجرارات', description: 'أعطال المحرك', difficulty: 'hard', cover_url: '/labs/tractor-engine.jpg', specializations: null },
 ];
 const ROOMS = [
-  { id: 'r1', slug: 'tractor-basics', title: 'غرفة الجرار', description: 'تعرّف على أجزاء الجرار', cover_url: '', difficulty: 'medium', est_minutes: 45 },
+  { id: 'r1', slug: 'tractor-basics', title: 'غرفة الجرار', description: 'تعرف على أجزاء الجرار', cover_url: '', difficulty: 'medium', est_minutes: 45 },
   { id: 'r2', slug: 'smart-irrigation', title: 'الري الذكي', description: 'شبكات الري', cover_url: '/labs/water-pump-station.jpg', difficulty: 'easy', est_minutes: 30 },
   { id: 'r3', slug: 'mango-grading', title: 'تصنيف المانجو', description: 'جودة الثمار', cover_url: '', difficulty: 'easy', est_minutes: 20 },
   { id: 'r4', slug: 'fourth-room', title: 'غرفة رابعة', description: 'لا تظهر في الصفحة الرئيسية', cover_url: '', difficulty: 'hard', est_minutes: 90 },
@@ -51,12 +51,12 @@ describe('Public intro page at /', () => {
 
   it('renders the hero, feature checkmarks, CTAs, showcase cards and footer columns', async () => {
     renderHome();
-    expect(screen.getByRole('heading', { level: 1, name: /تعلّم الزراعة/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /تعلم الزراعة/ })).toBeInTheDocument();
     expect(screen.getByText('مختبرات تفاعلية بصور حقيقية من المزارع والجرارات')).toBeInTheDocument();
     expect(screen.getByText('نقاط خبرة وشارات وشهادة إنجاز عند إكمال المسار')).toBeInTheDocument();
 
     // Both the hero and the bottom call-to-action send guests to login (where they can register).
-    const ctas = screen.getAllByRole('link', { name: /ابدأ التعلم مجانًا/ });
+    const ctas = screen.getAllByRole('link', { name: /ابدأ التعلم مجانا/ });
     expect(ctas.length).toBe(2);
     ctas.forEach((a) => expect(a).toHaveAttribute('href', '/login'));
     expect(screen.getByRole('link', { name: 'استكشف المسارات' })).toHaveAttribute('href', '/paths');
@@ -74,11 +74,11 @@ describe('Public intro page at /', () => {
     expect(screen.queryByRole('heading', { level: 3, name: 'غرفة رابعة' })).toBeNull();
     expect(screen.getByText('45 دقيقة')).toBeInTheDocument();
 
-    const numbers = screen.getByRole('list', { name: 'AgriQuest بالأرقام' });
+    const numbers = screen.getByRole('list', { name: 'QestoLabX بالأرقام' });
     expect(within(numbers).getByText('4')).toBeInTheDocument();
     expect(within(numbers).getByText('2')).toBeInTheDocument();
 
-    for (const title of ['التعلّم', 'المصادر', 'الخصوصية', 'قانوني', 'تواصل معنا']) {
+    for (const title of ['التعلم', 'المصادر', 'الخصوصية', 'قانوني', 'تواصل معنا']) {
       expect(screen.getByRole('heading', { level: 3, name: title })).toBeInTheDocument();
     }
     expect(screen.getByRole('link', { name: 'الغرف التفاعلية' })).toHaveAttribute('href', '/learn?tab=rooms');
@@ -97,7 +97,7 @@ describe('Public intro page at /', () => {
     expect(screen.queryByRole('heading', { level: 3, name: 'أساسيات الزراعة' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'مجنون' }));
-    expect(screen.getByText('لا توجد مسارات بهذا المستوى حاليًا.')).toBeInTheDocument();
+    expect(screen.getByText('لا توجد مسارات بهذا المستوى حاليا.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'عرض كل المسارات' }));
     expect(screen.getByRole('heading', { level: 3, name: 'أساسيات الزراعة' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3, name: 'صيانة الجرارات' })).toBeInTheDocument();
@@ -115,8 +115,8 @@ describe('Public intro page at /', () => {
         </MemoryRouter>,
       );
       expect(await screen.findByTestId('dashboard-route')).toBeInTheDocument();
-      expect(screen.queryByRole('heading', { level: 1, name: /تعلّم الزراعة/ })).toBeNull();
-      expect(screen.queryByRole('link', { name: /ابدأ التعلم مجانًا/ })).toBeNull();
+      expect(screen.queryByRole('heading', { level: 1, name: /تعلم الزراعة/ })).toBeNull();
+      expect(screen.queryByRole('link', { name: /ابدأ التعلم مجانا/ })).toBeNull();
       unmount();
     }
   });
@@ -145,7 +145,7 @@ describe('Public intro page at /', () => {
     q.getRoadmapPaths.mockResolvedValue({ data: null, error: { message: 'offline' } });
     q.getRoomsCatalog.mockRejectedValue(new Error('offline'));
     renderHome();
-    expect(screen.getByRole('heading', { level: 1, name: /تعلّم الزراعة/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /تعلم الزراعة/ })).toBeInTheDocument();
     expect(await screen.findByText('تعذر تحميل المسارات')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('تعذر تحميل الغرف')).toBeInTheDocument());
   });

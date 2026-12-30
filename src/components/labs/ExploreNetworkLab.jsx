@@ -27,7 +27,7 @@ import DeviceArt from './exploreNetworkArt';
 import './explore-network.css';
 
 const STAGES = [
-  { id: 'devices', icon: Network, label: 'تعرّف على مكونات الشبكة', short: 'مكونات الشبكة', points: 25 },
+  { id: 'devices', icon: Network, label: 'تعرف على مكونات الشبكة', short: 'مكونات الشبكة', points: 25 },
   { id: 'ip', icon: Hash, label: 'عناوين IP', short: 'عناوين IP', points: 25 },
   { id: 'route', icon: Send, label: 'رحلة البيانات', short: 'رحلة البيانات', points: 30 },
   { id: 'problem', icon: Search, label: 'اكتشف المشكلة', short: 'اكتشف المشكلة', points: 20 },
@@ -174,7 +174,7 @@ export default function ExploreNetworkLab({ cfg, val, set, taskId, res }) {
         ...prev,
         [stageId]: {
           ok: false,
-          text: error?.message?.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة ثم أعد المحاولة.' : 'تعذر التحقق من التحدي حاليًا، حاول مرة أخرى.',
+          text: error?.message?.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة ثم أعد المحاولة.' : 'تعذر التحقق من التحدي حاليا، حاول مرة أخرى.',
         },
       }));
       return;
@@ -184,7 +184,7 @@ export default function ExploreNetworkLab({ cfg, val, set, taskId, res }) {
     setStageMsg((prev) => ({
       ...prev,
       [stageId]: data.stage_ok
-        ? { ok: true, text: `ممتاز! جميع عناصر تحدّي «${stageLabel(stageId)}» صحيحة ✓ (قيمة التحدي: ${pointsFor(stageId)} نقطة من 100).` }
+        ? { ok: true, text: `ممتاز! جميع عناصر تحدي «${stageLabel(stageId)}» صحيحة ✓ (قيمة التحدي: ${pointsFor(stageId)} نقطة من 100).` }
         : {
             ok: false,
             text: wrongLabels.length
@@ -312,7 +312,7 @@ export default function ExploreNetworkLab({ cfg, val, set, taskId, res }) {
             )}
             <span>
               {isBusy
-                ? 'جارٍ التحقق…'
+                ? 'جار التحقق…'
                 : status === 'ok'
                   ? 'تم التحقق من هذا التحدي ✓'
                   : 'تحقق من هذا التحدي'}
@@ -403,7 +403,7 @@ export default function ExploreNetworkLab({ cfg, val, set, taskId, res }) {
                   </button>
                   {fb && (
                     <small className={`en-item-msg ${fb.ok ? 'ok' : 'bad'}`}>
-                      {fb.ok ? 'الاسم صحيح ✓' : fb.reason === 'missing' ? 'لم تضع اسمًا بعد' : 'الاسم غير مطابق لهذه الصورة'}
+                      {fb.ok ? 'الاسم صحيح ✓' : fb.reason === 'missing' ? 'لم تضع اسما بعد' : 'الاسم غير مطابق لهذه الصورة'}
                     </small>
                   )}
                 </div>
@@ -459,7 +459,7 @@ export default function ExploreNetworkLab({ cfg, val, set, taskId, res }) {
             ))}
           </div>
           <p className="en-ip-note">
-            <strong>لاحظ:</strong> الأجهزة الثلاثة على نفس الشبكة لأن أول ثلاثة أجزاء من العنوان متشابهة (<bdi>192.168.1</bdi>)، ويختلف الجزء الأخير ليميّز كل جهاز عن الآخر.
+            <strong>لاحظ:</strong> الأجهزة الثلاثة على نفس الشبكة لأن أول ثلاثة أجزاء من العنوان متشابهة (<bdi>192.168.1</bdi>)، ويختلف الجزء الأخير ليميز كل جهاز عن الآخر.
           </p>
         </div>
         <div className="en-section">
@@ -481,19 +481,19 @@ export default function ExploreNetworkLab({ cfg, val, set, taskId, res }) {
               <span className="en-anim-legend">3 حزم (Packets)</span>
             </div>
             <div className="en-route-anim" aria-hidden="true">
-              <div className="en-anim-node"><Monitor size={28} /><span>الكمبيوتر المُرسِل</span></div>
+              <div className="en-anim-node"><Monitor size={28} /><span>الكمبيوتر المرسل</span></div>
               <div className="en-wire">
                 <span className="en-packet p1">1</span>
                 <span className="en-packet p2">2</span>
                 <span className="en-packet p3">3</span>
               </div>
-              <div className="en-anim-node"><Monitor size={28} /><span>الكمبيوتر المُستقبِل</span></div>
+              <div className="en-anim-node"><Monitor size={28} /><span>الكمبيوتر المستقبل</span></div>
             </div>
-            <p className="en-anim-desc">الملف يُقسَّم إلى أجزاء صغيرة (حزم) تنتقل عبر الشبكة، ثم يعيد الجهاز المستقبِل تجميعها ليعيد بناء الملف.</p>
+            <p className="en-anim-desc">الملف يقسم إلى أجزاء صغيرة (حزم) تنتقل عبر الشبكة، ثم يعيد الجهاز المستقبل تجميعها ليعيد بناء الملف.</p>
           </div>
         </div>
         <div className="en-section">
-          <h4 className="en-section-title"><ListOrdered size={15} aria-hidden /> النشاط 1: رتّب خطوات إرسال الملف من البداية إلى النهاية</h4>
+          <h4 className="en-section-title"><ListOrdered size={15} aria-hidden /> النشاط 1: رتب خطوات إرسال الملف من البداية إلى النهاية</h4>
           <p className="en-section-hint">استخدم السهمين الأعلى والأسفل لتحريك كل خطوة إلى ترتيبها الصحيح.</p>
           <ol className="en-order-list" aria-label="خطوات إرسال الملف">
             {routeOrder.map((id, idx) => {
@@ -603,7 +603,7 @@ export default function ExploreNetworkLab({ cfg, val, set, taskId, res }) {
             })}
           </ul>
           <p className="en-final-note">
-            بعد الإجابة عن الأسئلة الأربعة، اضغط زر <strong>«التحقق النهائي وإصدار العلم»</strong> بالأسفل. سيتم التحقق من جميع التحديات والاختبار النهائي معًا.
+            بعد الإجابة عن الأسئلة الأربعة، اضغط زر <strong>«التحقق النهائي وإصدار العلم»</strong> بالأسفل. سيتم التحقق من جميع التحديات والاختبار النهائي معا.
           </p>
         </div>
         <div className="en-final-grid">
@@ -661,7 +661,7 @@ export default function ExploreNetworkLab({ cfg, val, set, taskId, res }) {
           <span className="en-hero-eyebrow"><Wifi size={14} aria-hidden /> 4 تحديات · 100 نقطة · مستوى مبتدئ</span>
           <h3>اكتشف الشبكة (Explore the Network)</h3>
           <p>
-            ابدأ من الصفر: تعرّف على أجهزة الشبكة، واقرأ عناوين IP، وتابع رحلة البيانات في صورة حزم، ثم اكتشف المشكلة. لكل تحدٍ تحقق خاص به، وفي النهاية اختبار قصير لإصدار العلم.
+            ابدأ من الصفر: تعرف على أجهزة الشبكة، واقرأ عناوين IP، وتابع رحلة البيانات في صورة حزم، ثم اكتشف المشكلة. لكل تحد تحقق خاص به، وفي النهاية اختبار قصير لإصدار العلم.
           </p>
           <div className="en-hero-steps" aria-hidden="true">
             <span><Monitor size={14} /> أجهزة الشبكة</span>

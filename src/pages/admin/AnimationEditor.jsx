@@ -6,7 +6,7 @@ import { encodeAnimation, findAnimationBlocks, normalizeAnimation, updateAnimati
 const BLANK = { html: '', css: '', js: '', loop: true };
 
 // محرر بلوك Animation داخل شرح المهمة: إضافة/تعديل/حذف مع معاينة حية.
-// المحتوى يُحفظ داخل نص tasks.body نفسه بين :::animation و ::: بدون أي تغيير في قاعدة البيانات.
+// المحتوى يحفظ داخل نص tasks.body نفسه بين :::animation و ::: بدون أي تغيير في قاعدة البيانات.
 export default function AnimationEditor({ id = 're', text, onChange, onClose }) {
   const safeId = String(id).replace(/[^\w-]/g, '-');
   const blocks = useMemo(() => findAnimationBlocks(text), [text]);
@@ -14,7 +14,7 @@ export default function AnimationEditor({ id = 're', text, onChange, onClose }) 
   const [draft, setDraft] = useState(BLANK);
   const [msg, setMsg] = useState('');
 
-  // لو تغيّر النص خارجيا (مثلا حذف المستخدم سطرا من الشرح) نعود لوضع الإضافة إن اختفى البلوك المحدد.
+  // لو تغير النص خارجيا (مثلا حذف المستخدم سطرا من الشرح) نعود لوضع الإضافة إن اختفى البلوك المحدد.
   useEffect(() => {
     if (editIndex != null && !blocks[editIndex]) { setEditIndex(null); setDraft(BLANK); }
   }, [blocks, editIndex]);
@@ -84,7 +84,7 @@ export default function AnimationEditor({ id = 're', text, onChange, onClose }) 
         <textarea id={`${safeId}-anim-css`} className="re-anim-code" dir="ltr" rows={5} spellCheck={false} value={draft.css} onChange={(e) => set('css', e.target.value)} placeholder=".plant { animation: grow 2s ease-in-out; }" />
         <label htmlFor={`${safeId}-anim-js`}>JavaScript</label>
         <textarea id={`${safeId}-anim-js`} className="re-anim-code" dir="ltr" rows={5} spellCheck={false} value={draft.js} onChange={(e) => set('js', e.target.value)} placeholder="// اختياري: تحريك يدوي أو تفاعل" />
-        <label className="re-anim-loop"><input type="checkbox" checked={draft.loop} onChange={(e) => set('loop', e.target.checked)} /> Loop (تكرار الحركة تلقائيًا)</label>
+        <label className="re-anim-loop"><input type="checkbox" checked={draft.loop} onChange={(e) => set('loop', e.target.checked)} /> Loop (تكرار الحركة تلقائيا)</label>
         <div className="row re-anim-actions">
           {editing ? (<>
             <button type="button" className="btn sm" onClick={save}><Check size={15} aria-hidden /> حفظ تعديل Animation</button>
@@ -94,7 +94,7 @@ export default function AnimationEditor({ id = 're', text, onChange, onClose }) 
           )}
           <button type="button" className="btn ghost sm" onClick={onClose}>إلغاء</button>
         </div>
-        <small className="muted">HTML وCSS وJavaScript يعملون تلقائيًا داخل iframe معزول (sandbox) ولا يصلون لبيانات الموقع أو المستخدم. Loop يكرر حركات CSS، ويمكن لكود JavaScript قراءة <code dir="ltr">window.agriAnimation.loop</code>.</small>
+        <small className="muted">HTML وCSS وJavaScript يعملون تلقائيا داخل iframe معزول (sandbox) ولا يصلون لبيانات الموقع أو المستخدم. Loop يكرر حركات CSS، ويمكن لكود JavaScript قراءة <code dir="ltr">window.agriAnimation.loop</code>.</small>
         {msg && <small className="note" role="status">{msg}</small>}
       </div>
       <div className="re-anim-preview">

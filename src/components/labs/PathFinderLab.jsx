@@ -3,7 +3,7 @@ import { useState } from 'react';
 // «مختبر اكتشاف المسار التعليمي» (lab_type = 'pathfinder'):
 // 8 مواقف عملية، لكل اختيار درجات على الأقسام الأربعة، وفي النهاية نسبة التوافق مع كل قسم + القسم الأنسب.
 // لا توجد إجابة صحيحة أو خاطئة. المحتوى كله (الأقسام والمواقف والدرجات) يأتي من tasks.lab_config،
-// والحساب هنا في المتصفح لأنه مجرد اختبار ميول. التحقق في submit_lab (058) = كل المواقف مُجابة باختيار صالح.
+// والحساب هنا في المتصفح لأنه مجرد اختبار ميول. التحقق في submit_lab (058) = كل المواقف مجابة باختيار صالح.
 // حالة اللاب (يملكها Room): { phase: 'welcome' | 'quiz' | 'results', idx, answers: [رقم الخيار أو null] }.
 // الألوان من ملف اللاب الأصلي (أزرق ملكي/سماوي على كحلي)، وكلها داخل .pf في styles.css.
 
@@ -117,7 +117,7 @@ function Results({ cfg, ranked, answers, done, onReset }) {
         </ul>
       </div>
 
-      {!done && <p className="pf-note" role="status">لتسجيل المهمة اضغط «سجّل النتيجة وأكمل المهمة» أسفل المختبر.</p>}
+      {!done && <p className="pf-note" role="status">لتسجيل المهمة اضغط «سجل النتيجة وأكمل المهمة» أسفل المختبر.</p>}
 
       <div className="pf-actions">
         <button type="button" className="pf-btn" onClick={onReset}>إعادة الاختبار</button>

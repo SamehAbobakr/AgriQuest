@@ -29,14 +29,14 @@ const COMPS = [
 const CFG1 = {
   mode: 'engine_intro',
   flag: true,
-  supervisor: { name: 'مسؤول الورشة', role: 'قسم صيانة وإصلاح الجرارات', greeting: 'أهلًا بك في أول يوم لك بالورشة.' },
+  supervisor: { name: 'مسؤول الورشة', role: 'قسم صيانة وإصلاح الجرارات', greeting: 'أهلا بك في أول يوم لك بالورشة.' },
   components: COMPS.map(([id, name_ar, name_en]) => ({
     id,
     name_ar,
     name_en,
     image_url: `/labs/${id}.jpg`,
     image_alt: `صورة ${name_ar}`,
-    explanation: `شرح مبسط لمكوّن ${name_ar}.`,
+    explanation: `شرح مبسط لمكون ${name_ar}.`,
   })),
   explorer_images: [
     { id: 'exp_diesel', image_url: '/labs/engine-diesel.jpg', alt: 'محرك ديزل', caption: 'محرك ديزل', spots: [
@@ -83,7 +83,7 @@ const CFG2 = {
   },
   inspect_items: {
     battery: { id: 'battery', name_ar: 'البطارية', name_en: 'Battery', image_url: '/labs/tw-battery.jpg', image_alt: 'بطارية', description: 'افحص أطراف البطارية.', result: 'الأطراف سليمة والجهد 12.6 فولت.' },
-    air_filter: { id: 'air_filter', name_ar: 'فلتر الهواء', name_en: 'Air Filter', image_url: '/labs/tw-air-filter.jpg', image_alt: 'فلتر هواء', description: 'افحص فلتر الهواء.', result: 'الفلتر متسخ قليلًا والهواء يمر بشكل طبيعي.' },
+    air_filter: { id: 'air_filter', name_ar: 'فلتر الهواء', name_en: 'Air Filter', image_url: '/labs/tw-air-filter.jpg', image_alt: 'فلتر هواء', description: 'افحص فلتر الهواء.', result: 'الفلتر متسخ قليلا والهواء يمر بشكل طبيعي.' },
     fuel_filter: { id: 'fuel_filter', name_ar: 'فلتر الوقود', name_en: 'Fuel Filter', image_url: '/labs/tw-fuel-filter-clogged.jpg', image_alt: 'فلتر وقود مسدود', description: 'افحص فلتر الوقود.', result: 'وسط الفلتر مشبع بالشوائب والوقود يمر بضعف شديد.' },
   },
   diagnosis: {
@@ -103,7 +103,7 @@ const CFG2 = {
   },
   repair: {
     title: 'استبدال فلتر الوقود',
-    instruction: 'أزل فلتر الوقود القديم ثم اختر البديل الصحيح من الرف وركّبه.',
+    instruction: 'أزل فلتر الوقود القديم ثم اختر البديل الصحيح من الرف وركبه.',
     old: { id: 'old_fuel_filter', name_ar: 'فلتر الوقود القديم', image_url: '/labs/tw-fuel-filter-old.jpg', image_alt: 'قديم' },
     new: { id: 'new_fuel_filter', name_ar: 'فلتر الوقود الجديد', image_url: '/labs/tw-fuel-filter-new.jpg', image_alt: 'جديد' },
     distractors: [
@@ -129,12 +129,12 @@ describe('TractorWorkshopLab — Task 1 engine_intro', () => {
   it('explores all eight components via hotspots and unlocks matching', () => {
     const setSpy = vi.fn();
     render(<Harness cfg={CFG1} setSpy={setSpy} />);
-    expect(screen.getByText(/استكشف جميع المكوّنات أولًا/)).toBeInTheDocument();
+    expect(screen.getByText(/استكشف جميع المكونات أولا/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'تحقق من المطابقة' })).not.toBeInTheDocument();
 
     for (const [id, nameAr] of COMPS) {
       fireEvent.click(screen.getByRole('button', { name: new RegExp(`اكتشف: ${nameAr.replace(/[()]/g, '\\$&')}$`) }));
-      expect(screen.getByText(`شرح مبسط لمكوّن ${nameAr}.`)).toBeInTheDocument();
+      expect(screen.getByText(`شرح مبسط لمكون ${nameAr}.`)).toBeInTheDocument();
       expect(setSpy).toHaveBeenLastCalledWith(expect.objectContaining({ explored: expect.arrayContaining([id]) }));
       // second click re-opens without duplicating
     }
@@ -150,7 +150,7 @@ describe('TractorWorkshopLab — Task 1 engine_intro', () => {
     });
     render(<Harness cfg={CFG1} initial={{ ...WIDGETS.tractor_workshop.init(CFG1), explored, matching: GOOD_MATCH }} />);
     for (let i = 1; i <= 8; i += 1) {
-      expect(screen.getByLabelText(`اسم المكوّن في الصورة ${i}`)).toHaveValue(GOOD_MATCH[`m${i}`]);
+      expect(screen.getByLabelText(`اسم المكون في الصورة ${i}`)).toHaveValue(GOOD_MATCH[`m${i}`]);
     }
     fireEvent.click(screen.getByRole('button', { name: 'تحقق من المطابقة' }));
     await waitFor(() => {
@@ -164,8 +164,8 @@ describe('TractorWorkshopLab — Task 1 engine_intro', () => {
     expect(screen.getByText('مطابقة صحيحة')).toBeInTheDocument();
 
     // change a pick → local feedback is cleared for the changed slot
-    fireEvent.change(screen.getByLabelText('اسم المكوّن في الصورة 1'), { target: { value: 'air_filter' } });
-    expect(screen.getByLabelText('اسم المكوّن في الصورة 1')).toHaveValue('air_filter');
+    fireEvent.change(screen.getByLabelText('اسم المكون في الصورة 1'), { target: { value: 'air_filter' } });
+    expect(screen.getByLabelText('اسم المكون في الصورة 1')).toHaveValue('air_filter');
   });
 
   it('reports success when matching check passes', async () => {
@@ -221,7 +221,7 @@ describe('TractorWorkshopLab — Task 2 breakdown_report', () => {
     expect(next).toBeDisabled();
 
     fireEvent.click(within(panel).getByRole('button', { name: 'فحص: فلتر الهواء' }));
-    expect(screen.getByText(/الفلتر متسخ قليلًا والهواء يمر بشكل طبيعي\./)).toBeInTheDocument();
+    expect(screen.getByText(/الفلتر متسخ قليلا والهواء يمر بشكل طبيعي\./)).toBeInTheDocument();
     expect(next).toBeDisabled();
 
     fireEvent.click(within(panel).getByRole('button', { name: 'فحص: فلتر الوقود' }));
@@ -296,14 +296,14 @@ describe('TractorWorkshopLab — Task 2 breakdown_report', () => {
     const dt = { setData: vi.fn(), getData: () => 'new_fuel_filter', effectAllowed: '' };
     fireEvent.dragStart(shelfNew, { dataTransfer: dt });
     fireEvent.drop(mountEl, { dataTransfer: dt });
-    expect(await within(panel).findByText(/أزل فلتر الوقود القديم أولًا/)).toBeInTheDocument();
+    expect(await within(panel).findByText(/أزل فلتر الوقود القديم أولا/)).toBeInTheDocument();
     expect(supabase.rpc).not.toHaveBeenCalled();
     // There is no install button while the old filter is still mounted
-    expect(within(panel).queryByRole('button', { name: /ركّب/ })).not.toBeInTheDocument();
+    expect(within(panel).queryByRole('button', { name: /ركب/ })).not.toBeInTheDocument();
     // Remove the old filter
     fireEvent.click(within(panel).getByRole('button', { name: 'إزالة الفلتر القديم' }));
     expect(within(panel).queryByText('فلتر الوقود القديم')).not.toBeInTheDocument();
-    expect(within(panel).getByText('موضع التركيب فارغ. اختر الفلتر البديل من الرف أولًا.')).toBeInTheDocument();
+    expect(within(panel).getByText('موضع التركيب فارغ. اختر الفلتر البديل من الرف أولا.')).toBeInTheDocument();
 
     // Wrong spare is rejected by the server check
     supabase.rpc.mockResolvedValueOnce({
@@ -311,7 +311,7 @@ describe('TractorWorkshopLab — Task 2 breakdown_report', () => {
       error: null,
     });
     fireEvent.click(within(panel).getByRole('button', { name: 'فلتر هواء احتياطي' }));
-    fireEvent.click(within(panel).getByRole('button', { name: /ركّب فلتر هواء احتياطي هنا/ }));
+    fireEvent.click(within(panel).getByRole('button', { name: /ركب فلتر هواء احتياطي هنا/ }));
     await waitFor(() => {
       expect(supabase.rpc).toHaveBeenCalledWith('submit_lab', {
         p_task: 'task-uuid-1',
@@ -320,7 +320,7 @@ describe('TractorWorkshopLab — Task 2 breakdown_report', () => {
     });
     expect(await within(panel).findByText(/هذا الفلتر لا يناسب موضع فلتر الوقود/)).toBeInTheDocument();
     expect(within(panel).queryByText(/نجاح التركيب/)).not.toBeInTheDocument();
-    expect(within(panel).getByText('موضع التركيب فارغ. اختر الفلتر البديل من الرف أولًا.')).toBeInTheDocument();
+    expect(within(panel).getByText('موضع التركيب فارغ. اختر الفلتر البديل من الرف أولا.')).toBeInTheDocument();
 
     // Correct new filter installs
     supabase.rpc.mockResolvedValueOnce({
@@ -328,9 +328,9 @@ describe('TractorWorkshopLab — Task 2 breakdown_report', () => {
       error: null,
     });
     fireEvent.click(within(panel).getByRole('button', { name: 'فلتر الوقود الجديد' }));
-    fireEvent.click(within(panel).getByRole('button', { name: /ركّب فلتر الوقود الجديد هنا/ }));
+    fireEvent.click(within(panel).getByRole('button', { name: /ركب فلتر الوقود الجديد هنا/ }));
     expect(await within(panel).findByText('نجاح التركيب')).toBeInTheDocument();
-    expect(within(panel).getByText('مركّب في الموضع')).toBeInTheDocument();
+    expect(within(panel).getByText('مركب في الموضع')).toBeInTheDocument();
     expect(within(panel).queryByText('فلتر الوقود القديم')).not.toBeInTheDocument();
     // shelf is gone after installation
     expect(within(panel).queryByRole('button', { name: 'فلتر هواء احتياطي' })).not.toBeInTheDocument();

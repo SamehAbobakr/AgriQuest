@@ -12,7 +12,7 @@ const ITEMS = [
   { id: 'ram', name: 'الذاكرة العشوائية', en: 'RAM', tag: 'ذاكرة العمل', x: 22.8, y: 75.8,
     info: 'ذاكرة مؤقتة سريعة تحتفظ بالبيانات والبرامج أثناء التشغيل، وتفقد محتوياتها عند انقطاع الكهرباء.' },
   { id: 'fan', name: 'مروحة التبريد', en: 'Cooling fan', tag: 'التبريد', x: 32, y: 31,
-    info: 'تسحب الحرارة بعيدًا عن المكونات حتى لا ترتفع حرارتها.' },
+    info: 'تسحب الحرارة بعيدا عن المكونات حتى لا ترتفع حرارتها.' },
 ];
 // محتوى المستكشف من نص المهمة 2 وصورها
 const COVERS = 'https://pub-4ead5803365e44228283828a6e5b31a8.r2.dev/covers/';
@@ -24,9 +24,9 @@ const PARTS = [
   { id: 'ram', name: 'ذاكرة الوصول العشوائي', en: 'RAM', tag: 'ذاكرة مؤقتة', img: 'RAM.jpeg',
     info: 'ذاكرة مؤقتة سريعة تحتفظ بالبيانات والبرامج أثناء التشغيل، وتفقد محتوياتها عند انقطاع الكهرباء.' },
   { id: 'storage', name: 'وحدات التخزين', en: 'HDD / SSD', tag: 'حفظ دائم', img: 'ssd-hdd.jpeg',
-    info: 'تحفظ نظام التشغيل والبرامج والملفات بصورة دائمة. الـHDD أقراص مغناطيسية وأجزاء ميكانيكية، والـSSD شرائح إلكترونية وأسرع عادةً.' },
+    info: 'تحفظ نظام التشغيل والبرامج والملفات بصورة دائمة. الـHDD أقراص مغناطيسية وأجزاء ميكانيكية، والـSSD شرائح إلكترونية وأسرع عادة.' },
   { id: 'psu', name: 'مزود الطاقة', en: 'PSU', tag: 'تغذية الكهرباء', img: 'PSU.jpeg',
-    info: 'يحوّل كهرباء المصدر إلى جهود مناسبة لمكونات الكمبيوتر، ويوفر الطاقة اللازمة لتشغيلها.' },
+    info: 'يحول كهرباء المصدر إلى جهود مناسبة لمكونات الكمبيوتر، ويوفر الطاقة اللازمة لتشغيلها.' },
   { id: 'gpu', name: 'بطاقة الرسوميات', en: 'GPU', tag: 'معالجة الرسوميات', img: 'GPU.jpeg',
     info: 'تعالج البيانات الرسومية وتنتج الصور التي تظهر على الشاشة، وتزداد أهميتها في التصميم الهندسي والألعاب.' },
   { id: 'io', name: 'وحدات الإدخال والإخراج', en: 'Input / Output', tag: 'التواصل مع المستخدم', img: '%D8%A7%D8%AF%D8%AE%D8%A7%D9%84%20%D9%88%D8%A7%D8%AE%D8%B1%D8%A7%D8%AC.jpeg',
@@ -34,11 +34,11 @@ const PARTS = [
 ];
 const SOFT = [
   { id: 'os', name: 'نظام التشغيل', en: 'Operating System', tag: 'يدير الكمبيوتر', icon: Settings,
-    info: 'يدير الملفات والذاكرة والمعالج والأجهزة، ويشغّل البرامج ويوفر واجهة المستخدم، مثل Windows وLinux وmacOS.' },
+    info: 'يدير الملفات والذاكرة والمعالج والأجهزة، ويشغل البرامج ويوفر واجهة المستخدم، مثل Windows وLinux وmacOS.' },
   { id: 'sys', name: 'برمجيات النظام', en: 'System Software', tag: 'بيئة التشغيل', icon: Layers,
     info: 'تدير مكونات الكمبيوتر وتوفر البيئة اللازمة لتشغيل البرامج الأخرى، وأهمها أنظمة التشغيل.' },
   { id: 'app', name: 'البرمجيات التطبيقية', en: 'Application Software', tag: 'مهام المستخدم', icon: AppWindow,
-    info: 'برامج تنفذ بها مهامًا محددة، مثل Word للكتابة وExcel للحسابات وChrome للتصفح وVLC للفيديو.' },
+    info: 'برامج تنفذ بها مهاما محددة، مثل Word للكتابة وExcel للحسابات وChrome للتصفح وVLC للفيديو.' },
 ];
 const TABS = [['explore', 'مستكشف المكونات'], ['bench', 'طاولة العمل'], ['quiz', 'اختبر نفسك']];
 
@@ -66,7 +66,7 @@ export default function PcBuildLab({ cfg, val, set }) {
       {tab === 'explore' && <>
         <div className="pcb-hero">
           <img src={`${IMG}/hero.webp`} alt="مكونات كمبيوتر مكتبي" />
-          <div><h3>Hardware × Software</h3><p>اختر مكوّنًا أو برنامجًا لتعرف وظيفته</p></div>
+          <div><h3>Hardware × Software</h3><p>اختر مكونا أو برنامجا لتعرف وظيفته</p></div>
         </div>
         <p className="pcb-info" role="status"><b><bdi>{shown.name} ({shown.en})</bdi>:</b> {shown.info}</p>
         <div className="pcb-cards">
@@ -78,7 +78,7 @@ export default function PcBuildLab({ cfg, val, set }) {
             </button>
           ))}
         </div>
-        <p className="pcb-info"><b>كيف تعمل معًا؟</b> تُحمَّل بيانات البرنامج من وحدة التخزين إلى RAM، ثم ينفذ المعالج التعليمات، وتُرسل النتائج إلى وحدات الإخراج. اللوحة الأم تنظم الاتصال بينها، ومزود الطاقة يغذيها بالكهرباء.</p>
+        <p className="pcb-info"><b>كيف تعمل معا؟</b> تحمل بيانات البرنامج من وحدة التخزين إلى RAM، ثم ينفذ المعالج التعليمات، وترسل النتائج إلى وحدات الإخراج. اللوحة الأم تنظم الاتصال بينها، ومزود الطاقة يغذيها بالكهرباء.</p>
       </>}
 
       {tab === 'bench' && <div className="pcb-grid">
@@ -95,7 +95,7 @@ export default function PcBuildLab({ cfg, val, set }) {
         <div className="pcb-panel">
           <h3>فاحص المكونات</h3>
           <div className="pcb-selected" role="status">
-            <small>المكوّن المحدد</small><strong>{item.name}</strong><span>{item.info}</span>
+            <small>المكون المحدد</small><strong>{item.name}</strong><span>{item.info}</span>
           </div>
           <div className="pcb-list">
             {ITEMS.map((i, n) => i.id !== cur && (
@@ -105,12 +105,12 @@ export default function PcBuildLab({ cfg, val, set }) {
             ))}
           </div>
           <progress max={ITEMS.length} value={seen.length} />
-          <small>تعرّفت على {seen.length} من {ITEMS.length}</small>
+          <small>تعرفت على {seen.length} من {ITEMS.length}</small>
         </div>
       </div>}
 
       {tab === 'quiz' && <div className="pcb-panel">
-        {[['التحدي 1: وصّل كل وظيفة بصاحبها', cfg.questions.filter((q) => !q.options)], ['التحدي 2: Hardware ولا Software؟', cfg.questions.filter((q) => q.options)]].map(([title, list]) => list.length > 0 && (
+        {[['التحدي 1: وصل كل وظيفة بصاحبها', cfg.questions.filter((q) => !q.options)], ['التحدي 2: Hardware ولا Software؟', cfg.questions.filter((q) => q.options)]].map(([title, list]) => list.length > 0 && (
           <section key={title}>
             <h3>{title}</h3>
             <div className="pcb-list">

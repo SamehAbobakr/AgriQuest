@@ -31,9 +31,9 @@ const body = task3.body;
 assert.ok(!body.includes('/labs/'), 'Task 3 has no image/lab asset references');
 assert.ok(!body.includes('!['), 'Task 3 has no markdown images');
 assert.ok(body.includes('بعد ما تعرفنا على مفهوم التصنيع الزراعي'), 'intro is present');
-assert.ok(body.includes('## أولًا: هتدرس إيه في القسم؟'), 'study section heading is present');
-assert.ok(body.includes('## ثانيًا: هتشتغل إيه بعد التخرج؟'), 'careers section heading is present');
-assert.ok(body.includes('## ثالثًا: كورسات تساعدك في التخصص'), 'courses section heading is present');
+assert.ok(body.includes('## أولا: هتدرس إيه في القسم؟'), 'study section heading is present');
+assert.ok(body.includes('## ثانيا: هتشتغل إيه بعد التخرج؟'), 'careers section heading is present');
+assert.ok(body.includes('## ثالثا: كورسات تساعدك في التخصص'), 'courses section heading is present');
 assert.ok((body.match(/:::cards/g) || []).length >= 3, 'study, career and course blocks are icon cards');
 assert.ok((body.match(/^:::cards$/gm) || []).length === (body.match(/^:::$/gm) || []).length, 'every cards block is closed');
 
@@ -42,10 +42,10 @@ for (const topic of [
   'هندسة الصناعات الغذائية', 'عمليات التصنيع الغذائي', 'هندسة وحدات التشغيل', 'تصميم خطوط الإنتاج',
   'المضخات والمعدات', 'معالجة المخلفات وإعادة التدوير', 'دراسة الجدوى الاقتصادية', 'AutoCAD',
 ]) assert.ok(body.includes(topic), `study card exists: ${topic}`);
-assert.equal((body.split('## أولًا:')[1].split('## ثانيًا:')[0].match(/^- /gm) || []).length, 8, 'exactly 8 study cards');
+assert.equal((body.split('## أولا:')[1].split('## ثانيا:')[0].match(/^- /gm) || []).length, 8, 'exactly 8 study cards');
 
 // Career paths (5) and the note.
-const careersBlock = body.split('## ثانيًا:')[1].split('## ثالثًا:')[0];
+const careersBlock = body.split('## ثانيا:')[1].split('## ثالثا:')[0];
 for (const career of [
   'مهندس جودة (Quality Engineer)', 'مهندس إنتاج (Production Engineer)',
   'مهندس عمليات تصنيع (Process Engineer)', 'مهندس حفظ وتصنيع غذائي', 'مهندس تعبئة وتغليف (Packaging Engineer)',
@@ -54,7 +54,7 @@ assert.equal((careersBlock.match(/^- /gm) || []).length, 5, 'exactly 5 career ca
 assert.ok(body.includes('المسارات الوظيفية تختلف حسب المصنع') && body.includes('تدريب عملي وخبرة إضافية'), 'career disclaimer is present');
 
 // Courses (7) and the note.
-const coursesBlock = body.split('## ثالثًا:')[1].split('## الخاتمة')[0];
+const coursesBlock = body.split('## ثالثا:')[1].split('## الخاتمة')[0];
 for (const course of ['HACCP', 'ISO 22000', 'GMP', 'Food Safety', 'FSSC 22000', 'AutoCAD', 'Occupational Health and Safety']) {
   assert.ok(coursesBlock.includes(`| ${course} |`), `course card exists: ${course}`);
 }

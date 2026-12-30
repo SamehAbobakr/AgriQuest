@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
-// عارض صورة مكبّرة فوق الصفحة: يُغلق بزر الإغلاق أو النقر خارج الصورة أو مفتاح Esc.
+// عارض صورة مكبرة فوق الصفحة: يغلق بزر الإغلاق أو النقر خارج الصورة أو مفتاح Esc.
 export default function ImageLightbox({ image, onClose }) {
   const closeRef = useRef(null);
   useEffect(() => {

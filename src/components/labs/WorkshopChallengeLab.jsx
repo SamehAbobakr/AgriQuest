@@ -8,8 +8,8 @@ import './workshop-challenge.css';
 const STAGES = [
   ['صندوق الأدوات', 'تعرف على العدد اليدوية', BriefcaseBusiness, 'حط كل أداة في مجموعتها: اختر الصورة ثم اضغط المجموعة، أو اسحبها.'],
   ['الربط والفك', 'المفكات والمفاتيح', Wrench, 'بص على المشكلة واختر الأداة المناسبة من الصور.'],
-  ['القطع والتشكيل', 'المناشير والمبارد', Hammer, 'رتّب خطوات تجهيز القطعة المعدنية.'],
-  ['أدوات التثبيت', 'الملزمة والمشابك', Grip, 'اختر أداة التثبيت، اضبط القطعة على المنضدة، وبعدين جرّب.'],
+  ['القطع والتشكيل', 'المناشير والمبارد', Hammer, 'رتب خطوات تجهيز القطعة المعدنية.'],
+  ['أدوات التثبيت', 'الملزمة والمشابك', Grip, 'اختر أداة التثبيت، اضبط القطعة على المنضدة، وبعدين جرب.'],
 ];
 const STEP_PHOTO = { fix: 'vise', cut: 'saw', smooth: 'file' };
 
@@ -46,7 +46,7 @@ export default function WorkshopChallengeLab({ val, set }) {
   };
   const show = (id, name) => { setZoom({ src: PHOTOS[id], name }); dialog.current?.showModal(); };
   const photo = (id) => <img src={PHOTOS[id]} alt="" loading="lazy" draggable="false" />;
-  const zoomBtn = (id, name) => <button type="button" className="wc-zoom" aria-label={`كبّر صورة ${name}`} onClick={() => show(id, name)}><ZoomIn size={16} aria-hidden /></button>;
+  const zoomBtn = (id, name) => <button type="button" className="wc-zoom" aria-label={`كبر صورة ${name}`} onClick={() => show(id, name)}><ZoomIn size={16} aria-hidden /></button>;
   const go = (i) => { setOpen(i); setHint(''); };
   const choice = (id, why, label, img) => (
     <div className="wc-item" key={id}>
@@ -113,7 +113,7 @@ export default function WorkshopChallengeLab({ val, set }) {
       {done[open] && open < 3 && <button type="button" className="wc-go" onClick={() => go(open + 1)}>المرحلة التالية</button>}
     </section>}
 
-    {count === 4 && <div className="wc-win" role="status"><h3>اكتملت المهمة! 100%</h3><p>الجرار جاهز{miss ? ` — عدد المحاولات الخاطئة: ${miss}` : ''}. سلّم المهمة من الزر تحت علشان تستلم العلم.</p></div>}
+    {count === 4 && <div className="wc-win" role="status"><h3>اكتملت المهمة! 100%</h3><p>الجرار جاهز{miss ? ` — عدد المحاولات الخاطئة: ${miss}` : ''}. سلم المهمة من الزر تحت علشان تستلم العلم.</p></div>}
 
     <dialog ref={dialog} className="wc-lightbox" onClick={() => dialog.current.close()}>
       {zoom && <><img src={zoom.src} alt={zoom.name} /><p>{zoom.name}</p></>}

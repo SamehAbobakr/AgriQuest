@@ -41,9 +41,9 @@ function sceneIcon(id) {
 
 function inspectReasonText(reason) {
   if (reason === 'ok') return 'موضع صحيح ومطابق للخطر المطلوب.';
-  if (reason === 'wrong_scene') return 'اخترت مشهدًا غير صحيح — جرّب مشهدًا آخر من الأسفل.';
-  if (reason === 'off_target') return 'العلامة بعيدة قليلًا عن موضع الخطر — اضغط بدقة أكبر على العنصر المطلوب.';
-  if (reason === 'missing') return 'لم تحدد موضعًا لهذا العنصر بعد.';
+  if (reason === 'wrong_scene') return 'اخترت مشهدا غير صحيح — جرب مشهدا آخر من الأسفل.';
+  if (reason === 'off_target') return 'العلامة بعيدة قليلا عن موضع الخطر — اضغط بدقة أكبر على العنصر المطلوب.';
+  if (reason === 'missing') return 'لم تحدد موضعا لهذا العنصر بعد.';
   return 'راجع موضع العلامة وحاول مرة أخرى.';
 }
 
@@ -169,7 +169,7 @@ export default function WorkshopSafetyLab({ cfg, val, set, taskId, res }) {
           ok: false,
           text: error?.message?.includes('too many')
             ? 'محاولات كثيرة، انتظر دقيقة ثم أعد المحاولة.'
-            : 'تعذر التحقق من المرحلة حاليًا، حاول مرة أخرى.',
+            : 'تعذر التحقق من المرحلة حاليا، حاول مرة أخرى.',
         },
       }));
       return;
@@ -279,7 +279,7 @@ export default function WorkshopSafetyLab({ cfg, val, set, taskId, res }) {
             )}
             <span>
               {isBusy
-                ? 'جارٍ التحقق…'
+                ? 'جار التحقق…'
                 : stageStatus[stageId] === 'ok'
                   ? 'تم التحقق — المرحلة صحيحة ✓'
                   : 'تحقق من هذه المرحلة'}
@@ -350,7 +350,7 @@ export default function WorkshopSafetyLab({ cfg, val, set, taskId, res }) {
           </div>
           <h3>جولة مفتش السلامة في الورشة</h3>
           <p>
-            افحص مشاهد الورشة الحقيقية، واختر معدات الوقاية، واتخذ قرار الطوارئ. تحقّق من كل مرحلة فورًا ثم اضغط التحقق النهائي لإصدار العلم.
+            افحص مشاهد الورشة الحقيقية، واختر معدات الوقاية، واتخذ قرار الطوارئ. تحقق من كل مرحلة فورا ثم اضغط التحقق النهائي لإصدار العلم.
           </p>
         </div>
         <div className="wsl-hero-prog" aria-label="التقدم الكلي في المختبر">
@@ -482,7 +482,7 @@ export default function WorkshopSafetyLab({ cfg, val, set, taskId, res }) {
                           <span className="wsl-prompt-copy">
                             <strong>{p.text}</strong>
                             <small>
-                              {pinScene ? `تم التحديد في: ${pinScene.title}` : 'لم يُحدَّد بعد'}
+                              {pinScene ? `تم التحديد في: ${pinScene.title}` : 'لم يحدد بعد'}
                             </small>
                             {fb && (
                               <small className={`wsl-item-msg ${fb.ok ? 'ok' : 'bad'}`}>
@@ -558,7 +558,7 @@ export default function WorkshopSafetyLab({ cfg, val, set, taskId, res }) {
               )}
 
               {/* 4-Scene Thumbnail Switcher */}
-              <div className="wsl-thumbs" aria-label="اختر مشهدًا للفحص">
+              <div className="wsl-thumbs" aria-label="اختر مشهدا للفحص">
                 {scenes.map((s) => {
                   const Icon = sceneIcon(s.id);
                   const countHere = prompts.filter((p) => pins[p.id]?.scene === s.id).length;
@@ -706,7 +706,7 @@ export default function WorkshopSafetyLab({ cfg, val, set, taskId, res }) {
             <div>
               <h4>التصرف الصحيح في حالات الطوارئ</h4>
               <p>
-                حدد التصرف الآمن لكل طارئ، وتحقّق من هذه المرحلة ثم اضغط «التحقق النهائي وإصدار العلم».
+                حدد التصرف الآمن لكل طارئ، وتحقق من هذه المرحلة ثم اضغط «التحقق النهائي وإصدار العلم».
               </p>
             </div>
           </div>

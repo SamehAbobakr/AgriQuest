@@ -15,7 +15,7 @@ beforeEach(() => {
 const CFG = {
   flag: true,
   challenges: [
-    { id: 'devices', title: 'تعرّف على مكونات الشبكة', short: 'مكونات الشبكة', points: 25, intro: 'مقدمة المكونات' },
+    { id: 'devices', title: 'تعرف على مكونات الشبكة', short: 'مكونات الشبكة', points: 25, intro: 'مقدمة المكونات' },
     { id: 'ip', title: 'عناوين IP', short: 'عناوين IP', points: 25, intro: 'مقدمة العناوين' },
     { id: 'route', title: 'رحلة البيانات', short: 'رحلة البيانات', points: 30, intro: 'مقدمة الرحلة' },
     { id: 'problem', title: 'اكتشف المشكلة', short: 'اكتشف المشكلة', points: 20, intro: 'مقدمة المشكلة' },
@@ -68,15 +68,15 @@ const CFG = {
   route: {
     steps: [
       { id: 'receive', text: 'استقبال البيانات وإعادة تجميع الملف' },
-      { id: 'send', text: 'إرسال البيانات عبر الشبكة مقسّمة إلى حزم' },
+      { id: 'send', text: 'إرسال البيانات عبر الشبكة مقسمة إلى حزم' },
       { id: 'file', text: 'اختيار الملف المراد إرساله' },
     ],
     packets_question: {
       id: 'packets',
       prompt: 'كيف تنتقل البيانات الكبيرة عبر الشبكة؟',
       options: [
-        { id: 'whole', text: 'تُرسل دفعة واحدة كما هي' },
-        { id: 'parts', text: 'تُقسَّم إلى أجزاء صغيرة تسمى الحزم (Packets)' },
+        { id: 'whole', text: 'ترسل دفعة واحدة كما هي' },
+        { id: 'parts', text: 'تقسم إلى أجزاء صغيرة تسمى الحزم (Packets)' },
         { id: 'images', text: 'تتحول إلى صور' },
       ],
     },
@@ -185,7 +185,7 @@ describe('ExploreNetworkLab', () => {
       route: { order: ['receive', 'file', 'send'], packets: '' },
     });
 
-    fireEvent.click(screen.getByLabelText('تُقسَّم إلى أجزاء صغيرة تسمى الحزم (Packets)'));
+    fireEvent.click(screen.getByLabelText('تقسم إلى أجزاء صغيرة تسمى الحزم (Packets)'));
     expect(set).toHaveBeenCalledWith({
       ...val,
       route: { order: ['receive', 'send', 'file'], packets: 'parts' },
@@ -241,7 +241,7 @@ describe('ExploreNetworkLab', () => {
         p_response: { check_stage: 'route', route: FULL.route },
       });
     });
-    expect(await screen.findByText(/جميع عناصر تحدّي «رحلة البيانات» صحيحة/)).toBeInTheDocument();
+    expect(await screen.findByText(/جميع عناصر تحدي «رحلة البيانات» صحيحة/)).toBeInTheDocument();
   });
 
   it('gates final submission until all challenges and final questions are answered', () => {

@@ -79,10 +79,10 @@ describe('HeaderStats — level, capability score and streaks', () => {
     expect(dialog).toHaveTextContent('المستوى 3 · ممارس');
     expect(dialog).toHaveTextContent('[0x3][ممارس]');
     expect(dialog).toHaveTextContent('600 / 1,000 نقطة');
-    expect(dialog).toHaveTextContent('متبقٍ 400 نقطة للمستوى التالي');
-    expect(dialog).toHaveTextContent('متعلّم');
+    expect(dialog).toHaveTextContent('متبق 400 نقطة للمستوى التالي');
+    expect(dialog).toHaveTextContent('متعلم');
     expect(dialog).toHaveTextContent('باحث');
-    expect(dialog).toHaveTextContent('سيّد الأساطير');
+    expect(dialog).toHaveTextContent('سيد الأساطير');
     expect(dialog).not.toHaveTextContent(/Apprentice|Pathfinder|Seeker|GRANDMASTER/);
 
     const list = within(dialog).getByRole('list', { name: 'كل المستويات' });
@@ -155,8 +155,8 @@ describe('HeaderStats — level, capability score and streaks', () => {
     const sug = within(dialog).getByRole('link', { name: /أساسيات الري/ });
     expect(sug).toHaveAttribute('href', '/rooms/r3');
     expect(sug).toHaveTextContent('يرفع الاتساق · 25 دقيقة');
-    expect(within(dialog).getByText('كيف يُحسب؟')).toBeInTheDocument();
-    expect(dialog).toHaveTextContent('16 يومًا = الدرجة الكاملة');
+    expect(within(dialog).getByText('كيف يحسب؟')).toBeInTheDocument();
+    expect(dialog).toHaveTextContent('16 يوما = الدرجة الكاملة');
     expect(dialog).toHaveTextContent('12 غرفة = الدرجة الكاملة');
 
     // The snapshot is refreshed for today so tomorrow compares against today's dimensions.

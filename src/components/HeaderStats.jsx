@@ -37,7 +37,7 @@ function weekOf(cal) {
   });
 }
 
-const streakDaysLabel = (n) => (n === 1 ? 'يوم متتالٍ' : n === 2 ? 'يومان متتاليان' : n >= 3 && n <= 10 ? 'أيام متتالية' : 'يومًا متتاليًا');
+const streakDaysLabel = (n) => (n === 1 ? 'يوم متتال' : n === 2 ? 'يومان متتاليان' : n >= 3 && n <= 10 ? 'أيام متتالية' : 'يوما متتاليا');
 
 // Semicircle gauge geometry: starts at the right end (0) and sweeps counter-clockwise over the top to 100.
 function gaugePoint(score) {
@@ -144,10 +144,10 @@ export default function HeaderStats() {
         <bdi className="lv-code">[{hexOf(lvl)}][{lvlName}]</bdi>
       </div>
       {next ? <>
-        <p className="lv-pts"><bdi>{xp.toLocaleString('en-US')} / {next.min_xp.toLocaleString('en-US')}</bdi> نقطة <span>· متبقٍ <bdi>{xpToNext.toLocaleString('en-US')}</bdi> نقطة للمستوى التالي</span></p>
+        <p className="lv-pts"><bdi>{xp.toLocaleString('en-US')} / {next.min_xp.toLocaleString('en-US')}</bdi> نقطة <span>· متبق <bdi>{xpToNext.toLocaleString('en-US')}</bdi> نقطة للمستوى التالي</span></p>
         <div className="lv-bar" role="img" aria-label={`التقدم للمستوى التالي ${xpPct}%`}><i style={{ width: `${xpPct}%` }} /></div>
       </> : <p className="lv-pts"><bdi>{xp.toLocaleString('en-US')}</bdi> نقطة{levels.length > 0 && cur ? ' · أعلى مستوى' : ''}</p>}
-      <p className="lv-txt">تُكتسب المستويات بإكمال الغرف. تحصل على نقاط خبرة عن كل مهمة تنجزها.</p>
+      <p className="lv-txt">تكتسب المستويات بإكمال الغرف. تحصل على نقاط خبرة عن كل مهمة تنجزها.</p>
       {levels.length > 0 && <>
         <p className="lv-txt">يوجد <bdi>{levels.length}</bdi> مستوى يمكن الوصول إليه:</p>
         <ol className="lv-list" aria-label="كل المستويات" style={{ gridTemplateRows: `repeat(${Math.ceil(levels.length / 2)}, auto)` }}>
@@ -233,13 +233,13 @@ export default function HeaderStats() {
           </span>
           <ArrowLeft size={18} aria-hidden className="cap-sug-go" />
         </Link>}
-        {!cap.suggestion && <p className="cap-insight">أكملت كل الغرف المنشورة! استكشف مسارًا جديدًا لتوسيع مؤشرك.</p>}
+        {!cap.suggestion && <p className="cap-insight">أكملت كل الغرف المنشورة! استكشف مسارا جديدا لتوسيع مؤشرك.</p>}
         <details className="cap-how">
-          <summary>كيف يُحسب؟</summary>
+          <summary>كيف يحسب؟</summary>
           <ul>
-            <li><b>الاتساق:</b> 60% لأيام النشاط في آخر 30 يومًا (16 يومًا = الدرجة الكاملة) + 40% للسلسلة الحالية (10 أيام = الدرجة الكاملة).</li>
-            <li><b>الصلة:</b> 60% نسبة إنجازاتك داخل مسارك الأساسي + 40% تقدّمك في هذا المسار.</li>
-            <li><b>التنوع:</b> انتشارك عبر المسارات والتخصصات والمجالات التي أنجزت فيها غرفًا.</li>
+            <li><b>الاتساق:</b> 60% لأيام النشاط في آخر 30 يوما (16 يوما = الدرجة الكاملة) + 40% للسلسلة الحالية (10 أيام = الدرجة الكاملة).</li>
+            <li><b>الصلة:</b> 60% نسبة إنجازاتك داخل مسارك الأساسي + 40% تقدمك في هذا المسار.</li>
+            <li><b>التنوع:</b> انتشارك عبر المسارات والتخصصات والمجالات التي أنجزت فيها غرفا.</li>
             <li><b>العمق:</b> 50% نسبة إتمام الغرف التي انضممت إليها + 50% عدد الغرف المكتملة (12 غرفة = الدرجة الكاملة).</li>
           </ul>
         </details>

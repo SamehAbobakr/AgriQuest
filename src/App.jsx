@@ -15,7 +15,7 @@ function AnalyticsTracker() {
   useEffect(() => { trackPageView(loc.pathname); }, [loc.pathname]);
   return null;
 }
-// باقي الصفحات تُحمَّل عند الحاجة فقط (تقسيم الكود) لتسريع أول تحميل على الاتصالات البطيئة.
+// باقي الصفحات تحمل عند الحاجة فقط (تقسيم الكود) لتسريع أول تحميل على الاتصالات البطيئة.
 const Auth = lazyRetry(() => import('./pages/Auth'));
 const Room = lazyRetry(() => import('./pages/Room'));
 const Dashboard = lazyRetry(() => import('./pages/Dashboard'));
@@ -33,7 +33,7 @@ export default function App() {
     <Route path="/learn" element={<Landing />} />
     <Route path="/login" element={<Auth />} />
     <Route path="/paths" element={<Paths />} /><Route path="/paths/:slug" element={<PathDetail />} />
-    {/* الموديولات أصبحت تبويبًا داخل «تعلم» */}
+    {/* الموديولات أصبحت تبويبا داخل «تعلم» */}
     <Route path="/modules" element={<Navigate to="/learn?tab=modules" replace />} />
     <Route path="/verify" element={<Verify />} /><Route path="/verify/:code" element={<Verify />} />
     <Route path="/leaderboard" element={<Leaderboard />} />

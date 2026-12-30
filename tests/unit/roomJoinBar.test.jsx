@@ -103,8 +103,8 @@ describe('Room join card', () => {
     auth.useAuth.mockReturnValue({ user: null, refreshProfile: vi.fn() });
     const { container } = renderRoom();
     const card = await waitFor(() => { const c = container.querySelector('.join-bar'); expect(c).toBeTruthy(); return c; });
-    expect(card).toHaveTextContent('سجّل الدخول ثم انضم إلى هذه الغرفة!');
-    expect(within(card).getByRole('link', { name: 'سجّل الدخول للانضمام' })).toHaveAttribute('href', '/login');
+    expect(card).toHaveTextContent('سجل الدخول ثم انضم إلى هذه الغرفة!');
+    expect(within(card).getByRole('link', { name: 'سجل الدخول للانضمام' })).toHaveAttribute('href', '/login');
     expect(container.querySelector('.rh-actions')).not.toHaveTextContent('سجل الدخول للانضمام');
   });
 

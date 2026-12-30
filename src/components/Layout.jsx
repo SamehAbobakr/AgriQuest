@@ -170,7 +170,7 @@ export function Layout() {
             </>
           ) : (
             <div className="mob-guest-card">
-              <p>سجّل الدخول لحفظ تقدمك وكسب النقاط والشارات.</p>
+              <p>سجل الدخول لحفظ تقدمك وكسب النقاط والشارات.</p>
               <Link className="btn" to="/login" onClick={closeMob}>دخول / تسجيل</Link>
               <button type="button" className="pop-toggle mob-guest-theme" role="switch" aria-checked={theme === 'dark'} onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}>
                 <Moon size={18} aria-hidden /> الوضع الداكن <span className="sw" aria-hidden="true" />

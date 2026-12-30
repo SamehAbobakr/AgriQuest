@@ -1,4 +1,4 @@
-// لعبة «الشمس تتحول إلى طاقة»: اختر وقت السطوع ← شغّل المفتاح ← تابع المياه حتى المحاصيل
+// لعبة «الشمس تتحول إلى طاقة»: اختر وقت السطوع ← شغل المفتاح ← تابع المياه حتى المحاصيل
 const PIPE = 'M196 232H222V262H30';
 export default function SolarPump({ val, set }) {
   const hour = val.hour ?? 6; const on = !!val.pump;
@@ -7,7 +7,7 @@ export default function SolarPump({ val, set }) {
   const sx = 30 + ((hour - 6) / 12) * 340; const sy = 120 - k * 90;
   const step = on ? 3 : ready ? 2 : 1;
   return (<div className={`solar${on ? ' on' : ''}`}>
-    <ol className="solar-steps">{['حرّك الشمس', 'شغّل المفتاح', 'اروِ المزرعة'].map((t, i) => <li key={t} className={step > i + 1 || on ? 'ok' : step === i + 1 ? 'now' : ''}>{t}</li>)}</ol>
+    <ol className="solar-steps">{['حرك الشمس', 'شغل المفتاح', 'ارو المزرعة'].map((t, i) => <li key={t} className={step > i + 1 || on ? 'ok' : step === i + 1 ? 'now' : ''}>{t}</li>)}</ol>
     <svg viewBox="0 0 400 300" role="img" aria-label="مزرعة بها ألواح شمسية وبئر وطلمبة وخط ري">
       <defs>
         <linearGradient id="sp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3f86c9" /><stop offset="1" stopColor="#d7ecf7" /></linearGradient>
@@ -58,7 +58,7 @@ export default function SolarPump({ val, set }) {
     <label className="solar-ctl">وقت اليوم: <bdi>{hour > 12 ? hour - 12 : hour} {hour < 12 ? 'ص' : 'م'}</bdi>
       <input type="range" dir="ltr" min="6" max="18" value={hour} disabled={on} onChange={(e) => set({ ...val, hour: Number(e.target.value) })} /></label>
     <div className="solar-ctl">قدرة الألواح: <bdi>{power}%</bdi><meter min="0" max="100" low="50" high="79" optimum="100" value={power} /></div>
-    <button type="button" className="btn" disabled={!ready || on} onClick={() => set({ ...val, pump: true })}>{on ? 'الطلمبة تعمل' : 'شغّل الطلمبة'}</button>
-    <p className="note-ok" role="status">{on ? 'أحسنت! الكهرباء وصلت للطلمبة، والمياه في طريقها من البئر إلى المحاصيل.' : ready ? 'القدرة كافية الآن، شغّل الطلمبة.' : 'القدرة ضعيفة. حرّك الشمس إلى وقت أقوى سطوعا.'}</p>
+    <button type="button" className="btn" disabled={!ready || on} onClick={() => set({ ...val, pump: true })}>{on ? 'الطلمبة تعمل' : 'شغل الطلمبة'}</button>
+    <p className="note-ok" role="status">{on ? 'أحسنت! الكهرباء وصلت للطلمبة، والمياه في طريقها من البئر إلى المحاصيل.' : ready ? 'القدرة كافية الآن، شغل الطلمبة.' : 'القدرة ضعيفة. حرك الشمس إلى وقت أقوى سطوعا.'}</p>
   </div>);
 }

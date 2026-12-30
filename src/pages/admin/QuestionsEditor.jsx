@@ -7,7 +7,7 @@ const tmp = () => `new-${Math.random().toString(36).slice(2, 9)}`;
 const blankQuestion = () => ({ id: tmp(), isNew: true, prompt: '', hint: '', placeholder: '', kind: 'text', answer: '', tolerance: '' });
 const AR_NORM = { 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا', 'ى': 'ي', 'ة': 'ه' };
 
-// نفس طريقة عدّ الحروف في قاعدة البيانات (_norm_ar): تجاهل المسافات والتشكيل والتطويل
+// نفس طريقة عد الحروف في قاعدة البيانات (_norm_ar): تجاهل المسافات والتشكيل والتطويل
 // وتوحيد الهمزات والألف المقصورة والتاء المربوطة.
 export function countAnswerLetters(value) {
   const clean = String(value ?? '').replace(/[\s\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱىة]/g, (c) => AR_NORM[c]);
@@ -86,8 +86,8 @@ export default function QuestionsEditor({ value, onChange }) {
         {q.kind === 'number' && <label>النطاق المقبول ±<input type="number" step="any" min="0" value={q.tolerance} onChange={(e) => up(i, { tolerance: e.target.value })} /></label>}
         <label>نص داخل الخانة (اختياري)<input dir="auto" value={q.placeholder} onChange={(e) => up(i, { placeholder: e.target.value })} placeholder="مثال: ______ أو ___{________}" /></label>
       </div>
-      {q.kind === 'text' && <small className="muted">اتركه فارغًا لقناع تلقائي بعدد الحروف. الإجابات المكوّنة من أكثر من كلمة تُحفظ بمسافة تلقائية بين مجموعات الشرطات، والنص المخصص يبقى كما هو.</small>}
-      {q.kind !== 'ack' && <p className="muted qe-len">عدد الحروف: <bdi>{letters > 0 ? letters : '—'}</bdi> <small>(إجابة واحدة فقط، يُحسب تلقائيًا ويُحدَّد به طول خانة الإجابة)</small></p>}
+      {q.kind === 'text' && <small className="muted">اتركه فارغا لقناع تلقائي بعدد الحروف. الإجابات المكونة من أكثر من كلمة تحفظ بمسافة تلقائية بين مجموعات الشرطات، والنص المخصص يبقى كما هو.</small>}
+      {q.kind !== 'ack' && <p className="muted qe-len">عدد الحروف: <bdi>{letters > 0 ? letters : '—'}</bdi> <small>(إجابة واحدة فقط، يحسب تلقائيا ويحدد به طول خانة الإجابة)</small></p>}
       {q.kind === 'text' && <small className="muted">كل سؤال يقبل إجابة واحدة فقط. لا يفرق الفحص بين الحروف الكبيرة والصغيرة ولا بين أ وا وة وه ولا بين الحركات والمسافات.</small>}
       {q.kind === 'flag' && <small className="muted">صيغة العلم الموحدة في المنصة: QLX{'{...}'} — المقارنة حرفية.</small>}
       <label>تلميح مجاني (اختياري)<textarea rows={2} dir="auto" value={q.hint} onChange={(e) => up(i, { hint: e.target.value })} /></label>

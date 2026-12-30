@@ -75,8 +75,8 @@ function Account({ done, miss }) {
   const check = () => {
     if (pw !== 'c' || extra !== '2fa') miss();
     if (pw !== 'c') return setMsg('الأقوى: طويلة ومتنوعة وغير متوقعة.');
-    if (extra !== '2fa') return setMsg('اختر حماية تطلب شيئًا معك غير كلمة المرور.');
-    done('التحقق بخطوتين يحمي حسابك حتى لو سُرقت كلمة المرور.');
+    if (extra !== '2fa') return setMsg('اختر حماية تطلب شيئا معك غير كلمة المرور.');
+    done('التحقق بخطوتين يحمي حسابك حتى لو سرقت كلمة المرور.');
   };
   const opt = (value, current, set, label) => (
     <button type="button" key={value} className="dsl-opt" aria-pressed={current === value} onClick={() => { set(value); setMsg(''); }}>{label}</button>);
@@ -101,7 +101,7 @@ const MAIL = [
   { id: 'from', text: 'من: support@un1versity-mail.xyz', bad: true },
   { id: 'title', text: 'الموضوع: نتائج التجربة', bad: false },
   { id: 'urgent', text: 'سيتم حذف حسابك خلال ساعة!', bad: true },
-  { id: 'hello', text: 'مرحبًا بك،', bad: false },
+  { id: 'hello', text: 'مرحبا بك،', bad: false },
   { id: 'link', text: 'اضغط هنا وأدخل كلمة مرورك', bad: true },
 ];
 
@@ -192,8 +192,8 @@ const INFO = [
 function Privacy({ done, miss }) {
   const [pick, setPick] = useState({}); const [msg, setMsg] = useState('');
   const check = () => {
-    if (INFO.every((i) => pick[i.id] === i.secret)) return done('بياناتك السرية والشخصية لا تُنشر.');
-    miss(); setMsg('فكّر: هل يضرك أن يعرفها غريب؟');
+    if (INFO.every((i) => pick[i.id] === i.secret)) return done('بياناتك السرية والشخصية لا تنشر.');
+    miss(); setMsg('فكر: هل يضرك أن يعرفها غريب؟');
   };
   return (<>
     <h3>خاص أم عام؟</h3>
@@ -231,8 +231,8 @@ export default function DigitalSafetyLab({ storageKey: base }) {
   useEffect(() => { try { localStorage.setItem(storageKey, String(step)); localStorage.setItem(storageKey + ':miss', String(misses)); } catch { /* التخزين غير متاح */ } }, [step, misses, storageKey]);
   const Screen = SCREENS[step];
   return (
-    <section className="dsl" dir="rtl" aria-label="أمّن عالمك الرقمي">
-      <header><h2><FlaskConical size={20} aria-hidden /> أمّن عالمك الرقمي</h2><bdi>{step} / {STEPS.length}</bdi></header>
+    <section className="dsl" dir="rtl" aria-label="أمن عالمك الرقمي">
+      <header><h2><FlaskConical size={20} aria-hidden /> أمن عالمك الرقمي</h2><bdi>{step} / {STEPS.length}</bdi></header>
       <div className="dsl-bar" aria-hidden="true"><i style={{ width: `${(step / STEPS.length) * 100}%` }} /></div>
       <ol className="dsl-steps">
         {STEPS.map(([name, Icon], i) => <li key={name} className={i < step ? 'done' : i === step ? 'now' : ''} aria-current={i === step ? 'step' : undefined}><i>{i < step ? <Check size={18} aria-hidden /> : <Icon size={18} aria-hidden />}</i>{name}</li>)}

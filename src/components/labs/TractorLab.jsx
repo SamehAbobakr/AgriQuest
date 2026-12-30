@@ -20,16 +20,16 @@ const TRACTORS = [
 const PARTS = [
   { id: 'engine', name: 'المحرك (Engine)', img: '/labs/tractor-engine.jpg',
     alt: 'صورة حقيقية لمحرك جرار زراعي',
-    info: 'يحوّل الطاقة الناتجة عن احتراق الوقود إلى حركة ميكانيكية تدير الجرار.' },
+    info: 'يحول الطاقة الناتجة عن احتراق الوقود إلى حركة ميكانيكية تدير الجرار.' },
   { id: 'clutch', name: 'القابض (Clutch)', img: '/labs/tractor-clutch.jpg',
     alt: 'صورة حقيقية لقرص القابض',
-    info: 'يوصل القوة من المحرك إلى ناقل الحركة أو يفصلها عنه، مثلًا عند تغيير السرعة أو التوقف.' },
+    info: 'يوصل القوة من المحرك إلى ناقل الحركة أو يفصلها عنه، مثلا عند تغيير السرعة أو التوقف.' },
   { id: 'gearbox', name: 'ناقل الحركة (Gearbox)', img: '/labs/tractor-gearbox.jpg',
     alt: 'صورة حقيقية لتروس ناقل الحركة',
-    info: 'يغيّر السرعة والعزم حسب احتياج الجرار: سرعة أعلى للانتقال، وعزم أكبر لجر المعدات.' },
+    info: 'يغير السرعة والعزم حسب احتياج الجرار: سرعة أعلى للانتقال، وعزم أكبر لجر المعدات.' },
   { id: 'wheels', name: 'العجلات الخلفية (Drive Wheels)', img: '/labs/tractor-wheels.jpg',
     alt: 'صورة حقيقية لعجلة جرار خلفية',
-    info: 'تستقبل القوة من التروس التفاضلية وتحوّلها إلى حركة على الأرض، فتحرّك الجرار وتجرّ المعدات.' },
+    info: 'تستقبل القوة من التروس التفاضلية وتحولها إلى حركة على الأرض، فتحرك الجرار وتجر المعدات.' },
 ];
 
 const ORDER = [
@@ -49,7 +49,7 @@ const SHUFFLED = [
   { id: 'clutch', name: 'القابض' },
 ];
 
-const DEF_PROMPT = 'الجزء الذي يحوّل الطاقة الناتجة عن احتراق الوقود إلى حركة ميكانيكية هو ...';
+const DEF_PROMPT = 'الجزء الذي يحول الطاقة الناتجة عن احتراق الوقود إلى حركة ميكانيكية هو ...';
 const DEF_LEGEND = 'لو المحرك يعمل، لكن القوة لا تصل إلى العجلات، فأي جزء من منظومة نقل الحركة قد يكون سبب المشكلة؟';
 
 function WordBoxes({ length, value, onChange, disabled }) {
@@ -151,7 +151,7 @@ export default function TractorLab({ cfg, val, set }) {
   const readyForScene = tractor && tractor.id === val.tractor;
 
   return (<div className="tlab">
-    <p className="muted" style={{ margin: 0 }}>جولة استكشافية: اختر جرارًا، اضغط على أجزائه، ثم تتبّع رحلة القوة حتى العجلات.</p>
+    <p className="muted" style={{ margin: 0 }}>جولة استكشافية: اختر جرارا، اضغط على أجزائه، ثم تتبع رحلة القوة حتى العجلات.</p>
 
     <h4 className="tlab-title"><span className="tlab-badge">1</span> اختر نوع الجرار</h4>
     <div className="tlab-picks" role="group" aria-label="اختر نوع الجرار">
@@ -183,11 +183,11 @@ export default function TractorLab({ cfg, val, set }) {
           <p>{activePart.info}</p>
         </div>
       </div>)}
-      {!allParts && <p className="muted" style={{ margin: 0 }}>لسه فيه أجزاء مستخبية — جرّب تضغط على النقاط كلها.</p>}
+      {!allParts && <p className="muted" style={{ margin: 0 }}>لسه فيه أجزاء مستخبية — جرب تضغط على النقاط كلها.</p>}
     </>)}
 
     {readyForScene && (allParts ? (<>
-      <h4 className="tlab-title"><span className="tlab-badge">3</span> التحدي الرئيسي: تتبّع رحلة القوة</h4>
+      <h4 className="tlab-title"><span className="tlab-badge">3</span> التحدي الرئيسي: تتبع رحلة القوة</h4>
       <p className="muted" style={{ margin: 0 }}>اضغط الأجزاء بالترتيب الصحيح من لحظة توليد القدرة حتى دوران العجلات.</p>
       <PowerPath order={order} done={orderDone} />
       <div className="tlab-chips" role="group" aria-label="أجزاء مسار القوة">
@@ -198,13 +198,13 @@ export default function TractorLab({ cfg, val, set }) {
         })}
       </div>
       {msg && <p className="fb bad tlab-fb" role="status">{msg}</p>}
-      {orderDone && <p className="note-ok tlab-ok" role="status"><strong>✓ أحسنت!</strong> هذه هي رحلة القوة: المحرك ← القابض ← ناقل الحركة ← التروس التفاضلية ← العجلات المحركة. جزء من القدرة يذهب أيضًا إلى عمود الإدارة الخلفي (PTO) لتشغيل المعدات الزراعية.</p>}
-    </>) : (<p className="tlab-lock">3) تتبّع رحلة القوة — اكتشف الأجزاء الأربعة أولًا.</p>))}
+      {orderDone && <p className="note-ok tlab-ok" role="status"><strong>✓ أحسنت!</strong> هذه هي رحلة القوة: المحرك ← القابض ← ناقل الحركة ← التروس التفاضلية ← العجلات المحركة. جزء من القدرة يذهب أيضا إلى عمود الإدارة الخلفي (PTO) لتشغيل المعدات الزراعية.</p>}
+    </>) : (<p className="tlab-lock">3) تتبع رحلة القوة — اكتشف الأجزاء الأربعة أولا.</p>))}
 
     {orderDone && (<>
       <h4 className="tlab-title"><span className="tlab-badge">4</span> لحظة التشغيل: الجرار في الحقل</h4>
       <div className="tlab-run">
-        <ResponsiveImage src="/labs/tractor-plow.jpg" alt="صورة حقيقية لجرار زراعي يحرث حقلًا ومحراث خلفه" loading="lazy" sizes="(max-width: 900px) 100vw, 760px" />
+        <ResponsiveImage src="/labs/tractor-plow.jpg" alt="صورة حقيقية لجرار زراعي يحرث حقلا ومحراث خلفه" loading="lazy" sizes="(max-width: 900px) 100vw, 760px" />
         <span className="tlab-run-badge" aria-hidden>● القدرة تنتقل من المحرك إلى العجلات</span>
       </div>
     </>)}
@@ -224,6 +224,6 @@ export default function TractorLab({ cfg, val, set }) {
         <WordBoxes length={len} value={word} onChange={setWord} />
       </fieldset>
     </div>)}
-    {!orderDone && readyForScene && allParts && <p className="tlab-lock">أكمل ترتيب رحلة القوة أولًا لتظهر الأسئلة.</p>}
+    {!orderDone && readyForScene && allParts && <p className="tlab-lock">أكمل ترتيب رحلة القوة أولا لتظهر الأسئلة.</p>}
   </div>);
 }

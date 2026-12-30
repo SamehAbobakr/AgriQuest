@@ -77,7 +77,7 @@ export default function Modules() {
   return (<>
     <header className="learn-head">
       <h1>الموديولات</h1>
-      <p>الموديولات مكوّنة من غرف تدريبية قصيرة — كل غرفة تعلّمك مهارة وتختبرها بمهام تفاعلية.</p>
+      <p>الموديولات مكونة من غرف تدريبية قصيرة — كل غرفة تعلمك مهارة وتختبرها بمهام تفاعلية.</p>
     </header>
     <BrowseToolbar q={q} setQ={setQ} diff={diff} setDiff={setDiff} status={status} setStatus={setStatus} placeholder="ابحث في الموديولات..." searchLabel="ابحث في الموديولات" />
     {err && <p className="err" role="alert">{err}</p>}

@@ -13,7 +13,7 @@ export const CHALLENGES = [
   'أنشئ Agriculture وبداخله Images وDocuments.',
   'انسخ الملف Field.txt من مجلد Practice إلى Documents.',
   'حدد نوع كل ملف حسب امتداده.',
-  'احذف ملفًا ثم استعده من Recycle Bin.',
+  'احذف ملفا ثم استعده من Recycle Bin.',
   'انقل الصورة Crop.jpg من Farm Project إلى Pictures.',
 ];
 const folder = (id, parent, name) => ({ id, parent, name, kind: 'folder' });
@@ -72,7 +72,7 @@ export function operate(state, action) {
       break;
     case 'create': {
       const name = action.name?.trim();
-      if (!writable(action.parent) || !validName(name)) return fail('اختر اسمًا ومجلدًا صالحين.');
+      if (!writable(action.parent) || !validName(name)) return fail('اختر اسما ومجلدا صالحين.');
       if (conflict(action.parent, name)) return fail('يوجد عنصر بهذا الاسم.');
       const id = add(action.parent, name, action.kind === 'folder' ? 'folder' : 'file');
       record('create', id); break;

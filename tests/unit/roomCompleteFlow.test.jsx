@@ -61,7 +61,7 @@ describe('RoomCompleteFlow (celebration → share → feedback → dashboard)', 
     expect(screen.getByRole('heading', { name: /شارك تقدمك/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /LinkedIn/ })).toHaveAttribute('href', expect.stringContaining('linkedin.com/sharing'));
     expect(screen.getByRole('link', { name: /WhatsApp/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'تخطَّ، أحب الاحتفال بهدوء' }));
+    fireEvent.click(screen.getByRole('button', { name: 'تخط، أحب الاحتفال بهدوء' }));
     expect(await screen.findByText('DASHBOARD PAGE')).toBeInTheDocument();
     expect(onClose).toHaveBeenCalled();
     expect(sb.rpc).not.toHaveBeenCalled();
@@ -95,7 +95,7 @@ describe('RoomCompleteFlow (celebration → share → feedback → dashboard)', 
     toFeedback();
     const dialog = screen.getByRole('dialog', { name: /شاركنا رأيك/ });
     // The skip link sits outside the form card but inside the flow dialog.
-    fireEvent.click(screen.getAllByRole('button', { name: 'تخطَّ، أحب الاحتفال بهدوء' }).at(-1));
+    fireEvent.click(screen.getAllByRole('button', { name: 'تخط، أحب الاحتفال بهدوء' }).at(-1));
     expect(await screen.findByText('DASHBOARD PAGE')).toBeInTheDocument();
     expect(dialog).not.toBeInTheDocument();
     expect(sb.rpc).not.toHaveBeenCalled();

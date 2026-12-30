@@ -5,7 +5,7 @@ import ResponsiveImage from '../ResponsiveImage';
 // (المكبس، الأسطوانة، ذراع التوصيل، عمود المرفق) + محاكاة متحركة للحركة الترددية إلى دورانية
 // + التحدي العملي (بدون أسئلة نظرية). الشرح التفصيلي والصور والجداول في نص المهمة.
 const CUTAWAY = '/labs/engine-cutaway.jpg';
-const CUTAWAY_ALT = 'صورة حقيقية لمحرك ديزل لجرار زراعي مقطوع جزئيًا يظهر فيه المكبس داخل الأسطوانة وذراع التوصيل وعمود المرفق';
+const CUTAWAY_ALT = 'صورة حقيقية لمحرك ديزل لجرار زراعي مقطوع جزئيا يظهر فيه المكبس داخل الأسطوانة وذراع التوصيل وعمود المرفق';
 
 // إحداثيات النقاط كنسبة مئوية من صورة المحرك المقطوع
 const PARTS = [
@@ -20,10 +20,10 @@ const PARTS = [
     info: 'قضيب معدني يربط المكبس بعمود المرفق، فينقل حركة المكبس الترددية (أعلى/أسفل) إلى العمود.' },
   { id: 'crankshaft', name: 'عمود المرفق', en: 'Crankshaft', img: '/labs/engine-crankshaft.jpg', pin: [27.26, 77.03],
     alt: 'صورة حقيقية مقربة لعمود المرفق وثقل الموازنة داخل محرك الجرار المقطوع',
-    info: 'عمود يدور بفعل حركة ذراع التوصيل، فيحوّل الحركة الترددية للمكبس إلى حركة دورانية تنتقل إلى ناقل الحركة ثم العجلات.' },
+    info: 'عمود يدور بفعل حركة ذراع التوصيل، فيحول الحركة الترددية للمكبس إلى حركة دورانية تنتقل إلى ناقل الحركة ثم العجلات.' },
 ];
 
-const DEF_CH = 'أي جزء داخل المحرك يحوّل الحركة الترددية للمكبس (أعلى/أسفل) إلى حركة دورانية؟';
+const DEF_CH = 'أي جزء داخل المحرك يحول الحركة الترددية للمكبس (أعلى/أسفل) إلى حركة دورانية؟';
 const DEF_CH_OPTS = [
   { id: 'piston', text: 'المكبس (Piston)' }, { id: 'cylinder', text: 'الأسطوانة (Cylinder)' },
   { id: 'rod', text: 'ذراع التوصيل (Connecting Rod)' }, { id: 'crankshaft', text: 'عمود المرفق (Crankshaft)' },
@@ -41,7 +41,7 @@ function Mcq({ name, legend, options, value, done, onPick }) {
   </fieldset>);
 }
 
-// محاكاة متحركة: المكبس يتحرك رأسيًا (ترددي) وذراع التوصيل ينقل الحركة إلى عمود المرفق الذي يدور (دوراني).
+// محاكاة متحركة: المكبس يتحرك رأسيا (ترددي) وذراع التوصيل ينقل الحركة إلى عمود المرفق الذي يدور (دوراني).
 const CX = 180, CY = 192, CR = 30, ROD = 104, WRIST_TOP = CY - CR - ROD;
 
 function PistonAnim() {
@@ -90,7 +90,7 @@ function PistonAnim() {
         <circle cx={CX} cy={CY} r="4" className="eng-dot" />
         {/* ذراع التوصيل */}
         <line ref={rod} x1={CX} y1={WRIST_TOP} x2={CX} y2={CY - CR} className="eng-rod" />
-        {/* المكبس (يتحرك رأسيًا) */}
+        {/* المكبس (يتحرك رأسيا) */}
         <g ref={pistonG}>
           <rect x="154" y="32" width="52" height="50" rx="5" className="eng-piston" />
           <line x1="154" y1="41" x2="206" y2="41" className="eng-pring" />
@@ -132,7 +132,7 @@ export default function EngineLab({ cfg, val, set }) {
   const pickPart = (id) => {
     setActive(id);
     if (!found(id)) set({ ...val, parts: [...parts, id] });
-    // على الموبايل تظهر بطاقة الجزء أسفل الصورة الطويلة، فنقرّبها للمتعلم بعد الضغط
+    // على الموبايل تظهر بطاقة الجزء أسفل الصورة الطويلة، فنقربها للمتعلم بعد الضغط
     if (window.matchMedia?.('(max-width: 640px)').matches) {
       requestAnimationFrame(() => sideRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
     }
@@ -143,7 +143,7 @@ export default function EngineLab({ cfg, val, set }) {
 
     {/* 1) اكتشاف الأجزاء */}
     <h4 className="tlab-title"><span className="tlab-badge">1</span> اكتشف الأجزاء داخل المحرك <bdi className="tlab-count">{PARTS.filter((p) => found(p.id)).length}/{PARTS.length}</bdi></h4>
-    <p className="muted" style={{ margin: 0 }}>هذه صورة حقيقية لمحرك ديزل لجرار زراعي مقطوع جزئيًا (Cutaway) ليظهر ما بداخله. اضغط على النقاط المرقّمة واكتشف الأجزاء الأربعة: صورة مقربة لكل جزء واسمه ووظيفته.</p>
+    <p className="muted" style={{ margin: 0 }}>هذه صورة حقيقية لمحرك ديزل لجرار زراعي مقطوع جزئيا (Cutaway) ليظهر ما بداخله. اضغط على النقاط المرقمة واكتشف الأجزاء الأربعة: صورة مقربة لكل جزء واسمه ووظيفته.</p>
     <div className="eng-lab">
       <div className="tlab-photo eng-cut">
         <ResponsiveImage src={CUTAWAY} alt={CUTAWAY_ALT} draggable={false} sizes="(max-width: 900px) 100vw, 420px" />
@@ -161,10 +161,10 @@ export default function EngineLab({ cfg, val, set }) {
             <strong>{activePart.name} <small className="eng-en" dir="ltr">{activePart.en}</small></strong>
             <p>{activePart.info}</p>
           </div>
-        </div>) : (<p className="tlab-lock">اضغط على أي نقطة مرقّمة على الصورة لتكتشف الجزء: صورته واسمه ووظيفته.</p>)}
+        </div>) : (<p className="tlab-lock">اضغط على أي نقطة مرقمة على الصورة لتكتشف الجزء: صورته واسمه ووظيفته.</p>)}
         {allParts
           ? <p className="note-ok tlab-ok" role="status"><strong>✓ أحسنت!</strong> اكتشفت الأجزاء الأربعة: المكبس، الأسطوانة، ذراع التوصيل، عمود المرفق.</p>
-          : <p className="muted" style={{ margin: 0 }}>لسه فيه أجزاء مستخبية — جرّب تضغط على النقاط كلها.</p>}
+          : <p className="muted" style={{ margin: 0 }}>لسه فيه أجزاء مستخبية — جرب تضغط على النقاط كلها.</p>}
       </div>
     </div>
 
@@ -177,6 +177,6 @@ export default function EngineLab({ cfg, val, set }) {
     <h4 className="tlab-title"><span className="tlab-badge">3</span> التحدي العملي</h4>
     {(allParts || done)
       ? <Mcq name="eng-ch" legend={cfg.challenge_prompt || DEF_CH} options={chOpts} value={challenge} done={done} onPick={(id) => set({ ...val, challenge: id })} />
-      : <p className="tlab-lock">اكتشف الأجزاء الأربعة في الصورة أولًا ليظهر التحدي العملي.</p>}
+      : <p className="tlab-lock">اكتشف الأجزاء الأربعة في الصورة أولا ليظهر التحدي العملي.</p>}
   </div>);
 }

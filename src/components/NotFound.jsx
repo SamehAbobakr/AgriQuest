@@ -9,6 +9,6 @@ export default function NotFound({ title = 'الصفحة دي مش موجودة'
     <h1>{title}</h1>
     <p className="nf-text">{text}</p>
     <Link className="btn" to="/"><Home size={18} aria-hidden /> ارجع للرئيسية</Link>
-    <p className="nf-more">أو كمّل رحلتك مع <Link to="/paths">المسارات</Link><Link to="/learn">الغرف</Link></p>
+    <p className="nf-more">أو كمل رحلتك مع <Link to="/paths">المسارات</Link><Link to="/learn">الغرف</Link></p>
   </section>);
 }

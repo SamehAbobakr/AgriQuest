@@ -11,7 +11,7 @@ describe('PageLoader', () => {
     expect(status).toHaveTextContent('جار تحميل الغرفة');
     expect(status.textContent).not.toContain('…');
     expect(container.querySelector('.pl-backdrop')).toBeInTheDocument();
-    expect(container.querySelector('.pl-brand')).toHaveTextContent('AGRIQUEST');
+    expect(container.querySelector('.pl-brand')).toHaveTextContent('QESTOLABX');
     expect(container.querySelectorAll('.pl-dot')).toHaveLength(3);
   });
 

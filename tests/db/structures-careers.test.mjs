@@ -59,10 +59,10 @@ const body = t5.body;
 assert.ok(!body.includes('/labs/'), 'task 5 has no image/lab asset references');
 assert.ok(!body.includes('!['), 'task 5 has no markdown images');
 assert.ok(body.includes('## ماذا يدرس مهندس المنشآت الزراعية والتحكم البيئي؟'), 'intro heading present');
-assert.ok(body.includes('## أولًا: المواد التي يدرسها (ماذا يدرس؟)'), 'study section present');
-assert.ok(body.includes('## ثانيًا: الكورسات المطلوبة'), 'courses section present');
-assert.ok(body.includes('## ثالثًا: أين يعمل الخريج؟ (المسارات المهنية)'), 'careers section present');
-assert.ok(body.includes('## رابعًا: الدول المهتمة بالمجال'), 'countries section present');
+assert.ok(body.includes('## أولا: المواد التي يدرسها (ماذا يدرس؟)'), 'study section present');
+assert.ok(body.includes('## ثانيا: الكورسات المطلوبة'), 'courses section present');
+assert.ok(body.includes('## ثالثا: أين يعمل الخريج؟ (المسارات المهنية)'), 'careers section present');
+assert.ok(body.includes('## رابعا: الدول المهتمة بالمجال'), 'countries section present');
 assert.ok(body.includes('## الخلاصة'), 'conclusion section present');
 assert.ok(body.includes('زر **«أنهيت قراءة المهمة»**'), 'body mentions the reading-complete button');
 assert.equal((body.match(/^:::cards$/gm) || []).length, 3, 'three icon-card blocks (study, courses, careers)');
@@ -70,7 +70,7 @@ assert.equal((body.match(/^:::cards$/gm) || []).length, (body.match(/^:::$/gm) |
 assert.equal((body.match(/^---$/gm) || []).length, 0, 'no stray horizontal rules inside card blocks');
 
 // Study subjects (exactly 8 cards) - only facts from the video summary.
-const studyBlock = body.split('## أولًا:')[1].split('## ثانيًا:')[0];
+const studyBlock = body.split('## أولا:')[1].split('## ثانيا:')[0];
 for (const topic of [
   'نظريات الإنشاءات', 'هندسة المنشآت الزراعية', 'البناء والتخطيط العمراني', 'المفاعلات الحيوية',
   'المخلفات الزراعية', 'الصوب الزراعية', 'الطاقة الشمسية', 'الاقتصاد',
@@ -78,14 +78,14 @@ for (const topic of [
 assert.equal((studyBlock.match(/^- /gm) || []).length, 8, 'exactly 8 study cards');
 
 // Courses (exactly 4 cards, including the 3D tools listed in the summary).
-const coursesBlock = body.split('## ثانيًا:')[1].split('## ثالثًا:')[0];
+const coursesBlock = body.split('## ثانيا:')[1].split('## ثالثا:')[0];
 for (const course of ['AutoCAD 2D', 'التصميم ثلاثي الأبعاد 3D', 'Revit', 'SketchUp', '3D Max', 'الصوب الزراعية', 'Solar Energy']) {
   assert.ok(coursesBlock.includes(course), `course card/tool exists: ${course}`);
 }
 assert.equal((coursesBlock.match(/^- /gm) || []).length, 4, 'exactly 4 course cards');
 
 // Career paths (exactly 5 cards, the last one after experience/qualification).
-const careersBlock = body.split('## ثالثًا:')[1].split('## رابعًا:')[0];
+const careersBlock = body.split('## ثالثا:')[1].split('## رابعا:')[0];
 for (const career of [
   'مهندس مكتب فني للمنشآت الزراعية', 'مهندس موقع للمنشآت الزراعية',
   'مهندس تصميم وتنفيذ الصوب الزراعية', 'مهندس في مجال الطاقة الشمسية', 'مدرب في المجالات المتخصصة',
@@ -94,7 +94,7 @@ assert.equal((careersBlock.match(/^- /gm) || []).length, 5, 'exactly 5 career ca
 assert.ok(careersBlock.includes('بعد اكتساب الخبرة والتأهيل'), 'trainer card mentions experience and qualification');
 
 // Countries table - Arab and global lists exactly as in the summary.
-const countriesBlock = body.split('## رابعًا:')[1].split('## الخلاصة')[0];
+const countriesBlock = body.split('## رابعا:')[1].split('## الخلاصة')[0];
 for (const country of ['السعودية', 'السودان', 'المغرب', 'الجزائر', 'مصر', 'الإمارات']) {
   assert.ok(countriesBlock.includes(country), `Arab country mentioned: ${country}`);
 }

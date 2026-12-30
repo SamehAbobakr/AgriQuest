@@ -361,7 +361,7 @@ describe('Room single-answer letter limit', () => {
 
   it('derives the single cap from letter_counts when letter_count is absent and shows the server mismatch message', async () => {
     state.question = {
-      ...QUESTION, id: 'q2', prompt: 'ما اسم الطلمبة التي تُغمر داخل الماء في البئر أو الخزان؟',
+      ...QUESTION, id: 'q2', prompt: 'ما اسم الطلمبة التي تغمر داخل الماء في البئر أو الخزان؟',
       placeholder: '_______', letter_count: null, letter_counts: [7],
     };
     state.rpcResponse = { correct: false, length_mismatch: true, expected_length: 7, expected_lengths: [7] };

@@ -28,7 +28,7 @@ function daysToWeeklyReset() {
   next.setUTCDate(next.getUTCDate() + ((8 - next.getUTCDay()) % 7 || 7));
   return Math.max(1, Math.ceil((next - now) / DAY));
 }
-function daysAr(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يومًا`; }
+function daysAr(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يوما`; }
 // First day (YYYY-MM-DD) of the learner's own week, Monday → Sunday, based on the server's "today" in their time zone.
 function weekStartDay(today) {
   const d = new Date(`${today}T00:00:00Z`);
@@ -251,16 +251,16 @@ export default function Dashboard() {
       <section className="dash-card dash-hero" aria-label="ترحيب">
         <span className="dash-hero-ava">{profile.avatar_url ? <img src={profile.avatar_url} alt="" /> : initial}</span>
         <div className="dash-hero-t">
-          <h1>أهلاً <bdi>{name}</bdi>!</h1>
-          <p>{streak.cur > 0 ? `سلسلتك الحالية ${daysAr(streak.cur)} — واصل التقدم!` : 'ثبّت ما تعلمته وواصل رحلتك الزراعية.'}</p>
+          <h1>أهلا <bdi>{name}</bdi>!</h1>
+          <p>{streak.cur > 0 ? `سلسلتك الحالية ${daysAr(streak.cur)} — واصل التقدم!` : 'ثبت ما تعلمته وواصل رحلتك الزراعية.'}</p>
         </div>
         <Link className="btn blue dash-hero-btn" to={roomHref}><Sparkles size={17} aria-hidden /> {heroLabel}</Link>
       </section>
 
       {/* My Learning */}
-      <section className="dash-card" id="learning" ref={learnRef} aria-label="تعلّمي">
+      <section className="dash-card" id="learning" ref={learnRef} aria-label="تعلمي">
         <div className="dash-lhead">
-          <h2>تعلّمي</h2>
+          <h2>تعلمي</h2>
           <div className="dash-tabs" role="tablist" aria-label="أقسام التعلم">
             <button type="button" role="tab" aria-selected={learnTab === 'current'} onClick={() => setLearnTab('current')}><BookOpen size={17} aria-hidden /> الحالي</button>
             <button type="button" role="tab" aria-selected={learnTab === 'recent'} onClick={() => setLearnTab('recent')}><History size={17} aria-hidden /> الأخير</button>
@@ -314,8 +314,8 @@ export default function Dashboard() {
           <span className="dash-emblem sm" aria-hidden><Medal size={26} /></span>
           {lb === null ? <PageLoader compact text="جار التحميل…" />
             : meRow ? <p>أنت في المركز <bdi>#{meRow.rnk}</bdi> هذا الأسبوع بـ <bdi>{meRow.pts}</bdi> نقطة. واصل التقدم!</p>
-              : <p>لم تسجل نقاطًا هذا الأسبوع بعد. ابدأ غرفة وانضم إلى المنافسة!</p>}
-          {topRow && <small>المتصدر حاليًا: <bdi>{topRow.username}</bdi> — <bdi>{topRow.pts}</bdi> نقطة</small>}
+              : <p>لم تسجل نقاطا هذا الأسبوع بعد. ابدأ غرفة وانضم إلى المنافسة!</p>}
+          {topRow && <small>المتصدر حاليا: <bdi>{topRow.username}</bdi> — <bdi>{topRow.pts}</bdi> نقطة</small>}
           <Link className="btn ghost" to="/leaderboard">عرض المتصدرين</Link>
         </div>
       </section>
@@ -381,7 +381,7 @@ export default function Dashboard() {
 
       {/* Weekly missions */}
       <section className="dash-card dash-missions" aria-label="مهام الأسبوع">
-        <div className="dash-mis-head"><Clock size={15} aria-hidden /><span>تُحدَّث المهام كل أسبوع</span></div>
+        <div className="dash-mis-head"><Clock size={15} aria-hidden /><span>تحدث المهام كل أسبوع</span></div>
         <div className="dash-mis-body">
           <div className="dash-mis-top">
             <span className="dash-mis-ico" aria-hidden><Target size={24} /></span>

@@ -193,7 +193,7 @@ export default function RoomCompleteFlow({ room, tasks = [], result, user, profi
     setFbBusy(false);
     if (error) {
       setFbErr(migMissing(error.message)
-        ? 'ميزة الملاحظات غير مفعّلة بعد. نفّذ ملف 080_room_feedback.sql في Supabase أولًا.'
+        ? 'ميزة الملاحظات غير مفعلة بعد. نفذ ملف 080_room_feedback.sql في Supabase أولا.'
         : 'تعذر إرسال الملاحظات، حاول مرة أخرى.');
       return;
     }
@@ -246,7 +246,7 @@ export default function RoomCompleteFlow({ room, tasks = [], result, user, profi
             <section className="rcf-center">
               <div className="rcf-art-wrap rcf-art-share"><ShareArt /></div>
               <span className="rcf-room-chip"><Check size={14} aria-hidden /> {room?.title}</span>
-              <h2 id="rcf-title" className="rcf-title">شارك تقدمك وتميّز في مجتمع QestoLabX!</h2>
+              <h2 id="rcf-title" className="rcf-title">شارك تقدمك وتميز في مجتمع QestoLabX!</h2>
               <p className="rcf-sub">أبرز إنجازك وشارك زملاءك ما تعلمته — كل غرفة تقربك من الاحتراف.</p>
               <div className="rcf-share-row">
                 <a className="rcf-share-btn li" href={linkedinHref} target="_blank" rel="noopener noreferrer"><Linkedin size={18} aria-hidden /> LinkedIn</a>
@@ -257,7 +257,7 @@ export default function RoomCompleteFlow({ room, tasks = [], result, user, profi
               </div>
               {copied && <p className="rcf-copied" role="status">تم نسخ رابط الغرفة — شاركه مع من تحب.</p>}
               <div className="rcf-actions spread">
-                <button type="button" className="link rcf-skip" onClick={finish}>تخطَّ، أحب الاحتفال بهدوء</button>
+                <button type="button" className="link rcf-skip" onClick={finish}>تخط، أحب الاحتفال بهدوء</button>
                 <div className="rcf-actions">
                   <button type="button" className="btn ghost" onClick={back}><ArrowRight size={16} aria-hidden /> رجوع</button>
                   <button type="button" className="btn rcf-main-btn" onClick={next}>متابعة <ArrowLeft size={17} aria-hidden /></button>
@@ -287,11 +287,11 @@ export default function RoomCompleteFlow({ room, tasks = [], result, user, profi
                 <div className="rcf-fb-actions">
                   <button type="button" className="btn ghost" disabled={fbBusy} onClick={finish}>إلغاء</button>
                   <button type="submit" className="btn rcf-fb-send" disabled={!hasFeedback || fbBusy}>
-                    {fbBusy ? 'جارٍ الإرسال…' : 'إرسال الملاحظات'}
+                    {fbBusy ? 'جار الإرسال…' : 'إرسال الملاحظات'}
                   </button>
                 </div>
               </form>
-              <button type="button" className="link rcf-skip rcf-fb-skip" disabled={fbBusy} onClick={finish}>تخطَّ، أحب الاحتفال بهدوء</button>
+              <button type="button" className="link rcf-skip rcf-fb-skip" disabled={fbBusy} onClick={finish}>تخط، أحب الاحتفال بهدوء</button>
             </section>
           )}
         </main>

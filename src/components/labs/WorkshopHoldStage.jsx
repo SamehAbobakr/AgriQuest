@@ -24,9 +24,9 @@ function Job({ q, n, title, tool, has, answer }) {
   const test = () => {
     let id = `s4:${q}:${goal}`;
     let why = '';
-    if (bench && value > 25) { id = 's4:bench:far'; why = 'القطعة بتهتز! الجزء البارز طويل، قرّبه من الفكين.'; }
-    else if (bench && value < 5) { id = 's4:bench:hidden'; why = 'الجزء المطلوب برده مستخبي بين الفكين. طلّعه سنة.'; }
-    else if (!bench && byHand) { id = 's4:pair:hand'; why = 'القطعة اللي في إيدك اتزحلقت. خلّي إيديك حرة.'; }
+    if (bench && value > 25) { id = 's4:bench:far'; why = 'القطعة بتهتز! الجزء البارز طويل، قربه من الفكين.'; }
+    else if (bench && value < 5) { id = 's4:bench:hidden'; why = 'الجزء المطلوب برده مستخبي بين الفكين. طلعه سنة.'; }
+    else if (!bench && byHand) { id = 's4:pair:hand'; why = 'القطعة اللي في إيدك اتزحلقت. خلي إيديك حرة.'; }
     else if (!bench && Math.abs(value) > 3) { id = 's4:pair:off'; why = 'الثقبين مش على بعض. طابق القطعتين قبل الربط.'; }
     if (why) setShake((s) => s + 1);
     answer(id, why);
@@ -59,11 +59,11 @@ function Job({ q, n, title, tool, has, answer }) {
 
         {!solved && <>
           <label className="wh-range">
-            {bench ? 'اضبط بروز القطعة فوق الفكين' : 'حرّك القطعة العلوية لحد ما الثقبين ينطبقوا'}
+            {bench ? 'اضبط بروز القطعة فوق الفكين' : 'حرك القطعة العلوية لحد ما الثقبين ينطبقوا'}
             <input type="range" dir="ltr" min={bench ? 0 : -40} max={bench ? 90 : 40} value={pos} onChange={(e) => setPos(+e.target.value)} />
           </label>
           {!bench && <label className="wh-check"><input type="checkbox" checked={byHand} onChange={(e) => setByHand(e.target.checked)} /> أمسك القطعة التانية بإيدي بدل المشبك</label>}
-          <button type="button" className="wc-go" onClick={test}>{bench ? 'اربط وجرّب البرد' : 'اربط وجرّب الشغل'}</button>
+          <button type="button" className="wc-go" onClick={test}>{bench ? 'اربط وجرب البرد' : 'اربط وجرب الشغل'}</button>
         </>}
         {solved && <p className="wh-done" role="status">{bench ? '✓ القطعة ثابتة وقريبة من الفكين: برد من غير اهتزاز.' : '✓ القطعتين متطابقين ومربوطين، وإيديك الاتنين فاضيين.'}</p>}
       </>}

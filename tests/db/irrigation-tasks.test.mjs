@@ -80,7 +80,7 @@ const q2s = (await db.query(
 )).rows;
 assert.equal(q2s.length, 2, 'task 2 has exactly two questions');
 assert.equal(q2s[0].prompt, 'ما الوظيفة الأساسية لطلمبة المياه في نظام الري؟');
-assert.equal(q2s[1].prompt, 'ما اسم الطلمبة التي تُغمر داخل الماء في البئر أو الخزان؟');
+assert.equal(q2s[1].prompt, 'ما اسم الطلمبة التي تغمر داخل الماء في البئر أو الخزان؟');
 assert.equal(q2s[0].placeholder, '____', 'placeholder shows the 4-letter count as underscores');
 assert.equal(q2s[1].placeholder, '_______', 'placeholder shows the 7-letter count as underscores');
 assert.equal(q2s[0].letter_count, 4);
@@ -119,7 +119,7 @@ for (const needle of [
   'الزراعة المائية والأكوابونيك (Hydroponics & Aquaponics)',
   'تخصصك الأساسي',
   'مجالات إضافية ممكنة',
-  'ليست ضمانًا لوظيفة',
+  'ليست ضمانا لوظيفة',
   ':::cards',
   'مسار أساسي',
   'مسار إضافي',

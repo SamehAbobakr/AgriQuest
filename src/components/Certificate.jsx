@@ -7,7 +7,7 @@ export default function Certificate({ cert }) {
   const [svg, setSvg] = useState('');
   useEffect(() => {
     let off = false;
-    // مكتبة الـ QR تُحمَّل عند عرض الشهادة فقط
+    // مكتبة الـ QR تحمل عند عرض الشهادة فقط
     import('qrcode').then(({ default: QRCode }) => {
       if (off) return;
       const url = `${window.location.origin}/verify/${cert.code}`;

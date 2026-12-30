@@ -92,7 +92,7 @@ describe('Animation block storage and rendering', () => {
     expect(big.container.querySelector('.rt-anim img')).toBeTruthy();
     big.unmount();
 
-    // شاشة صغيرة: الرسم المتحرك يختفي تمامًا بينما يبقى الرسم الثابت ظاهرًا
+    // شاشة صغيرة: الرسم المتحرك يختفي تماما بينما يبقى الرسم الثابت ظاهرا
     const original = window.matchMedia;
     window.matchMedia = (query) => ({
       matches: query.includes('max-width'),

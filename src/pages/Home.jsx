@@ -28,7 +28,7 @@ const FEATURES = [
   [FlaskConical, 'مختبرات تفاعلية', 'شاهد الصور الحقيقية وحل المهام والأسئلة التطبيقية داخل كل غرفة.'],
   [MapIcon, 'مسارات متدرجة', 'ابدأ من الأساسيات ثم تخصص خطوة بخطوة — من المبتدئ إلى المحترف.'],
   [Award, 'شارات وشهادات', 'اجمع الشارات والنقاط واحصل على شهادة إتمام قابلة للتحقق عند إكمال المسار.'],
-  [Trophy, 'تعلّم وتنافس', 'تابع سلسلة أيامك وتقدمك ونافس المتعلمين الآخرين على لوحة المتصدرين.'],
+  [Trophy, 'تعلم وتنافس', 'تابع سلسلة أيامك وتقدمك ونافس المتعلمين الآخرين على لوحة المتصدرين.'],
 ];
 
 // The public intro page lives at `/`. Older bookmarks and links that used to open the Learn tabs on
@@ -69,14 +69,14 @@ function HomePage() {
   const stats = rm.stats || {};
   const shown = useMemo(() => (diff === 'all' ? paths : paths.filter((p) => (p.difficulty || 'easy') === diff)), [paths, diff]);
   const roomCards = (rooms || []).slice(0, 3);
-  const homeCta = user ? { to: '/dashboard', label: 'تابع من لوحتك' } : { to: '/login', label: 'ابدأ التعلم مجانًا' };
+  const homeCta = user ? { to: '/dashboard', label: 'تابع من لوحتك' } : { to: '/login', label: 'ابدأ التعلم مجانا' };
 
   return (<div className="home">
     <section className="home-hero bleed" aria-labelledby="home-title">
       <div className="wrap home-hero-in">
         <div className="home-hero-copy">
-          <span className="home-eyebrow"><img src={brandLogo} alt="" width="20" height="20" /> منصة عربية لتعلّم الزراعة والهندسة الزراعية</span>
-          <h1 id="home-title">تعلّم الزراعة <span>بالممارسة</span></h1>
+          <span className="home-eyebrow"><img src={brandLogo} alt="" width="20" height="20" /> منصة عربية لتعلم الزراعة والهندسة الزراعية</span>
+          <h1 id="home-title">تعلم الزراعة <span>بالممارسة</span></h1>
           <p className="home-lead">مختبرات تفاعلية بصور حقيقية من الحقل والمزرعة، ومسارات ومهام عملية تنقلك من الأساسيات إلى الاحتراف — خطوة بخطوة، وبالمجان.</p>
           <ul className="home-checks">
             {CHECKS.map((t) => <li key={t}><span className="home-check"><Check size={13} aria-hidden /></span>{t}</li>)}
@@ -107,7 +107,7 @@ function HomePage() {
         <div>
           <span className="home-kicker">مسارات التعلم</span>
           <h2 id="home-paths-title">اختر مسارك وابدأ رحلتك</h2>
-          <p>مسارات منظمة من المستوى الأول إلى الاحتراف، يضم كل مسار غرفًا تفاعلية ومختبرات عملية وشهادة إتمام.</p>
+          <p>مسارات منظمة من المستوى الأول إلى الاحتراف، يضم كل مسار غرفا تفاعلية ومختبرات عملية وشهادة إتمام.</p>
         </div>
         <Link className="home-sec-link" to="/paths">عرض كل المسارات <ArrowLeft size={16} aria-hidden /></Link>
       </div>
@@ -120,7 +120,7 @@ function HomePage() {
       {!rm.paths && !rm.err && <div className="home-skel" aria-hidden><i /><i /><i /></div>}
       {rm.paths && shown.length === 0 && (
         <div className="home-empty">
-          <p>{paths.length === 0 ? 'لا توجد مسارات منشورة بعد.' : 'لا توجد مسارات بهذا المستوى حاليًا.'}</p>
+          <p>{paths.length === 0 ? 'لا توجد مسارات منشورة بعد.' : 'لا توجد مسارات بهذا المستوى حاليا.'}</p>
           {paths.length > 0 && diff !== 'all' && <button type="button" className="btn ghost sm" onClick={() => setDiff('all')}>عرض كل المسارات</button>}
         </div>
       )}
@@ -184,7 +184,7 @@ function HomePage() {
       <div className="home-sec-head">
         <div>
           <span className="home-kicker">لماذا QestoLabX؟</span>
-          <h2 id="home-features-title">تعلّم بالممارسة لا بالحفظ</h2>
+          <h2 id="home-features-title">تعلم بالممارسة لا بالحفظ</h2>
           <p>كل ما تحتاجه لبناء مهارة زراعية حقيقية: محتوى مرئي، تطبيق عملي، ومتابعة لتقدمك.</p>
         </div>
       </div>
@@ -203,7 +203,7 @@ function HomePage() {
       <div className="home-cta-band-in">
         <div>
           <h2 id="home-cta-title">جاهز لتبدأ رحلتك الزراعية؟</h2>
-          <p>أنشئ حسابك مجانًا، ادخل أول غرفة، وابدأ ببناء مهاراتك من اليوم.</p>
+          <p>أنشئ حسابك مجانا، ادخل أول غرفة، وابدأ ببناء مهاراتك من اليوم.</p>
         </div>
         <div className="home-cta-actions">
           <Link className="btn" to={homeCta.to}>{homeCta.label} <ArrowLeft size={18} aria-hidden /></Link>

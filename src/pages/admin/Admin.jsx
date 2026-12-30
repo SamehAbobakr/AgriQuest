@@ -40,7 +40,7 @@ function RecheckButton() {
 }
 
 // Admin-only command (SQL function reset_all_progress, section 027_reset_all_progress.sql in 000_baseline_001_034.sql): wipes every learner's progress so everyone starts over.
-const RESET_PARTS = [['learners', 'حساب أُعيد ضبطه'], ['joins', 'انضمام لغرفة'], ['completions', 'إكمال مهمة'], ['questions', 'إجابة سؤال فرعي'], ['attempts', 'محاولة'], ['ledger', 'حركة نقاط'], ['activity_days', 'يوم نشاط'], ['badges', 'شارة ممنوحة'], ['certificates', 'شهادة'], ['saved_rooms', 'غرفة محفوظة'], ['follows', 'متابعة']];
+const RESET_PARTS = [['learners', 'حساب أعيد ضبطه'], ['joins', 'انضمام لغرفة'], ['completions', 'إكمال مهمة'], ['questions', 'إجابة سؤال فرعي'], ['attempts', 'محاولة'], ['ledger', 'حركة نقاط'], ['activity_days', 'يوم نشاط'], ['badges', 'شارة ممنوحة'], ['certificates', 'شهادة'], ['saved_rooms', 'غرفة محفوظة'], ['follows', 'متابعة']];
 function ResetProgress() {
   const { refreshProfile } = useAuth();
   const [armed, setArmed] = useState(false); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState(''); const [res, setRes] = useState(null);
@@ -49,7 +49,7 @@ function ResetProgress() {
     const { data, error } = await supabase.rpc('reset_all_progress');
     setBusy(false); setArmed(false);
     if (error) {
-      setMsg(error.message.includes('reset_all_progress') ? 'نفّذ دالة reset_all_progress (قسم 027_reset_all_progress.sql في 000_baseline_001_034.sql) في Supabase SQL Editor أولا ثم أعد المحاولة.' : error.message.includes('forbidden') ? 'هذا الأمر للمشرفين فقط.' : 'تعذر تنفيذ التصفير.');
+      setMsg(error.message.includes('reset_all_progress') ? 'نفذ دالة reset_all_progress (قسم 027_reset_all_progress.sql في 000_baseline_001_034.sql) في Supabase SQL Editor أولا ثم أعد المحاولة.' : error.message.includes('forbidden') ? 'هذا الأمر للمشرفين فقط.' : 'تعذر تنفيذ التصفير.');
       return;
     }
     setRes(data || {}); await refreshProfile();
@@ -62,7 +62,7 @@ function ResetProgress() {
       <div>
         <b>لا يمكن التراجع عن هذه العملية.</b>
         <ul>
-          <li>يُمسح: الانضمام للغرف، إكمال المهام، المحاولات، النقاط وسجلها، أيام النشاط والسلسلة، الشارات الممنوحة، والشهادات الصادرة (وروابط التحقق الخاصة بها)، الغرف المحفوظة، والمتابعات.</li>
+          <li>يمسح: الانضمام للغرف، إكمال المهام، المحاولات، النقاط وسجلها، أيام النشاط والسلسلة، الشارات الممنوحة، والشهادات الصادرة (وروابط التحقق الخاصة بها)، الغرف المحفوظة، والمتابعات.</li>
           <li>يبقى كما هو: الحسابات وبياناتها (الاسم والصورة وتسجيل الدخول)، والمسارات والموديولات والغرف والمهام والأسئلة.</li>
         </ul>
       </div>
@@ -85,15 +85,15 @@ const COND = [['rooms_joined', 'عدد الغرف المنضم إليها'], ['r
   ['task_completed', 'إكمال مهمة محددة (اكتب عنوانها في «عنوان المهمة المطلوبة»)']].map(([value, label]) => ({ value, label }));
 const SECTIONS = {
   domains: { title: 'المجالات', table: 'domains', label: (r) => `${r.name_ar} (${r.slug})${DRAFT(r)}`, defaults: { position: 0, published: false },
-    fields: [slug, { key: 'name_ar', label: 'الاسم', required: true }, pos, { key: 'published', label: 'منشور', type: 'checkbox', help: 'إلغاء النشر يخفي المجال ومساراتِه عن المتعلمين دون حذف أي شيء.' }] },
+    fields: [slug, { key: 'name_ar', label: 'الاسم', required: true }, pos, { key: 'published', label: 'منشور', type: 'checkbox', help: 'إلغاء النشر يخفي المجال ومساراته عن المتعلمين دون حذف أي شيء.' }] },
   specializations: { title: 'التخصصات', table: 'specializations', order: 'name_ar', select: '*,domains(name_ar)', label: specLabel, defaults: { is_foundation: false, published: false },
     fields: [{ key: 'domain_id', label: 'المجال', type: 'select', required: true, optionsFrom: { table: 'domains', label: (r) => `${r.name_ar} (${r.slug})${DRAFT(r)}`, order: 'position' } }, slug, { key: 'name_ar', label: 'الاسم', required: true },
       { key: 'is_foundation', label: 'مجموعة أساسيات', type: 'checkbox', help: 'فعلها ليظهر هذا التخصص تحت المجال مباشرة كـ«الأساسيات». التخصصات العادية تظهر بعدها في قائمة الاختيار.' },
-      { key: 'published', label: 'منشور', type: 'checkbox', help: 'إلغاء النشر يخفي التخصص ومساراتِه عن المتعلمين دون حذف أي شيء.' }] },
+      { key: 'published', label: 'منشور', type: 'checkbox', help: 'إلغاء النشر يخفي التخصص ومساراته عن المتعلمين دون حذف أي شيء.' }] },
   paths: { title: 'المسارات', table: 'paths', select: '*,specializations(name_ar,domains(name_ar))', label: pathFull, defaults: { position: 0, published: false, difficulty: 'easy', access_status: 'open' },
     fields: [{ key: 'specialization_id', label: 'التخصص', type: 'select', required: true, optionsFrom: { table: 'specializations', select: SPEC_SEL, label: specLabel, order: 'name_ar' } }, slug,
       { key: 'name_ar', label: 'الاسم', required: true }, { key: 'description', label: 'الوصف', type: 'textarea' }, { key: 'cover_url', label: 'الغلاف', type: 'image' },
-      { key: 'certificate_url', label: 'صورة بطاقة الشهادة في خريطة المسارات', type: 'image', help: 'تظهر كصورة مصغرة في بطاقة «شهادة: ...» بخريطة المسارات فقط. لا تغيّر شكل الشهادة نفسها ولا معاينتها في صفحة المسار — تصميم الشهادة يتحكم فيه قسم «تصميم الشهادة». اتركها فارغة لأيقونة الدرع.' },
+      { key: 'certificate_url', label: 'صورة بطاقة الشهادة في خريطة المسارات', type: 'image', help: 'تظهر كصورة مصغرة في بطاقة «شهادة: ...» بخريطة المسارات فقط. لا تغير شكل الشهادة نفسها ولا معاينتها في صفحة المسار — تصميم الشهادة يتحكم فيه قسم «تصميم الشهادة». اتركها فارغة لأيقونة الدرع.' },
       { key: 'prerequisites', label: 'المتطلبات', type: 'textarea', keepEmpty: true, help: 'نقطة في كل سطر. اتركه فارغا لتظهر عبارة «لا تحتاج معرفة سابقة».' },
       { key: 'difficulty', label: 'الصعوبة', type: 'select', options: DIFF, required: true },
       { key: 'access_status', label: 'حالة الإتاحة', type: 'select', options: ACCESS, required: true, help: 'غير متاح مؤقتا يوقف الانضمام لكل غرف المسار دون حذف التقدم' },
@@ -174,7 +174,7 @@ const SECTIONS = {
       { key: 'icon', label: 'الأيقونة', type: 'select', required: true, options: ICON_NAMES.map((n) => ({ value: n, label: n })) }, { key: 'category', label: 'التصنيف' },
       { key: 'rarity', label: 'الندرة', type: 'select', required: true, options: [{ value: 'common', label: 'عادية' }, { value: 'rare', label: 'نادرة' }, { value: 'epic', label: 'ملحمية' }, { value: 'legendary', label: 'أسطورية' }] },
       { key: 'condition_type', label: 'شرط المنح', type: 'select', required: true, options: COND }, { key: 'threshold', label: 'الحد المطلوب', type: 'number', required: true, help: 'تمنح تلقائيا مرة واحدة فقط لكل متعلم' },
-      { key: 'condition_key', label: 'عنوان المهمة المطلوبة (لشرط: إكمال مهمة محددة)', help: 'اكتب عنوان المهمة بالضبط كما هو في غرفتها. يُستخدم فقط عندما يكون شرط المنح «إكمال مهمة محددة».' },
+      { key: 'condition_key', label: 'عنوان المهمة المطلوبة (لشرط: إكمال مهمة محددة)', help: 'اكتب عنوان المهمة بالضبط كما هو في غرفتها. يستخدم فقط عندما يكون شرط المنح «إكمال مهمة محددة».' },
       pos, { key: 'active', label: 'مفعلة', type: 'checkbox' }] },
   levels: { title: 'المستويات', table: 'levels', pk: 'level', order: 'level', noDelete: true, toolbar: <RecalcButton />, label: (r) => `${r.level}. ${r.name_ar} — من ${r.min_xp} XP`,
     fields: [{ key: 'level', label: 'رقم المستوى', type: 'number', required: true, lockOnEdit: true }, { key: 'name_ar', label: 'الاسم', required: true }, { key: 'min_xp', label: 'الحد الأدنى من XP', type: 'number', required: true }] },
@@ -197,13 +197,13 @@ function CertDesign() {
     for (const k of ['logo_url', 'seal_url', 'sig1_url', 'sig1_label', 'sig2_url', 'sig2_label']) row[k] = String(f[k] ?? '').trim() || null;
     const { error } = await supabase.from('certificate_settings').upsert(row);
     setBusy(false);
-    if (error) setMsg(error.message.includes('certificate_settings') ? 'نفّذ جدول certificate_settings (قسم 021_certificate_settings.sql في 000_baseline_001_034.sql) في Supabase أولا' : error.message);
+    if (error) setMsg(error.message.includes('certificate_settings') ? 'نفذ جدول certificate_settings (قسم 021_certificate_settings.sql في 000_baseline_001_034.sql) في Supabase أولا' : error.message);
     else { resetCertSettingsCache(); setMsg('تم الحفظ. ستظهر الصور على كل الشهادات.'); }
   }
   const preview = certificateSvg({ preview: true, name: 'اسم المتعلم', path: 'اسم المسار', settings: f });
   return (<form className="card form" onSubmit={save}>
     <h3>تصميم الشهادة</h3>
-    <p className="muted">هذه الإعدادات تتحكم في شكل الشهادة نفسها: المعاينة في صفحة المسار، والشهادة عند عرضها والتحقق منها والطباعة. أما صورة بطاقة «شهادة: ...» في خريطة المسارات فتُضبط لكل مسار على حدة من حقل «صورة بطاقة الشهادة في خريطة المسارات» في قسم المسارات.</p>
+    <p className="muted">هذه الإعدادات تتحكم في شكل الشهادة نفسها: المعاينة في صفحة المسار، والشهادة عند عرضها والتحقق منها والطباعة. أما صورة بطاقة «شهادة: ...» في خريطة المسارات فتضبط لكل مسار على حدة من حقل «صورة بطاقة الشهادة في خريطة المسارات» في قسم المسارات.</p>
     {CERT_FIELDS.map(([k, label, help]) => (<div key={k} className="field"><label>{label}</label><ImageField value={f[k]} onChange={set(k)} /><small className="muted">{help}</small>
       {k === 'sig1_url' && <><label htmlFor="sig1_label">اسم صاحب التوقيع 1</label><input id="sig1_label" value={f.sig1_label} onChange={(e) => set('sig1_label')(e.target.value)} placeholder="مؤسس المنصة" /></>}
       {k === 'sig2_url' && <><label htmlFor="sig2_label">اسم صاحب التوقيع 2</label><input id="sig2_label" value={f.sig2_label} onChange={(e) => set('sig2_label')(e.target.value)} placeholder="الإدارة الأكاديمية" /></>}
@@ -241,7 +241,7 @@ function Ratings() {
     supabase.rpc('room_ratings_report').then(({ data, error }) => {
       if (error) {
         setMsg(/could not find the function|does not exist|schema cache/i.test(error.message)
-          ? 'قسم التقييمات غير مفعّل بعد. نفّذ ملف supabase/migrations/066_room_ratings_reset_progress.sql في Supabase SQL Editor أولا.'
+          ? 'قسم التقييمات غير مفعل بعد. نفذ ملف supabase/migrations/066_room_ratings_reset_progress.sql في Supabase SQL Editor أولا.'
           : error.message.includes('forbidden') ? 'هذا القسم للمشرفين فقط.' : 'تعذر تحميل تقييمات الغرف.');
         return;
       }

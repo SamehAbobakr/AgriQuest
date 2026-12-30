@@ -114,7 +114,7 @@ describe('Room rating + reset progress', () => {
     expect(submit).toBeEnabled();
     fireEvent.click(submit);
     await waitFor(() => expect(sb.rpc).toHaveBeenCalledWith('rate_room', { p_room: 'r1', p_score: 9 }));
-    await waitFor(() => expect(within(panel).getByText('تم إرسال تقييمك، شكرًا لك!')).toBeInTheDocument());
+    await waitFor(() => expect(within(panel).getByText('تم إرسال تقييمك، شكرا لك!')).toBeInTheDocument());
     expect(within(panel).getByRole('button', { name: 'تحديث التقييم' })).toBeEnabled();
   });
 
@@ -136,7 +136,7 @@ describe('Room rating + reset progress', () => {
     fireEvent.click(within(panel).getByRole('button', { name: '10 من 10' }));
     fireEvent.click(within(panel).getByRole('button', { name: 'تحديث التقييم' }));
     await waitFor(() => expect(sb.rpc).toHaveBeenCalledWith('rate_room', { p_room: 'r1', p_score: 10 }));
-    await waitFor(() => expect(within(panel).getByText('تم تحديث تقييمك، شكرًا لك!')).toBeInTheDocument());
+    await waitFor(() => expect(within(panel).getByText('تم تحديث تقييمك، شكرا لك!')).toBeInTheDocument());
   });
 
   it('shows a helpful message when the rating RPC is not deployed yet', async () => {

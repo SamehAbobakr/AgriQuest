@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase';
 
 // «مدير مياه المزرعة» — لعبة بطاقات بتوقيت: كل جولة موقف أو وصف لمصدر مياه، واختر البطاقة المناسبة قبل انتهاء الوقت.
 // التحقق من كل جولة يتم في قاعدة البيانات (submit_lab مع check) فلا تصل مفاتيح الإجابة للمتصفح.
-// الحالة كلها داخل val (تُحفظ أثناء التنقل بين المهام): phase = intro | play | over | won.
+// الحالة كلها داخل val (تحفظ أثناء التنقل بين المهام): phase = intro | play | over | won.
 const ICONS = { surface: Waves, ground: ArrowDownToLine, rain: CloudRain, stored: Container };
 
 const hash = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
@@ -31,7 +31,7 @@ export default function WaterCards({ cfg, val, set, taskId }) {
   }
   pickRef.current = choose;
 
-  // عدّاد كل جولة: ينتهي الوقت = إجابة خاطئة
+  // عداد كل جولة: ينتهي الوقت = إجابة خاطئة
   useEffect(() => {
     if (phase !== 'play' || reveal) return undefined;
     const end = Date.now() + secs * 1000; setLeft(secs);
@@ -63,7 +63,7 @@ export default function WaterCards({ cfg, val, set, taskId }) {
     <h4 className="wc-title">مدير مياه المزرعة</h4>
     <p className="wc-lead">{rounds.length} جولات · {secs} ثانية لكل جولة · {maxLives} قلوب</p>
     <div className="wc-legend" aria-label="مصادر المياه">{sources.map((s) => { const I = ICONS[s.id] || Waves; return <span key={s.id}><I size={16} aria-hidden /> {s.name}</span>; })}</div>
-    <p className="wc-small">اختر بطاقة المصدر المناسب للموقف قبل أن ينتهي الوقت. يمكنك أيضًا الضغط على الأرقام 1 إلى {sources.length} من الكيبورد.</p>
+    <p className="wc-small">اختر بطاقة المصدر المناسب للموقف قبل أن ينتهي الوقت. يمكنك أيضا الضغط على الأرقام 1 إلى {sources.length} من الكيبورد.</p>
     <button type="button" className="btn" onClick={start}><Play size={16} aria-hidden /> ابدأ التحدي</button>
   </div>);
 
@@ -106,7 +106,7 @@ export default function WaterCards({ cfg, val, set, taskId }) {
     </div>
     {err && <p className="err" role="alert">{err}</p>}
     {reveal && (<div className={`wc-reveal ${reveal.ok ? 'ok' : 'no'}`} role="status">
-      <strong>{reveal.ok ? 'إجابة صحيحة!' : reveal.pick === 'none' ? 'انتهى الوقت! خسرت قلبًا.' : 'إجابة خاطئة، خسرت قلبًا.'}</strong>
+      <strong>{reveal.ok ? 'إجابة صحيحة!' : reveal.pick === 'none' ? 'انتهى الوقت! خسرت قلبا.' : 'إجابة خاطئة، خسرت قلبا.'}</strong>
       {reveal.why && <p>{reveal.why}</p>}
       <button type="button" className="btn" onClick={next}>{lives <= 0 || i + 1 >= rounds.length ? 'النتيجة' : 'الجولة التالية'} <ArrowLeft size={16} aria-hidden /></button>
     </div>)}
