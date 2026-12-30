@@ -18,7 +18,7 @@ export default function LearnHero({ rooms, paths, stats, roomsError, pathsError 
       <div className="wrap learn-hero-inner">
         <div className="learn-hero-copy" dir="rtl">
           <h1 id="learn-hero-title">تعلم الهندسة الزراعية والزراعة</h1>
-          <p>تعلم الزراعة والهندسة الزراعية بطريقة ممتعة وتفاعلية. شخّص الأعطال، واحسب الري، وابنِ مهارات عملية من خلال المهام والمختبرات التعليمية.</p>
+          <p>تعلم الزراعة والهندسة الزراعية بطريقة ممتعة وتفاعلية. شخص الأعطال، واحسب الري، وابن مهارات عملية من خلال المهام والمختبرات التعليمية.</p>
           <div className="learn-hero-stats" aria-label="إحصائيات المنصة" aria-live="polite">
             {items.map(([count, error, label]) => (
               <div className="learn-hero-stat" key={label}>
