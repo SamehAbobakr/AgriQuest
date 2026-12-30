@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /**
- * Pre-build guard: Cloudflare Pages Functions live in ./functions and are uploaded by
- * `wrangler pages deploy dist --project-name=agriquest` only when that folder exists in the
- * directory the command is run from. If the folder is missing, the build still succeeds and
- * the deploy silently removes /sitemap.xml, /robots.txt, /api/upload and /verify/:code from
- * production (they fall back to the SPA HTML / 405). Failing the build makes that impossible.
+ * Pre-build guard: the Cloudflare Worker entry (worker.js) routes dynamic requests to the
+ * handlers in ./functions, while ./dist is served as static assets. If any handler or the
+ * worker entry is missing, the deploy would drop /sitemap.xml, /robots.txt, /api/upload and
+ * /verify/:code or fall back to SPA HTML. Failing the build makes that impossible.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -35,8 +34,17 @@ for (const [file, handlers] of REQUIRED) {
   }
 }
 
-// _routes.json must opt /assets/* into the middleware so missing hashed chunks return a real 404
-// instead of the SPA index.html rewrite (which causes the text/html module MIME error).
+const workerFile = resolve(ROOT, 'worker.js');
+if (!existsSync(workerFile)) problems.push('missing worker.js');
+else {
+  const workerSrc = readFileSync(workerFile, 'utf8');
+  if (!/export\s+default\s*\{/.test(workerSrc) || !/async\s+fetch\s*\(/.test(workerSrc)) {
+    problems.push('worker.js must export a default fetch handler');
+  }
+}
+
+// Keep the legacy Pages route file covered as well: it opts /assets/* into the middleware so
+// missing hashed chunks return a real 404 instead of SPA index.html (wrong module MIME).
 const routesFile = resolve(ROOT, 'public/_routes.json');
 if (!existsSync(routesFile)) problems.push('missing public/_routes.json');
 else {
@@ -51,11 +59,11 @@ else {
 }
 
 if (problems.length) {
-  console.error('Cloudflare Pages Functions are incomplete; refusing to build/deploy without them:');
+  console.error('Cloudflare Worker/Functions files are incomplete; refusing to build/deploy without them:');
   for (const problem of problems) console.error(`  - ${problem}`);
-  console.error('Restore the functions/ folder (e.g. `git checkout -- functions`) and build again.');
-  console.error('Deploying dist without functions/ would remove /sitemap.xml, /robots.txt, /api/upload and /verify/:code from production.');
+  console.error('Restore worker.js and the functions/ folder (e.g. `git checkout -- worker.js functions`) and build again.');
+  console.error('Deploying dist without them would remove /sitemap.xml, /robots.txt, /api/upload and /verify/:code from production.');
   process.exit(1);
 }
 
-console.log(`Cloudflare Pages Functions OK (${REQUIRED.length} files).`);
+console.log(`Cloudflare Worker + Functions OK (worker.js + ${REQUIRED.length} function files).`);

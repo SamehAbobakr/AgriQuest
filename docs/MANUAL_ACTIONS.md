@@ -81,25 +81,25 @@ someone with SQL Editor access.
 
 ## B. Deploy the frontend (required for client/CDN optimizations)
 
-The caching layer, `public/_headers`, non-blocking fonts and bundle fixes take effect only after a Cloudflare Pages
-build from the updated source.
+The caching layer, `public/_headers`, non-blocking fonts and bundle fixes take effect only after a Cloudflare Workers
+deploy from the updated source.
 
 1. Run the local gates: `npm ci && npm run lint && npm run typecheck && npm test && npm run test:db && npm run build`.
-2. Confirm `dist/_headers` and `dist/_redirects` exist in the build output and that Pages build settings remain
-   `Build command: npm run build`, `Output directory: dist`.
-3. Deploy through your normal flow (e.g. push to the connected branch or `wrangler pages deploy dist`). **No deploy
-   was performed from this environment.**
-   - **Keep `functions/` present whenever you deploy.** `wrangler pages deploy dist --project-name=agriquest` uploads
-     the `functions/` folder from the directory it is run in; if that folder is missing, the deploy silently removes
-     `/sitemap.xml`, `/robots.txt`, `/api/upload` and `/verify/:code` from production (they fall back to SPA HTML / 405).
-     `npm run build` now runs `scripts/check-functions.mjs` first and fails fast if any required Function is missing.
+2. Confirm `dist/_headers` and `dist/_redirects` exist in the build output and that `wrangler.jsonc` points at
+   `dist` (`assets.directory`), with the Worker entry `worker.js` and the `MEDIA` R2 binding.
+3. Deploy with `npm run deploy` (`wrangler deploy --config wrangler.jsonc --autoconfig=false`). **No deploy was
+   performed from this environment.**
+   - **Keep `worker.js` and `functions/` present whenever you deploy.** The Worker routes `/api/*`, `/verify/*`,
+     `/robots.txt`, `/sitemap.xml` and `/assets/*` to those files; if any is missing, the deploy silently drops
+     `/sitemap.xml`, `/robots.txt`, `/api/upload` and `/verify/:code` or falls back to SPA HTML / 405.
+     `npm run build` runs `scripts/check-functions.mjs` first and fails fast if any required file is missing.
    - After each deploy run `npm run verify:live` (or `node scripts/verify-deploy.mjs <base-url>`) to confirm the sitemap
-     (GET + HEAD XML), robots.txt and the `/api/upload` Function are actually live.
+     (GET + HEAD XML), robots.txt and the `/api/upload` handler are actually live.
    - If Google Search Console still shows **Couldn't fetch** for `/sitemap.xml`, remove that entry and add
-     `sitemap.xml` again (`https://agriquest.pages.dev/sitemap.xml`) to trigger an immediate fresh fetch.
+     `sitemap.xml` again (`https://questolabx.samehabobakr.workers.dev/sitemap.xml`) to trigger an immediate fresh fetch.
 4. Post-deploy checks:
    ```powershell
-   $u = 'https://<project>.pages.dev'
+   $u = 'https://questolabx.samehabobakr.workers.dev'
    $r = Invoke-WebRequest "$u/"
    ($r.Headers['Cache-Control']) -join ', '              # expect: public, max-age=0, must-revalidate
    ($r.Headers['X-Content-Type-Options'])                 # expect: nosniff
@@ -108,7 +108,7 @@ build from the updated source.
    (Invoke-WebRequest "$u$js").Headers['Cache-Control']   # expect: public, max-age=31536000, immutable
    ```
 5. Hard-refresh once and check: Arabic RTL layout intact, `/leaderboard` weekly/monthly/overall switch works, a
-   signed-in Dashboard loads, no console errors. The new `_headers` are static files; no Functions change is needed.
+   signed-in Dashboard loads, no console errors. The new `_headers` are static files; no Worker code change is needed.
 
 ---
 
@@ -120,7 +120,7 @@ k6 is not installed here; no k6 results exist yet. Do **not** report VU numbers 
 2. `npm run build`, then `npm run preview` for a local static check: `k6 run -e BASE_URL=http://localhost:4173 load-tests/01-page-delivery.js`.
 3. Anonymous smoke against the deployment (anon key only):
    ```powershell
-   $env:BASE_URL='https://<project>.pages.dev'; $env:SUPABASE_URL='https://<ref>.supabase.co'; $env:SUPABASE_ANON_KEY='<anon-key>'
+   $env:BASE_URL='https://questolabx.samehabobakr.workers.dev'; $env:SUPABASE_URL='https://<ref>.supabase.co'; $env:SUPABASE_ANON_KEY='<anon-key>'
    k6 run -e EXPECT_PAGES_HEADERS=true load-tests/01-page-delivery.js
    k6 run load-tests/smoke.js
    k6 run load-tests/02-anon-reading.js
@@ -165,9 +165,9 @@ k6 is not installed here; no k6 results exist yet. Do **not** report VU numbers 
 3. **Response headers**: consider adding a `Content-Security-Policy` (start in report-only) allowing `self`,
    `https://*.supabase.co`, `https://fonts.googleapis.com`, `https://fonts.gstatic.com`, and the R2 public host.
 4. **Monitoring & alerts**: Supabase DB CPU / connections / PostgREST 5xx / slow queries, GoTrue errors, Cloudflare
-   Pages 5xx and bandwidth, external uptime check on `/` and `leaderboard` RPC, review of WAF events.
+   Workers 5xx and bandwidth, external uptime check on `/` and `leaderboard` RPC, review of WAF events.
 5. **Backups**: confirm plan backup/PITR retention and perform one restore drill to a staging project.
-6. **Secrets hygiene**: confirm no `service_role` key is set in Cloudflare Pages variables or any `VITE_*` variable
+6. **Secrets hygiene**: confirm no `service_role` key is set in Cloudflare Workers variables or any `VITE_*` variable
    (anything `VITE_*` is embedded in the browser bundle). Rotate any key that may have been shared in chat/docs.
 7. **Done in cleanup:** `supabase/reset_now.sql`, `engtest2.html` and `src/__engtest2.jsx` were removed from the repo
    (and 001–034 were squashed into `000_baseline_001_034.sql`; do **not** run the baseline on the existing project —
@@ -184,7 +184,7 @@ k6 is not installed here; no k6 results exist yet. Do **not** report VU numbers 
 
 - [ ] 035 applied, verified (cache populated, privileges denied to clients)
 - [ ] 036 applied, verified (9 indexes present, functions equivalent via `select path_map(...)` spot checks)
-- [ ] Frontend built and deployed; `_headers` visible on `https://<project>.pages.dev`
+- [ ] Frontend built and deployed; `_headers` visible on `https://questolabx.samehabobakr.workers.dev`
 - [ ] `k6` smoke + anonymous flows + authenticated flows + progressive steps recorded; first failing step (if
       any) documented with metrics and mitigation
 - [ ] Write-flow verification SQL returns zero rows on staging; synthetic data and users removed

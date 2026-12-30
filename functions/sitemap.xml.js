@@ -6,7 +6,7 @@
 // HEAD with index.html (text/html), which makes crawlers / Search Console reject the sitemap as "Couldn't fetch".
 // If Supabase is unreachable or returns an error, the function answers 503 + Retry-After (never a 200 with a
 // silently incomplete sitemap), so crawlers keep the last good copy and retry later.
-const SITE = 'https://agriquest.pages.dev';
+const SITE = 'https://questolabx.samehabobakr.workers.dev';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const dateOnly = (v) => {
   const t = Date.parse(v || '');

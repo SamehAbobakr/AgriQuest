@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /**
- * Post-deploy smoke check for the Cloudflare Pages production site (or any deployment URL).
+ * Post-deploy smoke check for the Cloudflare Worker production site (or any deployment URL).
  *
  *   npm run verify:live
- *   npm run verify:live -- https://633dc1a3.agriquest.pages.dev
- *   node scripts/verify-deploy.mjs --base https://agriquest.pages.dev
+ *   npm run verify:live -- https://questolabx.samehabobakr.workers.dev
+ *   node scripts/verify-deploy.mjs --base https://questolabx.samehabobakr.workers.dev
  *
- * Verifies that the Pages Functions are actually live (not the SPA fallback): sitemap XML on
+ * Verifies that the Worker handlers are actually live (not the SPA fallback): sitemap XML on
  * GET + HEAD, robots.txt pointing at the sitemap, and /api/upload rejecting anonymous POST
  * with 401 JSON instead of a static 405.
  */
-const DEFAULT_BASE = 'https://agriquest.pages.dev';
+const DEFAULT_BASE = 'https://questolabx.samehabobakr.workers.dev';
 // The sitemap/robots Functions always emit the production origin, even when previewed through another alias.
 const SITE = DEFAULT_BASE;
 const GOOGLEBOT = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
@@ -108,7 +108,7 @@ async function main() {
   for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'} | ${r.name} | ${r.detail}`);
   console.log(`${results.filter((r) => r.ok).length}/${results.length} checks passed`);
   if (results.some((r) => !r.ok)) {
-    console.error('\nOne or more live checks failed. Confirm functions/ was present when `wrangler pages deploy dist --project-name=agriquest` ran, then redeploy and re-run this check.');
+    console.error('\nOne or more live checks failed. Confirm `npm run deploy` (or `npx wrangler deploy --config wrangler.jsonc`) deployed the Worker with worker.js + functions/, then re-run this check.');
     process.exit(1);
   }
   if (sitemapLocs.length) console.log(`Sitemap URLs: ${sitemapLocs.length}`);

@@ -4,7 +4,7 @@ import { onRequestGet as sitemap, onRequestHead as sitemapHead } from '../../fun
 import { onRequestGet as robots, onRequestHead as robotsHead } from '../../functions/robots.txt.js';
 
 const ENV = { SUPABASE_URL: 'https://project.supabase.co/', SUPABASE_ANON_KEY: 'anon-key' };
-const SITE = 'https://agriquest.pages.dev';
+const SITE = 'https://questolabx.samehabobakr.workers.dev';
 
 function mockFetch({ rooms = [], paths = [], roomsStatus = 200, pathsStatus = 200, roomsBody, pathsBody } = {}) {
   return vi.fn(async (url) => {

@@ -12,9 +12,9 @@
 
 ### المرحلة 2 — الإدارة والصور
 7. Cloudflare R2: أنشئ Bucket وفعل الوصول العام (r2.dev أو دومين).
-8. Cloudflare Pages ← Settings ← Functions ← R2 bindings: المتغير `MEDIA` يشير للـ Bucket، وأضف المتغيرات `SUPABASE_URL` و`SUPABASE_ANON_KEY` و`R2_PUBLIC_URL`.
+8. Cloudflare Workers ← Settings ← Bindings: الـ Bucket `agriquest` مربوط بالمتغير `MEDIA` في `wrangler.jsonc`، وأضف المتغيرات/الأسرار `SUPABASE_URL` و`SUPABASE_ANON_KEY` و`R2_PUBLIC_URL`.
 9. محليا للرفع: انسخ `.dev.vars.example` إلى `.dev.vars` ثم `npm run cf:dev` (بدونه الصق رابط الصورة يدويا).
-10. النشر: ارفع المشروع على GitHub ← Cloudflare Pages ← Build: `npm run build`، Output: `dist`.
+10. النشر: `npm run build` ثم `npm run deploy` (يشغّل `wrangler deploy --config wrangler.jsonc --autoconfig=false`) ← Worker `questolabx` ← `https://questolabx.samehabobakr.workers.dev`.
 
 ### المرحلة 3 — المسارات والخريطة
 12. من `/admin/paths` أنشئ مسارا (التخصص، الصعوبة، النشر)، ومن `/admin/rooms` اربط كل غرفة بالمسار وحدد «الغرف المطلوبة قبلها». المدة الكلية للمسار تحسب تلقائيا من مدد الغرف.
@@ -28,7 +28,7 @@
 19. جرب: أكمل مهمة جديدة ← يظهر اليوم في التقويم في `/dashboard`، وافتح `/leaderboard`.
 
 ### المرحلة 6 — الشهادات
-21. تأكد أن Cloudflare Pages يحول كل المسارات إلى `index.html` (الملف `public/_redirects` موجود) حتى يعمل رابط `/verify/الكود`.
+21. تأكد أن Worker يخدم `dist` كـ Static Assets مع `single-page-application` (في `wrangler.jsonc`) حتى تعمل روابط React Router مثل `/verify/الكود` عند فتحها مباشرة.
 22. جرب: أكمل كل غرف مسار ← في صفحة المسار اضغط «احصل على شهادتك» ← صفحة الشهادة (طباعة / حفظ PDF). للمعاينة بدون قاعدة بيانات: `npm run cert:preview` (يكتب الملفات داخل `artifacts/`).
 23. للإلغاء أو إعادة التفعيل: `/admin/certs`.
 
@@ -63,7 +63,7 @@
 29. صفحة المسار `/paths/:slug`: هيدر فيه الغلاف والعنوان ومفتاح «فتح كل الموديولات» وزر «إخفاء تفاصيل المسار»، ثم الوصف وقسم «المتطلبات»، ثم الموديولات (مطوية افتراضيا) وعلى يسارها كارت الشهادة.
 30. الشهادة: تصميم واحد (ورقة فاتحة + شريط قطري أخضر) من `src/lib/certSvg.js` يستخدمه الكارت في صفحة المسار والشهادة الكاملة في `/verify/:code` والطباعة (A4 أفقي) وصورة المشاركة. معاينة الشهادة صارت مطابقة للشهادة الفعلية. معاينة سريعة: `npm run cert:preview`.
 31. LinkedIn: زر «أضف إلى LinkedIn» (يفتح نموذج الشهادات في ملفه الشخصي معبأ بالاسم والجهة وتاريخ الإصدار ورابط التحقق ورقم الشهادة) يظهر لصاحب الشهادة فقط، وزر «شارك على LinkedIn» و«نسخ رابط التحقق» لأي زائر. موجودة في صفحة المسار وصفحة التحقق ولوحتي. اختياري: ضع `VITE_LINKEDIN_ORG_ID` (رقم صفحة AgriQuest على LinkedIn) في `.env` ليظهر شعار المنصة على الشهادة في ملفه.
-32. معاينة الرابط عند المشاركة: الملف `functions/verify/[code].js` يضيف وسوم Open Graph للشهادة الصحيحة (اسم المتعلم والمسار) وصورة `public/og-certificate.png`. يستخدم نفس متغيرات `SUPABASE_URL` و`SUPABASE_ANON_KEY` الموجودة على Cloudflare Pages.
+32. معاينة الرابط عند المشاركة: الملف `functions/verify/[code].js` يضيف وسوم Open Graph للشهادة الصحيحة (اسم المتعلم والمسار) وصورة `public/og-certificate.png`. يستخدم نفس متغيرات `SUPABASE_URL` و`SUPABASE_ANON_KEY` الموجودة على Cloudflare Workers.
 
 
 ## الملف العام والمتابعة
@@ -149,6 +149,8 @@
 ```bash
 npm run dev            # تشغيل محلي
 npm run build          # بناء الإنتاج (يتضمن dist/_headers و dist/_redirects)
+npm run deploy         # نشر Worker على Cloudflare Workers (wrangler.jsonc)
+npm run cf:dev         # بناء + تشغيل Worker محليا مع R2
 npm run lint           # ESLint (0 أخطاء)
 npm run typecheck      # فحص الصياغة والاستيراد عبر tsc
 npm run test           # اختبارات الوحدة (Vitest + Testing Library)

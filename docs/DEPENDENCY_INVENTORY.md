@@ -87,9 +87,9 @@ changes. All new dev tooling is pinned by `package-lock.json`.
 | Tool / service | Where | Status |
 |---|---|---|
 | k6 | binary, operator machine | Not installed in this environment; suite authored but not executed. Install from k6.io, or via a package manager; `K6_BIN` can point to a custom path |
-| Cloudflare Pages / Wrangler | hosting / local functions (`npm run cf:dev` uses `npx wrangler`) | Pre-existing; no wrangler dependency added to `package.json` |
+| Cloudflare Workers / Wrangler | Worker + Static Assets hosting / local dev (`npm run deploy`, `npm run cf:dev`) | `wrangler@^4.177.0` added as a devDependency; config in `wrangler.jsonc`, entry in `worker.js` |
 | Supabase project (Postgres, PostgREST, GoTrue, Storage/R2) | `https://<ref>.supabase.co` | Existing project; only anon/publishable key in `.env` |
-| Cloudflare R2 bucket `MEDIA` | Pages Functions binding | Existing; untouched |
+| Cloudflare R2 bucket `agriquest` (`MEDIA`) | Worker R2 binding in `wrangler.jsonc` | Existing bucket; binding preserved |
 | Google Fonts | `index.html` | Third-party stylesheet, now loaded non-blocking; self-hosting is an optional future improvement |
 
 ---
