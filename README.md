@@ -148,7 +148,7 @@
 ### أوامر جديدة
 ```bash
 npm run dev            # تشغيل محلي
-npm run build          # بناء الإنتاج (يتضمن dist/_headers و dist/_redirects)
+npm run build          # بناء الإنتاج (يتضمن dist/_headers؛ SPA fallback من wrangler.jsonc)
 npm run deploy         # نشر Worker على Cloudflare Workers (wrangler.jsonc)
 npm run cf:dev         # بناء + تشغيل Worker محليا مع R2
 npm run lint           # ESLint (0 أخطاء)

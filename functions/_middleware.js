@@ -1,6 +1,6 @@
 // Cloudflare Pages middleware: never let the SPA fallback answer missing hashed assets.
-// `_redirects` sends unknown paths to /index.html (200), which turns a missing /assets/*.js
-// into a text/html module script (wrong MIME) and breaks dynamic imports after a deploy.
+// The SPA fallback (not_found_handling in wrangler.jsonc / _redirects on Pages) turns a missing
+// /assets/*.js into index.html (text/html, wrong MIME) and breaks dynamic imports after a deploy.
 const NOT_FOUND_HEADERS = {
   'Content-Type': 'text/plain; charset=utf-8',
   'Cache-Control': 'no-store',

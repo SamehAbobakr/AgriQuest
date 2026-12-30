@@ -85,8 +85,9 @@ The caching layer, `public/_headers`, non-blocking fonts and bundle fixes take e
 deploy from the updated source.
 
 1. Run the local gates: `npm ci && npm run lint && npm run typecheck && npm test && npm run test:db && npm run build`.
-2. Confirm `dist/_headers` and `dist/_redirects` exist in the build output and that `wrangler.jsonc` points at
-   `dist` (`assets.directory`), with the Worker entry `worker.js` and the `MEDIA` R2 binding.
+2. Confirm `dist/_headers` exists in the build output, that no `dist/_redirects` SPA-fallback rule is emitted
+   (`not_found_handling: "single-page-application"` handles it), and that `wrangler.jsonc` points at `dist`
+   (`assets.directory`), with the Worker entry `worker.js` and the `MEDIA` R2 binding.
 3. Deploy with `npm run deploy` (`wrangler deploy --config wrangler.jsonc --autoconfig=false`). **No deploy was
    performed from this environment.**
    - **Keep `worker.js` and `functions/` present whenever you deploy.** The Worker routes `/api/*`, `/verify/*`,
