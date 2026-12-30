@@ -4,7 +4,8 @@
 .wp-lab button:focus-visible,.wp-stage:focus-visible { outline:2px solid #74bbff; outline-offset:2px; }
 .wp-intro,.wp-title,.wp-title>div,.wp-address,.wp-toolbar,.wp-search,.wp-taskbar,.wp-notice { display:flex; align-items:center; gap:8px; }
 .wp-intro { justify-content:space-between; flex-wrap:wrap; margin-bottom:20px; }
-.wp-eyebrow { color:#8dbcee; font-size:.8rem; font-weight:700; }
+.wp-eyebrow { display:inline-flex; align-items:center; gap:6px; color:#8dbcee; font-size:.8rem; font-weight:700; }
+.wp-logo { display:block; flex:none; object-fit:contain; }
 .wp-intro h1 { margin:3px 0; font-size:clamp(1.55rem,3vw,2.35rem); }
 .wp-intro p,.wp-challenges p { margin:4px 0; color:#a9b9ce; }
 .wp-secondary,.wp-modal button { color:#edf4ff; background:#252f3d; border:1px solid #445369; border-radius:9px; padding:8px 13px; }

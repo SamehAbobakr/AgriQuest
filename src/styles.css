@@ -196,7 +196,8 @@ html[data-theme=light] .task-share-menu a:hover,html[data-theme=light] .task-sha
 .lab-tab-x{display:grid;place-items:center;flex:none;width:24px;height:30px;padding:0;background:none;border:0;color:var(--tx2);cursor:pointer}
 .lab-tab-x:hover{color:var(--err)}
 .lab-tab-wrap.on .lab-tab-x,.lab-tab-wrap.on .lab-tab-x:hover{color:#10200a}
-.console-h .eye{flex:none;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:var(--lime);color:#10200a}
+.console-h .eye{flex:none;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:transparent;color:#10200a;overflow:visible}
+.console-h .eye img{display:block;width:100%;height:100%;object-fit:contain}
 .console-h h2{margin:0;font-size:1.05rem;line-height:1.2}.console-h small{display:block;font-family:var(--mono);color:var(--tx2);font-size:.68rem;letter-spacing:.14em}
 .status{font-family:var(--mono);font-size:.74rem;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;border:1px solid #8a6a1d;color:#f5c542;background:rgba(245,197,66,.08)}.status i{width:7px;height:7px;border-radius:50%;background:currentColor}
 .status.done{color:var(--lime2);border-color:var(--ok);background:rgba(55,163,38,.1)}
@@ -1241,7 +1242,7 @@ html[data-theme=light] .pane-lab,html[data-theme=light] .pane-lab:fullscreen{
 html[data-theme=light] .console-h,html[data-theme=light] .console-foot,html[data-theme=light] .console-top,html[data-theme=light] .lab-tabs{background:#141c2b}
 html[data-theme=light] .lab-tab-wrap:not(.on){background:#1b2334}
 html[data-theme=light] .lab-tab-wrap:not(.on) .lab-tab:hover{color:#fff}
-html[data-theme=light] .console-h .eye{background:#a3ea2a;color:#10200a}
+html[data-theme=light] .console-h .eye{background:transparent;color:#10200a}
 html[data-theme=light] .cbox,html[data-theme=light] .lab-box{background:#1b2334;color:#f4f6fb}
 html[data-theme=light] .console-foot .tabpill{background:#2e2e3a}
 html[data-theme=light] .banner{background:#26361f;border-color:#4a6b2a;color:#e5f5cc}
@@ -2925,7 +2926,10 @@ html[data-theme=light] .brand .logo,
 }
 .nf-code i img,
 .notif-ico img,
-.home-eyebrow img {
+.home-eyebrow img,
+.console-h .eye img,
+.wp-eyebrow img,
+.dsl-logo {
   display: block;
   padding: 0;
   background: transparent !important;

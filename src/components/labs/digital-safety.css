@@ -11,6 +11,7 @@
 }
 .dsl header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .dsl h2 { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; margin: 0; color: inherit; }
+.dsl-logo { display: block; flex: none; width: 26px; height: 26px; object-fit: contain; }
 .dsl h3 { font-size: 1rem; margin: 0 0 10px; color: inherit; }
 .dsl-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; list-style: none; padding: 0; margin: 16px 0; font-size: .7rem; text-align: center; color: #5b668f; }
 .dsl-steps i { display: grid; place-items: center; width: 28px; height: 28px; margin: 0 auto 4px; border-radius: 50%; border: 2px solid currentColor; font-style: normal; }

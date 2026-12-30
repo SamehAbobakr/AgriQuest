@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Check, FileText, Image, HardDrive, Cloud, Trash2, FlaskConical, Lock, Mail, ShieldCheck, Copy, Trophy, FileSpreadsheet, Gamepad2, Usb, Star, BookOpen, Bug } from 'lucide-react';
+import { Check, FileText, Image, HardDrive, Cloud, Trash2, Lock, Mail, ShieldCheck, Copy, Trophy, FileSpreadsheet, Gamepad2, Usb, Star, BookOpen, Bug } from 'lucide-react';
+import brandLogo from '../../assets/logo.png';
 import './digital-safety.css';
 
 const STEPS = [['المفهوم', BookOpen], ['الحساب', Lock], ['الفيروسات', Bug], ['التصيد', Mail], ['الملفات', HardDrive], ['الخصوصية', ShieldCheck]];
@@ -232,7 +233,7 @@ export default function DigitalSafetyLab({ storageKey: base }) {
   const Screen = SCREENS[step];
   return (
     <section className="dsl" dir="rtl" aria-label="أمن عالمك الرقمي">
-      <header><h2><FlaskConical size={20} aria-hidden /> أمن عالمك الرقمي</h2><bdi>{step} / {STEPS.length}</bdi></header>
+      <header><h2><img className="dsl-logo" src={brandLogo} alt="" width="24" height="24" /> أمن عالمك الرقمي</h2><bdi>{step} / {STEPS.length}</bdi></header>
       <div className="dsl-bar" aria-hidden="true"><i style={{ width: `${(step / STEPS.length) * 100}%` }} /></div>
       <ol className="dsl-steps">
         {STEPS.map(([name, Icon], i) => <li key={name} className={i < step ? 'done' : i === step ? 'now' : ''} aria-current={i === step ? 'step' : undefined}><i>{i < step ? <Check size={18} aria-hidden /> : <Icon size={18} aria-hidden />}</i>{name}</li>)}

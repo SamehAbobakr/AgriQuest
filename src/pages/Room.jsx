@@ -5,7 +5,8 @@ import { supabase, DIFFICULTY } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { invalidateLeaderboard } from '../lib/queries';
 import { trackEvent } from '../lib/analytics';
-import lazyRetry from '../lib/lazyRetry';
+import lazyRetry, { importWithRetry } from '../lib/lazyRetry';
+import brandLogo from '../assets/logo.png';
 import PageLoader from '../components/PageLoader';
 const LabConsole = lazyRetry(() => import('../components/labs/Lab'));
 const WindowsPractice = lazyRetry(() => import('../components/WindowsPractice'));
@@ -168,7 +169,7 @@ function RoomView() {
     setSt(stRes.data ?? null); setJoined(jRes.data || null); setSaved(!!svRes.data); setTasks(list); setDone(d);
     if (mRes?.data) setMine((o) => ({ ...o, ...mRes.data }));
     if (list.some((x) => x.kind === 'lab')) {
-      const { labInit } = await import('../components/labs/Lab');
+      const { labInit } = await importWithRetry(() => import('../components/labs/Lab'));
       if (seq !== loadSeq.current) return;
       setLabVals((v) => { const n = { ...v }; list.forEach((x) => { if (x.kind === 'lab' && n[x.id] === undefined) n[x.id] = labInit(x); }); return n; });
     }
@@ -504,7 +505,7 @@ function RoomView() {
             })}
           </div>}
           <div className="console-h">
-            <span className="eye" aria-hidden="true"><Sprout size={22} /></span>
+            <span className="eye" aria-hidden="true"><img src={brandLogo} alt="" width="42" height="42" /></span>
             <div className="console-title sr"><h2>{lab ? lab.title : room.title}</h2>{lab && <small>{room.title}</small>}</div>
             <div className="console-acts">
               <button type="button" className="console-ic full" onClick={toggleFull} aria-label={full ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'} title={full ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}>{full ? <Minimize2 size={17} aria-hidden /> : <Maximize2 size={17} aria-hidden />}</button>

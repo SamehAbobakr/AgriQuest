@@ -1,7 +1,8 @@
-import { Check, FlaskConical, Lightbulb, Trophy } from 'lucide-react';
+import { Check, Lightbulb, Trophy } from 'lucide-react';
 import { WIDGETS } from './widgets';
 import { LAB_TYPES } from '../../lib/labs';
 import FlagBox from '../FlagBox';
+import brandLogo from '../../assets/logo.png';
 import './lab-studio.css';
 
 export const labInit = (task) => WIDGETS[task.lab_type]?.init(task.lab_config);
@@ -14,7 +15,7 @@ export default function LabConsole({ task, solved, val, set, res, busy, onSend }
   return (
     <section className={'lab-box lab-studio' + (task.lab_type === 'pcbuild' ? ' lab-pcb' : '') + (task.lab_type === 'workshop_safety' ? ' lab-wslab' : '') + (task.lab_type === 'explore_network' ? ' lab-enlab' : '') + (task.lab_type === 'tractor_workshop' ? ' lab-twlab' : '') + (task.lab_config?.theme === 'workshop' ? ' lab-workshop' : '') + (task.lab_config?.scene === 'workshop_challenge' ? ' lab-challenge' : '')} dir="rtl" aria-label="المختبر التفاعلي">
       <header className="studio-header">
-        <div className="studio-mark" aria-hidden="true"><FlaskConical size={22} strokeWidth={1.8} /></div>
+        <div className="studio-mark" aria-hidden="true"><img src={brandLogo} alt="" width="36" height="36" /></div>
         <div className="studio-heading">
           <h2>{task.lab_config?.scene === 'workshop_challenge' ? 'تحدي ورشة المهندس' : LAB_TYPES[task.lab_type]}</h2>
           <div className="studio-status" role="status">

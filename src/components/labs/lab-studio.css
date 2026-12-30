@@ -42,8 +42,9 @@
   height: 46px;
   border-radius: 12px;
   color: #10200a;
-  background: #a3ea2a;
+  background: transparent;
 }
+.studio-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .studio-heading { min-width: 0; flex: 1; }
 .studio-heading h2 { margin: 0; font-size: 1.3rem; line-height: 1.4; color: #fff; }
 .studio-status { display: flex; align-items: center; gap: 8px; color: #a9b4c9; font-size: .82rem; }
@@ -154,7 +155,7 @@
   border-color: #2e3a52;
 }
 .lab-workshop .studio-header { background: #1c2538; border-bottom-color: #d2a16b; }
-.lab-workshop .studio-mark { background: #e8be89; color: #1c2538; }
+.lab-workshop .studio-mark { background: transparent; color: #1c2538; }
 .lab-workshop .studio-status { color: #d9c7b2; }
 .lab-workshop .studio-dot { background: #e8be89; }
 .lab-workshop .btn { background: #e0a45c; color: #1c1a16; }

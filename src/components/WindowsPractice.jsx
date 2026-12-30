@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppWindow, ArrowLeft, ArrowRight, Check, ChevronRight, ClipboardPaste, Copy, File, FileImage, FileText, Folder, FolderPlus, Grid2X2, HardDrive, Image, Maximize2, Minus, Monitor, MousePointer2, Pencil, RotateCcw, Scissors, Search, Trash2, Video, X } from 'lucide-react';
 import { CHALLENGES, PRACTICE_FLAG, TYPES, TYPE_NAMES, children, extension, getNode, initialPractice, operate, progress } from '../lib/windowsPractice';
 import FlagBox from './FlagBox';
+import brandLogo from '../assets/logo.png';
 import './windows-practice.css';
 
 const key = 'aq-windows-practice-v1';
@@ -127,7 +128,7 @@ export default function WindowsPractice({ embedded = false, storageKey = key }) 
     return { onDragOver: e => { if (e.dataTransfer.types.includes('application/x-aq-files')) e.preventDefault(); }, onDrop: e => drop(e, id) };
   }
   return <div className="wp-lab" dir="rtl">
-    <div className="wp-intro"><div><span className="wp-eyebrow">QestoLabX · مختبر المهارات الرقمية</span><h1>Windows Practice Lab</h1><p>تدرب على سطح المكتب وإدارة الملفات في بيئة افتراضية.</p></div>
+    <div className="wp-intro"><div><span className="wp-eyebrow"><img className="wp-logo" src={brandLogo} alt="" width="24" height="24" /> QestoLabX · مختبر المهارات الرقمية</span><h1>Windows Practice Lab</h1><p>تدرب على سطح المكتب وإدارة الملفات في بيئة افتراضية.</p></div>
       <button className="wp-secondary" onClick={() => setDialog({ type: 'reset' })}><RotateCcw size={16} /> إعادة البدء</button></div>
     <div className="wp-layout">
       <aside className="wp-challenges">
