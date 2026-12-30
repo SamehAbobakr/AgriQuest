@@ -3,7 +3,7 @@ import { certificateSvg } from '../lib/certSvg';
 
 const initialSample = {
   name: 'أحمد محمود',
-  path: 'هندسة نظم الري الحديثة',
+  path: 'Level 1',
   specialty: 'الهندسة الزراعية',
 };
 
@@ -12,11 +12,7 @@ export default function CertificateSample({ settings }) {
   const svg = certificateSvg({
     ...sample,
     sample: true,
-    settings: {
-      ...settings,
-      sig1_label: settings?.sig1_label || 'CEO : Sameh Mohamed',
-      sig2_label: settings?.sig2_label || 'الإدارة الأكاديمية',
-    },
+    settings,
   });
   return (
     <section className="cert-sample" aria-label="معاينة الشهادة التجريبية">
@@ -25,7 +21,7 @@ export default function CertificateSample({ settings }) {
       <div className="cert-sample-fields" dir="rtl">
         {[
           ['name', 'اسم المتعلم'],
-          ['path', 'اسم المسار'],
+          ['path', 'المستوى التدريبي'],
           ['specialty', 'اسم التخصص'],
         ].map(([key, label]) => (
           <label key={key}>

@@ -32,11 +32,11 @@ function CertPreview({ name, pathName, pathId, done }) {
   return <div className="cert-art" role="img" aria-label={`معاينة شهادة إتمام ${pathName}`} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
-function CertCard({ path, user, profile, total, done, cert, onIssue, busy, msg }) {
+function CertCard({ path, certificatePathName, user, profile, total, done, cert, onIssue, busy, msg }) {
   const nav = useNavigate();
   const pct = total ? Math.round((done / total) * 100) : 0; const complete = user && total > 0 && done === total;
   return (<aside className="pd-cert card" aria-label="شهادة المسار">
-    <CertPreview name={user ? (profile?.full_name || profile?.username) : ''} pathName={path.name} pathId={path.id} done={complete} />
+    <CertPreview name={user ? (profile?.full_name || profile?.username) : ''} pathName={certificatePathName} pathId={path.id} done={complete} />
     <div className="pc-body">
       {!user && <><p>سجل الدخول لتتبع تقدمك في المسار والحصول على شهادة إتمام تحمل اسمك.</p>
         <button className="btn" onClick={() => nav('/login', { state: { from: `/paths/${path.slug}` } })}>تسجيل الدخول</button></>}
@@ -165,7 +165,7 @@ export default function PathDetail() {
         <div className="mods">{groups.map((g) => <Module key={g.id} id={g.id} slug={g.slug} title={g.title} desc={g.desc} cover={g.cover} seed={g.slug} rooms={g.rooms} upcoming={g.upcoming} open={set.has(g.id)} toggle={() => toggle(g.id)} />)}</div>
       </section>
       <div className="pd-side">
-        <CertCard path={path} user={user} profile={profile} total={total} done={done} cert={cert} onIssue={issue} busy={busy} msg={msg} />
+        <CertCard path={path} certificatePathName={data.path.name} user={user} profile={profile} total={total} done={done} cert={cert} onIssue={issue} busy={busy} msg={msg} />
         {user && <SessionPlanner key={`${user.id}:${path.slug}`} userId={user.id} path={path} pct={total ? Math.round((done / total) * 100) : 0} />}
       </div>
     </div>
