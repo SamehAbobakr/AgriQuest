@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Clock, Boxes, Map as MapIcon, Layers, Monitor, Route, Trophy } from 'lucide-react';
 import { fmtMinutes } from '../lib/supabase';
 import { getRoomsCatalog } from '../lib/queries';
-import { Bars, HeroArt, Thumb } from '../components/ui';
+import { Bars, Thumb } from '../components/ui';
+import LearnHero from '../components/LearnHero';
 import { Roadmap, useRoadmapData } from './Paths';
 import lazyRetry from '../lib/lazyRetry';
 import PageLoader from '../components/PageLoader';
@@ -40,15 +41,7 @@ export default function Landing() {
   });
   const TABS = [['roadmap', 'خريطة الطريق', MapIcon], ['rooms', 'الغرف', Layers]];
   return (<>
-    <div className="hero-band bleed"><div className="wrap hero-in">
-      <div className="hero"><h1>تعلم الزراعة</h1>
-        <p>تعلم الزراعة والهندسة الزراعية بطريقة ممتعة — مجانا وتفاعليا. شخص الأعطال، احسب الري، وابن مهارات حقلية حقيقية عبر مهام ومختبرات للمبتدئ والمحترف.</p>
-        <div className="hero-stats">
-          <div><strong><bdi>{rooms ? rooms.length : '—'}</bdi></strong><span>غرفة تدريب تفاعلية</span></div>
-          <div><strong><bdi>{rm.paths ? rm.paths.length : '—'}</bdi></strong><span>مسار تعلم بشهادة</span></div>
-          <div><strong><bdi>7</bdi></strong><span>أنواع مختبرات</span></div></div></div>
-      <HeroArt />
-    </div></div>
+    <LearnHero rooms={rooms} paths={rm.paths} stats={rm.stats} roomsError={!!err} pathsError={!!rm.err} />
     <div className="subtabs bleed" style={{ marginTop: 0 }}><div className="wrap" role="tablist">
       {TABS.map(([k, l, I]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><I size={18} aria-hidden />{l}</button>)}
       <Link to="/paths"><Route size={18} aria-hidden />المسارات</Link>
