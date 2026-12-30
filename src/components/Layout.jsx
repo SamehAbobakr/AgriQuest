@@ -1,3 +1,4 @@
+import { useAdminAccess } from '../lib/adminAccess';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { Award, BookOpen, Bookmark, ChevronDown, Flame, LayoutDashboard, LogOut, Map as MapIcon, Menu, Monitor, Moon, Settings2, ShieldCheck, Trophy, UserRound, X } from 'lucide-react';
@@ -15,6 +16,7 @@ function readTheme() { try { return localStorage.getItem(THEME_KEY) === 'light' 
 
 export function Layout() {
   const { user, profile, signOut } = useAuth(); const loc = useLocation();
+  const adminAccess = useAdminAccess(user?.id);
   const [theme, setTheme] = useState(readTheme); const umenu = useRef(null);
   const [mobOpen, setMobOpen] = useState(false);
   const [acctOpen, setAcctOpen] = useState(false);
@@ -86,7 +88,7 @@ export function Layout() {
         <NavLink to="/paths"><MapIcon size={26} aria-hidden />المسارات</NavLink>
         <NavLink to="/leaderboard"><Trophy size={26} aria-hidden />المتصدرون</NavLink>
         <NavLink to="/verify"><ShieldCheck size={26} aria-hidden />تحقق</NavLink>
-        {profile?.role === 'admin' && <NavLink to="/admin"><Settings2 size={26} aria-hidden />الإدارة</NavLink>}
+        {adminAccess?.is_admin && <NavLink to="/admin"><Settings2 size={26} aria-hidden />الإدارة</NavLink>}
       </nav>
       <div className="grow" />
       <Notifications />
@@ -186,7 +188,7 @@ export function Layout() {
             <NavLink to="/leaderboard" onClick={closeMob}><Trophy size={22} aria-hidden /><span>المتصدرون</span></NavLink>
             <NavLink to="/verify" onClick={closeMob}><ShieldCheck size={22} aria-hidden /><span>تحقق</span></NavLink>
             <NavLink to="/practice/windows" onClick={closeMob}><Monitor size={22} aria-hidden /><span>مختبر Windows</span></NavLink>
-            {profile?.role === 'admin' && <NavLink to="/admin" onClick={closeMob}><Settings2 size={22} aria-hidden /><span>الإدارة</span></NavLink>}
+            {adminAccess?.is_admin && <NavLink to="/admin" onClick={closeMob}><Settings2 size={22} aria-hidden /><span>الإدارة</span></NavLink>}
           </nav>
         </div>
       </div>

@@ -3022,3 +3022,19 @@ html[data-theme=light] .brand .logo,
   object-fit: contain;
 }
 .home-eyebrow img { vertical-align: middle; }
+
+.adm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.adm-kpis strong{display:block;font-size:1.4rem}
+.adm-scroll{overflow-x:auto}.adm-scroll table{width:100%;min-width:820px;border-collapse:collapse}.adm-scroll th,.adm-scroll td{padding:8px;border-bottom:1px solid var(--bd);text-align:start}
+.adm-row{display:flex;flex-wrap:wrap;gap:6px}
+.adm-back{position:fixed;inset:0;z-index:100;background:#0009;display:grid;place-items:center;padding:12px}
+.adm-modal{width:min(640px,100%);max-height:90vh;overflow:auto}
+.adm-group{border:1px solid var(--bd);border-radius:var(--r);margin-block:10px}.adm-perm{display:flex;gap:8px;align-items:center;margin-block:6px}.adm-perm select,.adm-perm input{width:auto}
+
+.ax-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}.ax-bar input,.ax-bar select{width:auto;flex:0 1 220px}
+.ax-empty{color:var(--tx2)}.ax code{overflow-wrap:anywhere}
+.ax-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.ax-kpis .card{margin:0;display:grid;gap:4px}.ax-kpis strong{font-size:2rem}.ax small{color:var(--tx2)}.ax small.up{color:var(--lime)}.ax small.down{color:var(--err)}
+.ax-funnel{list-style:none;padding:0}.ax-funnel li{display:grid;grid-template-columns:110px 1fr 56px 90px;gap:10px;align-items:center;margin-block:8px}.ax-funnel i{height:22px;background:var(--bg);border-radius:4px}.ax-funnel b{display:block;height:100%;background:var(--lime);border-radius:4px}.ax-funnel .leak b{background:var(--err)}
+.ax-days{display:flex;align-items:flex-end;gap:2px;height:140px}.ax-days i{flex:1;min-height:2px;background:var(--info)}
+.ax-scroll{overflow-x:auto}.ax table{width:100%;border-collapse:collapse}.ax th,.ax td{padding:9px;text-align:start;border-bottom:1px solid var(--bd)}
+.ax-heat{display:inline-block;min-width:54px;padding:3px 8px;border-radius:4px;background:rgb(31 94 234 / var(--v))}
+@media(max-width:600px){.ax-funnel li{grid-template-columns:1fr auto}.ax-funnel i{grid-column:1/-1;order:3}}

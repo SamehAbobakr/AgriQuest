@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, useParams } from 'react-router-dom';
+import { NavLink, useParams, Navigate } from 'react-router-dom';
 import { RotateCcw, TriangleAlert } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { isMissingFunctionError } from '../../lib/supabaseErrors';
@@ -7,6 +7,8 @@ import { useAuth } from '../../context/AuthContext';
 import Crud from './Crud';
 import LabEditor from './LabEditor';
 import Analytics from './Analytics';
+import Admins from './Admins';
+import { useAdminAccess } from '../../lib/adminAccess';
 import { loadQuestions, saveQuestions, validateQuestions } from './QuestionsEditor';
 import { ICON_NAMES } from '../../components/BadgeGrid';
 import { ImageField } from './Crud';
@@ -297,12 +299,18 @@ function Ratings() {
 
 export default function Admin() {
   const { profile } = useAuth(); const { section = 'rooms' } = useParams();
-  if (!profile) return <PageLoader compact text="جار التحميل…" />;
-  if (profile.role !== 'admin') return <p className="err">هذه الصفحة للمشرفين فقط.</p>;
+  const me = useAdminAccess(profile?.id);
+  if (!profile || !me) return <PageLoader compact text="جار التحميل…" />;
+  if (!me.is_admin) return <p className="err">هذه الصفحة للمشرفين فقط.</p>;
+  const extra = [['labs', 'المعامل'], ['analytics', 'التحليلات والتسويق'], ['certs', 'الشهادات'], ['certdesign', 'تصميم الشهادة'], ['ratings', 'تقييمات الغرف'], ['ledger', 'سجل النقاط'], ['reset', 'تصفير التقدم'], ['admins', 'المسؤولون والصلاحيات']];
+  const NEED = { analytics: 'analytics.', ratings: 'analytics.', certs: 'achievements.', certdesign: 'achievements.certificates.', badges: 'achievements.', ledger: 'achievements.', reset: 'settings.reset_progress', admins: 'admins.' };
+  const can = (k) => me.is_owner || me.permissions.some((c) => c.startsWith(NEED[k] || 'content.'));
+  const tabs = [...Object.entries(SECTIONS).map(([k, s]) => [k, s.title]), ...extra].filter(([k]) => can(k));
+  if (!can(section)) return tabs.length ? <Navigate to={`/admin/${tabs[0][0]}`} replace /> : <p className="err">لا توجد أقسام مسموحة لك.</p>;
   const cfg = SECTIONS[section];
   return (<>
     <h1>لوحة الإدارة</h1>
-    <nav className="tabs" aria-label="أقسام الإدارة">{Object.entries(SECTIONS).map(([k, s]) => <NavLink key={k} to={`/admin/${k}`}>{s.title}</NavLink>)}<NavLink to="/admin/labs">المعامل</NavLink><NavLink to="/admin/analytics">التحليلات والتسويق</NavLink><NavLink to="/admin/certs">الشهادات</NavLink><NavLink to="/admin/certdesign">تصميم الشهادة</NavLink><NavLink to="/admin/ratings">تقييمات الغرف</NavLink><NavLink to="/admin/ledger">سجل النقاط</NavLink><NavLink to="/admin/reset">تصفير التقدم</NavLink></nav>
-    {section === 'analytics' ? <Analytics /> : section === 'ledger' ? <Ledger /> : section === 'labs' ? <LabEditor /> : section === 'certs' ? <Certs /> : section === 'certdesign' ? <CertDesign /> : section === 'ratings' ? <Ratings /> : section === 'reset' ? <ResetProgress /> : cfg ? <Crud key={section} {...cfg} /> : <p className="err">القسم غير موجود.</p>}
+    <nav className="tabs" aria-label="أقسام الإدارة">{tabs.map(([k, title]) => <NavLink key={k} to={`/admin/${k}`}>{title}</NavLink>)}</nav>
+    {section === 'admins' ? <Admins me={me} /> : section === 'analytics' ? <Analytics me={me} /> : section === 'ledger' ? <Ledger /> : section === 'labs' ? <LabEditor /> : section === 'certs' ? <Certs /> : section === 'certdesign' ? <CertDesign /> : section === 'ratings' ? <Ratings /> : section === 'reset' ? <ResetProgress /> : cfg ? <Crud key={section} {...cfg} /> : <p className="err">القسم غير موجود.</p>}
   </>);
 }
