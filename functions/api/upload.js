@@ -28,9 +28,16 @@ export async function onRequestPost({ request, env }) {
     const supabaseKey = env.SUPABASE_ANON_KEY;
     const publicUrl = env.R2_PUBLIC_URL?.replace(/\/+$/, "");
 
-    if (!supabaseUrl || !supabaseKey || !publicUrl || !env.MEDIA) {
+    const missing = [
+      !supabaseUrl && "SUPABASE_URL",
+      !supabaseKey && "SUPABASE_ANON_KEY",
+      !publicUrl && "R2_PUBLIC_URL",
+      !env.MEDIA && "MEDIA",
+    ].filter(Boolean);
+
+    if (missing.length) {
       return json({
-        error: "إعدادات خدمة رفع الملفات غير مكتملة",
+        error: `إعدادات خدمة رفع الملفات غير مكتملة: ${missing.join("، ")}`,
       }, 500);
     }
 

@@ -13,17 +13,31 @@ const PUBLISH_MIGRATION_MSG = 'عمود النشر غير متاح بعد. نف�
 const isMissingPublishedColumn = (er) => er?.code === '42703' && /published/i.test(er?.message || '');
 
 export function ImageField({ value, onChange, resizable = false, cover = false }) {
-  const [state, setState] = useState('');
+  const [state, setState] = useState(null);
   async function pick(e) {
-    const file = e.target.files[0]; if (!file) return; setState('جار الرفع…');
-    try { onChange(await uploadImage(file)); setState(''); } catch (er) { setState(er.message); }
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setState({ type: 'loading', text: 'جار رفع الصورة…' });
+    try {
+      const url = await uploadImage(file);
+      onChange(url);
+      setState({ type: 'success', text: 'تم رفع الصورة بنجاح' });
+    } catch (er) {
+      setState({ type: 'error', text: er.message || 'فشل رفع الصورة' });
+    }
   }
-  return (<div className="img-field">{value && (resizable ? <ImageHeight url={value} onChange={onChange} /> : <img src={value} alt="" />)}
+  function chooseUrl(e) {
+    const next = e.target.value;
+    onChange(next);
+    setState(next ? { type: 'manual', text: 'سيُستخدم هذا الرابط مباشرة' } : null);
+  }
+  return (<div className="img-field">{value && (resizable ? <ImageHeight url={value} onChange={onChange} /> : <img src={value} alt="معاينة الصورة" />)}
     <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
-    <input dir="ltr" placeholder="أو الصق رابط الصورة" value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
+    <input dir="ltr" placeholder="أو الصق رابط الصورة" value={value ?? ''} onChange={chooseUrl} />
     {cover && value && <label className="img-icon"><input type="checkbox" checked={isIcon(value)} onChange={(e) => onChange(withIcon(value, e.target.checked))} /> دي أيقونة: اعرضها كاملة من غير قص</label>}
     {cover && isIcon(value) && <label className="img-icon">لون الشريط <input type="color" value={iconColor(value)} onChange={(e) => onChange(withIcon(value, true, e.target.value))} /></label>}
-    {state && <span className="note" role="status">{state}</span>}</div>);
+    {state && <span className={`note upload-state ${state.type}`} role={state.type === 'error' ? 'alert' : 'status'}>{state.text}</span>}</div>);
 }
 const blank = (fields, d) => Object.fromEntries(fields.map((f) => [f.key, d?.[f.key] ?? (f.type === 'checkbox' ? false : f.type === 'multi' ? [] : '')]));
 

@@ -19,6 +19,11 @@
       "/assets/*"
     ]
   },
+  "vars": {
+    "SUPABASE_URL": "https://ngjiamydomjbpsjltpne.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_E7w5S4mmmWwSMeGFQylKmg_Ad13LVl5",
+    "R2_PUBLIC_URL": "https://pub-4ead5803365e44228283828a6e5b31a8.r2.dev"
+  },
   "r2_buckets": [
     {
       "binding": "MEDIA",

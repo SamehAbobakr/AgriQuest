@@ -67,7 +67,7 @@ details{margin-block:8px;color:var(--tx2)}summary{cursor:pointer}
 .form{display:flex;flex-direction:column;gap:12px}.field{display:flex;flex-direction:column;gap:4px}.field>label{color:var(--tx2);font-size:.92rem}
 label.inline{flex-direction:row;align-items:center;gap:8px}.checks{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow:auto}
 input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--lime);padding:0}input[type=range]{padding:0;accent-color:var(--lime)}
-.img-field{display:flex;flex-direction:column;gap:8px}.img-field img{max-width:240px;border-radius:8px}
+.img-field{display:flex;flex-direction:column;gap:8px}.img-field img{max-width:240px;border-radius:8px;object-fit:contain}.img-field input[type=file]{width:100%;padding:9px 10px;border:1px dashed var(--line);border-radius:8px;background:var(--bg);color:var(--tx2);font:inherit;font-size:.82rem}.img-field input[type=file]:focus-visible{outline:2px solid var(--ring);outline-offset:1px}.upload-state{display:block;font-size:.8rem;line-height:1.55}.upload-state.loading{color:var(--warn)}.upload-state.success{color:var(--lime2)}.upload-state.error{color:var(--err)}.upload-state.manual{color:var(--tx2)}
 .scroll{overflow-x:auto}.tbl{width:100%;border-collapse:collapse}.tbl th,.tbl td{padding:10px 12px;border-block-end:1px solid var(--bd);text-align:start;white-space:nowrap}
 .tbl th{color:var(--tx2);font-weight:500;font-size:.88rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

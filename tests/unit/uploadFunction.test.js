@@ -48,6 +48,7 @@ function mockFetch({ admin = true, user = { id: 'u1' }, userOk = true } = {}) {
 }
 
 const png = (bytes = 10) => new File([new Uint8Array(bytes)], 'a.png', { type: 'image/png' });
+const webp = (bytes = 10) => new File([new Uint8Array(bytes)], 'a.webp', { type: 'image/webp' });
 
 describe('POST /api/upload', () => {
   let originalFetch;
@@ -66,11 +67,23 @@ describe('POST /api/upload', () => {
     expect(res.status).toBe(401);
   });
 
+  it('reports exactly which runtime values are missing before touching R2', async () => {
+    const env = makeEnv({ env: { SUPABASE_URL: '', SUPABASE_ANON_KEY: '', R2_PUBLIC_URL: '' } });
+    const res = await onRequestPost({ request: fakeRequest({ file: png() }), env });
+    expect(res.status).toBe(500);
+    const body = await res.json();
+    expect(body.error).toContain('إعدادات خدمة رفع الملفات غير مكتملة');
+    expect(body.error).toContain('SUPABASE_URL');
+    expect(body.error).toContain('SUPABASE_ANON_KEY');
+    expect(body.error).toContain('R2_PUBLIC_URL');
+    expect(env.MEDIA.put).not.toHaveBeenCalled();
+  });
+
   it('stores an avatar under avatars/<uid>/ and prunes only that user’s older objects (keeps newest 3)', async () => {
     globalThis.fetch = mockFetch({ user: { id: 'u1' } });
     const env = makeEnv();
     const res = await onRequestPost({ request: fakeRequest({ file: png() }), env });
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(201);
     const { url } = await res.json();
 
     // The key is namespaced by user id and the returned URL is public (no service key involved).
@@ -81,12 +94,22 @@ describe('POST /api/upload', () => {
 
     // Pruning is scoped to this user's prefix (never global avatars/), and keeps the 3 newest.
     expect(env.MEDIA.list).toHaveBeenCalledTimes(1);
-    expect(env.MEDIA.list).toHaveBeenCalledWith({ prefix: 'avatars/u1/' });
+    expect(env.MEDIA.list).toHaveBeenCalledWith({ prefix: 'avatars/u1/', limit: 1000 });
     expect(env.MEDIA.delete).toHaveBeenCalledWith(['avatars/u1/d.png', 'avatars/u1/e.png']);
 
     // The admin RPC is not even consulted for avatars.
     const rpcCalls = globalThis.fetch.mock.calls.filter(([u]) => String(u).includes('is_admin'));
     expect(rpcCalls).toHaveLength(0);
+  });
+
+  it('stores a WebP upload with a webp key and public URL', async () => {
+    globalThis.fetch = mockFetch({ user: { id: 'u1' } });
+    const env = makeEnv();
+    const res = await onRequestPost({ request: fakeRequest({ file: webp() }), env });
+    expect(res.status).toBe(201);
+    const { url } = await res.json();
+    expect(url).toMatch(/^https:\/\/media\.example\.com\/avatars\/u1\/[0-9a-f-]{36}\.webp$/);
+    expect(env.MEDIA.put.mock.calls[0][2]).toEqual({ httpMetadata: { contentType: 'image/webp', cacheControl: 'public, max-age=31536000, immutable' } });
   });
 
   it('does not delete when the user has three or fewer avatars', async () => {
@@ -108,7 +131,7 @@ describe('POST /api/upload', () => {
     globalThis.fetch = mockFetch({ admin: true });
     const env = makeEnv();
     const res = await onRequestPost({ request: fakeRequest({ folder: 'covers', file: png() }), env });
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(201);
     const { url } = await res.json();
     expect(url).toMatch(/^https:\/\/media\.example\.com\/covers\/[0-9a-f-]{36}\.png$/);
     expect(env.MEDIA.list).not.toHaveBeenCalled();
@@ -120,7 +143,7 @@ describe('POST /api/upload', () => {
     const env = makeEnv();
     for (const folder of ['../avatars', 'avatars/u1/../covers', 'nope']) {
       const res = await onRequestPost({ request: fakeRequest({ folder, file: png() }), env });
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(201);
     }
     for (const [key] of env.MEDIA.put.mock.calls) expect(key).toMatch(/^misc\/[0-9a-f-]{36}\.png$/);
     expect(env.MEDIA.list).not.toHaveBeenCalled();
@@ -135,7 +158,7 @@ describe('POST /api/upload', () => {
     const twoMb = new File([new Uint8Array(2 * 1024 * 1024)], 'big.png', { type: 'image/png' });
     expect((await onRequestPost({ request: fakeRequest({ file: twoMb }), env })).status).toBe(413);
     // 2MB is fine for admin content folders (limit 5MB) but not for avatars (limit 1MB)
-    expect((await onRequestPost({ request: fakeRequest({ folder: 'misc', file: twoMb }), env })).status).toBe(200);
+    expect((await onRequestPost({ request: fakeRequest({ folder: 'misc', file: twoMb }), env })).status).toBe(201);
 
     const missing = new File(['x'], 'a.txt', { type: 'text/plain' });
     expect((await onRequestPost({ request: fakeRequest({ file: missing }), env })).status).toBe(415);
