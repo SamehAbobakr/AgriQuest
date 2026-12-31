@@ -437,7 +437,6 @@ button.rm-card{width:100%;font:inherit;text-align:start;cursor:pointer;padding:0
   .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.tabs a,.tabs .btn{white-space:nowrap;flex:none}
 }
 @media (max-width:380px){
-  .brand small{display:none}
   .hstat span{display:none}
   .main-nav a{font-size:.66rem}
 }
@@ -2082,7 +2081,9 @@ html[data-theme=light] .home-card:hover{box-shadow:0 14px 30px rgba(18,33,46,.12
   .stats-pop.sp-pop,.stats-pop.cap-pop{padding:16px 14px}
 }
 @media (max-width:340px){
-  .brand>span:last-child{display:none}
+  .brand{font-size:.86rem;gap:5px}
+  .brand .logo{width:32px;height:32px}
+  .brand small{font-size:.8rem}
 }
 
 /* --- Level popup (hex codes + Arabic names, two balanced columns) --- */
