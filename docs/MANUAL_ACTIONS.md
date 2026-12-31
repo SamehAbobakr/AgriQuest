@@ -220,3 +220,28 @@ applied. The answer key itself remains in `task_question_answers` and is not exp
    (`______ _______`) into the public `placeholder` for auto-mask text questions, so the spaced mask is
    visible to all students without any database migration. Applying 068 keeps this working automatically
    for every path without relying on the placeholder.
+
+---
+
+## G. Migration 086 - «جهّز لوحتك الهندسية» lab (engineering-drawing-tools room)
+
+`supabase/migrations/086_engineering_drawing_lab.sql` adds the `engineering_drawing` lab type, the
+`_ed_eval` evaluator, extends `submit_lab` (per-stage `check_stage` feedback + final `details`) and creates
+the fourth task in the live room `engineering-drawing-tools` (flag `AQ{DRAWING_BOARD_READY}`, 100 points;
+tasks 1-3 are untouched). In clean/test databases without that room it exits with a notice.
+
+1. In Supabase Dashboard -> SQL Editor, run the whole file `supabase/migrations/086_engineering_drawing_lab.sql`.
+   It is idempotent and safe to re-run.
+2. Verify (SQL Editor):
+   ```sql
+   select position, title, kind, points, lab_type from tasks
+    where room_id = (select id from rooms where slug = 'engineering-drawing-tools')
+    order by position;
+   -- expect 4 rows; the 4th: kind=lab, points=100, lab_type=engineering_drawing
+   select answer from task_answers
+    where task_id = (select id from tasks
+      where room_id = (select id from rooms where slug = 'engineering-drawing-tools') and position = 4);
+   -- expect AQ{DRAWING_BOARD_READY}
+   ```
+3. Until the SQL is applied, the deployed frontend shows the new lab type only once the task exists; the room
+   keeps working with its original three tasks.

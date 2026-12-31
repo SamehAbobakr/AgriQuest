@@ -10,6 +10,7 @@ export const LAB_TYPES = {
   workshop_safety: 'جولة تفتيش الورشة',
   explore_network: 'اكتشف الشبكة',
   tractor_workshop: 'ورشة صيانة الجرارات',
+  engineering_drawing: 'تحدي اللوحة الهندسية',
 };
 const FN = { sqrt: Math.sqrt, pow: Math.pow, min: Math.min, max: Math.max, abs: Math.abs, sin: Math.sin, cos: Math.cos, tan: Math.tan, log: Math.log, exp: Math.exp, PI: Math.PI };
 // Only digits, operators, parentheses and whitelisted identifiers are allowed; ^ means power.

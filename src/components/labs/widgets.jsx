@@ -16,6 +16,7 @@ import PcBuildLab from './PcBuildLab';
 import WorkshopSafetyLab from './WorkshopSafetyLab';
 import ExploreNetworkLab from './ExploreNetworkLab';
 import TractorWorkshopLab from './TractorWorkshopLab';
+import EngineeringDrawingLab from './EngineeringDrawingLab';
 
 function ImageMatch({ cfg, val, set }) {
   return (<div className="lab-grid">{cfg.items.map((it, i) => (
@@ -336,5 +337,33 @@ export const WIDGETS = {
         safetyAck: true,
       };
     },
+  },
+  engineering_drawing: {
+    C: EngineeringDrawingLab,
+    init: () => ({ tools: {}, lines: {}, shapes: {}, board: {} }),
+    out: (v) => ({
+      tools: v?.tools || {},
+      lines: v?.lines || {},
+      shapes: v?.shapes || {},
+      board: v?.board || {},
+    }),
+    canSend: (v, c) => {
+      const filled = (obj, n) => Object.values(obj || {}).filter((x) => typeof x === 'string' && x).length >= n;
+      const lineDone = (item) => !!item
+        && typeof item.tool === 'string' && !!item.tool
+        && [item.x1, item.y1, item.x2, item.y2].every((n) => Number.isFinite(n));
+      const nTools = (c?.tool_tasks || []).length || 5;
+      const nLines = (c?.line_tasks || []).length || 3;
+      const nShapes = (c?.shape_tasks || []).length || 3;
+      const nBoard = (c?.board?.items || []).length || 4;
+      const lines = Object.values(v?.lines || {});
+      const shapes = Object.values(v?.shapes || {});
+      return filled(v?.tools, nTools)
+        && lines.length >= nLines && lines.every(lineDone)
+        && shapes.length >= nShapes && shapes.every(lineDone)
+        && filled(v?.board, nBoard);
+    },
+    sendLabel: 'التحقق النهائي وإصدار العلم',
+    done: (c, v) => ({ ...v, _done: true }),
   },
 };
