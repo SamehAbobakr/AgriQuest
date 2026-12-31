@@ -43,6 +43,10 @@
 .lab-studio.lab-edlab .studio-dot.complete {
   background: #34d399;
 }
+/* Points stay hidden until a stage (or the whole lab) is completed. */
+.lab-studio.lab-edlab .studio-xp {
+  display: none;
+}
 .lab-studio.lab-edlab .studio-body {
   padding: 16px;
   background: var(--ed-bg);
@@ -133,92 +137,22 @@
   color: currentColor;
 }
 
-/* Hero */
-.ed-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(170px, 230px);
-  align-items: end;
-  gap: 16px;
-  padding: 18px;
-  border-radius: 16px;
-  background:
-    linear-gradient(135deg, rgba(56, 189, 248, 0.1) 0%, rgba(19, 27, 42, 0) 55%),
-    #1b2537;
-  border: 1px solid #35445c;
-  border-inline-start: 4px solid #38bdf8;
-}
-.ed-hero-eyebrow {
-  display: inline-flex;
+/* Compact overall progress */
+.ed-progress {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: #14344a;
-  border: 1px solid #2b6a8f;
-  color: #7dd3fc;
+  gap: 10px;
+  padding: 0 2px;
+}
+.ed-progress .ed-bar {
+  flex: 1;
+}
+.ed-progress-txt {
+  flex: none;
   font-size: 0.74rem;
   font-weight: 800;
-  margin-bottom: 7px;
-}
-.ed-hero-copy h3 {
-  margin: 0;
-  font-size: clamp(1.15rem, 2.4cqw, 1.5rem);
-  line-height: 1.4;
-  color: #f4f7fb;
-}
-.ed-hero-copy h3 span {
-  display: inline-block;
-  font-size: 0.72em;
-  font-weight: 700;
-  color: #9fb4cc;
-  direction: ltr;
-}
-.ed-hero-copy p {
-  margin: 6px 0 0;
-  color: #b7c3d6;
-  font-size: 0.86rem;
-  line-height: 1.7;
-  max-width: 62ch;
-}
-.ed-hero-steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-.ed-hero-steps span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #162030;
-  border: 1px solid #35445c;
-  color: #f4f7fb;
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-.ed-hero-steps svg {
-  color: #38bdf8;
-}
-.ed-hero-prog {
-  background: #162030;
-  border: 1px solid #35445c;
-  border-radius: 12px;
-  padding: 10px 12px;
-}
-.ed-hero-prog-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.78rem;
-  color: #b7c3d6;
-  margin-bottom: 7px;
-  font-weight: 700;
-}
-.ed-hero-prog-top bdi {
-  font-weight: 800;
   color: #7dd3fc;
+  white-space: nowrap;
 }
 .ed-bar {
   height: 7px;
@@ -233,13 +167,6 @@
   background: linear-gradient(90deg, #38bdf8, #34d399);
   transition: width 0.25s ease;
 }
-.ed-hero-verified {
-  display: block;
-  margin-top: 6px;
-  font-size: 0.72rem;
-  color: #7dd3fc;
-  font-weight: 800;
-}
 
 /* Tabs */
 .ed-tabs {
@@ -253,7 +180,7 @@
   align-items: center;
   gap: 7px;
   min-width: 0;
-  min-height: 60px;
+  min-height: 52px;
   padding: 8px 9px;
   text-align: start;
   background: #1b2537;
@@ -320,17 +247,12 @@
   min-width: 0;
 }
 .ed-tab-copy b {
-  font-size: 0.77rem;
+  font-size: 0.79rem;
   font-weight: 800;
   line-height: 1.35;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.ed-tab-copy small {
-  font-size: 0.67rem;
-  color: #8b9ab3;
-  font-weight: 600;
 }
 .ed-tab-count {
   flex: none;
@@ -493,12 +415,6 @@
 .ed-section-title svg {
   flex: none;
   color: #38bdf8;
-}
-.ed-section-hint {
-  margin: 0;
-  color: #8b9ab3;
-  font-size: 0.79rem;
-  line-height: 1.65;
 }
 
 /* Stage 1: tool pool + slots */
@@ -689,7 +605,7 @@
 /* Stages 2 & 3: drawing workspace */
 .ed-draw {
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
+  grid-template-columns: 265px minmax(0, 1fr);
   gap: 14px;
   align-items: start;
   min-width: 0;
@@ -754,6 +670,16 @@
 }
 .ed-toolbtn.sel .ed-toolart {
   color: #7dd3fc;
+}
+.ed-tool-note {
+  margin: 0;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: #111a29;
+  border: 1px solid #2a3750;
+  color: #b7c3d6;
+  font-size: 0.73rem;
+  line-height: 1.55;
 }
 .ed-targets {
   display: grid;
@@ -843,7 +769,7 @@
   font-weight: 600;
   overflow: hidden;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
 }
 .ed-target.is-ok .ed-target-copy small { color: #a7f3d0; }
@@ -1227,24 +1153,6 @@
   min-height: 70px;
   font-size: 0.84rem;
 }
-.ed-sheet-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin: 0;
-  padding: 9px 11px;
-  border-radius: 10px;
-  background: #162030;
-  border: 1px solid #2a3750;
-  color: #b7c3d6;
-  font-size: 0.78rem;
-  line-height: 1.65;
-}
-.ed-sheet-note svg {
-  flex: none;
-  margin-top: 3px;
-  color: #38bdf8;
-}
 
 /* Per-stage check bar */
 .ed-check-wrap {
@@ -1328,22 +1236,9 @@
   border: 1px solid #7a6428;
   color: #f2c77d;
 }
-.ed-final-note {
-  margin: 0;
-  font-size: 0.78rem;
-  color: #b7c3d6;
-  line-height: 1.65;
-}
-.ed-final-note strong {
-  color: #7dd3fc;
-}
 
 /* Container queries — adapt to Room split pane & phones */
 @container edlab (max-width: 760px) {
-  .ed-hero {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: stretch;
-  }
   .ed-tab-ico {
     display: none;
   }
@@ -1369,15 +1264,13 @@
   }
 }
 @container edlab (max-width: 560px) {
-  .ed-hero {
-    padding: 14px;
-  }
   .ed-tabs {
     gap: 6px;
   }
   .ed-tab {
     flex: 1 1 100%;
-    min-height: 52px;
+    min-height: 48px;
+    padding: 7px 10px;
   }
   .ed-panel {
     padding: 12px;
@@ -1405,6 +1298,9 @@
     overflow: visible;
     text-overflow: clip;
     line-height: 1.25;
+  }
+  .ed-tool-note {
+    font-size: 0.7rem;
   }
   .ed-targets {
     grid-template-columns: minmax(0, 1fr);

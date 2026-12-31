@@ -5,7 +5,6 @@ import {
   CircleHelp,
   FileText,
   GripVertical,
-  Info,
   LayoutTemplate,
   Loader2,
   PenLine,
@@ -31,6 +30,40 @@ const STAGES = [
 const STAGE_IDS = STAGES.map((s) => s.id);
 const BOARD_ICONS = { title: FileText, lines: PenLine, shapes: Shapes, data: Table2 };
 
+// Concise, stage-specific guidance (the task page already carries the general instructions).
+const STAGE_GUIDE = {
+  tools: 'اسحب الأداة المناسبة إلى كل عملية، أو اضغط الأداة ثم العملية.',
+  lines: 'اختر الأداة المطلوبة لكل خط، ثم ارسمه على الورقة بالسحب.',
+  shapes: 'اختر الأداة المطلوبة لكل شكل، ثم ارسمه على الورقة بالسحب.',
+  board: 'اسحب كل عنصر إلى مكانه المناسب على اللوحة، أو اضغط العنصر ثم المكان.',
+};
+
+// Only the tools actually needed in each drawing stage are shown in its toolbar.
+const STAGE_TOOLS = {
+  lines: ['ruler', 'set_square'],
+  shapes: ['ruler', 'compass'],
+};
+const TOOL_NOTES = {
+  ruler: 'ترسم الخطوط والأشكال المستقيمة بأي زاوية.',
+  set_square: 'تثبّت الخط تلقائيًا على زوايا 0° أو 45° أو 90°.',
+  compass: 'ترسم دائرة من المركز إلى المحيط.',
+  protractor: 'تقيس الزوايا.',
+  drawing_board: 'تثبّت ورقة الرسم.',
+};
+// Requirements are stated explicitly per item (including the required tool) so every task is clear.
+const TASK_SPECS = {
+  lines: {
+    horizontal: 'بالمسطرة الهندسية: خط أفقي مستقيم بطول 40 وحدة على الأقل.',
+    vertical: 'بالمثلث الهندسي: خط رأسي مستقيم بطول 40 وحدة على الأقل.',
+    inclined: 'بالمثلث الهندسي: خط مائل بزاوية 45° (يثبّت المثلث الزاوية تلقائيًا).',
+  },
+  shapes: {
+    square: 'بالمسطرة الهندسية: مربع متساوي العرض والارتفاع (الضلع 36 وحدة على الأقل).',
+    rectangle: 'بالمسطرة الهندسية: مستطيل بحيث يكون الطول 1.3 ضعف العرض على الأقل.',
+    circle: 'بالفرجار: دائرة نصف قطرها من 20 إلى 160 وحدة.',
+  },
+};
+
 // Drawing paper coordinate space (SVG viewBox). All coordinates are stored as-is and validated on the server.
 const PAPER_W = 640;
 const PAPER_H = 400;
@@ -39,6 +72,26 @@ const round1 = (v) => Math.round(v * 10) / 10;
 const hasDrawing = (item) => !!item
   && typeof item.tool === 'string'
   && [item.x1, item.y1, item.x2, item.y2].every((n) => Number.isFinite(n));
+
+// The set square locks a stroke to the nearest standard angle (0°, 45°, 90°, ...).
+function applyToolConstraint(mode, tool, x1, y1, x2, y2) {
+  if (mode !== 'lines' || tool !== 'set_square') return { x: x2, y: y2 };
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 0.5) return { x: x2, y: y2 };
+  const step = Math.PI / 4;
+  const ang = Math.round(Math.atan2(dy, dx) / step) * step;
+  const cs = Math.cos(ang);
+  const sn = Math.sin(ang);
+  let maxLen = len;
+  if (cs > 1e-6) maxLen = Math.min(maxLen, (PAPER_W - 4 - x1) / cs);
+  else if (cs < -1e-6) maxLen = Math.min(maxLen, (4 - x1) / cs);
+  if (sn > 1e-6) maxLen = Math.min(maxLen, (PAPER_H - 4 - y1) / sn);
+  else if (sn < -1e-6) maxLen = Math.min(maxLen, (4 - y1) / sn);
+  maxLen = Math.max(0, maxLen);
+  return { x: round1(x1 + maxLen * cs), y: round1(y1 + maxLen * sn) };
+}
 
 function fbMessage(stage, fb) {
   if (!fb) return '';
@@ -112,9 +165,6 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
   function stagePoints(id) {
     return stageInfo[id]?.points ?? 0;
   }
-  function stageIntro(id) {
-    return stageInfo[id]?.intro || '';
-  }
   function itemLabel(stage, id) {
     if (stage === 'tools') {
       const t = toolTasks.find((x) => x.id === id);
@@ -170,8 +220,7 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
     st,
     stageVerifiedOk(st, stageItems[st]) ? 'ok' : stageWrongCount(st, stageItems[st]) > 0 ? 'bad' : null,
   ]));
-  const verifiedChallenges = STAGES.filter((s) => stageVerifiedOk(s.id, stageItems[s.id])).length;
-  const allVerified = verifiedChallenges === STAGES.length;
+  const allVerified = STAGES.every((s) => stageVerifiedOk(s.id, stageItems[s.id]));
 
   const clearItemFeedback = (stage, ids) => clearLabItemFeedback(stage, ids, setItemFb, setStageMsg);
 
@@ -203,7 +252,7 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
     setStageMsg((prev) => ({
       ...prev,
       [stageId]: data.stage_ok
-        ? { ok: true, text: `ممتاز! جميع عناصر مرحلة «${stageTitle(stageId)}» صحيحة ✓ (قيمة المرحلة: ${stagePoints(stageId)} نقطة من 100).` }
+        ? { ok: true, text: `ممتاز! جميع عناصر مرحلة «${stageTitle(stageId)}» صحيحة ✓ (+${stagePoints(stageId)} نقطة).` }
         : {
             ok: false,
             text: wrongLabels.length
@@ -273,7 +322,8 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
     const p = eventPoint(e);
     if (!p) return;
     d.last = p;
-    setDraft((cur) => (cur ? { ...cur, x2: p.x, y2: p.y } : cur));
+    const end = applyToolConstraint(d.mode, d.tool, d.x1, d.y1, p.x, p.y);
+    setDraft((cur) => (cur ? { ...cur, x2: end.x, y2: end.y } : cur));
   }
 
   function endDrag(e, commit) {
@@ -283,7 +333,8 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
     try { svgRef.current?.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
     setDraft(null);
     if (!commit || frozen) return;
-    const end = d.last || { x: d.x1, y: d.y1 };
+    const rawEnd = d.last || { x: d.x1, y: d.y1 };
+    const end = applyToolConstraint(d.mode, d.tool, d.x1, d.y1, rawEnd.x, rawEnd.y);
     if (Math.hypot(end.x - d.x1, end.y - d.y1) < 8) return; // a tap, not a stroke
     const item = { tool: d.tool, x1: d.x1, y1: d.y1, x2: end.x, y2: end.y };
     if (d.mode === 'lines' && lineTasks.some((l) => l.id === d.target)) {
@@ -347,6 +398,8 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
     setDraft(null);
     dragRef.current = null;
     setDraggingChecked(false);
+    const allowed = STAGE_TOOLS[id];
+    if (allowed && !allowed.includes(selectedTool)) setSelectedTool(allowed[0]);
     setTab(id);
   }
 
@@ -362,6 +415,12 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
 
   const ring = (fb) => (fb ? (fb.ok ? ' is-ok' : ' is-bad') : '');
 
+  function stageGuide(stage) {
+    return STAGE_GUIDE[stage] || '';
+  }
+  function taskSpec(stage, id) {
+    return TASK_SPECS[stage]?.[id] || '';
+  }
   const draftInfo = (() => {
     if (!draft) return '';
     if (draft.mode === 'lines') {
@@ -374,7 +433,7 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
     if (draft.target === 'circle') {
       return `نصف القطر ${Math.round(Math.hypot(draft.x2 - draft.x1, draft.y2 - draft.y1))}`;
     }
-    return `${Math.round(Math.abs(draft.x2 - draft.x1))} × ${Math.round(Math.abs(draft.y2 - draft.y1))}`;
+    return `العرض ${Math.round(Math.abs(draft.x2 - draft.x1))} × الارتفاع ${Math.round(Math.abs(draft.y2 - draft.y1))}`;
   })();
 
   function renderToolsPanel() {
@@ -416,7 +475,6 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
                 <span className="ed-tasknum" aria-hidden="true">{idx + 1}</span>
                 <div className="ed-taskcopy">
                   <strong>{task.text}</strong>
-                  <small>اختر الأداة المناسبة</small>
                 </div>
                 <button
                   type="button"
@@ -437,7 +495,7 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
                     else if (assigned) removeTool(task.id);
                   }}
                 >
-                  {assigned ? (<><ToolIcon id={assigned.id} size={22} /><span>{assigned.name}</span><X size={14} aria-hidden /></>) : (<span>اسحب الأداة هنا</span>)}
+                  {assigned ? (<><ToolIcon id={assigned.id} size={22} /><span>{assigned.name}</span><X size={14} aria-hidden /></>) : (<span>{pickedTool ? 'اضغط لوضع الأداة' : 'اسحب الأداة هنا'}</span>)}
                 </button>
                 {fb && <small className={`ed-item-msg ${fb.ok ? 'ok' : 'bad'}`}>{fbMessage('tools', fb)}</small>}
               </div>
@@ -448,10 +506,17 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
     );
   }
 
-  function renderToolbar() {
+  function stageToolList(kind) {
+    const allowed = STAGE_TOOLS[kind] || [];
+    const list = tools.filter((t) => allowed.includes(t.id));
+    return list.length ? list : tools;
+  }
+
+  function renderToolbar(kind) {
+    const list = stageToolList(kind);
     return (
-      <div className="ed-toolbar" role="group" aria-label="اختر أداة الرسم">
-        {tools.map((t) => (
+      <div className="ed-toolbar" role="group" aria-label="أدوات الرسم المطلوبة في هذه المرحلة">
+        {list.map((t) => (
           <button
             key={t.id}
             type="button"
@@ -481,7 +546,7 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
         <div className="ed-paperhead">
           <span className="ed-paper-tag"><Icon size={14} aria-hidden /> ورقة الرسم</span>
           <span className="ed-paper-tip">
-            {activeTask ? <>{activeTask.prompt} — <b>{activeTask.label}</b></> : 'اختر عنصرًا وارسمه على الورقة'}
+            {activeTask ? (<><b>{activeTask.label}</b> — {taskSpec(kind, activeTask.id)}</>) : 'اختر عنصرًا وارسمه على الورقة'}
           </span>
         </div>
         <svg
@@ -601,7 +666,8 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
         <div className="ed-draw-side">
           <div className="ed-side-block">
             <span className="ed-side-label">أدوات الرسم</span>
-            {renderToolbar()}
+            {renderToolbar(kind)}
+            <p className="ed-tool-note">{TOOL_NOTES[selectedTool] || selectedToolInfo.desc || ''}</p>
           </div>
           <div className="ed-side-block">
             <span className="ed-side-label">{isLines ? 'المطلوب رسمه' : 'المطلوب إنشاؤه'}</span>
@@ -614,7 +680,7 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
                   ? lineReadout(it)
                   : (t.id === 'circle' && hasDrawing(it)
                     ? `نصف القطر ${Math.round(Math.hypot(it.x2 - it.x1, it.y2 - it.y1))}`
-                    : (hasDrawing(it) ? `${Math.round(Math.abs(it.x2 - it.x1))} × ${Math.round(Math.abs(it.y2 - it.y1))}` : ''));
+                    : (hasDrawing(it) ? `العرض ${Math.round(Math.abs(it.x2 - it.x1))} × الارتفاع ${Math.round(Math.abs(it.y2 - it.y1))}` : ''));
                 return (
                   <div key={t.id} className={`ed-target${isActive ? ' is-active' : ''}${ring(fb)}`}>
                     <button
@@ -626,7 +692,7 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
                       <span className="ed-target-num" aria-hidden="true">{idx + 1}</span>
                       <span className="ed-target-copy">
                         <b>{t.label}</b>
-                        <small>{fb ? fbMessage(stage, fb) : (it ? readout : t.hint)}</small>
+                        <small>{fb ? fbMessage(stage, fb) : (it ? readout : (taskSpec(stage, t.id) || t.hint))}</small>
                       </span>
                       {fb && (fb.ok ? <CheckCircle2 size={17} aria-hidden /> : <XCircle size={17} aria-hidden />)}
                     </button>
@@ -733,9 +799,6 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
             })}
           </div>
         </div>
-        <div className="ed-sheet-note">
-          <Info size={14} aria-hidden /> اللوحة المنظمة: العنوان أعلى اللوحة، والخطوط في مساحة مستقلة، والأشكال في مساحة واضحة، ومربع البيانات أسفل اليمين.
-        </div>
       </div>
     );
   }
@@ -748,7 +811,6 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
     const status = stageStatus[stageId];
     const msg = stageMsg[stageId];
     const isBusy = checking === stageId;
-    const points = stagePoints(stageId);
     return (
       <div className="ed-check-wrap">
         <div className="ed-check-row">
@@ -763,7 +825,7 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
           </button>
           {!frozen && !canCheck && (
             <small className="ed-check-hint">
-              أكمل {totalHere - doneHere} من عناصر هذه المرحلة لتفعيل التحقق. (قيمة المرحلة: {points} نقطة)
+              أكمل {totalHere - doneHere} من عناصر هذه المرحلة لتفعيل التحقق.
             </small>
           )}
         </div>
@@ -786,10 +848,10 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
         <div className="ed-panel-head">
           <div>
             <span className="ed-panel-eyebrow">
-              <Icon size={13} aria-hidden /> المرحلة {STAGES.findIndex((s) => s.id === tab) + 1} من 4 · {stagePoints(tab)} نقطة
+              <Icon size={13} aria-hidden /> المرحلة {STAGES.findIndex((s) => s.id === tab) + 1} من 4
             </span>
             <h3>{stageTitle(tab)}</h3>
-            {stageIntro(tab) && <p className="ed-panel-intro">{stageIntro(tab)}</p>}
+            {stageGuide(tab) && <p className="ed-panel-intro">{stageGuide(tab)}</p>}
           </div>
           <span className={`ed-panel-status${status ? ` ${status}` : ''}`}>
             {status === 'ok' ? (<><CheckCircle2 size={14} aria-hidden /> تم التحقق</>)
@@ -802,38 +864,17 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
         {tab === 'shapes' && renderDrawPanel('shapes')}
         {tab === 'board' && renderBoardPanel()}
         {renderCheckBar(tab)}
-        {tab === 'board' && (
-          <p className="ed-final-note">
-            بعد إكمال المراحل الأربع والتحقق منها، اضغط زر <strong>«التحقق النهائي وإصدار العلم»</strong> بالأسفل لتحصل على العلم.
-          </p>
-        )}
       </section>
     );
   }
 
   return (
     <div className="edlab" dir="rtl">
-      <div className="ed-hero">
-        <div className="ed-hero-copy">
-          <span className="ed-hero-eyebrow"><PencilRuler size={14} aria-hidden /> 4 مراحل · 100 نقطة · مختبر الرسم الهندسي</span>
-          <h3>جهّز لوحتك الهندسية <span>(Engineering Drawing Challenge)</span></h3>
-          <p>
-            تخيّل أنك متدرب في مكتب هندسي: اختر أدوات الرسم المناسبة، ارسم الخطوط والأشكال على ورقة الرسم، ثم نظّم لوحتك كما يفعل المهندس المحترف.
-          </p>
-          <div className="ed-hero-steps" aria-hidden="true">
-            <span><PencilRuler size={13} /> اختيار الأدوات</span>
-            <span><PenLine size={13} /> رسم الخطوط</span>
-            <span><Shapes size={13} /> إنشاء الأشكال</span>
-            <span><LayoutTemplate size={13} /> تنظيم اللوحة</span>
-          </div>
+      <div className="ed-progress">
+        <div className="ed-bar" role="progressbar" aria-label="تقدمك في المختبر" aria-valuemin={0} aria-valuemax={totalCount} aria-valuenow={doneCount}>
+          <i style={{ width: `${pct}%` }} />
         </div>
-        <div className="ed-hero-prog" aria-label="التقدم الكلي في المختبر">
-          <div className="ed-hero-prog-top"><span>التقدم الكلي</span><bdi>{doneCount}/{totalCount}</bdi></div>
-          <div className="ed-bar" role="progressbar" aria-valuemin={0} aria-valuemax={totalCount} aria-valuenow={doneCount}>
-            <i style={{ width: `${pct}%` }} />
-          </div>
-          <small className="ed-hero-verified">مراحل تم التحقق منها: <bdi>{verifiedChallenges}/4</bdi></small>
-        </div>
+        <bdi className="ed-progress-txt">{doneCount}/{totalCount}</bdi>
       </div>
 
       <nav className="ed-tabs" role="tablist" aria-label="مراحل مختبر الرسم الهندسي">
@@ -857,7 +898,6 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
               <Icon size={16} className="ed-tab-ico" aria-hidden />
               <span className="ed-tab-copy">
                 <b>{stageInfo[st.id]?.short || st.short}</b>
-                <small>{stagePoints(st.id)} نقطة</small>
               </span>
               <bdi className="ed-tab-count">
                 {status === 'bad' ? `! ${stageWrongCount(st.id, stageItems[st.id])}` : `${stageDone[st.id]}/${stageItems[st.id].length}`}

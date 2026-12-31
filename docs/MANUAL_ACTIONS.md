@@ -245,3 +245,24 @@ tasks 1-3 are untouched). In clean/test databases without that room it exits wit
    ```
 3. Until the SQL is applied, the deployed frontend shows the new lab type only once the task exists; the room
    keeps working with its original three tasks.
+
+---
+
+## H. Migration 087 - clearer, non-redundant copy for the engineering drawing lab
+
+`supabase/migrations/087_engineering_drawing_copy.sql` updates only task 4 of room
+`engineering-drawing-tools` after 086 has been applied:
+
+- Shortens the task body (no repeated stage list / how-to that duplicates the lab UI).
+- Refreshes stage intros, line/shape hints and the set-square description in `lab_config`.
+- Leaves the flag (`AQ{DRAWING_BOARD_READY}`), `lab_key` and tasks 1-3 untouched.
+
+1. In Supabase Dashboard -> SQL Editor, run `supabase/migrations/087_engineering_drawing_copy.sql`
+   (after 086; idempotent and safe to re-run).
+2. Verify (SQL Editor):
+   ```sql
+   select body, lab_config->'stages' from tasks
+    where room_id = (select id from rooms where slug = 'engineering-drawing-tools')
+      and position = 4;
+   -- body is short and does not contain 'مراحل اللاب'; lab_config stages carry concise intros
+   ```
