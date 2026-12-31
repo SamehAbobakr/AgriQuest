@@ -2428,7 +2428,10 @@ html[data-theme=light] .room-rate{background:var(--bg2)}
     background:#141b2a;
     flex:none;
   }
-  .mob-drawer-top .brand{color:#fff}
+  .mob-drawer-top .brand{color:#fff;gap:9px;font-size:1.02rem}
+  .mob-drawer-top .brand .logo{width:42px;height:42px}
+  .mob-drawer-top .brand>span:last-child{display:flex}
+  .mob-drawer-top .brand small{display:inline}
   .mob-close-btn{
     display:grid;
     place-items:center;
@@ -2479,8 +2482,8 @@ html[data-theme=light] .room-rate{background:var(--bg2)}
     background:radial-gradient(circle at 30% 25%,#d9f99d,#84cc16 60%,#4d7c0f);
     border:2px solid #354563;
   }
-  .mob-profile-meta{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
-  .mob-profile-meta strong{font-size:1.18rem;font-weight:700;color:#fff;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mob-profile-meta{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;text-align:start}
+  .mob-profile-meta strong{font-size:1.15rem;font-weight:700;color:#fff;line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word}
   .mob-profile-meta small{font-size:.86rem;color:#98a6be}
   .mob-chev{color:#a9b4c9;transition:transform .2s;flex:none}
   .mob-chev.open{transform:rotate(180deg)}
