@@ -1,4 +1,5 @@
 import reference from '../assets/certificate-reference.webp?inline';
+import watermark from '../assets/logo-watermark.webp?inline';
 
 export function fmtHoursAr(min) {
   const h = Math.round((min / 60) * 10) / 10;
@@ -38,6 +39,8 @@ export function certificateSvg({ name = '', path = '', specialty = '', preview =
     return `<text x="1455" y="${y}" text-anchor="${latin ? 'end' : 'start'}" direction="${latin ? 'ltr' : 'rtl'}" font-family="'IBM Plex Sans Arabic','Segoe UI',Arial,sans-serif" font-weight="700" font-size="${size}" fill="#073b20">${escapeXml(clean)}</text>`;
   };
   const artwork = `<image href="${reference}" x="0" y="0" width="1536" height="1024"/>`;
+  // Faint brand mark centered on the certificate body, drawn before the text so it always stays behind it.
+  const watermarkLayer = `<image href="${watermark}" x="850" y="315" width="440" height="440" opacity=".075"/>`;
   // Reuse a blank area of the reference paper when a signature is customized.
   const paper = (x, y, w, h) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="700 330 200 120" preserveAspectRatio="none" overflow="hidden">${artwork}</svg>`;
   const signature = (index, x, width) => {
@@ -56,6 +59,7 @@ export function certificateSvg({ name = '', path = '', specialty = '', preview =
   };
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" width="1536" height="1024" role="img">
     ${artwork}
+    ${watermarkLayer}
     ${text(title, 425, 106, 40)}
     ${lockedPreview
       ? '<g fill="#b8c1bd"><rect x="1135" y="565" width="320" height="20" rx="10"/><rect x="1295" y="605" width="160" height="16" rx="8"/></g>'
