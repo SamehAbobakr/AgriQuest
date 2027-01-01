@@ -149,7 +149,7 @@ try {
   // Accept complete valid solution
   const ok = await check(U(6), good);
   assert.equal(ok.correct, true);
-  assert.equal(ok.flag, 'AQ{WORKSHOP_SAFETY_INSPECTOR}');
+  assert.equal(ok.flag, 'QLX{WORKSHOP_SAFETY_INSPECTOR}');
   assert.ok(ok.explanation && ok.explanation.length > 10);
 
   // Anon cannot submit

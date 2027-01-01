@@ -59,7 +59,7 @@ try {
     const passBefore = (await db.query('select count(*)::int as n from task_main_passes where user_id=$1 and task_id=$2', [U(1), tFlag.id])).rows[0].n;
 
     // 2) Wrong flag rejected
-    const wrongFlag = (await db.query("select submit_answer($1,'AQ{WRONG}') as v", [tFlag.id])).rows[0].v;
+    const wrongFlag = (await db.query("select submit_answer($1,'QLX{WRONG}') as v", [tFlag.id])).rows[0].v;
 
     // 3) Copy & submit the revealed flag -> completes task, awards XP, persists in my_answers
     const okFlag = (await db.query('select submit_answer($1,$2) as v', [tFlag.id, lab.flag])).rows[0].v;
@@ -72,7 +72,7 @@ try {
   });
 
   assert.equal(flow.lab.correct, true);
-  assert.equal(flow.lab.flag, 'AQ{WORKSHOP_SAFETY_INSPECTOR}');
+  assert.equal(flow.lab.flag, 'QLX{WORKSHOP_SAFETY_INSPECTOR}');
   assert.equal(flow.lab.points, 0);
   assert.equal(flow.lab.room_completed, false);
   assert.equal(flow.mineBefore[tFlag.id], undefined, 'flag must NOT auto-fill in my_answers before submit_answer');
@@ -81,7 +81,7 @@ try {
   assert.equal(flow.wrongFlag.correct, false);
   assert.equal(flow.okFlag.correct, true);
   assert.equal(flow.okFlag.points, tFlag.points);
-  assert.equal(flow.mineAfter[tFlag.id], 'AQ{WORKSHOP_SAFETY_INSPECTOR}');
+  assert.equal(flow.mineAfter[tFlag.id], 'QLX{WORKSHOP_SAFETY_INSPECTOR}');
   assert.equal(flow.calcRes.correct, true);
   assert.equal(flow.calcRes.points, 15, 'non-flag lab must still auto-award XP');
 

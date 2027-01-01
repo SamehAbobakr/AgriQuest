@@ -10,7 +10,7 @@ describe('answerMask helpers', () => {
     expect(limitAnswerLetters('System Information', 17, true)).toBe('System Information');
     expect(limitAnswerLetters('System InformationX', 17, true)).toBe('System Information');
     expect(limitAnswerLetters('مستكشف الملفات', 13, true)).toBe('مستكشف الملفات');
-    expect(limitAnswerLetters('AQ{A B}', 7)).toBe('AQ{AB}');
+    expect(limitAnswerLetters('QLX{A B}', 7)).toBe('QLX{AB}');
   });
   it('derives normalized word lengths from the single canonical answer', () => {
     expect(answerWordLengths('مستكشف الملفات')).toEqual([6, 7]);
@@ -45,7 +45,7 @@ describe('answerMask helpers', () => {
     expect(remainingAnswerMask('______ _______', 'مستكشف  ')).toBe(' _______');
     expect(remainingAnswerMask('______ _______', '   ')).toBe('______ _______');
     expect(remainingAnswerMask('اكتب الاسم', 'اكتب')).toBe('');
-    expect(remainingAnswerMask('AQ{________}', 'AQ{')).toBe('');
+    expect(remainingAnswerMask('QLX{________}', 'QLX{')).toBe('');
   });
 
   it('keeps custom hint placeholders and fills auto masks for multi-word text answers', () => {
@@ -56,7 +56,7 @@ describe('answerMask helpers', () => {
     expect(placeholderForAnswer('____', 'الضخ')).toBe('');
     expect(placeholderForAnswer('اكتب الاسم', 'مستكشف الملفات')).toBe('اكتب الاسم');
     expect(placeholderForAnswer('kW', '62.83', 'number')).toBe('kW');
-    expect(placeholderForAnswer('', 'AQ{test_flag}', 'flag')).toBe('');
+    expect(placeholderForAnswer('', 'QLX{test_flag}', 'flag')).toBe('');
     expect(isMaskPlaceholder('______ _______')).toBe(true);
     expect(isMaskPlaceholder('___{________}')).toBe(false);
     expect(isMaskPlaceholder('اكتب الاسم')).toBe(false);

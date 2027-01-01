@@ -30,7 +30,7 @@ export function ImageField({ value, onChange, resizable = false, cover = false }
   function chooseUrl(e) {
     const next = e.target.value;
     onChange(next);
-    setState(next ? { type: 'manual', text: 'سيُستخدم هذا الرابط مباشرة' } : null);
+    setState(next ? { type: 'manual', text: 'سيستخدم هذا الرابط مباشرة' } : null);
   }
   return (<div className="img-field">{value && (resizable ? <ImageHeight url={value} onChange={onChange} /> : <img src={value} alt="معاينة الصورة" />)}
     <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />

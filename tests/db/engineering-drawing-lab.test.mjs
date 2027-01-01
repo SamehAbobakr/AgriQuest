@@ -71,7 +71,7 @@ try {
   assert.ok(!JSON.stringify(t4.lab_config).includes('DRAWING_BOARD_READY'), 'flag must not leak into lab_config');
 
   const key = (await db.query('select answer, lab_key from task_answers where task_id=$1', [t4.id])).rows[0];
-  assert.equal(key.answer, 'AQ{DRAWING_BOARD_READY}');
+  assert.equal(key.answer, 'QLX{DRAWING_BOARD_READY}');
   assert.equal(key.lab_key.tools.u_line, 'ruler');
   assert.equal(key.lab_key.lines.vertical.tool, 'set_square');
   assert.equal(key.lab_key.shapes.circle.kind, 'circle');
@@ -216,7 +216,7 @@ try {
   // complete valid solution -> reveals flag, no completion/points yet
   const solved = await check(U(4), good);
   assert.equal(solved.correct, true);
-  assert.equal(solved.flag, 'AQ{DRAWING_BOARD_READY}');
+  assert.equal(solved.flag, 'QLX{DRAWING_BOARD_READY}');
   assert.equal(solved.points, 0);
   assert.ok(solved.explanation && solved.explanation.length > 10);
   const mineBefore = await asUser(db, U(4), async () => (await db.query('select my_answers($1) as v', [room.id])).rows[0].v);

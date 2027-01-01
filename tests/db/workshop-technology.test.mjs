@@ -29,7 +29,7 @@ try {
   assert.equal((await check(U(2), {...good, eyes:{x:50,y:50}})).correct, false);
   const accepted = await check(U(3), good);
   assert.equal(accepted.correct, true);
-  assert.equal(accepted.flag, 'AQ{WORKSHOP_SAFETY_INSPECTOR}');
+  assert.equal(accepted.flag, 'QLX{WORKSHOP_SAFETY_INSPECTOR}');
   let blocked = false;
   try { await asAnon(db, () => db.query('select submit_lab($1,$2::jsonb)', [tasks[4].id, JSON.stringify(good)])); }
   catch (error) { blocked = error.code === '42501'; }

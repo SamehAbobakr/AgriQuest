@@ -66,7 +66,7 @@ assert.equal(faults.length, 4);
 assert.equal(new Set(stations.map((s) => s.id)).size, 5);
 assert.deepEqual(stations.map((s) => s.id), ['washing', 'peeling', 'extraction', 'thermal', 'packaging']);
 assert.ok(stations.every((s) => s.name && s.en && s.image_url && s.short && s.info));
-assert.equal(task.answer, 'AQ{juice_factory_tour}');
+assert.equal(task.answer, 'QLX{juice_factory_tour}');
 assert.ok(!JSON.stringify(task.lab_config).includes('"step"'), 'stage order must stay hidden in lab_key');
 assert.ok(!JSON.stringify(task.lab_config).includes('"station"'), 'fault answers must stay hidden in lab_key');
 assert.deepEqual(task.lab_key.stations, {

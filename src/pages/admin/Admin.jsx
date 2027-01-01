@@ -10,6 +10,7 @@ import Analytics from './Analytics';
 import Admins from './Admins';
 import { useAdminAccess } from '../../lib/adminAccess';
 import { loadQuestions, saveQuestions, validateQuestions } from './QuestionsEditor';
+import { normalizeFlagInput } from '../../lib/flag';
 import { ICON_NAMES } from '../../components/BadgeGrid';
 import { ImageField } from './Crud';
 import { loadCertSettings, resetCertSettingsCache } from '../../lib/certSettings';
@@ -158,7 +159,7 @@ const SECTIONS = {
       const qerr = validateQuestions(qs); if (qerr) throw new Error(qerr);
       const tol = v.tolerance === '' || v.tolerance == null ? null : Number(v.tolerance);
       if (hasAnswer && tol !== null && Number.isNaN(Number(String(v.answer).replace(',', '.')))) throw new Error('عند تحديد نطاق مقبول يجب أن تكون الإجابة رقما');
-      if (hasAnswer) { const { error } = await supabase.from('task_answers').upsert({ task_id: r.id, answer: String(v.answer).trim().replace(/^(AGRI|AQ)\{/i, 'QLX{'), tolerance: tol }); if (error) throw error; }
+      if (hasAnswer) { const { error } = await supabase.from('task_answers').upsert({ task_id: r.id, answer: normalizeFlagInput(String(v.answer).trim()), tolerance: tol }); if (error) throw error; }
       else { const { error } = await supabase.from('task_answers').delete().eq('task_id', r.id); if (error) throw error; }
       const { error: e2 } = await supabase.from('tasks').update({ main_answer: hasAnswer }).eq('id', r.id); if (e2) throw e2;
       await saveQuestions(r.id, qs);

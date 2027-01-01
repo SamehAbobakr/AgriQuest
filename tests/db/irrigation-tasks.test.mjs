@@ -38,7 +38,7 @@ assert.equal(t3.title, 'ماذا يدرس مهندس نظم المياه وال�
 
 // --- Task 1 remains untouched: watercards config, flag, and its one content question.
 const t1Answer = (await db.query(`select answer, lab_key from task_answers where task_id = $1`, [t1.id])).rows[0];
-assert.equal(t1Answer.answer, 'AQ{water_source_rush}');
+assert.equal(t1Answer.answer, 'QLX{water_source_rush}');
 assert.equal(t1Answer.lab_key.rounds.r1.answer, 'surface');
 assert.equal(t1.lab_config.flag, true);
 assert.equal(t1.lab_config.rounds.length, 8);

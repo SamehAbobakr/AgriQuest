@@ -11,7 +11,7 @@ export function limitAnswerLetters(value, max, allowSpaces = false) {
   let out = '';
   for (const ch of s) {
     if (/\s/.test(ch)) {
-      if (allowSpaces && out && !out.endsWith(' ')) out += ' ';
+      if (allowSpaces && out && !out.endsWith(' ') && (!(max > 0) || count < max)) out += ' ';
     } else if (/[\u064B-\u065F\u0670\u0640]/.test(ch)) out += ch;
     else if (!(max > 0) || count < max) { out += ch; count++; }
   }

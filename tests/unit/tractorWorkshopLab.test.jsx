@@ -393,7 +393,7 @@ describe('TractorWorkshopLab — Task 2 breakdown_report', () => {
     });
     expect(W.sendLabel(CFG2, state)).toBe('تسليم تقرير العمل');
 
-    render(<Harness cfg={CFG2} initial={state} res={{ ok: true, flag: 'AQ{TRACTOR_TROUBLESHOOTER}', points: 0 }} />);
+    render(<Harness cfg={CFG2} initial={state} res={{ ok: true, flag: 'QLX{TRACTOR_TROUBLESHOOTER}', points: 0 }} />);
     const panel = screen.getByRole('region', { name: 'تسليم المهمة' });
     expect(within(panel).getByText(/عمل جيد\. تمكنت من تحديد سبب العطل/)).toBeInTheDocument();
     expect(within(panel).getByText('الشكوى الأصلية')).toBeInTheDocument();
@@ -418,7 +418,7 @@ describe('TractorWorkshopLab — Task 2 breakdown_report', () => {
     expect(solvedVal.safetyAck).toBe(true);
     expect(W.canSend(solvedVal, CFG2)).toBe(true);
     const { container } = render(
-      <Harness cfg={CFG2} initial={solvedVal} res={{ ok: true, flag: 'AQ{TRACTOR_TROUBLESHOOTER}', points: 0 }} />
+      <Harness cfg={CFG2} initial={solvedVal} res={{ ok: true, flag: 'QLX{TRACTOR_TROUBLESHOOTER}', points: 0 }} />
     );
     expect(container.querySelector('fieldset')).toBeNull(); // direct render, not LabConsole
     expect(screen.getByRole('region', { name: 'تسليم المهمة' })).toBeInTheDocument();
@@ -456,10 +456,10 @@ describe('tractor_workshop registration', () => {
     fireEvent.click(send);
     expect(onSend).toHaveBeenCalledWith(task1, { mode: 'engine_intro', explored: COMPS.map(([id]) => id), matching: GOOD_MATCH });
     // Correct lab solution reveals the flag and locks the lab until it is submitted as the task answer.
-    rerender(<LabConsole task={task1} solved={false} val={val1} set={vi.fn()} res={{ ok: true, text: 'إجابة صحيحة! ظهر لك العلم', flag: 'AQ{ENGINE_EXPLORER}' }} busy={false} onSend={onSend} />);
+    rerender(<LabConsole task={task1} solved={false} val={val1} set={vi.fn()} res={{ ok: true, text: 'إجابة صحيحة! ظهر لك العلم', flag: 'QLX{ENGINE_EXPLORER}' }} busy={false} onSend={onSend} />);
     expect(container.querySelector('fieldset')).toBeDisabled();
     expect(within(container).getByText(/تم فتح العلم/)).toBeInTheDocument();
-    expect(within(container).getByText('AQ{ENGINE_EXPLORER}')).toBeInTheDocument();
+    expect(within(container).getByText('QLX{ENGINE_EXPLORER}')).toBeInTheDocument();
     expect(within(container).queryByRole('button', { name: 'تسليم إجابات المطابقة' })).not.toBeInTheDocument();
 
     const task2 = { id: 't2', lab_type: 'tractor_workshop', lab_config: CFG2, points: 60 };
@@ -467,11 +467,11 @@ describe('tractor_workshop registration', () => {
     rerender(<LabConsole task={task2} solved={false} val={val2} set={vi.fn()} res={null} busy={false} onSend={onSend} />);
     expect(within(container).getByRole('button', { name: 'تسليم تقرير العمل' })).toBeEnabled();
 
-    rerender(<LabConsole task={task2} solved={false} val={val2} set={vi.fn()} res={{ ok: true, text: 'إجابة صحيحة! ظهر لك العلم', flag: 'AQ{TRACTOR_TROUBLESHOOTER}' }} busy={false} onSend={onSend} />);
+    rerender(<LabConsole task={task2} solved={false} val={val2} set={vi.fn()} res={{ ok: true, text: 'إجابة صحيحة! ظهر لك العلم', flag: 'QLX{TRACTOR_TROUBLESHOOTER}' }} busy={false} onSend={onSend} />);
     expect(container.querySelector('fieldset')).toBeDisabled();
     expect(within(container).getByText(/ظهر العلم\. انسخه وأدخله في إجابة المهمة/)).toBeInTheDocument();
 
-    rerender(<LabConsole task={task2} solved val={val2} set={vi.fn()} res={{ ok: true, text: 'إجابة صحيحة! ظهر لك العلم', flag: 'AQ{TRACTOR_TROUBLESHOOTER}' }} busy={false} onSend={onSend} />);
+    rerender(<LabConsole task={task2} solved val={val2} set={vi.fn()} res={{ ok: true, text: 'إجابة صحيحة! ظهر لك العلم', flag: 'QLX{TRACTOR_TROUBLESHOOTER}' }} busy={false} onSend={onSend} />);
     expect(container.querySelector('fieldset')).toBeDisabled();
     expect(within(container).getByText('تم إكمال المهمة')).toBeInTheDocument();
     expect(within(container).getByText(/الإجراء التصحيحي/)).toBeInTheDocument();

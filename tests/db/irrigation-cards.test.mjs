@@ -22,7 +22,7 @@ const tasks = await load();
 assert.equal(tasks.length, 1, 'task 2 is removed');
 const t = tasks[0];
 assert.equal(t.lab_type, 'watercards');
-assert.equal(t.answer, 'AQ{water_source_rush}');
+assert.equal(t.answer, 'QLX{water_source_rush}');
 assert.equal(t.lab_config.flag, true);
 assert.equal(t.lab_config.rounds.length, 8);
 assert.ok(!JSON.stringify(t.lab_config).includes('"answer"'), 'public config carries no answers');
@@ -72,7 +72,7 @@ assert.equal((await call(U(2), {})).correct, false, 'empty response is rejected'
 
 const pass = await call(U(1), { firsts: twoWrong });
 assert.equal(pass.correct, true, 'two first-try mistakes still pass');
-assert.equal(pass.flag, 'AQ{water_source_rush}');
+assert.equal(pass.flag, 'QLX{water_source_rush}');
 assert.equal(pass.pending_questions, true, 'content question still pending');
 
 // answer the content question, then the room completes

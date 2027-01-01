@@ -20,6 +20,7 @@ import '../room-join.css';
 import { levelName } from '../lib/plural';
 import { resolveRoomPath } from '../lib/roomPath';
 import { answerWordLengths, answerWordMask, limitAnswerLetters, placeholderForAnswer, remainingAnswerMask } from '../lib/answerMask';
+import { canonicalFlag, normalizeFlagInput } from '../lib/flag';
 import NotFound from '../components/NotFound';
 import { isWindowsRoom } from '../lib/windowsPractice';
 import RoomCompleteFlow from '../components/RoomCompleteFlow';
@@ -206,19 +207,22 @@ function RoomView() {
     setComplete({ key: Date.now(), points: Number(data?.points) || 0, badges: Array.isArray(data?.new_badges) ? data.new_badges : [] });
   };
   async function submit(t) {
-    const { data, error } = await supabase.rpc('submit_answer', { p_task: t.id, p_answer: ans[t.id] || '' });
+    const flagTask = t.kind !== 'question' || isPracticeTask(t) || isSafetyTask(t);
+    const answer = flagTask ? canonicalFlag(ans[t.id] || '') : (ans[t.id] || '');
+    const { data, error } = await supabase.rpc('submit_answer', { p_task: t.id, p_answer: answer });
     if (error) return setFb((s) => ({ ...s, [t.id]: { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } }));
     setFb((s) => ({ ...s, [t.id]: { ok: data.correct, text: verdict(data) } }));
     if (data.correct) {
       if (data.room_completed) trackEvent('room_complete', { room: room.slug });
-      setMine((o) => ({ ...o, [t.id]: (ans[t.id] || '').trim() })); invalidateLeaderboard();
+      setMine((o) => ({ ...o, [t.id]: answer.trim() })); invalidateLeaderboard();
     }
     await load(); refreshProfile();
     if (data.correct && data.room_completed) openComplete(data);
   }
   async function submitQuestion(t, q) {
     setQbusy(q.id);
-    const { data, error } = await supabase.rpc('submit_question', { p_question: q.id, p_answer: q.kind === 'ack' ? '' : (qans[q.id] || '') });
+    const answer = q.kind === 'ack' ? '' : (q.kind === 'flag' ? canonicalFlag(qans[q.id] || '') : (qans[q.id] || ''));
+    const { data, error } = await supabase.rpc('submit_question', { p_question: q.id, p_answer: answer });
     setQbusy(null);
     if (error) return setQfb((s) => ({ ...s, [q.id]: { ok: false, text: error.message.includes('too many') ? 'محاولات كثيرة، انتظر دقيقة' : 'تعذر الإرسال' } }));
     const mismatchText = `عدد الحروف غير مطابق — المطلوب ${data.expected_length ?? data.expected_lengths?.[0] ?? q.letter_count} أحرف`;
@@ -652,7 +656,7 @@ function RoomView() {
                           <input className={`q-input ${sv ? 'solved' : ''}${isAck ? ' ack' : ''}`} dir={inputDir} inputMode={q.kind === 'number' ? 'decimal' : undefined} autoComplete="off" aria-label={isAck ? `السؤال ${qi + 1}: لا إجابة مطلوبة` : `إجابة السؤال ${qi + 1}`}
                             disabled={!joined || sv} readOnly={isAck} placeholder={ph}
                             onKeyDown={(e) => { if (!isAck && q.kind !== 'text' && (e.key === ' ' || e.key === 'Spacebar')) e.preventDefault(); }}
-                            value={isAck ? '' : shownAnswer} onChange={(e) => { const raw = isAck ? '' : formatCase(e.target.value, ansCase); const v = limitAnswerLetters(raw, maxLetters, q.kind === 'text'); setQans((o) => ({ ...o, [q.id]: v })); }} required={!sv && !isAck} />
+                            value={isAck ? '' : shownAnswer} onChange={(e) => { const raw = isAck ? '' : formatCase(e.target.value, ansCase); const flagged = q.kind === 'flag' ? normalizeFlagInput(raw) : raw; const v = limitAnswerLetters(flagged, maxLetters, q.kind === 'text'); setQans((o) => ({ ...o, [q.id]: v })); }} required={!sv && !isAck} />
                           {restMask && (
                             <span className="q-mask-ghost" dir={inputDir} aria-hidden="true">
                               <span className="q-mask-typed">{shownAnswer}</span>
@@ -670,7 +674,7 @@ function RoomView() {
                   {hasMain && (<form className={`q-item ${mainOk ? 'solved' : ''}`} onSubmit={(e) => { e.preventDefault(); if (!mainOk) submit(t); }}>
                     <div className="q-text"><p>{t.kind === 'lab' ? 'حل السؤال العملي في المختبر، ما العلم الذي ظهر لك؟' : isFlag ? 'ما العلم الذي وجدته؟' : 'ما إجابة المهمة؟'}</p></div>
                     <div className="q-row">
-                      <input className={`q-input ${mainOk ? 'solved' : ''}`} dir={isFlag ? 'ltr' : 'auto'} autoComplete="off" aria-label={isFlag ? 'إجابة العلم' : 'إجابة المهمة'} disabled={!joined || mainOk} placeholder={!joined ? 'انضم إلى الغرفة أولا' : isFlag ? 'QLX{________________}' : '________'} value={mainOk ? formatCase(mine[t.id] ?? '', isFlag ? '' : t.answer_case) : formatCase(ans[t.id] || '', isFlag ? '' : t.answer_case)} onChange={(e) => setAns((o) => ({ ...o, [t.id]: isFlag ? e.target.value : formatCase(e.target.value, t.answer_case) }))} required={!mainOk} />
+                      <input className={`q-input ${mainOk ? 'solved' : ''}`} dir={isFlag ? 'ltr' : 'auto'} autoComplete="off" aria-label={isFlag ? 'إجابة العلم' : 'إجابة المهمة'} disabled={!joined || mainOk} placeholder={!joined ? 'انضم إلى الغرفة أولا' : isFlag ? 'QLX{________________}' : '________'} value={mainOk ? formatCase(mine[t.id] ?? '', isFlag ? '' : t.answer_case) : formatCase(ans[t.id] || '', isFlag ? '' : t.answer_case)} onChange={(e) => setAns((o) => ({ ...o, [t.id]: isFlag ? normalizeFlagInput(e.target.value) : formatCase(e.target.value, t.answer_case) }))} required={!mainOk} />
                       {mainOk ? <span className="btn solved-btn q-btn" role="status"><Check size={18} aria-hidden /> إجابة صحيحة</span> : <button className="btn check-btn q-btn" disabled={!joined}>تحقق</button>}
                       {!mainOk && t.kind !== 'lab' && t.hint && <button type="button" className="btn hint-btn" aria-label="تلميح" title="تلميح" aria-expanded={!!hintOn[`t${t.id}`]} onClick={() => setHintOn((o) => ({ ...o, [`t${t.id}`]: !o[`t${t.id}`] }))}><Lightbulb size={18} aria-hidden /></button>}
                     </div>

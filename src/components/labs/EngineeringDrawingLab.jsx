@@ -45,17 +45,17 @@ const STAGE_TOOLS = {
 };
 const TOOL_NOTES = {
   ruler: 'ترسم الخطوط والأشكال المستقيمة بأي زاوية.',
-  set_square: 'تثبّت الخط تلقائيًا على زوايا 0° أو 45° أو 90°.',
+  set_square: 'تثبت الخط تلقائيا على زوايا 0° أو 45° أو 90°.',
   compass: 'ترسم دائرة من المركز إلى المحيط.',
   protractor: 'تقيس الزوايا.',
-  drawing_board: 'تثبّت ورقة الرسم.',
+  drawing_board: 'تثبت ورقة الرسم.',
 };
 // Requirements are stated explicitly per item (including the required tool) so every task is clear.
 const TASK_SPECS = {
   lines: {
     horizontal: 'بالمسطرة الهندسية: خط أفقي مستقيم بطول 40 وحدة على الأقل.',
     vertical: 'بالمثلث الهندسي: خط رأسي مستقيم بطول 40 وحدة على الأقل.',
-    inclined: 'بالمثلث الهندسي: خط مائل بزاوية 45° (يثبّت المثلث الزاوية تلقائيًا).',
+    inclined: 'بالمثلث الهندسي: خط مائل بزاوية 45° (يثبت المثلث الزاوية تلقائيا).',
   },
   shapes: {
     square: 'بالمسطرة الهندسية: مربع متساوي العرض والارتفاع (الضلع 36 وحدة على الأقل).',
@@ -546,7 +546,7 @@ export default function EngineeringDrawingLab({ cfg, val, set, taskId, res }) {
         <div className="ed-paperhead">
           <span className="ed-paper-tag"><Icon size={14} aria-hidden /> ورقة الرسم</span>
           <span className="ed-paper-tip">
-            {activeTask ? (<><b>{activeTask.label}</b> — {taskSpec(kind, activeTask.id)}</>) : 'اختر عنصرًا وارسمه على الورقة'}
+            {activeTask ? (<><b>{activeTask.label}</b> — {taskSpec(kind, activeTask.id)}</>) : 'اختر عنصرا وارسمه على الورقة'}
           </span>
         </div>
         <svg

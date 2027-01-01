@@ -228,7 +228,8 @@ applied. The answer key itself remains in `task_question_answers` and is not exp
 `supabase/migrations/086_engineering_drawing_lab.sql` adds the `engineering_drawing` lab type, the
 `_ed_eval` evaluator, extends `submit_lab` (per-stage `check_stage` feedback + final `details`) and creates
 the fourth task in the live room `engineering-drawing-tools` (flag `AQ{DRAWING_BOARD_READY}`, 100 points;
-tasks 1-3 are untouched). In clean/test databases without that room it exits with a notice.
+migration 088 later converts every stored flag to `QLX{...}`; tasks 1-3 are untouched). In clean/test databases
+without that room it exits with a notice.
 
 1. In Supabase Dashboard -> SQL Editor, run the whole file `supabase/migrations/086_engineering_drawing_lab.sql`.
    It is idempotent and safe to re-run.
@@ -241,7 +242,7 @@ tasks 1-3 are untouched). In clean/test databases without that room it exits wit
    select answer from task_answers
     where task_id = (select id from tasks
       where room_id = (select id from rooms where slug = 'engineering-drawing-tools') and position = 4);
-   -- expect AQ{DRAWING_BOARD_READY}
+   -- expect AQ{DRAWING_BOARD_READY} before 088, and QLX{DRAWING_BOARD_READY} after 088
    ```
 3. Until the SQL is applied, the deployed frontend shows the new lab type only once the task exists; the room
    keeps working with its original three tasks.
@@ -255,7 +256,7 @@ tasks 1-3 are untouched). In clean/test databases without that room it exits wit
 
 - Shortens the task body (no repeated stage list / how-to that duplicates the lab UI).
 - Refreshes stage intros, line/shape hints and the set-square description in `lab_config`.
-- Leaves the flag (`AQ{DRAWING_BOARD_READY}`), `lab_key` and tasks 1-3 untouched.
+- Leaves the flag (later converted to `QLX{DRAWING_BOARD_READY}` by 088), `lab_key` and tasks 1-3 untouched.
 
 1. In Supabase Dashboard -> SQL Editor, run `supabase/migrations/087_engineering_drawing_copy.sql`
    (after 086; idempotent and safe to re-run).
@@ -266,3 +267,72 @@ tasks 1-3 are untouched). In clean/test databases without that room it exits wit
       and position = 4;
    -- body is short and does not contain 'مراحل اللاب'; lab_config stages carry concise intros
    ```
+
+---
+
+## I. Migration 088 - unify all flags on the QLX{...} prefix
+
+`supabase/migrations/088_qlx_flags.sql` rewrites every stored flag to the `QLX{...}` platform prefix
+and removes Arabic diacritics from flags:
+
+- Existing values in `task_answers`, `task_question_answers` and `question_completions` are converted
+  in place (`AGRI{...}` / `AQ{...}` / `QLX{...}` → `QLX{...}`, tashkeel removed).
+- The existing `trg_normalize_flag_*` triggers now call `_canon_flag`, so every future write is stored
+  as canonical `QLX{...}` without tashkeel.
+- `submit_answer` and `submit_question` compare flags in the same canonical form (learners can submit
+  the revealed `QLX{...}` flag; legacy `AQ{...}` input and diacritics still match).
+- Lab flags are revealed by `submit_lab` only after solving the lab, then completed through
+  `submit_answer` as before. Nothing is deleted; completions and answer keys are preserved.
+
+1. In Supabase Dashboard -> SQL Editor, run `supabase/migrations/088_qlx_flags.sql` (after 087;
+   idempotent and safe to re-run).
+2. Verify (SQL Editor):
+   ```sql
+   -- no stored flag may keep an old prefix
+   select 'task_answers' as src, count(*) from task_answers
+    where answer ~* '^\s*(AGRI|AQ)\s*\{'
+   union all
+   select 'task_question_answers', count(*) from task_question_answers
+    where answer ~* '^\s*(AGRI|AQ)\s*\{'
+   union all
+   select 'question_completions', count(*) from question_completions
+    where answer ~* '^\s*(AGRI|AQ)\s*\{';
+   -- expect 0 in every row
+   select answer from task_answers
+    where task_id = (select id from tasks
+      where room_id = (select id from rooms where slug = 'engineering-drawing-tools') and position = 4);
+   -- expect QLX{DRAWING_BOARD_READY}
+   ```
+
+---
+
+## J. Migration 089 - remove Arabic diacritics (tashkeel) system-wide
+
+`supabase/migrations/089_no_arabic_diacritics.sql` enforces the no-tashkeel rule for all platform
+content:
+
+- One-time cleanup strips diacritics from every `text` / `character varying` / `character` / `json` /
+  `jsonb` column in `public` (including content added after 081, such as the engineering drawing lab copy).
+- It then installs a `BEFORE INSERT OR UPDATE` trigger (`zz_strip_arabic_diacritics`) with a generated
+  trigger function (`_strip_diacritics_<table>`) on every public base table that has text/JSON columns,
+  so future writes from the admin UI, SQL or RPCs are stored without tashkeel automatically.
+- Idempotent: safe to re-run (re-runs clean and refresh helpers/triggers; no content is deleted).
+
+1. In Supabase Dashboard -> SQL Editor, run `supabase/migrations/089_no_arabic_diacritics.sql`
+   (after 088; idempotent and safe to re-run). Note: this trigger cleans rows written after it runs;
+   if new tables are created later with text/JSON columns and you want the same guard, re-run 089.
+2. Verify (SQL Editor):
+   ```sql
+   -- triggers installed on tables with text/json columns
+   select count(*) from pg_trigger
+    where tgname = 'zz_strip_arabic_diacritics' and not tgisinternal;
+   -- expect > 0 (every public base table with text/json/jsonb columns)
+   -- spot-check the lab copy is now plain (no tashkeel)
+   select title, body from tasks
+    where room_id = (select id from rooms where slug = 'engineering-drawing-tools') and position = 4;
+   ```
+3. Optional full scan (SQL Editor): generate one query per text/json column with
+   `select format('select %L as col, count(*) from public.%I where %I::text ~ %L', ...)` over
+   `information_schema.columns`, or spot-check any table with
+   `select count(*) from public.<table_name> where <column_name>::text ~ U&'[\0610-\061A\064B-\065F\0670\06D6-\06ED]';`
+   — expect 0.

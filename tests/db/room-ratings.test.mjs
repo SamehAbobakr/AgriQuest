@@ -44,7 +44,7 @@ await joinRoom(u9, room1);
 const a1 = await answer(u9, T(1), 'answer1');
 assert.equal(a1.correct, true);
 assert.equal(a1.points, 10);
-const a2 = await answer(u9, T(2), 'AQ{fixture_two}');
+const a2 = await answer(u9, T(2), 'QLX{fixture_two}');
 assert.equal(a2.points, 15);
 const a3 = await answer(u9, T(11), 'answer11');
 assert.equal(a3.points, 10);
@@ -246,7 +246,7 @@ assert.equal((await one('select xp from profiles where id = $1', [u9])).xp, u9Be
 
 // Re-completing room 1 after reset works fully: XP, completion, badges and rating update.
 await answer(u9, T(1), 'answer1');
-await answer(u9, T(2), 'AQ{fixture_two}');
+await answer(u9, T(2), 'QLX{fixture_two}');
 const again = await answer(u9, T(11), 'answer11');
 assert.equal(again.room_completed, true);
 prof = await one('select xp, level from profiles where id = $1', [u9]);
@@ -260,7 +260,7 @@ assert.deepEqual(ratedAgain, { score: 8, updated: true }, 'existing rating is up
 // Complete another room (room 3, unlocked by room 1; flag 30 + room bonus 40 = 70 XP) so we can prove
 // a second reset of room 1 keeps room 3's progress, XP, activity and badges.
 await joinRoom(u9, room3);
-const r3 = await answer(u9, T(5), 'AQ{fixture_five}');
+const r3 = await answer(u9, T(5), 'QLX{fixture_five}');
 assert.equal(r3.correct, true);
 assert.equal(r3.room_completed, true);
 prof = await one('select xp from profiles where id = $1', [u9]);

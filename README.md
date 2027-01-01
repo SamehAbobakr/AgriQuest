@@ -128,7 +128,7 @@
 - `035_057_consolidated.sql`: الدفعة الموحّدة للترقيات 035–057 (كل ترقية في قسم باسمها الأصلي بين علامتي `BEGIN`/`END`)، وتشمل:
   - `035_leaderboard_cache.sql`: كاش لوحة المتصدرين (يتحدث كل 30 ثانية على الأكثر).
   - `036_query_optimization.sql`: فهارس جديدة وإعادة كتابة دوال القراءة بنفس النتائج.
-  - `037_unify_flag_pattern.sql`: توحيد صيغة العلم `AQ{...}`.
+  - `037_unify_flag_pattern.sql`: توحيد صيغة العلم `QLX{...}` (والملف `088_qlx_flags.sql` يحوّل الأعلام القديمة `AQ{...}` / `AGRI{...}` إلى `QLX{...}`، والملف `089_no_arabic_diacritics.sql` يمنع التشكيل من كل المحتوى تلقائيا).
   - `038_mango_receiving_mission.sql` و`039_persist_main_answer.sql` و`040_trim_mango_task_body.sql` و`041_mango_task_cleanup.sql`: مهمة استلام وفحص المانجو وحفظ العلم وتنظيف شرح «شحنة تحت الفحص».
   - `042_juice_factory_tour.sql` و`045_juice_factory_hero_cleanup.sql` و`048_remove_factory_credit_from_task.sql`: «جولة داخل مصنع العصائر» وتنظيف صورتها واعتماداتها.
   - `043_module_paths.sql` و`044_computer_fundamentals_module.sql`: ربط الموديولات بأكثر من مسار وموديول «أساسيات الكمبيوتر» المشترك.

@@ -14,7 +14,7 @@ const task = (await db.query(
 assert.ok(task, 'receiving task was created by 038');
 assert.equal(task.lab_type, 'receiving');
 assert.equal(task.lab_config.groups.length, 4);
-assert.equal(task.answer, 'AQ{mango_receiving_ok}');
+assert.equal(task.answer, 'QLX{mango_receiving_ok}');
 assert.equal(task.lab_key.answer, 720);
 
 const room = (await db.query(`select id from rooms where slug = 'agri-eng-food-processing'`)).rows[0];

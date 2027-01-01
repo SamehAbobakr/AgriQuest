@@ -71,7 +71,7 @@ try {
   assert.ok(!JSON.stringify(t.lab_config).includes('DRAWING_BOARD_READY'), 'flag must not leak into lab_config');
 
   const key = (await db.query('select answer, lab_key from task_answers where task_id=$1', [t.id])).rows[0];
-  assert.equal(key.answer, 'AQ{DRAWING_BOARD_READY}');
+  assert.equal(key.answer, 'QLX{DRAWING_BOARD_READY}');
   assert.deepEqual(key.lab_key, before.task4.lab_key, 'answer key and flag untouched');
 
   console.log('ok 087: task 4 copy refreshed, hints clarified, flag/key and tasks 1-3 untouched, idempotent, clean no-op');

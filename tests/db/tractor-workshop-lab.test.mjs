@@ -88,8 +88,8 @@ try {
 
   const key1 = (await db.query('select answer, lab_key from task_answers where task_id=$1', [t1.id])).rows[0];
   const key2 = (await db.query('select answer, lab_key from task_answers where task_id=$1', [t2.id])).rows[0];
-  assert.equal(key1.answer, 'AQ{ENGINE_EXPLORER}', 'task 1 flag answer');
-  assert.equal(key2.answer, 'AQ{TRACTOR_TROUBLESHOOTER}', 'task 2 flag answer');
+  assert.equal(key1.answer, 'QLX{ENGINE_EXPLORER}', 'task 1 flag answer');
+  assert.equal(key2.answer, 'QLX{TRACTOR_TROUBLESHOOTER}', 'task 2 flag answer');
   assert.equal(key1.lab_key.mode, 'engine_intro');
   assert.equal(key1.lab_key.explored.length, 8);
   assert.deepEqual(key1.lab_key.matching, {
@@ -181,14 +181,14 @@ try {
   const ok1 = await submit(U(4), t1.id, { mode: 'engine_intro', explored: allComps, matching: goodMatch });
   assert.equal(ok1.correct, true);
   assert.equal(ok1.flag, key1.answer, 'correct lab reveals the task flag');
-  assert.equal(ok1.flag, 'AQ{ENGINE_EXPLORER}');
+  assert.equal(ok1.flag, 'QLX{ENGINE_EXPLORER}');
   assert.equal(ok1.points, 0, 'flag lab awards no points before the flag is submitted');
   assert.equal(ok1.room_completed, false);
   assert.ok(ok1.explanation && ok1.explanation.includes('محرك الديزل'));
   assert.equal((await db.query('select 1 from task_completions where user_id=$1 and task_id=$2', [U(4), t1.id])).rows.length, 0, 'task not completed before submit_answer');
   assert.equal((await db.query('select 1 from score_ledger where user_id=$1 and room_id=$2', [U(4), room.id])).rows.length, 0);
 
-  const wrongFlag1 = await answer(U(4), t1.id, 'AQ{WRONG_FLAG}');
+  const wrongFlag1 = await answer(U(4), t1.id, 'QLX{WRONG_FLAG}');
   assert.equal(wrongFlag1.correct, false, 'wrong flag rejected');
   const acc1 = await answer(U(4), t1.id, ok1.flag);
   assert.equal(acc1.correct, true, 'revealed flag accepted as task answer');
@@ -277,13 +277,13 @@ try {
   const ok2 = await submit(U(4), t2.id, good2);
   assert.equal(ok2.correct, true);
   assert.equal(ok2.flag, key2.answer, 'correct lab reveals the task-2 flag');
-  assert.equal(ok2.flag, 'AQ{TRACTOR_TROUBLESHOOTER}');
+  assert.equal(ok2.flag, 'QLX{TRACTOR_TROUBLESHOOTER}');
   assert.equal(ok2.points, 0);
   assert.equal(ok2.room_completed, false);
   assert.ok(ok2.explanation && ok2.explanation.includes('فلتر الوقود'));
   assert.equal((await db.query('select 1 from task_completions where user_id=$1 and task_id=$2', [U(4), t2.id])).rows.length, 0);
 
-  const wrongFlag2 = await answer(U(4), t2.id, 'AQ{NOT_THE_FLAG}');
+  const wrongFlag2 = await answer(U(4), t2.id, 'QLX{NOT_THE_FLAG}');
   assert.equal(wrongFlag2.correct, false, 'wrong task-2 flag rejected');
   const acc2 = await answer(U(4), t2.id, ok2.flag);
   assert.equal(acc2.correct, true, 'task-2 flag accepted');

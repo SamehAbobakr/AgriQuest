@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { placeholderForAnswer } from '../../lib/answerMask';
+import { normalizeFlagInput } from '../../lib/flag';
 
 const KINDS = [{ value: 'text', label: 'نص (كلمة أو جملة قصيرة)' }, { value: 'number', label: 'رقم (مع نطاق مقبول)' }, { value: 'flag', label: 'Flag (مطابقة حرفية)' }, { value: 'ack', label: 'بدون إجابة (تأكيد فقط)' }];
 const tmp = () => `new-${Math.random().toString(36).slice(2, 9)}`;
@@ -58,7 +59,8 @@ export async function saveQuestions(taskId, list) {
     if (q.isNew) { const { data, error } = await supabase.from('task_questions').insert(row).select('id').single(); if (error) throw error; id = data.id; }
     else { const { error } = await supabase.from('task_questions').update(row).eq('id', id); if (error) throw error; }
     const tol = q.kind === 'number' ? (q.tolerance === '' || q.tolerance == null ? 0 : Number(q.tolerance)) : null;
-    const { error } = await supabase.from('task_question_answers').upsert({ question_id: id, answer: q.kind === 'ack' ? 'ack' : String(q.answer).trim(), tolerance: tol });
+    const answer = q.kind === 'ack' ? 'ack' : (q.kind === 'flag' ? normalizeFlagInput(q.answer).trim() : String(q.answer).trim());
+    const { error } = await supabase.from('task_question_answers').upsert({ question_id: id, answer, tolerance: tol });
     if (error) throw error;
   }
 }
@@ -82,7 +84,7 @@ export default function QuestionsEditor({ value, onChange }) {
       <label>نص السؤال<textarea rows={3} dir="auto" value={q.prompt} onChange={(e) => up(i, { prompt: e.target.value })} placeholder="مثال: ما اسم الجزء الذي يحول الحركة الترددية إلى دورانية؟" /></label>
       <div className="qe-grid">
         <label>نوع الإجابة<select value={q.kind} onChange={(e) => up(i, { kind: e.target.value })}>{KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}</select></label>
-        {q.kind !== 'ack' && <label>الإجابة الصحيحة<input dir={q.kind === 'flag' ? 'ltr' : 'auto'} placeholder={q.kind === 'flag' ? 'QLX{...}' : undefined} value={q.answer} onChange={(e) => up(i, { answer: q.kind === 'flag' ? e.target.value.replace(/^(AGRI|AQ)\{/i, 'QLX{') : e.target.value })} /></label>}
+        {q.kind !== 'ack' && <label>الإجابة الصحيحة<input dir={q.kind === 'flag' ? 'ltr' : 'auto'} placeholder={q.kind === 'flag' ? 'QLX{...}' : undefined} value={q.answer} onChange={(e) => up(i, { answer: q.kind === 'flag' ? normalizeFlagInput(e.target.value) : e.target.value })} /></label>}
         {q.kind === 'number' && <label>النطاق المقبول ±<input type="number" step="any" min="0" value={q.tolerance} onChange={(e) => up(i, { tolerance: e.target.value })} /></label>}
         <label>نص داخل الخانة (اختياري)<input dir="auto" value={q.placeholder} onChange={(e) => up(i, { placeholder: e.target.value })} placeholder="مثال: ______ أو ___{________}" /></label>
       </div>

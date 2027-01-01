@@ -62,7 +62,7 @@ const number = await addQuestion('62.83', 'number');
 assert.deepEqual(number.word_lengths, [5], 'number answer is one 5-character word');
 assert.equal(number.letter_count, 5);
 
-const flag = await addQuestion('AQ{test_flag}', 'flag');
+const flag = await addQuestion('QLX{test_flag}', 'flag');
 assert.deepEqual(flag.word_lengths, [13], 'flag answer is one 13-character group');
 assert.equal(flag.letter_count, 13);
 

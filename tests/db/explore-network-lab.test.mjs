@@ -96,7 +96,7 @@ try {
   assert.ok(!JSON.stringify(t5.lab_config).includes('NETWORK_EXPLORER'));
 
   const key = (await db.query('select answer, lab_key from task_answers where task_id=$1', [t5.id])).rows[0];
-  assert.equal(key.answer, 'AQ{NETWORK_EXPLORER}');
+  assert.equal(key.answer, 'QLX{NETWORK_EXPLORER}');
   assert.deepEqual(key.lab_key.devices.slots, { slot1: 'router', slot2: 'computer', slot3: 'switch', slot4: 'printer' });
   assert.deepEqual(key.lab_key.route.order, ['file', 'send', 'receive']);
   assert.equal(key.lab_key.final.f4, 'routing');
@@ -220,7 +220,7 @@ try {
   // Complete valid solution -> flag + explanation
   const ok = await check(U(4), good);
   assert.equal(ok.correct, true);
-  assert.equal(ok.flag, 'AQ{NETWORK_EXPLORER}');
+  assert.equal(ok.flag, 'QLX{NETWORK_EXPLORER}');
   assert.equal(ok.points, 0);
   assert.ok(ok.explanation && ok.explanation.length > 10);
 

@@ -37,7 +37,7 @@ assert.equal(t1.points, 10);
 assert.equal(t1.lab_config.image_url, '/labs/water-bore-well-pump.jpg');
 assert.equal(t1.lab_config.prompts.length, 1);
 assert.equal(t1.lab_config.prompts[0].id, 'groundwater');
-assert.equal(t1.answer, 'AQ{water_source_01}');
+assert.equal(t1.answer, 'QLX{water_source_01}');
 const box = t1.lab_key.prompts.groundwater;
 assert.ok(box.x < 50 && 50 < box.x + box.w && box.y < 50 && 50 < box.y + box.h, 'hotspot box contains the centre');
 assert.match(t1.hint, /بئر|طلمبة/);
@@ -50,7 +50,7 @@ assert.equal(t2.lab_config.options.length, 3);
 assert.equal(t2.lab_key.options.b.correct, true);
 assert.equal(t2.lab_key.options.a.correct, false);
 assert.equal(t2.lab_key.options.c.correct, false);
-assert.equal(t2.answer, 'AQ{water_source_02}');
+assert.equal(t2.answer, 'QLX{water_source_02}');
 assert.match(t2.hint, /ترعة/);
 
 await db.exec(sql049);
@@ -130,7 +130,7 @@ assert.equal(Number(roomState.ledger), 40, 'two tasks (10 + 10) and room complet
     ] })],
   )).rows[0];
   await db2.query(
-    `insert into task_answers(task_id, answer, lab_key) values ($1, 'AQ{water_source_01}', $2::jsonb)`,
+    `insert into task_answers(task_id, answer, lab_key) values ($1, 'QLX{water_source_01}', $2::jsonb)`,
     [oldTask.id, JSON.stringify({
       options: { a: { correct: false }, b: { correct: true }, c: { correct: false } },
       explanation: 'قديم',
@@ -149,7 +149,7 @@ assert.equal(Number(roomState.ledger), 40, 'two tasks (10 + 10) and room complet
   assert.equal(upgraded[0].lab_type, 'hotspots', 'upgrade adds the image-hotspot task first');
   assert.equal(upgraded[1].id, oldTask.id, 'upgrade repurposes the old MCQ task to second position');
   assert.equal(upgraded[1].lab_type, 'multiple_choice', 'repurposed task stays multiple choice');
-  assert.equal(upgraded[1].answer, 'AQ{water_source_02}', 'repurposed task gets the new flag');
+  assert.equal(upgraded[1].answer, 'QLX{water_source_02}', 'repurposed task gets the new flag');
   await closeDb(db2);
 }
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppWindow, ArrowLeft, ArrowRight, Check, ClipboardPaste, Copy, File, FileImage, FileText, Folder, FolderPlus, Grid2X2, HardDrive, Maximize2, Minus, Monitor, MousePointer2, Pencil, RotateCcw, Scissors, Search, Trash2, Video, X } from 'lucide-react';
 import { CHALLENGES, PRACTICE_FLAG, TYPES, TYPE_NAMES, children, extension, getNode, initialPractice, operate, progress } from '../lib/windowsPractice';
 import FlagBox from './FlagBox';
+import { canonicalFlag, normalizeFlagInput } from '../lib/flag';
 import brandLogo from '../assets/logo.png';
 import './windows-practice.css';
 
@@ -212,11 +213,11 @@ export default function WindowsPractice({ embedded = false, storageKey = key }) 
       <FlagBox flag={PRACTICE_FLAG} />
       {!embedded && <form onSubmit={e => {
         e.preventDefault();
-        if (flagAnswer.trim() === PRACTICE_FLAG) {
+        if (canonicalFlag(flagAnswer) === canonicalFlag(PRACTICE_FLAG)) {
           setFs(s => ({ ...s, flagSubmitted: true })); setFlagFeedback('الإجابة صحيحة وتم حفظ النتيجة محليا.');
         } else setFlagFeedback('العلم غير مطابق. انسخه من الحقل أعلاه وحاول مجددا.');
       }}>
-        <label>إجابة المهمة<input dir="ltr" value={flagAnswer} onChange={e => setFlagAnswer(e.target.value)} placeholder="QLX{...}" required /></label>
+        <label>إجابة المهمة<input dir="ltr" value={flagAnswer} onChange={e => setFlagAnswer(normalizeFlagInput(e.target.value))} placeholder="QLX{...}" required /></label>
         <button type="submit">إرسال الإجابة</button>
       </form>}
       {!embedded && (flagFeedback || fs.flagSubmitted) && <p role="status">{flagFeedback || 'تم حفظ الإجابة الصحيحة محليا.'}</p>}

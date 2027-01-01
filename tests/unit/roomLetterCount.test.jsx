@@ -138,20 +138,20 @@ describe('Room single-answer letter limit', () => {
     expect(within(task).getByText('إجابة صحيحة')).toBeInTheDocument();
   });
 
-  it('never accepts spaces or diacritics in the answer input and caps counted letters', async () => {
+  it('keeps spaces inside text answers, ignores tashkeel in the letter count, and caps counted letters', async () => {
     const { container } = await renderRoom();
     const task = container.querySelector('.task');
     const input = within(task).getByLabelText('إجابة السؤال 1');
     const check = within(task).getByRole('button', { name: 'تحقق' });
 
-    // Spaces are stripped immediately, while tashkeel stays and is not counted.
+    // Spaces are kept between words, while tashkeel stays and is not counted.
     fireEvent.change(input, { target: { value: 'ال ضّخ' } });
-    expect(input).toHaveValue('الضّخ');
+    expect(input).toHaveValue('ال ضّخ');
     expect(check).toBeEnabled();
 
     // 5 counted letters (with tashkeel and space) still capped at 4 counted letters.
     fireEvent.change(input, { target: { value: 'ال ضّخو' } });
-    expect(input).toHaveValue('الضّخ');
+    expect(input).toHaveValue('ال ضّخ');
     expect(check).toBeEnabled();
 
     fireEvent.change(input, { target: { value: 'الضخ' } });
@@ -161,9 +161,7 @@ describe('Room single-answer letter limit', () => {
     fireEvent.change(input, { target: { value: 'الضخ    ' } });
     expect(input).toHaveValue('الضخ');
     fireEvent.change(input, { target: { value: ' ال ض خ ' } });
-    // The space key itself is blocked before it can add anything.
-    expect(fireEvent.keyDown(input, { key: ' ' })).toBe(false);
-    expect(input).toHaveValue('الضخ');
+    expect(input).toHaveValue('ال ض خ');
     expect(check).toBeEnabled();
   });
 
@@ -216,7 +214,7 @@ describe('Room single-answer letter limit', () => {
     expect(task.querySelector('.q-mask-ghost')).toHaveAttribute('aria-hidden', 'true');
 
     fireEvent.change(input, { target: { value: 'مستكشف الملفا' } });
-    expect(input).toHaveValue('مستكشفالملفا');
+    expect(input).toHaveValue('مستكشف الملفا');
     expect(task.querySelector('.q-mask-rest').textContent).toBe(' _');
 
     // Completing all letters consumes the last dash and removes the overlay.
@@ -245,22 +243,22 @@ describe('Room single-answer letter limit', () => {
 
     // 12 of 13 letters: the remaining dash stays visible while one letter is still missing.
     fireEvent.change(input, { target: { value: 'مستكشف الملفا' } });
-    expect(input).toHaveValue('مستكشفالملفا');
+    expect(input).toHaveValue('مستكشف الملفا');
     expect(check).toBeDisabled();
 
-    // Spaces typed or pasted are stripped, so the letter count stays unchanged.
+    // Repeated spaces collapse, so the letter count stays unchanged.
     fireEvent.change(input, { target: { value: 'مستكشف  الملفا' } });
-    expect(input).toHaveValue('مستكشفالملفا');
+    expect(input).toHaveValue('مستكشف الملفا');
     expect(check).toBeDisabled();
 
     // The 13th letter completes the answer and enables Check.
     fireEvent.change(input, { target: { value: 'مستكشف الملفات' } });
-    expect(input).toHaveValue('مستكشفالملفات');
+    expect(input).toHaveValue('مستكشف الملفات');
     expect(check).toBeEnabled();
 
-    // Spaces remain rejected even after the 13th letter completes the answer.
+    // Trailing spaces are dropped once the counted letters are complete.
     fireEvent.change(input, { target: { value: 'مستكشف الملفات ' } });
-    expect(input).toHaveValue('مستكشفالملفات');
+    expect(input).toHaveValue('مستكشف الملفات');
     expect(check).toBeEnabled();
   });
 
@@ -303,12 +301,12 @@ describe('Room single-answer letter limit', () => {
     expect(state.updates).toEqual([]);
     view.unmount();
 
-    // Flags keep the AQ{...} mask regardless of any word lengths.
+    // Flags keep the QLX{...} mask regardless of any word lengths.
     state.missingWordLengths = false;
     state.question = { ...QUESTION, placeholder: '', kind: 'flag', letter_count: 13, letter_counts: [13], word_lengths: [6, 7] };
     view = await renderRoom();
     task = view.container.querySelector('.task');
-    expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', 'AQ{_________}');
+    expect(within(task).getByLabelText('إجابة السؤال 1')).toHaveAttribute('placeholder', 'QLX{________}');
     view.unmount();
   });
 
